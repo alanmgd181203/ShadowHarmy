@@ -164,7 +164,11 @@
           <div class="modos" role="group" aria-label="Reloj">
             <button type="button" id="reloj" aria-pressed="true">Reloj puesto</button>
           </div>
-          <p class="nota-escudo" id="nota-reloj">El reloj suelta mientras el precio camina, con la clase que el camino ya muestra. Mira el mínimo y después el cierre. La mecha de arriba no entra. Si el cierre ya pasó el suelo de un paso, se sella limpia y no suelta. El fantasma todavía no.</p>
+          <p class="nota-escudo" id="nota-reloj">El reloj suelta mientras el precio camina, con la clase que el camino ya muestra. Mira el mínimo y después el cierre. La mecha de arriba no entra. Si el cierre ya pasó el suelo de un paso, se sella limpia y no suelta.</p>
+          <div class="modos" role="group" aria-label="Fantasma">
+            <button type="button" id="fantasma" aria-pressed="true">Fantasma puesto</button>
+          </div>
+          <p class="nota-escudo" id="nota-fantasma">Después del hacha no se abre el otro lado en el mismo golpe. El cero nuevo espera a que la punta respire una puerta entera. Desde un alto, largo. Desde un bajo, este santo no abre el corto.</p>
         </div>
 
         <div class="escudo-fila">
@@ -186,7 +190,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. El reloj, si se prende, lee la clase en el camino y Beru suelta en ese camino, no de un golpe. Iron cierra lo condenado, e Igris el inverso de BTC. El fantasma todavía no.</p>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
   </main>
   <script>
     const leyes = {
@@ -203,6 +207,7 @@
     let iron = true;
     let caza = true;
     let reloj = true;
+    let fantasma = true;
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -302,6 +307,13 @@
       boton.textContent = reloj ? "Reloj puesto" : "Reloj apagado";
       limpiar();
     };
+    document.getElementById("fantasma").onclick = () => {
+      fantasma = !fantasma;
+      const boton = document.getElementById("fantasma");
+      boton.setAttribute("aria-pressed", fantasma ? "true" : "false");
+      boton.textContent = fantasma ? "Fantasma puesto" : "Fantasma apagado";
+      limpiar();
+    };
     document.getElementById("escudo").onclick = () => {
       if (camino === "racha") {
         igris = !igris;
@@ -343,6 +355,7 @@
         pedido.igris = igris;
         pedido.caza = caza;
         pedido.reloj = reloj;
+        pedido.fantasma = fantasma;
         pedido.escudo = false;
       }
       try {

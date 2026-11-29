@@ -330,6 +330,14 @@ def _quiere_iron(pedido: dict) -> bool:
     return bool(valor)
 
 
+def _quiere_fantasma(pedido: dict) -> bool:
+    """El fantasma es un interruptor. Apagado, el corte no lo sienta."""
+    valor = pedido.get("fantasma", False)
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("1", "si", "sí", "on", "true", "puesto", "puesta")
+    return bool(valor)
+
+
 def _quiere_reloj(pedido: dict) -> bool:
     """El reloj es un interruptor. Apagado, la clase la elige la pantalla."""
     valor = pedido.get("reloj", False)
@@ -369,10 +377,11 @@ def _racha(casa: str, pedido: dict) -> dict:
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
     con_reloj = _quiere_reloj(pedido)
+    con_fantasma = _quiere_fantasma(pedido)
     if _quiere_caza(pedido):
-        return _racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj)
-    if perfil or con_iron or con_igris or con_reloj:
-        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj)
+        return _racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj, con_fantasma)
+    if perfil or con_iron or con_igris or con_reloj or con_fantasma:
+        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj, con_fantasma)
     pasos = caminar(cinta["velas"], e["paso"])
     entradas: list[float] = []
     peor_aire = None
@@ -450,7 +459,7 @@ def _racha(casa: str, pedido: dict) -> dict:
     }
 
 
-def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False) -> dict:
+def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False, con_fantasma: bool = False) -> dict:
     """La misma cinta. Beru, si el perfil habla, suelta en la subida.
 
     Primero el mínimo, con el libro de ese momento. Después, si el cierre
@@ -496,6 +505,10 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     reloj_ahora = None
     visto_sello = None
     visto_ahora = None
+    fantasma = None
+    corte_fantasma = None
+    lado_fantasma = ""
+    cero_fantasma = None
 
     def cerrar_dia(vela_btc: dict | None) -> None:
         nonlocal bolsa, btc_visto
@@ -505,6 +518,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         btc_visto = float(vela_btc["c"])
 
     for paso in pasos:
+        sellado_ahora = False
         vela_btc = btc.get(paso["t"]) if con_igris else None
         if con_igris and vela_btc is None:
             raise ValueError("La cinta de BTC no cubre un día de LTC.")
@@ -520,15 +534,25 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 toque_t = paso["t"]
                 if igris is not None and tomado > 0:
                     igris.solto(tomado * precio_oz)
-        for entrada in paso["nuevas"]:
-            lote = [orden / entrada, entrada]
-            if con_iron:
-                lote.append(0.0)
-            lotes.append(lote)
-            ordenes += 1
-            if igris is not None:
-                igris.tomo(orden)
+                if con_fantasma and fantasma is None and monedas_antes > 1e-8 and _monedas(lotes) <= 1e-8:
+                    fantasma = _sentar_fantasma(precio_oz)
+                    corte_fantasma = precio_oz
+                    sellado_ahora = True
+        if fantasma is None:
+            for entrada in paso["nuevas"]:
+                lote = [orden / entrada, entrada]
+                if con_iron:
+                    lote.append(0.0)
+                lotes.append(lote)
+                ordenes += 1
+                if igris is not None:
+                    igris.tomo(orden)
         if not _monedas(lotes):
+            if con_fantasma and fantasma is not None:
+                fantasma, lado_fantasma, cero_fantasma = _oir_fantasma(
+                    fantasma, [paso["close"]] if sellado_ahora else [paso["low"], paso["close"]],
+                    lado_fantasma, cero_fantasma,
+                )
             reloj = None
             reloj_sello = None
             reloj_ahora = None
@@ -545,6 +569,15 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if muerto and not vacio:
             vacio = True
             vacio_t = paso["t"]
+            if con_fantasma and fantasma is None:
+                fantasma = _sentar_fantasma(paso["low"])
+                corte_fantasma = paso["low"]
+                sellado_ahora = True
+        if con_fantasma and fantasma is not None:
+            fantasma, lado_fantasma, cero_fantasma = _oir_fantasma(
+                fantasma, [paso["close"]] if sellado_ahora else [paso["low"], paso["close"]],
+                lado_fantasma, cero_fantasma,
+            )
         monedas = _monedas(lotes)
         suelo = None
         if monedas > 1e-8:
@@ -606,7 +639,10 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         )
     frase, valor = ("", "")
     if con_reloj:
-        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas)
+        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas, con_fantasma)
+    frase_fantasma, valor_fantasma = ("", "")
+    if con_fantasma:
+        frase_fantasma, valor_fantasma = _frase_fantasma(corte_fantasma, lado_fantasma, cero_fantasma)
     return _texto_beru(
         casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando, nota_iron,
@@ -615,10 +651,12 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         _linea_igris(igris) if con_igris else None,
         frase,
         valor,
+        frase_fantasma,
+        valor_fantasma,
     )
 
 
-def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False) -> dict:
+def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False, con_fantasma: bool = False) -> dict:
     """La cinta con la caza de verdad. El cero es el quiebre del viaje, no el promedio.
 
     Primero el mínimo, con lo que ya estaba abierto. La compra de la Oz
@@ -672,6 +710,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     reloj_ahora = None
     visto_sello = None
     visto_ahora = None
+    fantasma = None
+    corte_fantasma = None
+    lado_fantasma = ""
+    cero_fantasma = None
 
     def cerrar_dia(vela_btc: dict | None) -> None:
         nonlocal bolsa, btc_visto
@@ -688,6 +730,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         return factor_de_ganancia(ganancia_fraccion(realizado_vida, flotante, monedas * precio))
 
     for vela in velas:
+        sellado_ahora = False
         t = int(vela["t"])
         low = float(vela["l"])
         high = float(vela["h"])
@@ -714,7 +757,27 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     viaje.reducir_largo(tomado, precio_oz)
                 if igris is not None and tomado > 0:
                     igris.solto(tomado * precio_oz)
-        hechos = caza.ver(low, high, close, factor_de_ahora(close))
+                if con_fantasma and fantasma is None and monedas_antes > 1e-8 and _monedas(lotes) <= 1e-8:
+                    fantasma = _sentar_fantasma(precio_oz)
+                    corte_fantasma = precio_oz
+                    sellado_ahora = True
+        if (
+            con_fantasma
+            and fantasma is None
+            and not vacio
+            and (_monedas(lotes) > 1e-8 or _pata_igris(igris) is not None)
+        ):
+            _aire, _herida, pre_muerto, _razon = _libro(
+                casa, e, [], low, modo, bolsa, lotes, _pata_igris(igris), btc_visto
+            )
+            if pre_muerto:
+                fantasma = _sentar_fantasma(low)
+                corte_fantasma = low
+                sellado_ahora = True
+        if fantasma is None:
+            hechos = caza.ver(low, high, close, factor_de_ahora(close))
+        else:
+            hechos = []
         if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None:
             aire, herida, muerto, _razon = _libro(
                 casa, e, [], low, modo, bolsa, lotes, _pata_igris(igris), btc_visto
@@ -749,6 +812,14 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     viaje.reducir_largo(tomado, precio)
                     if igris is not None:
                         igris.solto(tomado * precio)
+        if con_fantasma and fantasma is not None:
+            fantasma, lado_fantasma, cero_fantasma = _oir_fantasma(
+                fantasma, [close] if sellado_ahora else [low, close],
+                lado_fantasma, cero_fantasma,
+            )
+            if fantasma is not None and fantasma.lado == "LONG" and not vacio:
+                caza = _renacer_caza(caza, fantasma.cero)
+                fantasma = None
         q = viaje.largo.quiebre()
         suelo = None
         if q is not None and _monedas(lotes) > 1e-8:
@@ -827,7 +898,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         )
     frase, valor = ("", "")
     if con_reloj:
-        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas)
+        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas, con_fantasma)
+    frase_fantasma, valor_fantasma = ("", "")
+    if con_fantasma:
+        frase_fantasma, valor_fantasma = _frase_fantasma(corte_fantasma, lado_fantasma, cero_fantasma)
     return _texto_caza(
         casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
@@ -837,6 +911,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         _linea_igris(igris) if con_igris else None,
         frase,
         valor,
+        frase_fantasma,
+        valor_fantasma,
     )
 
 
@@ -978,6 +1054,60 @@ def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, 
     )
 
 
+def _sentar_fantasma(corte: float):
+    from casa.fantasma import PUERTA, Fantasma
+
+    return Fantasma(float(corte), PUERTA)
+
+
+def _oir_fantasma(fantasma, precios: list[float], lado: str, cero):
+    from casa.fantasma import oir
+
+    if fantasma is None:
+        return fantasma, lado, cero
+    oir(fantasma, precios)
+    if fantasma.despierto():
+        return fantasma, fantasma.lado, fantasma.cero
+    return fantasma, lado, cero
+
+
+def _renacer_caza(viejo, cero: float):
+    from casa.caza import Cazador
+
+    nuevo = Cazador(float(cero))
+    nuevo.compras = viejo.compras
+    nuevo.ventas = viejo.ventas
+    nuevo.matadas = viejo.matadas
+    nuevo.uso_campo = viejo.uso_campo
+    nuevo.ultima = viejo.ultima
+    return nuevo
+
+
+def _frase_fantasma(corte, lado: str, cero) -> tuple[str, str]:
+    if corte is None:
+        return (
+            "El hacha no vació las manos. El fantasma esperó: después del corte no se abre "
+            "el otro lado en el mismo golpe, y el cero nuevo espera una puerta entera desde la punta.",
+            "esperó",
+        )
+    if lado == "LONG" and cero:
+        return (
+            f"El hacha cortó en {_num(corte)}. El respiro desde la punta alta compró largo, "
+            f"y el cero nuevo es {_num(cero)}. El otro lado no se abrió en el golpe del corte.",
+            "largo",
+        )
+    if lado == "SHORT":
+        return (
+            f"El hacha cortó en {_num(corte)}. El respiro pedía corto. Este santo no abre el otro lado.",
+            "corto",
+        )
+    return (
+        f"El hacha cortó en {_num(corte)}. La punta no respiró una puerta entera. "
+        "El fantasma no despertó, y en ese silencio no se abrió el otro lado.",
+        "calla",
+    )
+
+
 def _paso_reloj(reloj, lotes, low, close, oz, meta):
     """El reloj nace en el cero de ahora. Después mira el mínimo y luego el cierre.
 
@@ -1022,7 +1152,7 @@ def _clase_para_iron(con_reloj: bool, clase_pantalla: str, sello, ahora) -> str 
     return None
 
 
-def _frase_reloj(sello, ahora, sueltas: float) -> tuple[str, str]:
+def _frase_reloj(sello, ahora, sueltas: float, con_fantasma: bool = False) -> tuple[str, str]:
     nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
     vista = nombres.get(sello or ahora or "", "")
     if sello == "limpia":
@@ -1046,8 +1176,8 @@ def _frase_reloj(sello, ahora, sueltas: float) -> tuple[str, str]:
         "El reloj mira el mínimo y después el cierre. La mecha de arriba no entra. "
         f"{estado} {solto} "
         "El botón de la clase espera: manda el camino. "
-        "Si el giro difícil cae pasada la mitad, esa mitad queda en silencio. "
-        "El fantasma todavía no."
+        "Si el giro difícil cae pasada la mitad, esa mitad queda en silencio."
+        + ("" if con_fantasma else " El fantasma todavía no.")
     )
     valor = nombres.get(sello or ahora or "", "mira")
     return frase, valor
@@ -1062,6 +1192,8 @@ def _texto_beru(
     lineas_igris: list[dict] | None = None,
     reloj_txt: str = "",
     reloj_valor: str = "",
+    fantasma_txt: str = "",
+    fantasma_valor: str = "",
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -1114,6 +1246,7 @@ def _texto_beru(
         f"{cierre} {oficio} "
         f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} "
         f"{nota_iron or 'Iron no camina en esta cinta.'}"
+        + (f" {fantasma_txt}" if fantasma_txt else "")
     )
     ley = {
         "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
@@ -1135,6 +1268,7 @@ def _texto_beru(
             {"nombre": "Beru", "valor": nombres[perfil]},
             {"nombre": "Soltó", "valor": solto},
         ] + ([{"nombre": "Reloj", "valor": reloj_valor}] if reloj_valor else [])
+        + ([{"nombre": "Fantasma", "valor": fantasma_valor}] if fantasma_valor else [])
         + (lineas_iron or []) + (lineas_igris or []),
     }
 
@@ -1149,6 +1283,8 @@ def _texto_caza(
     lineas_igris: list[dict] | None = None,
     reloj_txt: str = "",
     reloj_valor: str = "",
+    fantasma_txt: str = "",
+    fantasma_valor: str = "",
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -1244,6 +1380,7 @@ def _texto_caza(
         f"{mecha_txt}{cierre} {oficio} {cero} "
         f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} "
         f"{pie}"
+        + (f" {fantasma_txt}" if fantasma_txt else "")
     )
     ley = {
         "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
@@ -1263,6 +1400,8 @@ def _texto_caza(
     ]
     if reloj_valor:
         lineas.append({"nombre": "Reloj", "valor": reloj_valor})
+    if fantasma_valor:
+        lineas.append({"nombre": "Fantasma", "valor": fantasma_valor})
     if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
         lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio)})
     return {

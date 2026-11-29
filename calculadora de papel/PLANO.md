@@ -1,11 +1,11 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **el reloj ya lee la clase en el camino.**
-Prendido, el botón espera y Beru suelta solo si el camino no es
-una recta. En esta cinta diaria el cierre ya pasó el suelo, así
-que se sella limpia y no suelta. Apagado, vuelve la suelta del
-perfil. La caza, si se prende, camina con el cero del viaje.
-Iron guarda. Igris camina el inverso de BTC. El fantasma espera.
+Estado: **el fantasma ya espera después del hacha.**
+Prendido, no abre el otro lado en el golpe del corte. El cero
+nuevo nace solo cuando la punta respira una puerta entera.
+Desde un alto, largo. Desde un bajo, este santo no abre el
+corto. Apagado, la caza sigue como si el corte no lo sentara.
+El reloj, si se prende, sella la clase del camino.
 El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
@@ -268,10 +268,24 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    solo eso. Con diez dólares no vacía: el peor aire es 10,10 y al
    cierre 27,24. Igris acaba largo 17,31. Si se apaga el reloj, vuelven
    el 83,85 y el 79,81.
-10. Muchos tramos y el peor. El fantasma espera: después del hacha no
-    se abre el otro lado en el mismo golpe.
+10. El fantasma, después del hacha. **Hecho, como interruptor.**
+    Apagado, el corte no lo sienta. Prendido, el hacha es el cierre
+    de Iron que vacía las manos, o la casa que se vacía. En ese
+    golpe no se abre el otro lado. El cero nuevo espera una puerta
+    de 1,2 % desde la punta. Desde un alto compra largo y, si la
+    casa sigue en pie, ese cero es el nuevo despertar de la caza.
+    Desde un bajo pediría corto, y este santo no lo abre.
+    Con el reloj, la caza, Iron e Igris, y ochenta dólares, el hacha
+    corta en 118,13, el respiro pide corto, y la caza se queda en
+    10 compras: el peor aire es 80,10 y al cierre 81,90. Con diez
+    dólares no vacía: 10,10 y 11,90. Si se apaga el fantasma, con
+    el reloj puesto vuelven el 97,24 y el 80,10. En la escalera de
+    diez dólares la casa se vacía en 51,35 y el cierre sigue en
+    19,27: la cinta acaba en la punta y no hay respiro.
+11. Muchos tramos y el peor.
 
 Hasta aquí la pantalla no miente el oficio que está sentado. Con la
 caza apagada, la escalera sigue siendo la escalera. Con la caza
 prendida, el cero es el del viaje. La caída recta no es el Igris nuevo.
-El reloj, si se prende, sella la clase del camino. El fantasma espera.
+El reloj sella la clase del camino. El fantasma, si se prende, no
+abre el otro lado después del hacha.
