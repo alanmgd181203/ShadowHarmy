@@ -14,12 +14,11 @@ punto no incluye esta carpeta.
 
 ## Qué hay ahora
 
-El plano, y el primer ladrillo: el aire de Bybit, cruzado.
-El caso de un Santo, un dólar cada uno por ciento y una caída recta del
-treinta por ciento ya se midió: la herida queda cerca de cinco dólares y
-los diez de aire no se vacían.
+El plano. El aire de Bybit, cruzado. Y el aire de MEXC: lineal aislado,
+lineal cruzado, e inverso con la condición publicada.
 
 Todavía no hay pantalla. Beru, Iron e Igris no están sentados. OKX no está.
+El préstamo de spot no está.
 
 ## Qué no se hace desde aquí
 

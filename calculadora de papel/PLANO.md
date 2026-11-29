@@ -1,7 +1,7 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **paso 1 en pie — aire de Bybit cruzado.** La pantalla no existe.
-El campamento real sigue apagado.
+Estado: **Bybit cruzado en pie, y MEXC lineal aislado y cruzado en pie.**
+La pantalla no existe. El campamento real sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
 Este plano es el contrato de la herramienta. Si algo de aquí cambia, se cambia
@@ -187,6 +187,21 @@ El PnL inverso de OKX se confirma contra la ficha del instrumento al construir
 ## Orden cuando se construya
 
 1. Motor de Bybit en cruzado, con el caso semilla y la prueba de los cinco dólares. **Hecho.** La herida dio 5,18 y el aire quedó en 4,82. No se vació.
+
+## Casa MEXC
+
+Se puede. Las fórmulas están publicadas y el ejemplo oficial cierra:
+aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
+
+- Lineal USDT, aislado y cruzado: hecho, con tramos y con margen puesto a mano.
+- Inverso: el PnL y el mantenimiento publicados ya miden el aire. La expresión
+  suelta del artículo (59 327) no es la misma cifra que la condición
+  aire = mantenimiento (59 307 en ese ejemplo). No se mezclan.
+- El peaje del ejemplo oficial es cero. El taker vivo de BTC_USDT, leído de
+  la casa, es 0,01 %, no 0,04 %.
+- Spot con préstamo: fuera. Esas fórmulas no lo traen.
+- Varias patas cruzadas beben del mismo aire. Una herida en una acerca el
+  borde de la otra.
 2. La pantalla de las casillas, en el pergamino que ya existe.
 3. El golpe fijo y el «hasta dónde se vacía».
 4. OKX con las mismas preguntas, sin mezclar el 100 %.
