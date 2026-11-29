@@ -153,6 +153,10 @@
             <button type="button" id="beru-dificil" aria-pressed="false">Difícil</button>
           </div>
           <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo, hasta el uno por ciento. La difícil, en la mitad. La cinta diaria no sella la clase: se elige.</p>
+          <div class="modos" role="group" aria-label="Iron">
+            <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
+          </div>
+          <p class="nota-escudo">Iron nace pasado el suelo y, si el precio vuelve, cierra solo lo que ya estaba condenado. Beru no se apaga. La escalera no cambia de paso.</p>
         </div>
 
         <div class="escudo-fila">
@@ -174,7 +178,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, Beru ya puede soltar. Iron no. La caza de vacío y red todavía no: la compra sigue siendo la escalera.</p>
+    <p class="pie">En la racha, Beru suelta y Iron puede cerrar lo condenado. La caza de vacío y red todavía no: la compra sigue siendo la escalera, y el campo no le cambia el paso.</p>
   </main>
   <script>
     const leyes = {
@@ -187,6 +191,7 @@
     let escudo = false;
     let camino = "recta";
     let beru = "normal";
+    let iron = true;
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -254,6 +259,13 @@
     document.getElementById("beru-limpia").onclick = () => elegirBeru("limpia");
     document.getElementById("beru-normal").onclick = () => elegirBeru("normal");
     document.getElementById("beru-dificil").onclick = () => elegirBeru("dificil");
+    document.getElementById("iron").onclick = () => {
+      iron = !iron;
+      const boton = document.getElementById("iron");
+      boton.setAttribute("aria-pressed", iron ? "true" : "false");
+      boton.textContent = iron ? "Iron puesto" : "Iron apagado";
+      limpiar();
+    };
     document.getElementById("escudo").onclick = () => {
       escudo = !escudo;
       pintarEscudo();
@@ -287,6 +299,7 @@
       };
       if (camino === "racha") {
         pedido.beru = beru;
+        pedido.iron = iron;
       }
       try {
         const respuesta = await fetch("/medir", {

@@ -1,8 +1,8 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **Beru ya suelta en la racha de LTC.** La limpia calla. La normal
-vacía hasta el uno por ciento. La difícil, en la mitad. La caza
-(vacío, red, engorde) no está, y Iron tampoco.
+Estado: **Beru suelta y Iron ya guarda en la racha de LTC.** Iron nace
+pasado el suelo y cierra solo lo condenado. La caza (vacío, red,
+engorde) no está, y el campo no le cambia el paso a la escalera.
 El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
@@ -216,15 +216,18 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    de agosto a octubre de 2025.** Sin Beru, con diez dólares la puñalada
    vacía y con ochenta no. Bybit no abrió su cinta: usa los precios de OKX
    y lo dice. MEXC usa la suya.
-6. Beru e Iron, primero en un Santo y un tramo. **Hecho el soltar de Beru,
-   no la caza y no Iron.** En la cinta, la Oz de la caza no está: suelta
-   desde el promedio de lo que queda. Con ochenta dólares y perfil normal,
-   la puñalada deja el aire en 68,54 y al vaciar el libro queda en 80,60
-   (ganancia 0,60, el uno por ciento). La difícil acaba en 80,32. Con diez
-   dólares la puñalada igual vacía: el cierre de después no lo deshace.
-   La clase la elige la pantalla. La cinta diaria no la sella.
+6. Beru e Iron, primero en un Santo y un tramo. **Hecho el soltar de Beru
+   y el cierre de Iron. No la caza.** En la cinta, la Oz de la caza no está:
+   Beru suelta desde el promedio de lo que queda. Con ochenta dólares y
+   perfil normal, la puñalada deja el aire en 68,54 y al vaciar el libro
+   queda en 80,60. Iron, en ese perfil, nace con la bolsa ya vacía y cierra
+   cero. En limpia, con los mismos ochenta, condena la primera compra
+   (0,01 monedas), la cierra al día siguiente con 0,04 de ganancia, y lo
+   comprado después se queda: el peor aire queda en 58,14 y al cierre en
+   89,54. Con diez dólares la puñalada igual vacía. El campo se anota
+   (guerra, sangre, masacre) y la escalera no cambia de paso.
 7. Igris nuevo, inverso, paso de BTC, mismo aire.
 8. Muchos tramos y el peor.
 
-Hasta el paso 1 no hay pantalla que mienta. Beru suelta en la racha. No se
-dice que ya caza, ni que Iron está sentado.
+Hasta el paso 1 no hay pantalla que mienta. Beru suelta y Iron cierra lo
+condenado. No se dice que ya cazan con vacío y red.

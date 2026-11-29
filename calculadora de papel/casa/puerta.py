@@ -323,16 +323,24 @@ def _perfil_beru(pedido: dict) -> str:
     return nombre
 
 
+def _quiere_iron(pedido: dict) -> bool:
+    valor = pedido.get("iron", False)
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("1", "si", "sí", "on", "true", "puesto")
+    return bool(valor)
+
+
 def _racha(casa: str, pedido: dict) -> dict:
     from casa.racha import caminar, cargar, cuando
 
     perfil = _perfil_beru(pedido)
+    con_iron = _quiere_iron(pedido)
     e = _escala(pedido)
     if e["santo"] != "LTC":
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
-    if perfil:
-        return _racha_beru(casa, pedido, e, cinta, perfil)
+    if perfil or con_iron:
+        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron)
     pasos = caminar(cinta["velas"], e["paso"])
     entradas: list[float] = []
     peor_aire = None
@@ -408,13 +416,15 @@ def _racha(casa: str, pedido: dict) -> dict:
     }
 
 
-def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str) -> dict:
+def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False) -> dict:
     """La misma cinta. Beru, si el perfil habla, suelta en la subida.
 
     Primero el mínimo, con el libro de ese momento. Después, si el cierre
-    queda por encima de la última compra, suelta hacia el suelo.
+    queda por encima del promedio, suelta hacia el suelo. Iron, si camina,
+    mira la vuelta antes de las compras nuevas y el cierre después.
     """
     from casa.beru import soltar_en_recta, suelo_de_lo_abierto
+    from casa.iron import Iron, campo_de_ganancia, cerrar_condenadas, ganancia_fraccion, marcar_condena
     from casa.racha import caminar, cuando
 
     pasos = caminar(cinta["velas"], e["paso"])
@@ -431,11 +441,30 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str) -> d
     vacio_t = None
     sueltas = 0.0
     realizado = 0.0
+    hierro = None
+    clase_iron = perfil if perfil in ("limpia", "normal", "dificil") else "normal"
+    nacio_t = None
+    toque_t = None
+    cerrado = 0.0
+    ganado_iron = 0.0
     for paso in pasos:
+        if con_iron and hierro is not None and hierro.nacido and not hierro.tocada:
+            monedas_antes = _monedas(lotes)
+            if hierro.ver(paso["low"], monedas_antes):
+                cuanto = hierro.a_cerrar(monedas_antes) or 0.0
+                precio_oz = float(hierro.oz or paso["low"])
+                pnl, tomado = cerrar_condenadas(lotes, cuanto, precio_oz)
+                bolsa += pnl
+                ganado_iron += pnl
+                cerrado += tomado
+                toque_t = paso["t"]
         for entrada in paso["nuevas"]:
-            lotes.append([orden / entrada, entrada])
+            lote = [orden / entrada, entrada]
+            if con_iron:
+                lote.append(0.0)
+            lotes.append(lote)
             ordenes += 1
-        if not any(q > 1e-8 for q, _p in lotes):
+        if not _monedas(lotes):
             continue
         aire, herida, muerto, _razon = _libro(casa, e, [], paso["low"], modo, bolsa, lotes)
         if peor_aire is None or aire < peor_aire:
@@ -446,40 +475,129 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str) -> d
         if muerto and not vacio:
             vacio = True
             vacio_t = paso["t"]
-        if perfil == "limpia" or paso["close"] <= 0:
+        monedas = _monedas(lotes)
+        suelo = None
+        if monedas > 1e-8:
+            promedio = _costo(lotes) / monedas
+            suelo = suelo_de_lo_abierto(promedio, monedas)
+            if perfil in ("normal", "dificil") and paso["close"] > promedio and suelo is not None:
+                # La caza todavía no deja su Oz en la cinta. El cero de lo que
+                # queda es el promedio de esas compras. Debajo de ahí, Beru no suelta.
+                hecho = soltar_en_recta(perfil, promedio, suelo, lotes, paso["close"])
+                bolsa += hecho["pnl"]
+                realizado += hecho["pnl"]
+                sueltas += hecho["monedas"]
+        if not con_iron or paso["close"] <= 0:
             continue
-        monedas = sum(q for q, _p in lotes if q > 1e-8)
-        costo = sum(q * p for q, p in lotes if q > 1e-8)
-        if monedas <= 1e-8:
+        if hierro is not None and hierro.tocada:
             continue
-        # La caza todavía no deja su Oz en la cinta. El cero de lo que
-        # queda es el promedio de esas compras. Debajo de ahí, Beru no suelta.
-        oz = costo / monedas
-        if paso["close"] <= oz:
+        monedas = _monedas(lotes)
+        if hierro is None or not hierro.nacido:
+            if suelo is None:
+                continue
+            candidato = Iron("LONG", clase_iron, suelo)
+            candidato.ver(paso["close"], monedas)
+            if candidato.nacido:
+                hierro = candidato
+                if monedas > 1e-8:
+                    marcar_condena(lotes)
+                nacio_t = paso["t"]
             continue
-        meta = suelo_de_lo_abierto(oz, monedas)
-        if meta is None:
-            continue
-        hecho = soltar_en_recta(perfil, oz, meta, lotes, paso["close"])
-        bolsa += hecho["pnl"]
-        realizado += hecho["pnl"]
-        sueltas += hecho["monedas"]
+        hierro.ver(paso["close"], monedas)
     if peor_aire is None:
         raise ValueError("La racha no llegó a llenar una orden.")
     ultimo = pasos[-1]
     aire_cierre, _herida_cierre, _muerto_cierre, razon_cierre = _libro(
         casa, e, [], ultimo["close"], modo, bolsa, lotes
     )
-    queda = sum(q for q, _p in lotes if q > 1e-8)
+    queda = _monedas(lotes)
+    nota_iron = ""
+    if con_iron:
+        nota_iron = _nota_iron(
+            hierro, clase_iron, perfil, nacio_t, toque_t, cerrado, ganado_iron, queda, realizado, ultimo["close"], lotes, cuando
+        )
     return _texto_beru(
         casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
-        vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando,
+        vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando, nota_iron,
+        _linea_iron(hierro, cerrado) if con_iron else None,
+    )
+
+
+def _linea_iron(hierro, cerrado: float) -> list[dict]:
+    if hierro is None or not hierro.nacido:
+        estado = "no nació"
+    elif hierro.tocada:
+        estado = "tocó"
+    else:
+        estado = "nació"
+    return [
+        {"nombre": "Iron", "valor": estado},
+        {"nombre": "Cerró", "valor": _num(cerrado) if cerrado > 1e-8 else "cero"},
+    ]
+
+
+def _monedas(lotes: list[list[float]]) -> float:
+    return sum(lote[0] for lote in lotes if lote[0] > 1e-8)
+
+
+def _costo(lotes: list[list[float]]) -> float:
+    return sum(lote[0] * lote[1] for lote in lotes if lote[0] > 1e-8)
+
+
+def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, realizado_beru, cierre, lotes, cuando) -> str:
+    from casa.iron import campo_de_ganancia, ganancia_fraccion
+
+    if hierro is None or not hierro.nacido:
+        return "Iron caminó y no nació: el precio no se alejó del suelo. Beru no se apaga."
+    cuando_nacio = cuando(nacio_t) if nacio_t is not None else "la cinta"
+    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
+    clase = nombres.get(clase, clase)
+    condena = float(hierro.condenadas or 0)
+    if condena <= 1e-8:
+        condena_txt = "no condenó moneda, porque Beru ya había vaciado"
+    else:
+        condena_txt = f"condenó {_num(condena)} monedas"
+    if hierro.tocada:
+        cuando_toque = cuando(toque_t) if toque_t is not None else "después"
+        if condena <= 1e-8:
+            cierre_txt = (
+                f"El {cuando_toque} el precio volvió a su Oz y no había nada que cerrar. "
+                f"Lo que se compró después se quedó."
+            )
+        elif ganado < -1e-9:
+            cierre_txt = (
+                f"El {cuando_toque} el precio volvió a su Oz y cerró solo eso: dejó una herida de {_num(-ganado)}. "
+                f"Lo comprado después se quedó."
+            )
+        else:
+            cierre_txt = (
+                f"El {cuando_toque} el precio volvió a su Oz y cerró solo eso: dejó una ganancia de {_num(ganado)}. "
+                f"Lo comprado después se quedó."
+            )
+    else:
+        cierre_txt = "La cinta acabó sin volver a su Oz. No cerró."
+    campo_txt = ""
+    if queda > 1e-8 and cierre > 0:
+        flotante = sum(lote[0] * (cierre - lote[1]) for lote in lotes if lote[0] > 1e-8)
+        valor = queda * cierre
+        campo = campo_de_ganancia(ganancia_fraccion(realizado_beru + ganado, flotante, valor))
+        campo_txt = f" Sobre lo que todavía está, el campo es {campo}. La escalera no cambia de paso: la caza no está."
+    else:
+        campo_txt = " El libro vacío no tiene campo: el campo se pide sobre lo que todavía está."
+    perfil_txt = ""
+    if not perfil:
+        perfil_txt = " Sin perfil de Beru, Iron usa la distancia normal."
+    return (
+        f"Iron, con la distancia {clase}, nació el {cuando_nacio} y {condena_txt}. "
+        f"{cierre_txt} Beru no se apaga.{campo_txt}{perfil_txt}"
     )
 
 
 def _texto_beru(
     casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
-    vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando,
+    vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado,     queda, cuando,
+    nota_iron: str = "",
+    lineas_iron: list[dict] | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -499,10 +617,13 @@ def _texto_beru(
     razon_txt = ""
     if casa == "okx" and razon_cierre is not None:
         razon_txt = f" Al cierre la razón de OKX es {_num(razon_cierre)}."
-    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
+    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil", "": "apagado"}
     if perfil == "limpia":
         oficio = "Beru está en limpia: no suelta. El libro sigue abierto."
         solto = "no habla"
+    elif perfil not in ("normal", "dificil"):
+        oficio = "Beru está apagado: la escalera solo compra."
+        solto = "apagado"
     else:
         if realizado < -1e-9:
             dejado = f"una herida de {_num(-realizado)}"
@@ -526,7 +647,8 @@ def _texto_beru(
         f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
         f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
         f"{cierre} {oficio} "
-        f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} Iron no camina en esta cinta."
+        f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} "
+        f"{nota_iron or 'Iron no camina en esta cinta.'}"
     )
     ley = {
         "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
@@ -547,7 +669,7 @@ def _texto_beru(
             {"nombre": "Peor precio", "valor": _num(peor_precio)},
             {"nombre": "Beru", "valor": nombres[perfil]},
             {"nombre": "Soltó", "valor": solto},
-        ],
+        ] + (lineas_iron or []),
     }
 
 
@@ -557,7 +679,7 @@ def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str, bo
         orden = e["orden"] * e["santos"]
         pares = [(orden / entrada, entrada) for entrada in entradas]
     else:
-        pares = [(float(q), float(p)) for q, p in lotes if float(q) > 1e-8]
+        pares = [(float(lote[0]), float(lote[1])) for lote in lotes if float(lote[0]) > 1e-8]
     if not pares:
         return aire_caja, 0.0, False, None
     if casa == "bybit":
