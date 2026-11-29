@@ -156,7 +156,11 @@
           <div class="modos" role="group" aria-label="Iron">
             <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
           </div>
-          <p class="nota-escudo">Iron nace pasado el suelo y, si el precio vuelve, cierra solo lo que ya estaba condenado. Beru no se apaga. La escalera no cambia de paso.</p>
+          <p class="nota-escudo">Iron nace pasado el suelo y, si el precio vuelve, cierra solo lo que ya estaba condenado. Beru no se apaga. Con la caza puesta, el campo multiplica el engorde. Apagada, la escalera no cambia de paso.</p>
+          <div class="modos" role="group" aria-label="Caza">
+            <button type="button" id="caza" aria-pressed="true">Caza puesta</button>
+          </div>
+          <p class="nota-escudo" id="nota-caza">La caza espera el vacío del 1,2 % bajo la apertura. La Oz queda 0,2 % detrás del extremo y la red, 0,7 % desde esa Oz. Arma con cinco dólares y engorda un dólar cada 0,2 %. Un solo lado. Si se apaga, vuelve la escalera de un dólar.</p>
         </div>
 
         <div class="escudo-fila">
@@ -178,7 +182,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, Beru suelta, Iron cierra lo condenado, e Igris puede caminar el inverso de BTC a su propio paso. La caza de vacío y red todavía no.</p>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Beru suelta desde ese cero, Iron cierra lo condenado, e Igris el inverso de BTC. El reloj y el fantasma todavía no.</p>
   </main>
   <script>
     const leyes = {
@@ -193,6 +197,7 @@
     let camino = "recta";
     let beru = "normal";
     let iron = true;
+    let caza = true;
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -278,6 +283,13 @@
       boton.textContent = iron ? "Iron puesto" : "Iron apagado";
       limpiar();
     };
+    document.getElementById("caza").onclick = () => {
+      caza = !caza;
+      const boton = document.getElementById("caza");
+      boton.setAttribute("aria-pressed", caza ? "true" : "false");
+      boton.textContent = caza ? "Caza puesta" : "Caza apagada";
+      limpiar();
+    };
     document.getElementById("escudo").onclick = () => {
       if (camino === "racha") {
         igris = !igris;
@@ -317,6 +329,7 @@
         pedido.beru = beru;
         pedido.iron = iron;
         pedido.igris = igris;
+        pedido.caza = caza;
         pedido.escudo = false;
       }
       try {

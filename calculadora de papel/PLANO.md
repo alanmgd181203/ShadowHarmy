@@ -1,8 +1,9 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **Beru suelta, Iron guarda, e Igris ya camina el inverso de BTC**
-en la racha de LTC, al paso de BTC. La caza (vacío, red, engorde) no
-está, y el campo no le cambia el paso a la escalera.
+Estado: **la caza ya camina en la racha, con el cero del viaje.**
+Beru suelta desde ese cero si el perfil habla. Iron guarda. Igris
+camina el inverso de BTC. Con la caza apagada, la escalera de un
+dólar sigue igual y el campo no le cambia el paso.
 El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
@@ -217,7 +218,7 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    vacía y con ochenta no. Bybit no abrió su cinta: usa los precios de OKX
    y lo dice. MEXC usa la suya.
 6. Beru e Iron, primero en un Santo y un tramo. **Hecho el soltar de Beru
-   y el cierre de Iron. No la caza.** En la cinta, la Oz de la caza no está:
+   y el cierre de Iron.** Con la caza apagada, la Oz de la caza no entra:
    Beru suelta desde el promedio de lo que queda. Con ochenta dólares y
    perfil normal, la puñalada deja el aire en 68,54 y al vaciar el libro
    queda en 80,60. Iron, en ese perfil, nace con la bolsa ya vacía y cierra
@@ -236,8 +237,27 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    toda la bolsa: con perfil normal acaba largo 0,60 y el aire en
    80,71. En MEXC no se mezcla, porque el inverso no bebe del lineal.
    La caída recta sigue con el escudo viejo, y lo dice.
-8. Muchos tramos y el peor.
+8. La caza de verdad, con el cero del viaje. **Hecho en la racha, como
+   interruptor.** Apagada, la escalera no se mueve. Prendida, el santo
+   de LTC caza solo hacia abajo: vacío 1,2 % bajo la apertura, Oz 0,2 %
+   detrás del extremo, red 0,7 % desde esa Oz, cinco dólares al armar
+   y un dólar cada 0,2 %. La subida no abre la otra bolsa. El cero del
+   viaje no es el promedio: una venta barata lo sube (de 95 a 96,5 en
+   la prueba) y una venta cara lo baja. En la cinta, con la caza sola
+   y ochenta dólares, la red deja 16,03, el peor aire queda en 80,03
+   y al cierre en 96,03. La mecha de 51,35 encuentra la bolsa cerrada.
+   Con diez dólares esa caza no vacía: el peor aire es 10,03 y al
+   cierre 26,03. Con perfil normal, Iron e Igris, el cierre queda en
+   83,85: la red gana 15,50 y la suelta de Beru deja una herida de
+   12,01, porque suelta desde el quiebre y no desde el promedio.
+   Igris acaba largo 3,49. El campo multiplica el dólar del engorde
+   solo sobre lo que sigue abierto; con Beru apagado lo multiplicó,
+   con el perfil normal el dólar siguió en uno. La vela de la compra
+   cobra la red solo si el cierre ya la pasó. El reloj y el fantasma
+   no están.
+9. Muchos tramos y el peor.
 
-Hasta el paso 1 no hay pantalla que mienta. Beru suelta, Iron cierra lo
-condenado, e Igris camina en la racha. No se dice que ya cazan con
-vacío y red. La caída recta no es el Igris nuevo.
+Hasta aquí la pantalla no miente el oficio que está sentado. Con la
+caza apagada, la escalera sigue siendo la escalera. Con la caza
+prendida, el cero es el del viaje. La caída recta no es el Igris nuevo.
+El reloj y el fantasma esperan.

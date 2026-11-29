@@ -330,6 +330,14 @@ def _quiere_iron(pedido: dict) -> bool:
     return bool(valor)
 
 
+def _quiere_caza(pedido: dict) -> bool:
+    """La caza es un interruptor. Apagada, la escalera de un dólar no se mueve."""
+    valor = pedido.get("caza", False)
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("1", "si", "sí", "on", "true", "puesta", "puesto")
+    return bool(valor)
+
+
 def _quiere_igris(pedido: dict) -> bool:
     """En la racha, el escudo viejo ya no se pone: camina Igris."""
     for clave in ("igris", "escudo"):
@@ -352,6 +360,8 @@ def _racha(casa: str, pedido: dict) -> dict:
     if e["santo"] != "LTC":
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
+    if _quiere_caza(pedido):
+        return _racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris)
     if perfil or con_iron or con_igris:
         return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris)
     pasos = caminar(cinta["velas"], e["paso"])
@@ -570,6 +580,212 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     )
 
 
+def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False) -> dict:
+    """La cinta con la caza de verdad. El cero es el quiebre del viaje, no el promedio.
+
+    Primero el mínimo, con lo que ya estaba abierto. La compra de la Oz
+    se cobra al cierre, porque la vela no dice si el precio volvió.
+    La sangre, si suena, apaga la red antes de que esa mecha la cobre.
+    """
+    from casa.beru import soltar_en_recta, suelo_de_lo_abierto
+    from casa.caza import Cazador
+    from casa.igris import Igris
+    from casa.iron import Iron, cerrar_condenadas, factor_de_ganancia, ganancia_fraccion, marcar_condena
+    from casa.racha import cargar_btc, cuando
+    from casa.viaje import Libro
+
+    velas = cinta["velas"]
+    wake = float(velas[0]["o"])
+    caza = Cazador(wake)
+    viaje = Libro()
+    btc = cargar_btc() if con_igris else {}
+    igris = None
+    btc_visto = 0.0
+    if con_igris:
+        primera = btc.get(int(velas[0]["t"]))
+        if primera is None:
+            raise ValueError("La cinta de BTC no cubre el primer día de LTC.")
+        igris = Igris(float(primera["o"]))
+        btc_visto = float(primera["o"])
+    modo = str(pedido.get("modo", "cross"))
+    bolsa = e["aire"]
+    lotes: list[list[float]] = []
+    peor_aire = None
+    peor_herida = 0.0
+    peor_precio = None
+    peor_t = None
+    vacio = False
+    vacio_t = None
+    sueltas = 0.0
+    realizado_beru = 0.0
+    realizado_caza = 0.0
+    realizado_vida = 0.0
+    mecha = None
+    mecha_t = None
+    mecha_abierta = False
+    hierro = None
+    clase_iron = perfil if perfil in ("limpia", "normal", "dificil") else "normal"
+    nacio_t = None
+    toque_t = None
+    cerrado = 0.0
+    ganado_iron = 0.0
+
+    def cerrar_dia(vela_btc: dict | None) -> None:
+        nonlocal bolsa, btc_visto
+        if igris is None or vela_btc is None:
+            return
+        bolsa += igris.ver(float(vela_btc["c"]))
+        btc_visto = float(vela_btc["c"])
+
+    def factor_de_ahora(precio: float) -> float:
+        monedas = _monedas(lotes)
+        if monedas <= 1e-8 or precio <= 0:
+            return 1.0
+        flotante = sum(lote[0] * (precio - lote[1]) for lote in lotes if lote[0] > 1e-8)
+        return factor_de_ganancia(ganancia_fraccion(realizado_vida, flotante, monedas * precio))
+
+    for vela in velas:
+        t = int(vela["t"])
+        low = float(vela["l"])
+        high = float(vela["h"])
+        close = float(vela["c"])
+        if mecha is None or low < mecha:
+            mecha = low
+            mecha_t = t
+            mecha_abierta = _monedas(lotes) > 1e-8
+        vela_btc = btc.get(t) if con_igris else None
+        if con_igris and vela_btc is None:
+            raise ValueError("La cinta de BTC no cubre un día de LTC.")
+        if con_iron and hierro is not None and hierro.nacido and not hierro.tocada:
+            monedas_antes = _monedas(lotes)
+            if hierro.ver(low, monedas_antes):
+                cuanto = hierro.a_cerrar(monedas_antes) or 0.0
+                precio_oz = float(hierro.oz or low)
+                pnl, tomado = cerrar_condenadas(lotes, cuanto, precio_oz)
+                bolsa += pnl
+                ganado_iron += pnl
+                realizado_vida += pnl
+                cerrado += tomado
+                toque_t = t
+                if tomado > 1e-12:
+                    viaje.reducir_largo(tomado, precio_oz)
+                if igris is not None and tomado > 0:
+                    igris.solto(tomado * precio_oz)
+        hechos = caza.ver(low, high, close, factor_de_ahora(close))
+        if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None:
+            aire, herida, muerto, _razon = _libro(
+                casa, e, [], low, modo, bolsa, lotes, _pata_igris(igris), btc_visto
+            )
+            if peor_aire is None or aire < peor_aire:
+                peor_aire = aire
+                peor_herida = herida
+                peor_precio = low
+                peor_t = t
+            if muerto and not vacio:
+                vacio = True
+                vacio_t = t
+        for hecho in hechos:
+            if hecho["tipo"] == "toma":
+                dolares = float(hecho["dolares"])
+                precio = float(hecho["precio"])
+                if dolares <= 1e-8 or precio <= 0:
+                    continue
+                lote = [dolares / precio, precio]
+                if con_iron:
+                    lote.append(0.0)
+                lotes.append(lote)
+                viaje.abrir_largo(lote[0], precio)
+                if igris is not None:
+                    igris.tomo(dolares)
+            elif hecho["tipo"] == "red":
+                precio = float(hecho["precio"])
+                pnl, tomado = _vaciar_lotes(lotes, precio)
+                if tomado > 1e-12:
+                    bolsa += pnl
+                    realizado_caza += pnl
+                    viaje.reducir_largo(tomado, precio)
+                    if igris is not None:
+                        igris.solto(tomado * precio)
+        q = viaje.largo.quiebre()
+        suelo = None
+        if q is not None and _monedas(lotes) > 1e-8:
+            suelo = suelo_de_lo_abierto(q, _monedas(lotes))
+            if perfil in ("normal", "dificil") and close > q and suelo is not None:
+                hecho = soltar_en_recta(perfil, q, suelo, lotes, close)
+                bolsa += hecho["pnl"]
+                realizado_beru += hecho["pnl"]
+                realizado_vida += hecho["pnl"]
+                sueltas += hecho["monedas"]
+                if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
+                    viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
+                if igris is not None:
+                    igris.solto(float(hecho.get("dolares") or 0))
+        if con_iron and close > 0 and (hierro is None or not hierro.tocada):
+            monedas = _monedas(lotes)
+            if hierro is None or not hierro.nacido:
+                if suelo is not None:
+                    candidato = Iron("LONG", clase_iron, suelo)
+                    candidato.ver(close, monedas)
+                    if candidato.nacido:
+                        hierro = candidato
+                        if monedas > 1e-8:
+                            marcar_condena(lotes)
+                        nacio_t = t
+            else:
+                hierro.ver(close, monedas)
+        if _monedas(lotes) <= 1e-8:
+            realizado_vida = 0.0
+        cerrar_dia(vela_btc)
+        if abs(viaje.largo.cantidad - _monedas(lotes)) > 1e-4:
+            raise ValueError("El viaje y la bolsa de monedas no coinciden.")
+    ultimo = velas[-1]
+    queda = _monedas(lotes)
+    aire_cierre, herida_cierre, muerto_cierre, razon_cierre = _libro(
+        casa, e, [], float(ultimo["c"]), modo, bolsa, lotes, _pata_igris(igris), btc_visto
+    )
+    if peor_aire is None:
+        peor_aire = aire_cierre
+        peor_herida = herida_cierre
+        peor_precio = float(ultimo["c"])
+        peor_t = int(ultimo["t"])
+    if muerto_cierre and not vacio:
+        vacio = True
+        vacio_t = int(ultimo["t"])
+    q_fin = viaje.largo.quiebre()
+    promedio = (_costo(lotes) / queda) if queda > 1e-8 else None
+    nota_iron = ""
+    if con_iron:
+        nota_iron = _nota_iron(
+            hierro, clase_iron, perfil, nacio_t, toque_t, cerrado, ganado_iron, queda,
+            realizado_beru + realizado_caza, float(ultimo["c"]), lotes, cuando, caza=True,
+        )
+    return _texto_caza(
+        casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
+        vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
+        queda, q_fin, promedio, viaje.largo.masa_negociada, mecha, mecha_t, mecha_abierta, cuando, nota_iron,
+        _linea_iron(hierro, cerrado) if con_iron else None,
+        _nota_igris(igris, casa, _quiere_igris(pedido)),
+        _linea_igris(igris) if con_igris else None,
+    )
+
+
+def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float]:
+    """Cierra lo que queda, a un solo precio. La otra bolsa no se abre."""
+    if precio <= 0:
+        return 0.0, 0.0
+    pnl = 0.0
+    tomado = 0.0
+    for lote in lotes:
+        if lote[0] <= 1e-12:
+            continue
+        pnl += (precio - lote[1]) * lote[0]
+        tomado += lote[0]
+        lote[0] = 0.0
+        if len(lote) > 2:
+            lote[2] = 0.0
+    return pnl, tomado
+
+
 def _pata_igris(igris):
     if igris is None or igris.lado is None or igris.cara <= 1e-8:
         return None
@@ -636,7 +852,7 @@ def _costo(lotes: list[list[float]]) -> float:
     return sum(lote[0] * lote[1] for lote in lotes if lote[0] > 1e-8)
 
 
-def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, realizado_beru, cierre, lotes, cuando) -> str:
+def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, realizado_beru, cierre, lotes, cuando, caza: bool = False) -> str:
     from casa.iron import campo_de_ganancia, ganancia_fraccion
 
     if hierro is None or not hierro.nacido:
@@ -673,7 +889,13 @@ def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, 
         flotante = sum(lote[0] * (cierre - lote[1]) for lote in lotes if lote[0] > 1e-8)
         valor = queda * cierre
         campo = campo_de_ganancia(ganancia_fraccion(realizado_beru + ganado, flotante, valor))
-        campo_txt = f" Sobre lo que todavía está, el campo es {campo}. La escalera no cambia de paso: la caza no está."
+        if caza:
+            campo_txt = (
+                f" Sobre lo que todavía está, el campo es {campo}. "
+                f"Ese campo multiplica el dólar del engorde. La escalera no camina."
+            )
+        else:
+            campo_txt = f" Sobre lo que todavía está, el campo es {campo}. La escalera no cambia de paso: la caza no está."
     else:
         campo_txt = " El libro vacío no tiene campo: el campo se pide sobre lo que todavía está."
     perfil_txt = ""
@@ -762,6 +984,135 @@ def _texto_beru(
             {"nombre": "Beru", "valor": nombres[perfil]},
             {"nombre": "Soltó", "valor": solto},
         ] + (lineas_iron or []) + (lineas_igris or []),
+    }
+
+
+def _texto_caza(
+    casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
+    vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
+    queda, quiebre, promedio, masa, mecha, mecha_t, mecha_abierta, cuando,
+    nota_iron: str = "",
+    lineas_iron: list[dict] | None = None,
+    nota_igris: str = "",
+    lineas_igris: list[dict] | None = None,
+) -> dict:
+    de = cuando(int(cinta["velas"][0]["t"]))
+    a = cuando(int(cinta["velas"][-1]["t"]))
+    if casa == "mexc":
+        de_quien = "Los precios son la cinta de MEXC."
+    elif casa == "okx":
+        de_quien = "Los precios son la cinta de OKX."
+    else:
+        de_quien = "Los precios son la cinta de OKX. Bybit no abrió la suya desde aquí. La cuenta es la de Bybit."
+    if vacio:
+        cierre = f"Se vació en la vela del {cuando(vacio_t)}. El cierre de después no deshace ese vaciado."
+    else:
+        cierre = "No se vació en ningún mínimo."
+    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil", "": "apagado"}
+    if realizado_beru < -1e-9:
+        dejado = f"una herida de {_num(-realizado_beru)}"
+    elif realizado_beru > 1e-9:
+        dejado = f"una ganancia de {_num(realizado_beru)}"
+    else:
+        dejado = "nada"
+    if perfil == "limpia":
+        oficio = "Beru está en limpia: no suelta por tramos. La caza sigue y puede engordar. La red, si el precio la toca, sí cierra."
+        solto = "no habla"
+    elif perfil not in ("normal", "dificil"):
+        oficio = "Beru está apagado: no suelta por tramos. La caza igual compra en la Oz, y la red cierra si la toca."
+        solto = "apagado"
+    else:
+        if queda <= 1e-6:
+            resto = "Al cierre el libro quedó vacío."
+        else:
+            resto = "Al cierre el libro todavía tiene moneda."
+        oficio = (
+            f"Beru, perfil {nombres[perfil]}, suelta desde el quiebre del viaje, no desde el promedio de las compras, "
+            f"hasta el suelo del uno por ciento. Soltó {_num(sueltas)} monedas y dejó {dejado}. {resto}"
+        )
+        solto = _num(sueltas)
+    if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
+        cero = (
+            f"El cero del viaje queda en {_num(quiebre)} y el promedio de lo que sigue abierto en {_num(promedio)}. "
+            f"No son el mismo número."
+        )
+    elif quiebre is not None:
+        cero = f"El cero del viaje queda en {_num(quiebre)}, junto al promedio de lo que sigue abierto."
+    else:
+        cero = "Al cierre no queda moneda, así que el quiebre duerme. La masa negociada no se olvida."
+    if realizado_caza < -1e-9:
+        red_dejo = f"dejó una herida de {_num(-realizado_caza)}"
+    elif realizado_caza > 1e-9:
+        red_dejo = f"dejó una ganancia de {_num(realizado_caza)}"
+    else:
+        red_dejo = "todavía no ha cobrado"
+    if caza.uso_campo:
+        campo = "El campo le multiplicó el dólar del engorde."
+    else:
+        campo = "El campo se midió sobre lo que seguía abierto, y el engorde siguió a un dólar."
+    if mecha is not None and peor_precio is not None and abs(float(mecha) - float(peor_precio)) > 0.05:
+        if mecha_abierta:
+            mecha_txt = f"La mecha más baja de la cinta fue {_num(mecha)} el {cuando(mecha_t)}, con la bolsa abierta. "
+        else:
+            mecha_txt = (
+                f"La mecha más baja de la cinta fue {_num(mecha)} el {cuando(mecha_t)}. "
+                f"Ese día la caza no tenía la bolsa abierta. "
+            )
+    else:
+        mecha_txt = ""
+    if nota_iron:
+        pie = nota_iron
+    elif nota_igris:
+        pie = "Iron no camina en esta cinta."
+    else:
+        pie = "Beru no se apaga. Iron no camina en esta cinta."
+    nota = f" {nota_igris}" if nota_igris else ""
+    razon_txt = ""
+    if casa == "okx" and razon_cierre is not None:
+        razon_txt = f" Al cierre la razón de OKX es {_num(razon_cierre)}."
+    elif casa == "okx":
+        razon_txt = " Al cierre no queda bolsa abierta, así que la razón de OKX no se pide."
+    texto = (
+        f"Racha real de LTC, del {de} al {a}. {de_quien} "
+        f"Esta vez no camina la escalera de un dólar: camina la caza. "
+        f"El vacío es 1,2 % bajo la apertura, y ese cero no se mueve. "
+        f"La Oz queda 0,2 % detrás del extremo y la red, 0,7 % desde esa Oz. "
+        f"Arma con cinco dólares y engorda un dólar cada 0,2 %. Un solo lado: la subida no abre la otra bolsa. "
+        f"Si el cierre de la compra ya pasó la red, la red se cobra: el cierre es el último precio. La mecha de arriba, sola, no. "
+        f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
+        f"La red cerró {caza.ventas} veces y {red_dejo}. La sangre apagó {caza.matadas} redes. "
+        f"La masa negociada queda en {_num(masa)}. {campo} "
+        f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
+        f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
+        f"{mecha_txt}{cierre} {oficio} {cero} "
+        f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} "
+        f"{pie}"
+    )
+    ley = {
+        "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
+        "mexc": "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
+        "okx": "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit.",
+    }[casa]
+    lineas = [
+        {"nombre": "Compras", "valor": str(caza.compras)},
+        {"nombre": "Peor aire", "valor": _num(peor_aire)},
+        {"nombre": "Se vació", "valor": "sí" if vacio else "no"},
+        {"nombre": "Al cierre", "valor": _num(aire_cierre)},
+        {"nombre": "Peor precio", "valor": _num(peor_precio)},
+        {"nombre": "Quiebre", "valor": _num(quiebre) if quiebre is not None else "duerme"},
+        {"nombre": "Beru", "valor": nombres[perfil]},
+        {"nombre": "Soltó", "valor": solto},
+        {"nombre": "Red", "valor": str(caza.ventas)},
+    ]
+    if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
+        lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio)})
+    return {
+        "casa": casa,
+        "sentada": True,
+        "ley": ley,
+        "vacia": vacio,
+        "texto": texto,
+        "lineas": lineas + (lineas_iron or []) + (lineas_igris or []),
     }
 
 
