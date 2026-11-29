@@ -314,13 +314,25 @@ def _okx(pedido: dict) -> dict:
     }
 
 
+def _perfil_beru(pedido: dict) -> str:
+    nombre = str(pedido.get("beru", "")).strip().lower().replace("í", "i")
+    if nombre in ("", "apagado", "off", "no", "0"):
+        return ""
+    if nombre not in ("limpia", "normal", "dificil"):
+        raise ValueError("Beru, en esta cinta, es limpia, normal o difícil.")
+    return nombre
+
+
 def _racha(casa: str, pedido: dict) -> dict:
     from casa.racha import caminar, cargar, cuando
 
+    perfil = _perfil_beru(pedido)
     e = _escala(pedido)
     if e["santo"] != "LTC":
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
+    if perfil:
+        return _racha_beru(casa, pedido, e, cinta, perfil)
     pasos = caminar(cinta["velas"], e["paso"])
     entradas: list[float] = []
     peor_aire = None
@@ -396,16 +408,166 @@ def _racha(casa: str, pedido: dict) -> dict:
     }
 
 
-def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str):
+def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str) -> dict:
+    """La misma cinta. Beru, si el perfil habla, suelta en la subida.
+
+    Primero el mínimo, con el libro de ese momento. Después, si el cierre
+    queda por encima de la última compra, suelta hacia el suelo.
+    """
+    from casa.beru import soltar_en_recta, suelo_de_lo_abierto
+    from casa.racha import caminar, cuando
+
+    pasos = caminar(cinta["velas"], e["paso"])
     orden = e["orden"] * e["santos"]
+    modo = str(pedido.get("modo", "cross"))
+    bolsa = e["aire"]
+    lotes: list[list[float]] = []
+    ordenes = 0
+    peor_aire = None
+    peor_herida = 0.0
+    peor_precio = None
+    peor_t = None
+    vacio = False
+    vacio_t = None
+    sueltas = 0.0
+    realizado = 0.0
+    for paso in pasos:
+        for entrada in paso["nuevas"]:
+            lotes.append([orden / entrada, entrada])
+            ordenes += 1
+        if not any(q > 1e-8 for q, _p in lotes):
+            continue
+        aire, herida, muerto, _razon = _libro(casa, e, [], paso["low"], modo, bolsa, lotes)
+        if peor_aire is None or aire < peor_aire:
+            peor_aire = aire
+            peor_herida = herida
+            peor_precio = paso["low"]
+            peor_t = paso["t"]
+        if muerto and not vacio:
+            vacio = True
+            vacio_t = paso["t"]
+        if perfil == "limpia" or paso["close"] <= 0:
+            continue
+        monedas = sum(q for q, _p in lotes if q > 1e-8)
+        costo = sum(q * p for q, p in lotes if q > 1e-8)
+        if monedas <= 1e-8:
+            continue
+        # La caza todavía no deja su Oz en la cinta. El cero de lo que
+        # queda es el promedio de esas compras. Debajo de ahí, Beru no suelta.
+        oz = costo / monedas
+        if paso["close"] <= oz:
+            continue
+        meta = suelo_de_lo_abierto(oz, monedas)
+        if meta is None:
+            continue
+        hecho = soltar_en_recta(perfil, oz, meta, lotes, paso["close"])
+        bolsa += hecho["pnl"]
+        realizado += hecho["pnl"]
+        sueltas += hecho["monedas"]
+    if peor_aire is None:
+        raise ValueError("La racha no llegó a llenar una orden.")
+    ultimo = pasos[-1]
+    aire_cierre, _herida_cierre, _muerto_cierre, razon_cierre = _libro(
+        casa, e, [], ultimo["close"], modo, bolsa, lotes
+    )
+    queda = sum(q for q, _p in lotes if q > 1e-8)
+    return _texto_beru(
+        casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
+        vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando,
+    )
+
+
+def _texto_beru(
+    casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
+    vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando,
+) -> dict:
+    de = cuando(int(cinta["velas"][0]["t"]))
+    a = cuando(int(cinta["velas"][-1]["t"]))
+    if casa == "mexc":
+        de_quien = "Los precios son la cinta de MEXC."
+    elif casa == "okx":
+        de_quien = "Los precios son la cinta de OKX."
+    else:
+        de_quien = "Los precios son la cinta de OKX. Bybit no abrió la suya desde aquí. La cuenta es la de Bybit."
+    if vacio:
+        cierre = f"Se vació en la vela del {cuando(vacio_t)}. El cierre de después no deshace ese vaciado."
+    else:
+        cierre = "No se vació en ningún mínimo."
+    nota = ""
+    if e["escudo"]:
+        nota = " El escudo no caminó: esta racha no trae cinta de BTC."
+    razon_txt = ""
+    if casa == "okx" and razon_cierre is not None:
+        razon_txt = f" Al cierre la razón de OKX es {_num(razon_cierre)}."
+    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
+    if perfil == "limpia":
+        oficio = "Beru está en limpia: no suelta. El libro sigue abierto."
+        solto = "no habla"
+    else:
+        if realizado < -1e-9:
+            dejado = f"una herida de {_num(-realizado)}"
+        elif realizado > 1e-9:
+            dejado = f"una ganancia de {_num(realizado)}"
+        else:
+            dejado = "nada"
+        if queda <= 1e-6:
+            resto = "Al cierre el libro quedó vacío."
+        else:
+            resto = "Al cierre el libro todavía tiene moneda."
+        oficio = (
+            f"Beru, perfil {nombres[perfil]}, suelta parejo lo que queda desde el promedio de esas compras "
+            f"hasta el suelo del uno por ciento. La caza todavía no deja su Oz en la cinta, y la clase no se sella: "
+            f"no se ve el camino de dentro de la vela. Soltó {_num(sueltas)} monedas y dejó {dejado}. {resto}"
+        )
+        solto = _num(sueltas)
+    texto = (
+        f"Racha real de LTC, del {de} al {a}. {de_quien} "
+        f"Se llenaron {ordenes} órdenes. "
+        f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
+        f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
+        f"{cierre} {oficio} "
+        f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota} Iron no camina en esta cinta."
+    )
+    ley = {
+        "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
+        "mexc": "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
+        "okx": "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit.",
+    }[casa]
+    return {
+        "casa": casa,
+        "sentada": True,
+        "ley": ley,
+        "vacia": vacio,
+        "texto": texto,
+        "lineas": [
+            {"nombre": "Órdenes", "valor": str(ordenes)},
+            {"nombre": "Peor aire", "valor": _num(peor_aire)},
+            {"nombre": "Se vació", "valor": "sí" if vacio else "no"},
+            {"nombre": "Al cierre", "valor": _num(aire_cierre)},
+            {"nombre": "Peor precio", "valor": _num(peor_precio)},
+            {"nombre": "Beru", "valor": nombres[perfil]},
+            {"nombre": "Soltó", "valor": solto},
+        ],
+    }
+
+
+def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str, bolsa: float | None = None, lotes=None):
+    aire_caja = float(e["aire"] if bolsa is None else bolsa)
+    if lotes is None:
+        orden = e["orden"] * e["santos"]
+        pares = [(orden / entrada, entrada) for entrada in entradas]
+    else:
+        pares = [(float(q), float(p)) for q, p in lotes if float(q) > 1e-8]
+    if not pares:
+        return aire_caja, 0.0, False, None
     if casa == "bybit":
         from casa.bybit import calculate_account_risk
         from casa.tipos import AccountState, Collateral, Position
 
         estado = AccountState(
-            collateral=(Collateral("USDT", e["aire"], 1.0),),
+            collateral=(Collateral("USDT", aire_caja, 1.0),),
             positions=tuple(
-                Position("LTC", "linear", "long", orden / entrada, entrada) for entrada in entradas
+                Position("LTC", "linear", "long", qty, entrada) for qty, entrada in pares
             ),
             prices={"USDT": 1.0, "LTC": mark},
             mmr=e["tasa"],
@@ -417,10 +579,10 @@ def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str):
         from casa.okx import Cuenta, Moneda, Pata, Tramo, riesgo
 
         cuenta = Cuenta(
-            monedas=(Moneda("USDT", e["aire"], 1.0, (Tramo(float("inf"), 1.0),)),),
+            monedas=(Moneda("USDT", aire_caja, 1.0, (Tramo(float("inf"), 1.0),)),),
             patas=tuple(
-                Pata("LTC", "USDT", "linear", "long", orden / entrada, entrada, mark, e["tasa"])
-                for entrada in entradas
+                Pata("LTC", "USDT", "linear", "long", qty, entrada, mark, e["tasa"])
+                for qty, entrada in pares
             ),
         )
         visto = riesgo(cuenta)
@@ -434,7 +596,7 @@ def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str):
             symbol="LTC",
             kind="linear",
             side="long",
-            contracts=orden / entrada,
+            contracts=qty,
             contract_size=1.0,
             entry=entrada,
             fair=mark,
@@ -442,12 +604,12 @@ def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str):
             mode=como,  # type: ignore[arg-type]
             mmr=e["tasa"],
         )
-        for entrada in entradas
+        for qty, entrada in pares
     )
-    visto = calculateAccountRisk(patas, {"USDT": e["aire"]}, como)
-    bolsa = next(b for b in visto.purses if b.settle == "USDT")
+    visto = calculateAccountRisk(patas, {"USDT": aire_caja}, como)
+    bolsa_vista = next(b for b in visto.purses if b.settle == "USDT")
     herida = -sum(p.unrealized_pnl for p in visto.positions)
-    return bolsa.equity, herida, visto.liquidated, None
+    return bolsa_vista.equity, herida, visto.liquidated, None
 
 
 def _num(n: float | None) -> str:

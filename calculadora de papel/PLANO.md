@@ -1,7 +1,8 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **la racha real de LTC ya se mide.** Caída recta y cinta
-guardada, cada casa con lo suyo. Beru e Iron todavía no.
+Estado: **Beru ya suelta en la racha de LTC.** La limpia calla. La normal
+vacía hasta el uno por ciento. La difícil, en la mitad. La caza
+(vacío, red, engorde) no está, y Iron tampoco.
 El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
@@ -178,6 +179,8 @@ El PnL inverso de OKX se confirma contra la ficha del instrumento al construir
 - Peaje de la noche: se puede prender, no nace prendido.
 - No hay fila real ni llenado parcial. Una orden a mercado en la vela se toma
   al peor precio de esa vela si el oficio la dispara ahí.
+- Beru, en la racha: cada décima se cobra al precio donde esa décima se
+  completa. La recta se supone, porque la vela diaria no muestra el camino.
 - Opciones, margen aislado y portfolio margin: fuera hasta que el plano los
   abra.
 - La herida de «unos cinco dólares» en el caso semilla (un Santo, un dólar
@@ -204,18 +207,24 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
 - Varias patas cruzadas beben del mismo aire. Una herida en una acerca el
   borde de la otra.
 2. La pantalla de las casillas. **Hecho el caso:** aire, Santos, orden,
-   paso, caída recta y el escudo inverso. El periodo real y Beru no.
+   paso, caída recta, el escudo inverso, la racha y el perfil de Beru.
 3. El golpe fijo y el «hasta dónde se vacía».
 4. OKX con las mismas preguntas, sin mezclar el 100 %. **Hecho en cruzado.**
    La semilla da razón 38,83. El borde, 56,69. No es el 0,03 de Bybit.
    El ejemplo público de 100 BTC y el de la cuenta de 1 445 000 cierran.
 5. Velas reales, una moneda. **Hecho en LTC, cinta diaria guardada,
-   de agosto a octubre de 2025.** Con diez dólares la puñalada vacía.
-   Con ochenta, no. Bybit no abrió su cinta: usa los precios de OKX y lo dice.
-   MEXC usa la suya. Beru no vende en esta racha.
-6. Beru e Iron con el oficio de arriba, primero en un Santo y un tramo.
+   de agosto a octubre de 2025.** Sin Beru, con diez dólares la puñalada
+   vacía y con ochenta no. Bybit no abrió su cinta: usa los precios de OKX
+   y lo dice. MEXC usa la suya.
+6. Beru e Iron, primero en un Santo y un tramo. **Hecho el soltar de Beru,
+   no la caza y no Iron.** En la cinta, la Oz de la caza no está: suelta
+   desde el promedio de lo que queda. Con ochenta dólares y perfil normal,
+   la puñalada deja el aire en 68,54 y al vaciar el libro queda en 80,60
+   (ganancia 0,60, el uno por ciento). La difícil acaba en 80,32. Con diez
+   dólares la puñalada igual vacía: el cierre de después no lo deshace.
+   La clase la elige la pantalla. La cinta diaria no la sella.
 7. Igris nuevo, inverso, paso de BTC, mismo aire.
 8. Muchos tramos y el peor.
 
-Hasta el paso 1 no hay pantalla que mienta. Hasta el paso 6 no se dice que
-Beru ya está sentado.
+Hasta el paso 1 no hay pantalla que mienta. Beru suelta en la racha. No se
+dice que ya caza, ni que Iron está sentado.

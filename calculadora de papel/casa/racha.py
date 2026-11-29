@@ -8,7 +8,8 @@ Las velas se leyeron el 29 de noviembre de 2026.
 
 Dentro de cada vela, para un libro largo, el peligro es el mínimo.
 Una orden se llena si ese mínimo toca el siguiente peldaño, contado desde
-la apertura de la primera vela. Beru no está sentado: no hay ventas.
+la apertura de la primera vela. Esta caminata solo compra. La suelta
+de Beru la aplica la puerta, después de mirar el mínimo.
 """
 
 from __future__ import annotations

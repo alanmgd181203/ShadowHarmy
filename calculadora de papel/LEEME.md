@@ -19,7 +19,7 @@ lineal cruzado, e inverso con la condición publicada.
 
 La pantalla tiene las casillas del caso y deja elegir la casa. Bybit, MEXC y OKX miden cada una con lo suyo.
 En OKX el cien por ciento es el aire que apenas cubre el mínimo.
-La racha real de LTC ya está, en cinta guardada. Beru, Iron e Igris no están sentados.
+La racha real de LTC ya está, en cinta guardada. Beru ya suelta ahí, si el perfil habla. Iron e Igris no están sentados. La caza de vacío y red, tampoco.
 El préstamo de spot no está.
 
 ## Qué no se hace desde aquí

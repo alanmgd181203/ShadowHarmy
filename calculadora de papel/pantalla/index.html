@@ -145,6 +145,16 @@
           </div>
         </div>
 
+        <div id="fila-beru" class="oculto">
+          <div class="modos" role="group" aria-label="Beru">
+            <button type="button" id="beru-apagado" aria-pressed="false">Beru apagado</button>
+            <button type="button" id="beru-limpia" aria-pressed="false">Limpia</button>
+            <button type="button" id="beru-normal" aria-pressed="true">Normal</button>
+            <button type="button" id="beru-dificil" aria-pressed="false">Difícil</button>
+          </div>
+          <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo, hasta el uno por ciento. La difícil, en la mitad. La cinta diaria no sella la clase: se elige.</p>
+        </div>
+
         <div class="escudo-fila">
           <button type="button" id="escudo" aria-pressed="false">Escudo inverso apagado</button>
         </div>
@@ -164,7 +174,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">Beru e Iron todavía no están en esta pantalla. La racha real es la cinta guardada de LTC.</p>
+    <p class="pie">En la racha, Beru ya puede soltar. Iron no. La caza de vacío y red todavía no: la compra sigue siendo la escalera.</p>
   </main>
   <script>
     const leyes = {
@@ -176,6 +186,7 @@
     let modo = "cross";
     let escudo = false;
     let camino = "recta";
+    let beru = "normal";
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -217,6 +228,7 @@
       document.getElementById("camino-racha").setAttribute("aria-pressed", nuevo === "racha" ? "true" : "false");
       document.getElementById("fila-recta").classList.toggle("oculto", nuevo === "racha");
       document.getElementById("nota-racha").classList.toggle("oculto", nuevo !== "racha");
+      document.getElementById("fila-beru").classList.toggle("oculto", nuevo !== "racha");
       if (nuevo === "racha") {
         document.getElementById("santo").value = "LTC";
       }
@@ -230,6 +242,18 @@
     document.getElementById("casa-okx").onclick = () => elegirCasa("okx");
     document.getElementById("modo-aislado").onclick = () => elegirModo("isolated");
     document.getElementById("modo-cruzado").onclick = () => elegirModo("cross");
+    function elegirBeru(nuevo) {
+      beru = nuevo;
+      for (const nombre of ["apagado", "limpia", "normal", "dificil"]) {
+        document.getElementById("beru-" + nombre).setAttribute("aria-pressed", nombre === nuevo ? "true" : "false");
+      }
+      limpiar();
+    }
+
+    document.getElementById("beru-apagado").onclick = () => elegirBeru("apagado");
+    document.getElementById("beru-limpia").onclick = () => elegirBeru("limpia");
+    document.getElementById("beru-normal").onclick = () => elegirBeru("normal");
+    document.getElementById("beru-dificil").onclick = () => elegirBeru("dificil");
     document.getElementById("escudo").onclick = () => {
       escudo = !escudo;
       pintarEscudo();
@@ -261,6 +285,9 @@
         precio_btc: Number(document.getElementById("precio-btc").value),
         caida_btc: Number(document.getElementById("caida-btc").value) / 100
       };
+      if (camino === "racha") {
+        pedido.beru = beru;
+      }
       try {
         const respuesta = await fetch("/medir", {
           method: "POST",
