@@ -1,8 +1,8 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **la pantalla ya tiene las casillas del caso.** Aire, Santos,
-orden, paso, caída y el escudo. Cada casa las mide con lo suyo.
-Beru, Iron y las velas reales todavía no. El campamento sigue apagado.
+Estado: **la racha real de LTC ya se mide.** Caída recta y cinta
+guardada, cada casa con lo suyo. Beru e Iron todavía no.
+El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
 Este plano es el contrato de la herramienta. Si algo de aquí cambia, se cambia
@@ -209,7 +209,10 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
 4. OKX con las mismas preguntas, sin mezclar el 100 %. **Hecho en cruzado.**
    La semilla da razón 38,83. El borde, 56,69. No es el 0,03 de Bybit.
    El ejemplo público de 100 BTC y el de la cuenta de 1 445 000 cierran.
-5. Velas reales, una moneda.
+5. Velas reales, una moneda. **Hecho en LTC, cinta diaria guardada,
+   de agosto a octubre de 2025.** Con diez dólares la puñalada vacía.
+   Con ochenta, no. Bybit no abrió su cinta: usa los precios de OKX y lo dice.
+   MEXC usa la suya. Beru no vende en esta racha.
 6. Beru e Iron con el oficio de arriba, primero en un Santo y un tramo.
 7. Igris nuevo, inverso, paso de BTC, mismo aire.
 8. Muchos tramos y el peor.

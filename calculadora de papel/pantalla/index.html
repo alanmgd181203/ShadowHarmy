@@ -111,7 +111,12 @@
       <button type="button" id="casa-mexc" aria-pressed="false">MEXC</button>
       <button type="button" id="casa-okx" aria-pressed="false">OKX</button>
     </div>
+    <div class="casas" role="group" aria-label="Camino">
+      <button type="button" id="camino-recta" aria-pressed="true">Caída recta</button>
+      <button type="button" id="camino-racha" aria-pressed="false">Racha real</button>
+    </div>
     <p class="ley" id="ley">Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.</p>
+    <p class="bajada oculto" id="nota-racha">LTC, cinta diaria de agosto a octubre de 2025. Bybit usa los precios de OKX, porque su cinta no abrió. MEXC usa la suya.</p>
 
     <div class="tablero">
       <form id="formulario">
@@ -123,7 +128,7 @@
           <label>Orden, en dólares<input id="orden" type="number" value="1" step="any" /></label>
           <label>Paso, en por ciento<input id="paso" type="number" value="1" step="any" /></label>
         </div>
-        <div class="fila">
+        <div class="fila" id="fila-recta">
           <label>Caída recta, en por ciento<input id="caida" type="number" value="30" step="any" /></label>
           <label>Precio de salida<input id="precio" type="number" value="100" step="any" /></label>
         </div>
@@ -159,7 +164,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">Beru, Iron y las velas de un periodo real todavía no están en esta pantalla.</p>
+    <p class="pie">Beru e Iron todavía no están en esta pantalla. La racha real es la cinta guardada de LTC.</p>
   </main>
   <script>
     const leyes = {
@@ -170,6 +175,7 @@
     let casa = "bybit";
     let modo = "cross";
     let escudo = false;
+    let camino = "recta";
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -205,6 +211,20 @@
         : "El escudo es un corto del inverso de BTC, del tamaño de lo que ya se compró.";
     }
 
+    function elegirCamino(nuevo) {
+      camino = nuevo;
+      document.getElementById("camino-recta").setAttribute("aria-pressed", nuevo === "recta" ? "true" : "false");
+      document.getElementById("camino-racha").setAttribute("aria-pressed", nuevo === "racha" ? "true" : "false");
+      document.getElementById("fila-recta").classList.toggle("oculto", nuevo === "racha");
+      document.getElementById("nota-racha").classList.toggle("oculto", nuevo !== "racha");
+      if (nuevo === "racha") {
+        document.getElementById("santo").value = "LTC";
+      }
+      limpiar();
+    }
+
+    document.getElementById("camino-recta").onclick = () => elegirCamino("recta");
+    document.getElementById("camino-racha").onclick = () => elegirCamino("racha");
     document.getElementById("casa-bybit").onclick = () => elegirCasa("bybit");
     document.getElementById("casa-mexc").onclick = () => elegirCasa("mexc");
     document.getElementById("casa-okx").onclick = () => elegirCasa("okx");
@@ -226,6 +246,7 @@
       const pedido = {
         casa,
         caso: "semilla",
+        camino,
         modo,
         aire: Number(document.getElementById("aire").value),
         santos: Number(document.getElementById("santos").value),

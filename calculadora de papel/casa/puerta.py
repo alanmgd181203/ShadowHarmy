@@ -14,12 +14,18 @@ def medir(pedido: dict) -> dict:
         modo = str(pedido.get("modo", "cross")).strip().lower()
         if modo not in ("", "cross", "cruzado"):
             raise ValueError("Bybit, en esta casa de papel, solo mide cruzado.")
+        if str(pedido.get("camino", "")).strip().lower() == "racha":
+            return _racha("bybit", pedido)
         return _bybit(pedido)
     if casa == "mexc":
+        if str(pedido.get("camino", "")).strip().lower() == "racha":
+            return _racha("mexc", pedido)
         if str(pedido.get("caso", "")).strip().lower() == "semilla":
             return _mexc_semilla(pedido)
         return _mexc(pedido)
     if casa == "okx":
+        if str(pedido.get("camino", "")).strip().lower() == "racha":
+            return _racha("okx", pedido)
         return _okx(pedido)
     raise ValueError("La casa tiene que ser Bybit, MEXC u OKX.")
 
@@ -306,6 +312,142 @@ def _okx(pedido: dict) -> dict:
             {"nombre": "Borde", "valor": borde_valor},
         ],
     }
+
+
+def _racha(casa: str, pedido: dict) -> dict:
+    from casa.racha import caminar, cargar, cuando
+
+    e = _escala(pedido)
+    if e["santo"] != "LTC":
+        raise ValueError("La racha guardada es de LTC.")
+    cinta = cargar(casa)
+    pasos = caminar(cinta["velas"], e["paso"])
+    entradas: list[float] = []
+    peor_aire = None
+    peor_herida = 0.0
+    peor_precio = None
+    peor_t = None
+    vacio = False
+    vacio_t = None
+    modo = str(pedido.get("modo", "cross"))
+    for paso in pasos:
+        entradas.extend(paso["nuevas"])
+        if not entradas:
+            continue
+        aire, herida, muerto, _razon = _libro(casa, e, entradas, paso["low"], modo)
+        if peor_aire is None or aire < peor_aire:
+            peor_aire = aire
+            peor_herida = herida
+            peor_precio = paso["low"]
+            peor_t = paso["t"]
+        if muerto and not vacio:
+            vacio = True
+            vacio_t = paso["t"]
+    if peor_aire is None:
+        raise ValueError("La racha no llegó a llenar una orden.")
+    ultimo = pasos[-1]
+    aire_cierre, _herida_cierre, muerto_cierre, razon_cierre = _libro(
+        casa, e, entradas, ultimo["close"], modo
+    )
+    de = cuando(int(cinta["velas"][0]["t"]))
+    a = cuando(int(cinta["velas"][-1]["t"]))
+    if casa == "mexc":
+        de_quien = "Los precios son la cinta de MEXC."
+    elif casa == "okx":
+        de_quien = "Los precios son la cinta de OKX."
+    else:
+        de_quien = "Los precios son la cinta de OKX. Bybit no abrió la suya desde aquí. La cuenta es la de Bybit."
+    if vacio:
+        cierre = f"Se vació en la vela del {cuando(vacio_t)}. El cierre de después no deshace ese vaciado."
+    else:
+        cierre = "No se vació en ningún mínimo."
+    nota = ""
+    if e["escudo"]:
+        nota = " El escudo no caminó: esta racha no trae cinta de BTC."
+    razon_txt = ""
+    if casa == "okx" and razon_cierre is not None:
+        razon_txt = f" Al cierre la razón de OKX es {_num(razon_cierre)}."
+    texto = (
+        f"Racha real de LTC, del {de} al {a}. {de_quien} "
+        f"Se llenaron {len(entradas)} órdenes. "
+        f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
+        f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
+        f"{cierre} Al cierre de la cinta, con el libro todavía abierto en papel, "
+        f"el aire queda en {_num(aire_cierre)}.{razon_txt}{nota}"
+    )
+    ley = {
+        "bybit": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
+        "mexc": "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
+        "okx": "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit.",
+    }[casa]
+    return {
+        "casa": casa,
+        "sentada": True,
+        "ley": ley,
+        "vacia": vacio,
+        "texto": texto,
+        "lineas": [
+            {"nombre": "Órdenes", "valor": str(len(entradas))},
+            {"nombre": "Peor aire", "valor": _num(peor_aire)},
+            {"nombre": "Se vació", "valor": "sí" if vacio else "no"},
+            {"nombre": "Al cierre", "valor": _num(aire_cierre)},
+            {"nombre": "Peor precio", "valor": _num(peor_precio)},
+        ],
+    }
+
+
+def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str):
+    orden = e["orden"] * e["santos"]
+    if casa == "bybit":
+        from casa.bybit import calculate_account_risk
+        from casa.tipos import AccountState, Collateral, Position
+
+        estado = AccountState(
+            collateral=(Collateral("USDT", e["aire"], 1.0),),
+            positions=tuple(
+                Position("LTC", "linear", "long", orden / entrada, entrada) for entrada in entradas
+            ),
+            prices={"USDT": 1.0, "LTC": mark},
+            mmr=e["tasa"],
+            leverage=e["apalancamiento"],
+        )
+        visto = calculate_account_risk(estado)
+        return visto.equity, -visto.unrealized_pnl, visto.liquidated, None
+    if casa == "okx":
+        from casa.okx import Cuenta, Moneda, Pata, Tramo, riesgo
+
+        cuenta = Cuenta(
+            monedas=(Moneda("USDT", e["aire"], 1.0, (Tramo(float("inf"), 1.0),)),),
+            patas=tuple(
+                Pata("LTC", "USDT", "linear", "long", orden / entrada, entrada, mark, e["tasa"])
+                for entrada in entradas
+            ),
+        )
+        visto = riesgo(cuenta)
+        return visto.adjusted, -visto.upl_usd, visto.liquidated, visto.ratio
+    from casa.mexc import MexcAccount, MexcPosition, calculateAccountRisk
+
+    como = str(modo).strip().lower()
+    como = "isolated" if como in ("aislado", "isolated") else "cross"
+    patas = tuple(
+        MexcPosition(
+            symbol="LTC",
+            kind="linear",
+            side="long",
+            contracts=orden / entrada,
+            contract_size=1.0,
+            entry=entrada,
+            fair=mark,
+            leverage=e["apalancamiento"],
+            mode=como,  # type: ignore[arg-type]
+            mmr=e["tasa"],
+        )
+        for entrada in entradas
+    )
+    visto = calculateAccountRisk(patas, {"USDT": e["aire"]}, como)
+    bolsa = next(b for b in visto.purses if b.settle == "USDT")
+    herida = -sum(p.unrealized_pnl for p in visto.positions)
+    return bolsa.equity, herida, visto.liquidated, None
 
 
 def _num(n: float | None) -> str:
