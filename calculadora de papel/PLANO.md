@@ -1,8 +1,8 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **Beru suelta y Iron ya guarda en la racha de LTC.** Iron nace
-pasado el suelo y cierra solo lo condenado. La caza (vacío, red,
-engorde) no está, y el campo no le cambia el paso a la escalera.
+Estado: **Beru suelta, Iron guarda, e Igris ya camina el inverso de BTC**
+en la racha de LTC, al paso de BTC. La caza (vacío, red, engorde) no
+está, y el campo no le cambia el paso a la escalera.
 El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
@@ -226,8 +226,18 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    comprado después se queda: el peor aire queda en 58,14 y al cierre en
    89,54. Con diez dólares la puñalada igual vacía. El campo se anota
    (guerra, sangre, masacre) y la escalera no cambia de paso.
-7. Igris nuevo, inverso, paso de BTC, mismo aire.
+7. Igris nuevo, inverso, paso de BTC, mismo aire. **Hecho en la racha.**
+   Espera el uno por ciento de BTC. En cada paso mueve solo lo que
+   cambió de mano desde el anterior. Con ochenta dólares y la escalera
+   sola, queda corto 59 dólares del inverso: el peor aire es 56,76
+   (en la puñalada el paso todavía no había sonado, y esa herida bebe
+   del mismo aire) y al cierre 90,07. Con diez dólares la puñalada
+   igual vacía. Si Beru ya soltó, Igris no se queda con el corto de
+   toda la bolsa: con perfil normal acaba largo 0,60 y el aire en
+   80,71. En MEXC no se mezcla, porque el inverso no bebe del lineal.
+   La caída recta sigue con el escudo viejo, y lo dice.
 8. Muchos tramos y el peor.
 
-Hasta el paso 1 no hay pantalla que mienta. Beru suelta y Iron cierra lo
-condenado. No se dice que ya cazan con vacío y red.
+Hasta el paso 1 no hay pantalla que mienta. Beru suelta, Iron cierra lo
+condenado, e Igris camina en la racha. No se dice que ya cazan con
+vacío y red. La caída recta no es el Igris nuevo.

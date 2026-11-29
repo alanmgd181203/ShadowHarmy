@@ -9,7 +9,8 @@ Las velas se leyeron el 29 de noviembre de 2026.
 Dentro de cada vela, para un libro largo, el peligro es el mínimo.
 Una orden se llena si ese mínimo toca el siguiente peldaño, contado desde
 la apertura de la primera vela. Esta caminata solo compra. La suelta
-de Beru y el cierre de Iron los aplica la puerta, después de mirar el mínimo.
+de Beru, el cierre de Iron y el paso de Igris los aplica la puerta,
+después de mirar el mínimo. Igris no usa el mínimo de LTC: usa el cierre de BTC.
 """
 
 from __future__ import annotations
@@ -44,6 +45,16 @@ def cargar(casa: str) -> dict:
     if not data.get("velas"):
         raise ValueError("La racha guardada está vacía.")
     return data
+
+
+def cargar_btc() -> dict[int, dict]:
+    """BTC de los mismos días que la cinta de LTC en OKX. MEXC no la usa."""
+    path = _DIR / "btc-okx-2025-08.json"
+    data = json.loads(path.read_text())
+    velas = data.get("velas") or []
+    if not velas:
+        raise ValueError("La cinta de BTC está vacía.")
+    return {int(v["t"]): v for v in velas}
 
 
 def caminar(velas: list[dict], paso: float) -> list[dict]:

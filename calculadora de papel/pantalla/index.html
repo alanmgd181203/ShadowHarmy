@@ -163,7 +163,7 @@
           <button type="button" id="escudo" aria-pressed="false">Escudo inverso apagado</button>
         </div>
         <div id="campos-escudo" class="oculto">
-          <div class="fila">
+          <div class="fila" id="fila-btc">
             <label>Precio de BTC<input id="precio-btc" type="number" value="100" step="any" /></label>
             <label>Caída de BTC, en por ciento<input id="caida-btc" type="number" value="20" step="any" /></label>
           </div>
@@ -178,7 +178,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, Beru suelta y Iron puede cerrar lo condenado. La caza de vacío y red todavía no: la compra sigue siendo la escalera, y el campo no le cambia el paso.</p>
+    <p class="pie">En la racha, Beru suelta, Iron cierra lo condenado, e Igris puede caminar el inverso de BTC a su propio paso. La caza de vacío y red todavía no.</p>
   </main>
   <script>
     const leyes = {
@@ -189,6 +189,7 @@
     let casa = "bybit";
     let modo = "cross";
     let escudo = false;
+    let igris = true;
     let camino = "recta";
     let beru = "normal";
     let iron = true;
@@ -218,13 +219,23 @@
     }
 
     function pintarEscudo() {
-      document.getElementById("escudo").setAttribute("aria-pressed", escudo ? "true" : "false");
-      document.getElementById("escudo").textContent = escudo ? "Escudo inverso puesto" : "Escudo inverso apagado";
-      document.getElementById("campos-escudo").classList.toggle("oculto", !escudo);
+      const enRacha = camino === "racha";
+      const puesto = enRacha ? igris : escudo;
+      const boton = document.getElementById("escudo");
+      boton.setAttribute("aria-pressed", puesto ? "true" : "false");
+      boton.textContent = enRacha
+        ? (puesto ? "Igris puesto" : "Igris apagado")
+        : (puesto ? "Escudo inverso puesto" : "Escudo inverso apagado");
+      document.getElementById("campos-escudo").classList.toggle("oculto", !puesto);
+      document.getElementById("fila-btc").classList.toggle("oculto", enRacha);
       const nota = document.getElementById("nota-escudo");
-      nota.textContent = casa === "mexc"
-        ? "En MEXC el inverso no bebe del mismo aire que el lineal. No se mezcla."
-        : "El escudo es un corto del inverso de BTC, del tamaño de lo que ya se compró.";
+      if (casa === "mexc") {
+        nota.textContent = "En MEXC el inverso no bebe del mismo aire que el lineal. No se mezcla.";
+      } else if (enRacha) {
+        nota.textContent = "Igris es el inverso de BTC. Espera el paso de BTC, uno por ciento, y mueve solo lo que cambió de mano. No sigue a LTC vela por vela. La moneda no se vende.";
+      } else {
+        nota.textContent = "En la caída recta, este escudo es un corto del tamaño de lo ya comprado. Igris, el nuevo, camina en la racha.";
+      }
     }
 
     function elegirCamino(nuevo) {
@@ -237,6 +248,7 @@
       if (nuevo === "racha") {
         document.getElementById("santo").value = "LTC";
       }
+      pintarEscudo();
       limpiar();
     }
 
@@ -267,7 +279,11 @@
       limpiar();
     };
     document.getElementById("escudo").onclick = () => {
-      escudo = !escudo;
+      if (camino === "racha") {
+        igris = !igris;
+      } else {
+        escudo = !escudo;
+      }
       pintarEscudo();
       limpiar();
     };
@@ -300,6 +316,8 @@
       if (camino === "racha") {
         pedido.beru = beru;
         pedido.iron = iron;
+        pedido.igris = igris;
+        pedido.escudo = false;
       }
       try {
         const respuesta = await fetch("/medir", {

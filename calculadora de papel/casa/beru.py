@@ -369,7 +369,7 @@ def soltar_en_recta(clase: str, oz: float, meta: float, lotes: list[list[float]]
     Cada lote es [monedas, entrada] y se adelgaza parejo. La venta de cada
     décima se toma al precio donde esa décima se completa.
     """
-    vacio = {"pnl": 0.0, "monedas": 0.0, "habló": False}
+    vacio = {"pnl": 0.0, "monedas": 0.0, "dolares": 0.0, "habló": False}
     descarga = Descarga("LONG", clase, oz, meta)
     if not descarga.habla:
         return vacio
@@ -378,9 +378,10 @@ def soltar_en_recta(clase: str, oz: float, meta: float, lotes: list[list[float]]
         return vacio
     techo = min(float(hasta), fin)
     if techo <= oz + oz * 1e-12:
-        return {"pnl": 0.0, "monedas": 0.0, "habló": True}
+        return {"pnl": 0.0, "monedas": 0.0, "dolares": 0.0, "habló": True}
     pnl = 0.0
     monedas = 0.0
+    dolares = 0.0
     precio = oz
     paso = oz * _DECIMA
     for _ in range(100000):
@@ -393,8 +394,9 @@ def soltar_en_recta(clase: str, oz: float, meta: float, lotes: list[list[float]]
             hecho, tomado = _vender(lotes, sol, sig)
             pnl += hecho
             monedas += tomado
+            dolares += tomado * sig
         precio = sig
-    return {"pnl": pnl, "monedas": monedas, "habló": True}
+    return {"pnl": pnl, "monedas": monedas, "dolares": dolares, "habló": True}
 
 
 def _monedas(lotes: list[list[float]]) -> float:

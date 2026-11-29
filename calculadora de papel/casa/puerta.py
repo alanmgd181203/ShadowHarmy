@@ -330,17 +330,30 @@ def _quiere_iron(pedido: dict) -> bool:
     return bool(valor)
 
 
+def _quiere_igris(pedido: dict) -> bool:
+    """En la racha, el escudo viejo ya no se pone: camina Igris."""
+    for clave in ("igris", "escudo"):
+        valor = pedido.get(clave, False)
+        if isinstance(valor, str):
+            if valor.strip().lower() in ("1", "si", "sí", "on", "true", "puesto"):
+                return True
+        elif valor:
+            return True
+    return False
+
+
 def _racha(casa: str, pedido: dict) -> dict:
     from casa.racha import caminar, cargar, cuando
 
     perfil = _perfil_beru(pedido)
     con_iron = _quiere_iron(pedido)
+    con_igris = _quiere_igris(pedido) and casa != "mexc"
     e = _escala(pedido)
     if e["santo"] != "LTC":
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
-    if perfil or con_iron:
-        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron)
+    if perfil or con_iron or con_igris:
+        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris)
     pasos = caminar(cinta["velas"], e["paso"])
     entradas: list[float] = []
     peor_aire = None
@@ -382,7 +395,9 @@ def _racha(casa: str, pedido: dict) -> dict:
     else:
         cierre = "No se vació en ningún mínimo."
     nota = ""
-    if e["escudo"]:
+    if casa == "mexc" and _quiere_igris(pedido):
+        nota = " En MEXC el inverso no bebe del mismo aire que el lineal, así que Igris no se mezcla."
+    elif e["escudo"]:
         nota = " El escudo no caminó: esta racha no trae cinta de BTC."
     razon_txt = ""
     if casa == "okx" and razon_cierre is not None:
@@ -416,7 +431,7 @@ def _racha(casa: str, pedido: dict) -> dict:
     }
 
 
-def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False) -> dict:
+def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False) -> dict:
     """La misma cinta. Beru, si el perfil habla, suelta en la subida.
 
     Primero el mínimo, con el libro de ese momento. Después, si el cierre
@@ -424,10 +439,20 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     mira la vuelta antes de las compras nuevas y el cierre después.
     """
     from casa.beru import soltar_en_recta, suelo_de_lo_abierto
+    from casa.igris import Igris
     from casa.iron import Iron, campo_de_ganancia, cerrar_condenadas, ganancia_fraccion, marcar_condena
-    from casa.racha import caminar, cuando
+    from casa.racha import caminar, cargar_btc, cuando
 
     pasos = caminar(cinta["velas"], e["paso"])
+    btc = cargar_btc() if con_igris else {}
+    igris = None
+    btc_visto = 0.0
+    if con_igris:
+        primera = btc.get(pasos[0]["t"])
+        if primera is None:
+            raise ValueError("La cinta de BTC no cubre el primer día de LTC.")
+        igris = Igris(float(primera["o"]))
+        btc_visto = float(primera["o"])
     orden = e["orden"] * e["santos"]
     modo = str(pedido.get("modo", "cross"))
     bolsa = e["aire"]
@@ -447,7 +472,18 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     toque_t = None
     cerrado = 0.0
     ganado_iron = 0.0
+
+    def cerrar_dia(vela_btc: dict | None) -> None:
+        nonlocal bolsa, btc_visto
+        if igris is None or vela_btc is None:
+            return
+        bolsa += igris.ver(float(vela_btc["c"]))
+        btc_visto = float(vela_btc["c"])
+
     for paso in pasos:
+        vela_btc = btc.get(paso["t"]) if con_igris else None
+        if con_igris and vela_btc is None:
+            raise ValueError("La cinta de BTC no cubre un día de LTC.")
         if con_iron and hierro is not None and hierro.nacido and not hierro.tocada:
             monedas_antes = _monedas(lotes)
             if hierro.ver(paso["low"], monedas_antes):
@@ -458,15 +494,22 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 ganado_iron += pnl
                 cerrado += tomado
                 toque_t = paso["t"]
+                if igris is not None and tomado > 0:
+                    igris.solto(tomado * precio_oz)
         for entrada in paso["nuevas"]:
             lote = [orden / entrada, entrada]
             if con_iron:
                 lote.append(0.0)
             lotes.append(lote)
             ordenes += 1
+            if igris is not None:
+                igris.tomo(orden)
         if not _monedas(lotes):
+            cerrar_dia(vela_btc)
             continue
-        aire, herida, muerto, _razon = _libro(casa, e, [], paso["low"], modo, bolsa, lotes)
+        aire, herida, muerto, _razon = _libro(
+            casa, e, [], paso["low"], modo, bolsa, lotes, _pata_igris(igris), btc_visto
+        )
         if peor_aire is None or aire < peor_aire:
             peor_aire = aire
             peor_herida = herida
@@ -487,28 +530,30 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 bolsa += hecho["pnl"]
                 realizado += hecho["pnl"]
                 sueltas += hecho["monedas"]
-        if not con_iron or paso["close"] <= 0:
-            continue
-        if hierro is not None and hierro.tocada:
+                if igris is not None:
+                    igris.solto(float(hecho.get("dolares") or 0))
+        if not con_iron or paso["close"] <= 0 or (hierro is not None and hierro.tocada):
+            cerrar_dia(vela_btc)
             continue
         monedas = _monedas(lotes)
         if hierro is None or not hierro.nacido:
-            if suelo is None:
-                continue
-            candidato = Iron("LONG", clase_iron, suelo)
-            candidato.ver(paso["close"], monedas)
-            if candidato.nacido:
-                hierro = candidato
-                if monedas > 1e-8:
-                    marcar_condena(lotes)
-                nacio_t = paso["t"]
+            if suelo is not None:
+                candidato = Iron("LONG", clase_iron, suelo)
+                candidato.ver(paso["close"], monedas)
+                if candidato.nacido:
+                    hierro = candidato
+                    if monedas > 1e-8:
+                        marcar_condena(lotes)
+                    nacio_t = paso["t"]
+            cerrar_dia(vela_btc)
             continue
         hierro.ver(paso["close"], monedas)
+        cerrar_dia(vela_btc)
     if peor_aire is None:
         raise ValueError("La racha no llegó a llenar una orden.")
     ultimo = pasos[-1]
     aire_cierre, _herida_cierre, _muerto_cierre, razon_cierre = _libro(
-        casa, e, [], ultimo["close"], modo, bolsa, lotes
+        casa, e, [], ultimo["close"], modo, bolsa, lotes, _pata_igris(igris), btc_visto
     )
     queda = _monedas(lotes)
     nota_iron = ""
@@ -520,7 +565,54 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando, nota_iron,
         _linea_iron(hierro, cerrado) if con_iron else None,
+        _nota_igris(igris, casa, _quiere_igris(pedido)),
+        _linea_igris(igris) if con_igris else None,
     )
+
+
+def _pata_igris(igris):
+    if igris is None or igris.lado is None or igris.cara <= 1e-8:
+        return None
+    return (igris.lado, igris.cara, igris.entrada)
+
+
+def _nota_igris(igris, casa: str, pedido: bool) -> str:
+    if casa == "mexc" and pedido:
+        return "En MEXC el inverso no bebe del mismo aire que el lineal, así que Igris no se mezcla."
+    if igris is None:
+        return ""
+    if igris.pasos <= 0:
+        return "Igris esperó el paso de BTC y no sonó. No siguió a LTC. Beru no se apaga."
+    if igris.lado is None or igris.cara <= 1e-8:
+        puesto = "al cierre no tiene inverso abierto"
+    elif igris.lado == "short":
+        puesto = f"al cierre está corto {_num(igris.cara)} dólares del inverso"
+    else:
+        puesto = f"al cierre está largo {_num(igris.cara)} dólares del inverso"
+    if igris.realizado > 1e-9:
+        dejado = f"Dejó una ganancia de {_num(igris.realizado)}"
+    elif igris.realizado < -1e-9:
+        dejado = f"Dejó una herida de {_num(-igris.realizado)}"
+    else:
+        dejado = "Todavía no ha cerrado inverso"
+    return (
+        f"Igris, inverso de BTC, esperó su paso de uno por ciento. Sonó {igris.pasos} veces y {puesto}. "
+        f"{dejado}. En cada paso movió solo lo que había cambiado de mano desde el anterior, y un salto no lo multiplicó. "
+        f"La moneda del inverso no se vendió. Beru no se apaga."
+    )
+
+
+def _linea_igris(igris) -> list[dict]:
+    if igris is None or igris.lado is None or igris.cara <= 1e-8:
+        lado = "plano"
+        cara = "cero"
+    else:
+        lado = "corto" if igris.lado == "short" else "largo"
+        cara = _num(igris.cara)
+    return [
+        {"nombre": "Igris", "valor": lado},
+        {"nombre": "Cara", "valor": cara},
+    ]
 
 
 def _linea_iron(hierro, cerrado: float) -> list[dict]:
@@ -598,6 +690,8 @@ def _texto_beru(
     vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado,     queda, cuando,
     nota_iron: str = "",
     lineas_iron: list[dict] | None = None,
+    nota_igris: str = "",
+    lineas_igris: list[dict] | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -611,9 +705,7 @@ def _texto_beru(
         cierre = f"Se vació en la vela del {cuando(vacio_t)}. El cierre de después no deshace ese vaciado."
     else:
         cierre = "No se vació en ningún mínimo."
-    nota = ""
-    if e["escudo"]:
-        nota = " El escudo no caminó: esta racha no trae cinta de BTC."
+    nota = f" {nota_igris}" if nota_igris else ""
     razon_txt = ""
     if casa == "okx" and razon_cierre is not None:
         razon_txt = f" Al cierre la razón de OKX es {_num(razon_cierre)}."
@@ -669,29 +761,35 @@ def _texto_beru(
             {"nombre": "Peor precio", "valor": _num(peor_precio)},
             {"nombre": "Beru", "valor": nombres[perfil]},
             {"nombre": "Soltó", "valor": solto},
-        ] + (lineas_iron or []),
+        ] + (lineas_iron or []) + (lineas_igris or []),
     }
 
 
-def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str, bolsa: float | None = None, lotes=None):
+def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str, bolsa: float | None = None, lotes=None, inverso=None, precio_btc: float = 0.0):
     aire_caja = float(e["aire"] if bolsa is None else bolsa)
     if lotes is None:
         orden = e["orden"] * e["santos"]
         pares = [(orden / entrada, entrada) for entrada in entradas]
     else:
         pares = [(float(lote[0]), float(lote[1])) for lote in lotes if float(lote[0]) > 1e-8]
-    if not pares:
+    if not pares and inverso is None:
         return aire_caja, 0.0, False, None
     if casa == "bybit":
         from casa.bybit import calculate_account_risk
         from casa.tipos import AccountState, Collateral, Position
 
+        posiciones = [
+            Position("LTC", "linear", "long", qty, entrada) for qty, entrada in pares
+        ]
+        precios = {"USDT": 1.0, "LTC": mark}
+        if inverso is not None and precio_btc > 0:
+            lado, cara, entrada = inverso
+            posiciones.append(Position("BTC", "inverse", lado, cara, entrada))
+            precios["BTC"] = precio_btc
         estado = AccountState(
             collateral=(Collateral("USDT", aire_caja, 1.0),),
-            positions=tuple(
-                Position("LTC", "linear", "long", qty, entrada) for qty, entrada in pares
-            ),
-            prices={"USDT": 1.0, "LTC": mark},
+            positions=tuple(posiciones),
+            prices=precios,
             mmr=e["tasa"],
             leverage=e["apalancamiento"],
         )
@@ -700,13 +798,16 @@ def _libro(casa: str, e: dict, entradas: list[float], mark: float, modo: str, bo
     if casa == "okx":
         from casa.okx import Cuenta, Moneda, Pata, Tramo, riesgo
 
-        cuenta = Cuenta(
-            monedas=(Moneda("USDT", aire_caja, 1.0, (Tramo(float("inf"), 1.0),)),),
-            patas=tuple(
-                Pata("LTC", "USDT", "linear", "long", qty, entrada, mark, e["tasa"])
-                for qty, entrada in pares
-            ),
-        )
+        patas = [
+            Pata("LTC", "USDT", "linear", "long", qty, entrada, mark, e["tasa"])
+            for qty, entrada in pares
+        ]
+        monedas = [Moneda("USDT", aire_caja, 1.0, (Tramo(float("inf"), 1.0),))]
+        if inverso is not None and precio_btc > 0:
+            lado, cara, entrada = inverso
+            patas.append(Pata("BTC", "BTC", "inverse", lado, cara, entrada, precio_btc, e["tasa"]))
+            monedas.append(Moneda("BTC", 0.0, precio_btc))
+        cuenta = Cuenta(monedas=tuple(monedas), patas=tuple(patas))
         visto = riesgo(cuenta)
         return visto.adjusted, -visto.upl_usd, visto.liquidated, visto.ratio
     from casa.mexc import MexcAccount, MexcPosition, calculateAccountRisk
