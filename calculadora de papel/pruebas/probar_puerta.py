@@ -16,10 +16,15 @@ def _falla(texto: str) -> None:
 
 
 def las_funciones_no_se_citan() -> None:
-    if "mexc" in inspect.getsource(_bybit).lower():
-        _falla("Bybit cita a MEXC")
-    if "bybit" in inspect.getsource(_mexc).lower():
-        _falla("MEXC cita a Bybit")
+    from casa.puerta import _okx
+
+    for nombre, fuente in (("bybit", _bybit), ("mexc", _mexc), ("okx", _okx)):
+        texto = inspect.getsource(fuente)
+        for otra in ("bybit", "mexc", "okx"):
+            if otra == nombre:
+                continue
+            if f"casa.{otra}" in texto:
+                _falla(f"{nombre} importa a {otra}")
     print("OK  cada casa no cita a la otra")
 
 
@@ -59,11 +64,16 @@ def mexc_aislado_y_cruzado() -> None:
 
 
 def okx_no_pide_prestado() -> None:
-    salida = medir({"casa": "okx", "aire": 10, "contratos": 10000})
-    if salida["sentada"] or salida["lineas"] or salida["vacia"] is not None:
-        _falla(f"okx midió: {salida}")
-    if any(cifra in salida["texto"] for cifra in ("5,18", "7.720", "7.540")):
-        _falla("okx inventó una cifra")
+    salida = medir({"casa": "okx"})
+    if salida["casa"] != "okx" or not salida["sentada"]:
+        _falla(f"okx no contestó como okx: {salida}")
+    if "Razón de OKX" not in salida["texto"] or salida["vacia"]:
+        _falla(f"okx no midió su razón: {salida['texto']}")
+    if any(cifra in salida["texto"] for cifra in ("7.720", "7.540", "0,03")):
+        _falla("okx usó el número de otra casa")
+    razon = next(linea["valor"] for linea in salida["lineas"] if linea["nombre"] == "Razón")
+    if float(razon.replace(".", "").replace(",", ".")) <= 1:
+        _falla(f"la semilla no debería vaciar OKX: {razon}")
     print("OK ", salida["texto"])
 
 

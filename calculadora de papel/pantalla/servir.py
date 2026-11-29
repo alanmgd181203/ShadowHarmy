@@ -12,7 +12,7 @@ sys.path.insert(0, str(RAIZ))
 
 from casa.puerta import medir  # noqa: E402
 
-PAGINA = Path(__file__).with_name("index.html").read_bytes()
+PAGINA_PATH = Path(__file__).with_name("index.html")
 
 
 class Puerta(BaseHTTPRequestHandler):
@@ -20,11 +20,12 @@ class Puerta(BaseHTTPRequestHandler):
         if self.path.split("?", 1)[0] not in ("/", "/index.html"):
             self.send_error(404)
             return
+        pagina = PAGINA_PATH.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(PAGINA)))
+        self.send_header("Content-Length", str(len(pagina)))
         self.end_headers()
-        self.wfile.write(PAGINA)
+        self.wfile.write(pagina)
 
     def do_POST(self) -> None:  # noqa: N802
         if self.path.split("?", 1)[0] != "/medir":

@@ -1,8 +1,8 @@
 """Una sola puerta. La casa que se elige es la única que cuenta.
 
-Bybit no presta sus fórmulas a MEXC. MEXC no presta las suyas a Bybit.
-OKX está en la puerta para poder elegirla, y no cuenta: sus fórmulas
-todavía no están sentadas, y no se rellenan con las de otra casa.
+Bybit no presta sus fórmulas a MEXC ni a OKX.
+MEXC no presta las suyas a las otras. OKX cuenta con las suyas:
+allí el cien por ciento es el aire que apenas cubre el mínimo.
 """
 
 from __future__ import annotations
@@ -18,14 +18,7 @@ def medir(pedido: dict) -> dict:
     if casa == "mexc":
         return _mexc(pedido)
     if casa == "okx":
-        return {
-            "casa": "okx",
-            "sentada": False,
-            "ley": "OKX todavía no está sentada. No se le ponen las fórmulas de otra casa.",
-            "vacia": None,
-            "texto": "OKX todavía no está sentada. No se le ponen las fórmulas de otra casa.",
-            "lineas": [],
-        }
+        return _okx(pedido)
     raise ValueError("La casa tiene que ser Bybit, MEXC u OKX.")
 
 
@@ -120,6 +113,53 @@ def _mexc(pedido: dict) -> dict:
             {"nombre": "Modo", "valor": como},
             {"nombre": "Mantenimiento", "valor": _num(mantenimiento)},
             {"nombre": "Se vacía en", "valor": valor},
+        ],
+    }
+
+
+def _okx(pedido: dict) -> dict:
+    from casa.okx import borde, escalera, riesgo
+
+    santo = str(pedido.get("santo", "LTC")).upper()
+    cuenta = escalera(
+        asset=santo,
+        aire=float(pedido.get("aire", 10)),
+        orden_usd=float(pedido.get("orden", 1)),
+        paso=float(pedido.get("paso", 0.01)),
+        ordenes=int(pedido.get("ordenes", 30)),
+        precio_inicial=float(pedido.get("precio", 100)),
+        mmr=float(pedido.get("tasa", 0.005)),
+    )
+    visto = riesgo(cuenta)
+    limite = borde(cuenta, santo, "down")
+    herida = -visto.upl_usd
+    if visto.liquidated:
+        cierre = "Se vació: la razón bajó a uno o menos."
+    else:
+        cierre = "No se vació: la razón sigue por encima de uno."
+    if limite.price is None:
+        borde_texto = "Esa caída, con las demás quietas, no la baja hasta uno."
+        borde_valor = "no llega"
+    else:
+        borde_texto = f"Si el precio sigue cayendo, sin órdenes nuevas, la razón baja a uno en {_num(limite.price)}."
+        borde_valor = _num(limite.price)
+    razon = "sin piso" if visto.ratio is None else _num(visto.ratio)
+    texto = (
+        f"Herida de {_num(herida)}. Aire ajustado: {_num(visto.adjusted)}. "
+        f"Razón de OKX: {razon}. {cierre} {borde_texto}"
+    )
+    return {
+        "casa": "okx",
+        "sentada": True,
+        "ley": "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit.",
+        "vacia": visto.liquidated,
+        "texto": texto,
+        "lineas": [
+            {"nombre": "Herida", "valor": _num(herida)},
+            {"nombre": "Aire ajustado", "valor": _num(visto.adjusted)},
+            {"nombre": "Razón", "valor": razon},
+            {"nombre": "Se vació", "valor": "sí" if visto.liquidated else "no"},
+            {"nombre": "Borde", "valor": borde_valor},
         ],
     }
 

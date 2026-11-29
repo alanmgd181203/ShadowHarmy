@@ -127,7 +127,21 @@
         </div>
       </div>
 
-      <p id="nota-okx" class="oculto">OKX se puede elegir. Todavía no mide, para no contarle con fórmulas ajenas.</p>
+      <div id="campos-okx" class="oculto">
+        <div class="fila">
+          <label>Aire en USDT<input id="aire-okx" type="number" value="10" step="any" /></label>
+          <label>Santo<input id="santo-okx" type="text" value="LTC" /></label>
+        </div>
+        <div class="fila">
+          <label>Orden<input id="orden-okx" type="number" value="1" step="any" /></label>
+          <label>Paso, en tanto por uno<input id="paso-okx" type="number" value="0.01" step="any" /></label>
+        </div>
+        <div class="fila">
+          <label>Órdenes<input id="ordenes-okx" type="number" value="30" step="1" /></label>
+          <label>Precio de salida<input id="precio-okx" type="number" value="100" step="any" /></label>
+        </div>
+        <label>Tasa de mantenimiento<input id="tasa-okx" type="number" value="0.005" step="any" /></label>
+      </div>
       <button class="medir" id="medir" type="submit">Medir</button>
     </form>
 
@@ -139,7 +153,7 @@
     const leyes = {
       bybit: "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
       mexc: "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
-      okx: "OKX todavía no está sentada. No se le ponen las fórmulas de otra casa."
+      okx: "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit."
     };
     let casa = "bybit";
     let modo = "isolated";
@@ -152,8 +166,8 @@
       document.getElementById("ley").textContent = leyes[nueva];
       document.getElementById("campos-bybit").classList.toggle("oculto", nueva !== "bybit");
       document.getElementById("campos-mexc").classList.toggle("oculto", nueva !== "mexc");
-      document.getElementById("nota-okx").classList.toggle("oculto", nueva !== "okx");
-      document.getElementById("medir").disabled = nueva === "okx";
+      document.getElementById("campos-okx").classList.toggle("oculto", nueva !== "okx");
+      document.getElementById("medir").disabled = false;
       document.getElementById("resultado").textContent = "";
       document.getElementById("aviso").textContent = "";
     }
@@ -201,7 +215,16 @@
           tasa: Number(document.getElementById("tasa").value)
         };
       } else {
-        pedido = { casa };
+        pedido = {
+          casa,
+          aire: Number(document.getElementById("aire-okx").value),
+          santo: document.getElementById("santo-okx").value,
+          orden: Number(document.getElementById("orden-okx").value),
+          paso: Number(document.getElementById("paso-okx").value),
+          ordenes: Number(document.getElementById("ordenes-okx").value),
+          precio: Number(document.getElementById("precio-okx").value),
+          tasa: Number(document.getElementById("tasa-okx").value)
+        };
       }
       try {
         const respuesta = await fetch("/medir", {
