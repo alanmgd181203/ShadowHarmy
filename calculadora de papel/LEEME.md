@@ -14,9 +14,12 @@ punto no incluye esta carpeta.
 
 ## Qué hay ahora
 
-Solo el plano (`PLANO.md`). Todavía no hay pantalla ni cuentas corriendo.
-El contrato de qué se va a construir está ahí. No se construye hasta que
-el Monarca diga que empiece.
+El plano, y el primer ladrillo: el aire de Bybit, cruzado.
+El caso de un Santo, un dólar cada uno por ciento y una caída recta del
+treinta por ciento ya se midió: la herida queda cerca de cinco dólares y
+los diez de aire no se vacían.
+
+Todavía no hay pantalla. Beru, Iron e Igris no están sentados. OKX no está.
 
 ## Qué no se hace desde aquí
 

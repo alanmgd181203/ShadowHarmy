@@ -1,6 +1,7 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **preparado, no construido.** El campamento real sigue apagado.
+Estado: **paso 1 en pie — aire de Bybit cruzado.** La pantalla no existe.
+El campamento real sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
 Este plano es el contrato de la herramienta. Si algo de aquí cambia, se cambia
@@ -185,7 +186,7 @@ El PnL inverso de OKX se confirma contra la ficha del instrumento al construir
 
 ## Orden cuando se construya
 
-1. Motor de Bybit en cruzado, con el caso semilla y la prueba de los cinco dólares.
+1. Motor de Bybit en cruzado, con el caso semilla y la prueba de los cinco dólares. **Hecho.** La herida dio 5,18 y el aire quedó en 4,82. No se vació.
 2. La pantalla de las casillas, en el pergamino que ya existe.
 3. El golpe fijo y el «hasta dónde se vacía».
 4. OKX con las mismas preguntas, sin mezclar el 100 %.
