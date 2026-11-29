@@ -330,6 +330,14 @@ def _quiere_iron(pedido: dict) -> bool:
     return bool(valor)
 
 
+def _quiere_reloj(pedido: dict) -> bool:
+    """El reloj es un interruptor. Apagado, la clase la elige la pantalla."""
+    valor = pedido.get("reloj", False)
+    if isinstance(valor, str):
+        return valor.strip().lower() in ("1", "si", "sí", "on", "true", "puesto", "puesta")
+    return bool(valor)
+
+
 def _quiere_caza(pedido: dict) -> bool:
     """La caza es un interruptor. Apagada, la escalera de un dólar no se mueve."""
     valor = pedido.get("caza", False)
@@ -360,10 +368,11 @@ def _racha(casa: str, pedido: dict) -> dict:
     if e["santo"] != "LTC":
         raise ValueError("La racha guardada es de LTC.")
     cinta = cargar(casa)
+    con_reloj = _quiere_reloj(pedido)
     if _quiere_caza(pedido):
-        return _racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris)
-    if perfil or con_iron or con_igris:
-        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris)
+        return _racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj)
+    if perfil or con_iron or con_igris or con_reloj:
+        return _racha_beru(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj)
     pasos = caminar(cinta["velas"], e["paso"])
     entradas: list[float] = []
     peor_aire = None
@@ -441,7 +450,7 @@ def _racha(casa: str, pedido: dict) -> dict:
     }
 
 
-def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False) -> dict:
+def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False) -> dict:
     """La misma cinta. Beru, si el perfil habla, suelta en la subida.
 
     Primero el mínimo, con el libro de ese momento. Después, si el cierre
@@ -482,6 +491,11 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     toque_t = None
     cerrado = 0.0
     ganado_iron = 0.0
+    reloj = None
+    reloj_sello = None
+    reloj_ahora = None
+    visto_sello = None
+    visto_ahora = None
 
     def cerrar_dia(vela_btc: dict | None) -> None:
         nonlocal bolsa, btc_visto
@@ -515,6 +529,9 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             if igris is not None:
                 igris.tomo(orden)
         if not _monedas(lotes):
+            reloj = None
+            reloj_sello = None
+            reloj_ahora = None
             cerrar_dia(vela_btc)
             continue
         aire, herida, muerto, _razon = _libro(
@@ -533,9 +550,24 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if monedas > 1e-8:
             promedio = _costo(lotes) / monedas
             suelo = suelo_de_lo_abierto(promedio, monedas)
-            if perfil in ("normal", "dificil") and paso["close"] > promedio and suelo is not None:
-                # La caza todavía no deja su Oz en la cinta. El cero de lo que
-                # queda es el promedio de esas compras. Debajo de ahí, Beru no suelta.
+            if con_reloj:
+                if paso["nuevas"]:
+                    reloj = None
+                    reloj_sello = None
+                    reloj_ahora = None
+                reloj, hecho = _paso_reloj(reloj, lotes, paso["low"], paso["close"], promedio, suelo)
+                reloj_sello, reloj_ahora, visto_sello, visto_ahora = _mirar_reloj(
+                    reloj, reloj_sello, reloj_ahora, visto_sello, visto_ahora
+                )
+                bolsa += hecho["pnl"]
+                realizado += hecho["pnl"]
+                sueltas += hecho["monedas"]
+                if igris is not None and hecho["dolares"] > 0:
+                    igris.solto(hecho["dolares"])
+                if _monedas(lotes) <= 1e-8:
+                    reloj = None
+            elif perfil in ("normal", "dificil") and paso["close"] > promedio and suelo is not None:
+                # Sin reloj, el cero es el promedio. La clase la elige la pantalla.
                 hecho = soltar_en_recta(perfil, promedio, suelo, lotes, paso["close"])
                 bolsa += hecho["pnl"]
                 realizado += hecho["pnl"]
@@ -547,7 +579,8 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             continue
         monedas = _monedas(lotes)
         if hierro is None or not hierro.nacido:
-            if suelo is not None:
+            if suelo is not None and _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora) is not None:
+                clase_iron = _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora)
                 candidato = Iron("LONG", clase_iron, suelo)
                 candidato.ver(paso["close"], monedas)
                 if candidato.nacido:
@@ -571,16 +604,21 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         nota_iron = _nota_iron(
             hierro, clase_iron, perfil, nacio_t, toque_t, cerrado, ganado_iron, queda, realizado, ultimo["close"], lotes, cuando
         )
+    frase, valor = ("", "")
+    if con_reloj:
+        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas)
     return _texto_beru(
         casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando, nota_iron,
         _linea_iron(hierro, cerrado) if con_iron else None,
         _nota_igris(igris, casa, _quiere_igris(pedido)),
         _linea_igris(igris) if con_igris else None,
+        frase,
+        valor,
     )
 
 
-def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False) -> dict:
+def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False) -> dict:
     """La cinta con la caza de verdad. El cero es el quiebre del viaje, no el promedio.
 
     Primero el mínimo, con lo que ya estaba abierto. La compra de la Oz
@@ -629,6 +667,11 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     toque_t = None
     cerrado = 0.0
     ganado_iron = 0.0
+    reloj = None
+    reloj_sello = None
+    reloj_ahora = None
+    visto_sello = None
+    visto_ahora = None
 
     def cerrar_dia(vela_btc: dict | None) -> None:
         nonlocal bolsa, btc_visto
@@ -710,7 +753,26 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         suelo = None
         if q is not None and _monedas(lotes) > 1e-8:
             suelo = suelo_de_lo_abierto(q, _monedas(lotes))
-            if perfil in ("normal", "dificil") and close > q and suelo is not None:
+            if con_reloj:
+                if any(h["tipo"] == "toma" for h in hechos):
+                    reloj = None
+                    reloj_sello = None
+                    reloj_ahora = None
+                reloj, hecho = _paso_reloj(reloj, lotes, low, close, q, suelo)
+                reloj_sello, reloj_ahora, visto_sello, visto_ahora = _mirar_reloj(
+                    reloj, reloj_sello, reloj_ahora, visto_sello, visto_ahora
+                )
+                bolsa += hecho["pnl"]
+                realizado_beru += hecho["pnl"]
+                realizado_vida += hecho["pnl"]
+                sueltas += hecho["monedas"]
+                if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
+                    viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
+                if igris is not None and hecho["dolares"] > 0:
+                    igris.solto(hecho["dolares"])
+                if _monedas(lotes) <= 1e-8:
+                    reloj = None
+            elif perfil in ("normal", "dificil") and close > q and suelo is not None:
                 hecho = soltar_en_recta(perfil, q, suelo, lotes, close)
                 bolsa += hecho["pnl"]
                 realizado_beru += hecho["pnl"]
@@ -723,7 +785,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if con_iron and close > 0 and (hierro is None or not hierro.tocada):
             monedas = _monedas(lotes)
             if hierro is None or not hierro.nacido:
-                if suelo is not None:
+                if suelo is not None and _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora) is not None:
+                    clase_iron = _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora)
                     candidato = Iron("LONG", clase_iron, suelo)
                     candidato.ver(close, monedas)
                     if candidato.nacido:
@@ -735,6 +798,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 hierro.ver(close, monedas)
         if _monedas(lotes) <= 1e-8:
             realizado_vida = 0.0
+            reloj = None
+            reloj_sello = None
+            reloj_ahora = None
         cerrar_dia(vela_btc)
         if abs(viaje.largo.cantidad - _monedas(lotes)) > 1e-4:
             raise ValueError("El viaje y la bolsa de monedas no coinciden.")
@@ -759,6 +825,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             hierro, clase_iron, perfil, nacio_t, toque_t, cerrado, ganado_iron, queda,
             realizado_beru + realizado_caza, float(ultimo["c"]), lotes, cuando, caza=True,
         )
+    frase, valor = ("", "")
+    if con_reloj:
+        frase, valor = _frase_reloj(visto_sello, visto_ahora, sueltas)
     return _texto_caza(
         casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
@@ -766,6 +835,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         _linea_iron(hierro, cerrado) if con_iron else None,
         _nota_igris(igris, casa, _quiere_igris(pedido)),
         _linea_igris(igris) if con_igris else None,
+        frase,
+        valor,
     )
 
 
@@ -907,6 +978,81 @@ def _nota_iron(hierro, clase, perfil, nacio_t, toque_t, cerrado, ganado, queda, 
     )
 
 
+def _paso_reloj(reloj, lotes, low, close, oz, meta):
+    """El reloj nace en el cero de ahora. Después mira el mínimo y luego el cierre.
+
+    Una compra nueva lo tira antes de llamar. La mecha de arriba no entra.
+    """
+    from casa.reloj import Reloj, caminar
+
+    vacio = {"pnl": 0.0, "monedas": 0.0, "dolares": 0.0}
+    if _monedas(lotes) <= 1e-8:
+        return None, vacio
+    if oz is None or meta is None or meta <= oz or close <= 0:
+        return reloj, vacio
+    nacio = reloj is None
+    if nacio:
+        if close <= oz:
+            return None, vacio
+        reloj = Reloj("verde", "LONG", float(oz), float(meta))
+    precios = [close] if nacio else [low, close]
+    return reloj, caminar(reloj, lotes, precios)
+
+
+def _mirar_reloj(reloj, sello, ahora, visto_sello, visto_ahora):
+    if reloj is None:
+        return sello, ahora, visto_sello, visto_ahora
+    nuevo_sello = reloj.clase_sellada()
+    nuevo_ahora = reloj.subida.ahora()
+    if nuevo_sello:
+        sello = nuevo_sello
+        visto_sello = nuevo_sello
+    if nuevo_ahora:
+        ahora = nuevo_ahora
+        visto_ahora = nuevo_ahora
+    return sello, ahora, visto_sello, visto_ahora
+
+
+def _clase_para_iron(con_reloj: bool, clase_pantalla: str, sello, ahora) -> str | None:
+    if not con_reloj:
+        return clase_pantalla
+    clase = sello or ahora
+    if clase in ("limpia", "normal", "dificil"):
+        return clase
+    return None
+
+
+def _frase_reloj(sello, ahora, sueltas: float) -> tuple[str, str]:
+    nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
+    vista = nombres.get(sello or ahora or "", "")
+    if sello == "limpia":
+        estado = (
+            "Se selló limpia: el cierre del día ya iba por delante del suelo, en un solo paso. "
+            "En esa recta Beru no suelta, y lo de después no la cambia."
+        )
+    elif sello:
+        estado = f"Se selló {nombres.get(sello, sello)} al tocar el suelo, y lo de después no la cambia."
+    elif vista:
+        estado = f"La clase que el camino ya muestra es {vista}. Todavía no se sella: el suelo no se ha tocado."
+    else:
+        estado = "El camino todavía no mostró clase."
+    if sueltas > 1e-8:
+        solto = f"Soltó {_num(sueltas)} monedas en el camino, no de un golpe al llegar."
+    elif sello == "limpia":
+        solto = "No soltó. En la limpia Beru calla."
+    else:
+        solto = "No soltó: el precio no caminó por encima del cero."
+    frase = (
+        "El reloj mira el mínimo y después el cierre. La mecha de arriba no entra. "
+        f"{estado} {solto} "
+        "El botón de la clase espera: manda el camino. "
+        "Si el giro difícil cae pasada la mitad, esa mitad queda en silencio. "
+        "El fantasma todavía no."
+    )
+    valor = nombres.get(sello or ahora or "", "mira")
+    return frase, valor
+
+
 def _texto_beru(
     casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
     vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado,     queda, cuando,
@@ -914,6 +1060,8 @@ def _texto_beru(
     lineas_iron: list[dict] | None = None,
     nota_igris: str = "",
     lineas_igris: list[dict] | None = None,
+    reloj_txt: str = "",
+    reloj_valor: str = "",
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -955,6 +1103,9 @@ def _texto_beru(
             f"no se ve el camino de dentro de la vela. Soltó {_num(sueltas)} monedas y dejó {dejado}. {resto}"
         )
         solto = _num(sueltas)
+    if reloj_txt:
+        oficio = reloj_txt
+        solto = _num(sueltas) if sueltas > 1e-8 else "no habla"
     texto = (
         f"Racha real de LTC, del {de} al {a}. {de_quien} "
         f"Se llenaron {ordenes} órdenes. "
@@ -983,7 +1134,8 @@ def _texto_beru(
             {"nombre": "Peor precio", "valor": _num(peor_precio)},
             {"nombre": "Beru", "valor": nombres[perfil]},
             {"nombre": "Soltó", "valor": solto},
-        ] + (lineas_iron or []) + (lineas_igris or []),
+        ] + ([{"nombre": "Reloj", "valor": reloj_valor}] if reloj_valor else [])
+        + (lineas_iron or []) + (lineas_igris or []),
     }
 
 
@@ -995,6 +1147,8 @@ def _texto_caza(
     lineas_iron: list[dict] | None = None,
     nota_igris: str = "",
     lineas_igris: list[dict] | None = None,
+    reloj_txt: str = "",
+    reloj_valor: str = "",
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -1031,6 +1185,9 @@ def _texto_caza(
             f"hasta el suelo del uno por ciento. Soltó {_num(sueltas)} monedas y dejó {dejado}. {resto}"
         )
         solto = _num(sueltas)
+    if reloj_txt:
+        oficio = reloj_txt
+        solto = _num(sueltas) if sueltas > 1e-8 else "no habla"
     if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
         cero = (
             f"El cero del viaje queda en {_num(quiebre)} y el promedio de lo que sigue abierto en {_num(promedio)}. "
@@ -1104,6 +1261,8 @@ def _texto_caza(
         {"nombre": "Soltó", "valor": solto},
         {"nombre": "Red", "valor": str(caza.ventas)},
     ]
+    if reloj_valor:
+        lineas.append({"nombre": "Reloj", "valor": reloj_valor})
     if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
         lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio)})
     return {

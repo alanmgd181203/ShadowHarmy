@@ -152,7 +152,7 @@
             <button type="button" id="beru-normal" aria-pressed="true">Normal</button>
             <button type="button" id="beru-dificil" aria-pressed="false">Difícil</button>
           </div>
-          <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo, hasta el uno por ciento. La difícil, en la mitad. La cinta diaria no sella la clase: se elige.</p>
+          <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo, hasta el uno por ciento. La difícil, en la mitad. Con el reloj apagado, la clase se elige aquí. Con el reloj puesto, manda el camino: el mínimo y después el cierre.</p>
           <div class="modos" role="group" aria-label="Iron">
             <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
           </div>
@@ -161,6 +161,10 @@
             <button type="button" id="caza" aria-pressed="true">Caza puesta</button>
           </div>
           <p class="nota-escudo" id="nota-caza">La caza espera el vacío del 1,2 % bajo la apertura. La Oz queda 0,2 % detrás del extremo y la red, 0,7 % desde esa Oz. Arma con cinco dólares y engorda un dólar cada 0,2 %. Un solo lado. Si se apaga, vuelve la escalera de un dólar.</p>
+          <div class="modos" role="group" aria-label="Reloj">
+            <button type="button" id="reloj" aria-pressed="true">Reloj puesto</button>
+          </div>
+          <p class="nota-escudo" id="nota-reloj">El reloj suelta mientras el precio camina, con la clase que el camino ya muestra. Mira el mínimo y después el cierre. La mecha de arriba no entra. Si el cierre ya pasó el suelo de un paso, se sella limpia y no suelta. El fantasma todavía no.</p>
         </div>
 
         <div class="escudo-fila">
@@ -182,7 +186,7 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Beru suelta desde ese cero, Iron cierra lo condenado, e Igris el inverso de BTC. El reloj y el fantasma todavía no.</p>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. El reloj, si se prende, lee la clase en el camino y Beru suelta en ese camino, no de un golpe. Iron cierra lo condenado, e Igris el inverso de BTC. El fantasma todavía no.</p>
   </main>
   <script>
     const leyes = {
@@ -198,6 +202,7 @@
     let beru = "normal";
     let iron = true;
     let caza = true;
+    let reloj = true;
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -290,6 +295,13 @@
       boton.textContent = caza ? "Caza puesta" : "Caza apagada";
       limpiar();
     };
+    document.getElementById("reloj").onclick = () => {
+      reloj = !reloj;
+      const boton = document.getElementById("reloj");
+      boton.setAttribute("aria-pressed", reloj ? "true" : "false");
+      boton.textContent = reloj ? "Reloj puesto" : "Reloj apagado";
+      limpiar();
+    };
     document.getElementById("escudo").onclick = () => {
       if (camino === "racha") {
         igris = !igris;
@@ -330,6 +342,7 @@
         pedido.iron = iron;
         pedido.igris = igris;
         pedido.caza = caza;
+        pedido.reloj = reloj;
         pedido.escudo = false;
       }
       try {

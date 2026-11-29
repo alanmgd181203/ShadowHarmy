@@ -19,7 +19,7 @@ lineal cruzado, e inverso con la condición publicada.
 
 La pantalla tiene las casillas del caso y deja elegir la casa. Bybit, MEXC y OKX miden cada una con lo suyo.
 En OKX el cien por ciento es el aire que apenas cubre el mínimo.
-La racha real de LTC ya está, en cinta guardada, con la de BTC de los mismos días. La caza, si se prende, camina el vacío y la red, y Beru suelta desde el cero del viaje. Apagada, vuelve la escalera de un dólar. Iron cierra lo condenado, si se prende. Igris camina el inverso de BTC a su paso, si se prende.
+La racha real de LTC ya está, en cinta guardada, con la de BTC de los mismos días. La caza, si se prende, camina el vacío y la red, y Beru suelta desde el cero del viaje. Apagada, vuelve la escalera de un dólar. El reloj, si se prende, lee la clase en el camino (mínimo y después cierre) y el botón de la clase espera. En esta cinta diaria el cierre ya pasó el suelo, así que se sella limpia y Beru no suelta. Iron cierra lo condenado, si se prende. Igris camina el inverso de BTC a su paso, si se prende.
 El préstamo de spot no está.
 
 ## Qué no se hace desde aquí
