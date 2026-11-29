@@ -77,12 +77,46 @@ def okx_no_pide_prestado() -> None:
     print("OK ", salida["texto"])
 
 
+def dos_santos_vacian_bybit() -> None:
+    salida = medir({"casa": "bybit", "santos": 2})
+    if not salida["vacia"]:
+        _falla(f"dos Santos no vaciaron: {salida['texto']}")
+    print("OK  dos Santos vacían Bybit")
+
+
+def el_escudo_amortigua() -> None:
+    sin = medir({"casa": "bybit"})
+    con = medir({"casa": "bybit", "escudo": True, "precio_btc": 100, "caida_btc": 0.2})
+    aire_sin = _numero(sin, "Aire que queda")
+    aire_con = _numero(con, "Aire que queda")
+    if aire_con <= aire_sin or "escudo inverso" not in con["texto"]:
+        _falla(f"el escudo no amortiguó: {aire_sin} {aire_con} {con['texto']}")
+    print(f"OK  escudo {aire_sin} -> {aire_con}")
+
+
+def mexc_tambien_mide_la_semilla() -> None:
+    salida = medir({"casa": "mexc", "caso": "semilla", "modo": "cruzado"})
+    if "5,18" not in salida["texto"] or "7.720" in salida["texto"]:
+        _falla(salida["texto"])
+    if salida["vacia"]:
+        _falla("la semilla cruzada de MEXC no debería vaciarse")
+    print("OK ", salida["texto"])
+
+
+def _numero(salida: dict, nombre: str) -> float:
+    crudo = next(linea["valor"] for linea in salida["lineas"] if linea["nombre"] == nombre)
+    return float(crudo.replace(".", "").replace(",", "."))
+
+
 def main() -> None:
     las_funciones_no_se_citan()
     bybit_es_la_semilla()
     bybit_no_hace_de_aislado()
     mexc_aislado_y_cruzado()
     okx_no_pide_prestado()
+    dos_santos_vacian_bybit()
+    el_escudo_amortigua()
+    mexc_tambien_mide_la_semilla()
     print("PUERTA EN PIE")
 
 

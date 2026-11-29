@@ -24,13 +24,14 @@
       font: 18px/1.45 Georgia, "Times New Roman", serif;
     }
     main {
-      width: min(640px, calc(100% - 32px));
-      margin: 32px auto 64px;
+      width: min(980px, calc(100% - 32px));
+      margin: 28px auto 64px;
     }
-    h1 { font-size: 32px; font-weight: normal; margin: 0 0 8px; }
-    .bajada { color: var(--suave); margin: 0 0 24px; }
-    .casas { display: flex; gap: 8px; margin-bottom: 8px; }
-    .casas button, .modos button, .medir {
+    h1 { font-size: 34px; font-weight: normal; margin: 0 0 8px; }
+    .bajada, .pie { color: var(--suave); margin: 0; }
+    .casas, .modos, .escudo-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+    .casas { margin: 20px 0 8px; }
+    button {
       font: inherit;
       border: 1px solid var(--linea);
       background: transparent;
@@ -39,52 +40,72 @@
       padding: 10px 16px;
       cursor: pointer;
     }
-    .casas button[aria-pressed="true"], .modos button[aria-pressed="true"] {
+    button[aria-pressed="true"] {
       background: var(--oro);
       color: #1a160c;
       border-color: var(--oro);
     }
-    .ley { color: var(--oro); min-height: 3.2em; margin: 12px 0 20px; }
-    form {
+    .ley { color: var(--oro); min-height: 3.2em; margin: 12px 0 18px; }
+    .tablero {
       display: grid;
-      gap: 12px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    form, .resultado-caja {
       background: var(--panel);
       border: 1px solid var(--linea);
       border-radius: 16px;
       padding: 16px;
     }
+    form { display: grid; gap: 12px; }
     label { display: grid; gap: 4px; color: var(--suave); font-size: 15px; }
-    input, select {
+    input {
       font: inherit;
       color: var(--texto);
       background: var(--fondo);
       border: 1px solid var(--linea);
       border-radius: 10px;
       padding: 8px 10px;
+      width: 100%;
     }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .modos { display: flex; gap: 8px; }
     .medir {
       background: var(--texto);
       color: #16140e;
       border: 0;
       justify-self: start;
-      margin-top: 4px;
     }
-    .medir:disabled { opacity: 0.4; cursor: default; }
-    .resultado {
-      margin-top: 20px;
-      font-size: 22px;
-      min-height: 4em;
+    .cifras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .aviso { color: var(--ok); font-size: 16px; }
+    .cifra {
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .cifra b {
+      display: block;
+      font-size: 28px;
+      font-weight: normal;
+    }
+    .cifra span { color: var(--suave); font-size: 14px; }
+    .texto { margin: 14px 0 0; font-size: 20px; }
+    .aviso { color: var(--ok); font-size: 16px; min-height: 1.4em; }
+    .nota-escudo { color: var(--suave); font-size: 15px; margin: 0; }
     .oculto { display: none; }
+    .pie { margin-top: 18px; font-size: 15px; }
+    @media (max-width: 800px) {
+      .tablero, .fila, .cifras { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Casa de papel</h1>
-    <p class="bajada">Elige la casa. Cada una cuenta con sus fórmulas. El campamento no se enciende.</p>
+    <p class="bajada">Arma el caso. Cada casa lo mide con sus fórmulas. El campamento no se enciende.</p>
     <div class="casas" role="group" aria-label="Casa">
       <button type="button" id="casa-bybit" aria-pressed="true">Bybit</button>
       <button type="button" id="casa-mexc" aria-pressed="false">MEXC</button>
@@ -92,92 +113,96 @@
     </div>
     <p class="ley" id="ley">Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.</p>
 
-    <form id="formulario">
-      <div id="campos-bybit">
+    <div class="tablero">
+      <form id="formulario">
         <div class="fila">
-          <label>Aire<input id="aire-bybit" type="number" value="10" step="any" /></label>
-          <label>Santo<input id="santo" type="text" value="LTC" /></label>
+          <label>Aire<input id="aire" type="number" value="10" step="any" /></label>
+          <label>Santos<input id="santos" type="number" value="1" min="1" step="1" /></label>
         </div>
         <div class="fila">
-          <label>Orden<input id="orden" type="number" value="1" step="any" /></label>
-          <label>Paso, en tanto por uno<input id="paso" type="number" value="0.01" step="any" /></label>
+          <label>Orden, en dólares<input id="orden" type="number" value="1" step="any" /></label>
+          <label>Paso, en por ciento<input id="paso" type="number" value="1" step="any" /></label>
         </div>
         <div class="fila">
-          <label>Órdenes<input id="ordenes" type="number" value="30" step="1" /></label>
+          <label>Caída recta, en por ciento<input id="caida" type="number" value="30" step="any" /></label>
           <label>Precio de salida<input id="precio" type="number" value="100" step="any" /></label>
         </div>
-      </div>
+        <div class="fila">
+          <label>Moneda<input id="santo" type="text" value="LTC" /></label>
+          <label>Apalancamiento<input id="apalancamiento" type="number" value="10" step="any" /></label>
+        </div>
+        <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
 
-      <div id="campos-mexc" class="oculto">
-        <div class="modos" role="group" aria-label="Modo">
-          <button type="button" id="modo-aislado" aria-pressed="true">Aislado</button>
-          <button type="button" id="modo-cruzado" aria-pressed="false">Cruzado</button>
+        <div id="fila-modo" class="oculto">
+          <div class="modos" role="group" aria-label="Modo">
+            <button type="button" id="modo-aislado" aria-pressed="false">Aislado</button>
+            <button type="button" id="modo-cruzado" aria-pressed="true">Cruzado</button>
+          </div>
         </div>
-        <div class="fila">
-          <label>Aire, solo si es cruzado<input id="aire-mexc" type="number" value="500" step="any" /></label>
-          <label>Contratos<input id="contratos" type="number" value="10000" step="any" /></label>
-        </div>
-        <div class="fila">
-          <label>Tamaño del contrato<input id="tamano" type="number" value="0.0001" step="any" /></label>
-          <label>Entrada<input id="entrada" type="number" value="8000" step="any" /></label>
-        </div>
-        <div class="fila">
-          <label>Apalancamiento<input id="apalancamiento" type="number" value="25" step="any" /></label>
-          <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
-        </div>
-      </div>
 
-      <div id="campos-okx" class="oculto">
-        <div class="fila">
-          <label>Aire en USDT<input id="aire-okx" type="number" value="10" step="any" /></label>
-          <label>Santo<input id="santo-okx" type="text" value="LTC" /></label>
+        <div class="escudo-fila">
+          <button type="button" id="escudo" aria-pressed="false">Escudo inverso apagado</button>
         </div>
-        <div class="fila">
-          <label>Orden<input id="orden-okx" type="number" value="1" step="any" /></label>
-          <label>Paso, en tanto por uno<input id="paso-okx" type="number" value="0.01" step="any" /></label>
+        <div id="campos-escudo" class="oculto">
+          <div class="fila">
+            <label>Precio de BTC<input id="precio-btc" type="number" value="100" step="any" /></label>
+            <label>Caída de BTC, en por ciento<input id="caida-btc" type="number" value="20" step="any" /></label>
+          </div>
+          <p class="nota-escudo" id="nota-escudo">El escudo es un corto del inverso de BTC, del tamaño de lo que ya se compró.</p>
         </div>
-        <div class="fila">
-          <label>Órdenes<input id="ordenes-okx" type="number" value="30" step="1" /></label>
-          <label>Precio de salida<input id="precio-okx" type="number" value="100" step="any" /></label>
-        </div>
-        <label>Tasa de mantenimiento<input id="tasa-okx" type="number" value="0.005" step="any" /></label>
-      </div>
-      <button class="medir" id="medir" type="submit">Medir</button>
-    </form>
+        <button class="medir" id="medir" type="submit">Medir</button>
+      </form>
 
-    <p class="resultado" id="resultado"></p>
-    <p class="aviso" id="aviso"></p>
+      <section class="resultado-caja" aria-live="polite">
+        <div class="cifras" id="cifras"></div>
+        <p class="texto" id="resultado">Todavía no se ha medido.</p>
+        <p class="aviso" id="aviso"></p>
+      </section>
+    </div>
+    <p class="pie">Beru, Iron y las velas de un periodo real todavía no están en esta pantalla.</p>
   </main>
   <script>
-    const casas = ["bybit", "mexc", "okx"];
     const leyes = {
       bybit: "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
       mexc: "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
       okx: "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit."
     };
     let casa = "bybit";
-    let modo = "isolated";
+    let modo = "cross";
+    let escudo = false;
+
+    function limpiar() {
+      document.getElementById("cifras").replaceChildren();
+      document.getElementById("resultado").textContent = "Todavía no se ha medido.";
+      document.getElementById("aviso").textContent = "";
+    }
 
     function elegirCasa(nueva) {
       casa = nueva;
-      for (const nombre of casas) {
+      for (const nombre of ["bybit", "mexc", "okx"]) {
         document.getElementById("casa-" + nombre).setAttribute("aria-pressed", nombre === nueva ? "true" : "false");
       }
       document.getElementById("ley").textContent = leyes[nueva];
-      document.getElementById("campos-bybit").classList.toggle("oculto", nueva !== "bybit");
-      document.getElementById("campos-mexc").classList.toggle("oculto", nueva !== "mexc");
-      document.getElementById("campos-okx").classList.toggle("oculto", nueva !== "okx");
-      document.getElementById("medir").disabled = false;
-      document.getElementById("resultado").textContent = "";
-      document.getElementById("aviso").textContent = "";
+      document.getElementById("fila-modo").classList.toggle("oculto", nueva !== "mexc");
+      pintarEscudo();
+      limpiar();
     }
 
     function elegirModo(nuevo) {
       modo = nuevo;
       document.getElementById("modo-aislado").setAttribute("aria-pressed", nuevo === "isolated" ? "true" : "false");
       document.getElementById("modo-cruzado").setAttribute("aria-pressed", nuevo === "cross" ? "true" : "false");
-      document.getElementById("resultado").textContent = "";
-      document.getElementById("aviso").textContent = "";
+      limpiar();
+    }
+
+    function pintarEscudo() {
+      document.getElementById("escudo").setAttribute("aria-pressed", escudo ? "true" : "false");
+      document.getElementById("escudo").textContent = escudo ? "Escudo inverso puesto" : "Escudo inverso apagado";
+      document.getElementById("campos-escudo").classList.toggle("oculto", !escudo);
+      const nota = document.getElementById("nota-escudo");
+      nota.textContent = casa === "mexc"
+        ? "En MEXC el inverso no bebe del mismo aire que el lineal. No se mezcla."
+        : "El escudo es un corto del inverso de BTC, del tamaño de lo que ya se compró.";
     }
 
     document.getElementById("casa-bybit").onclick = () => elegirCasa("bybit");
@@ -185,6 +210,11 @@
     document.getElementById("casa-okx").onclick = () => elegirCasa("okx");
     document.getElementById("modo-aislado").onclick = () => elegirModo("isolated");
     document.getElementById("modo-cruzado").onclick = () => elegirModo("cross");
+    document.getElementById("escudo").onclick = () => {
+      escudo = !escudo;
+      pintarEscudo();
+      limpiar();
+    };
 
     document.getElementById("formulario").onsubmit = async (evento) => {
       evento.preventDefault();
@@ -192,40 +222,24 @@
       const resultado = document.getElementById("resultado");
       aviso.textContent = "";
       resultado.textContent = "Midiendo…";
-      let pedido;
-      if (casa === "bybit") {
-        pedido = {
-          casa,
-          aire: Number(document.getElementById("aire-bybit").value),
-          santo: document.getElementById("santo").value,
-          orden: Number(document.getElementById("orden").value),
-          paso: Number(document.getElementById("paso").value),
-          ordenes: Number(document.getElementById("ordenes").value),
-          precio: Number(document.getElementById("precio").value)
-        };
-      } else if (casa === "mexc") {
-        pedido = {
-          casa,
-          modo,
-          aire: Number(document.getElementById("aire-mexc").value),
-          contratos: Number(document.getElementById("contratos").value),
-          tamano: Number(document.getElementById("tamano").value),
-          entrada: Number(document.getElementById("entrada").value),
-          apalancamiento: Number(document.getElementById("apalancamiento").value),
-          tasa: Number(document.getElementById("tasa").value)
-        };
-      } else {
-        pedido = {
-          casa,
-          aire: Number(document.getElementById("aire-okx").value),
-          santo: document.getElementById("santo-okx").value,
-          orden: Number(document.getElementById("orden-okx").value),
-          paso: Number(document.getElementById("paso-okx").value),
-          ordenes: Number(document.getElementById("ordenes-okx").value),
-          precio: Number(document.getElementById("precio-okx").value),
-          tasa: Number(document.getElementById("tasa-okx").value)
-        };
-      }
+      const paso = Number(document.getElementById("paso").value);
+      const pedido = {
+        casa,
+        caso: "semilla",
+        modo,
+        aire: Number(document.getElementById("aire").value),
+        santos: Number(document.getElementById("santos").value),
+        orden: Number(document.getElementById("orden").value),
+        paso: paso / 100,
+        caida: Number(document.getElementById("caida").value) / 100,
+        precio: Number(document.getElementById("precio").value),
+        santo: document.getElementById("santo").value,
+        apalancamiento: Number(document.getElementById("apalancamiento").value),
+        tasa: Number(document.getElementById("tasa").value),
+        escudo,
+        precio_btc: Number(document.getElementById("precio-btc").value),
+        caida_btc: Number(document.getElementById("caida-btc").value) / 100
+      };
       try {
         const respuesta = await fetch("/medir", {
           method: "POST",
@@ -234,14 +248,25 @@
         });
         const dato = await respuesta.json();
         if (!respuesta.ok) {
+          document.getElementById("cifras").replaceChildren();
           resultado.textContent = "";
           aviso.textContent = dato.error || "No se pudo medir.";
           return;
         }
+        const cifras = document.getElementById("cifras");
+        cifras.replaceChildren();
+        for (const linea of dato.lineas) {
+          const caja = document.createElement("div");
+          caja.className = "cifra";
+          const valor = document.createElement("b");
+          valor.textContent = linea.valor;
+          const nombre = document.createElement("span");
+          nombre.textContent = linea.nombre;
+          caja.append(valor, nombre);
+          cifras.append(caja);
+        }
         resultado.textContent = dato.texto;
-        aviso.textContent = dato.sentada
-          ? "Estas cifras son solo de " + dato.casa.toUpperCase() + "."
-          : "";
+        aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
       } catch (error) {
         resultado.textContent = "";
         aviso.textContent = "La puerta no contestó.";

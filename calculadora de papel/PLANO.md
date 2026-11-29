@@ -1,9 +1,8 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **las tres casas se eligen.** Bybit cuenta cruzado.
-MEXC cuenta aislado y cruzado. OKX cuenta cruzado, en varias monedas,
-y su cien por ciento es el colchón, no el llenado de Bybit.
-El campamento real sigue apagado.
+Estado: **la pantalla ya tiene las casillas del caso.** Aire, Santos,
+orden, paso, caída y el escudo. Cada casa las mide con lo suyo.
+Beru, Iron y las velas reales todavía no. El campamento sigue apagado.
 No hay manos, no hay Arise, no hay órdenes a la casa viva.
 
 Este plano es el contrato de la herramienta. Si algo de aquí cambia, se cambia
@@ -204,8 +203,8 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
 - Spot con préstamo: fuera. Esas fórmulas no lo traen.
 - Varias patas cruzadas beben del mismo aire. Una herida en una acerca el
   borde de la otra.
-2. La pantalla de las casillas. **Hecho el primer corte:** se elige la casa
-   y cada una mide con lo suyo. Falta el periodo real, el escudo y Beru.
+2. La pantalla de las casillas. **Hecho el caso:** aire, Santos, orden,
+   paso, caída recta y el escudo inverso. El periodo real y Beru no.
 3. El golpe fijo y el «hasta dónde se vacía».
 4. OKX con las mismas preguntas, sin mezclar el 100 %. **Hecho en cruzado.**
    La semilla da razón 38,83. El borde, 56,69. No es el 0,03 de Bybit.

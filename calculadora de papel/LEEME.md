@@ -17,7 +17,7 @@ punto no incluye esta carpeta.
 El plano. El aire de Bybit, cruzado. Y el aire de MEXC: lineal aislado,
 lineal cruzado, e inverso con la condición publicada.
 
-La pantalla deja elegir la casa. Bybit, MEXC y OKX miden cada una con lo suyo.
+La pantalla tiene las casillas del caso y deja elegir la casa. Bybit, MEXC y OKX miden cada una con lo suyo.
 En OKX el cien por ciento es el aire que apenas cubre el mínimo.
 Beru, Iron e Igris no están sentados.
 El préstamo de spot no está.
