@@ -17,7 +17,8 @@ punto no incluye esta carpeta.
 El plano. El aire de Bybit, cruzado. Y el aire de MEXC: lineal aislado,
 lineal cruzado, e inverso con la condición publicada.
 
-Todavía no hay pantalla. Beru, Iron e Igris no están sentados. OKX no está.
+La pantalla deja elegir la casa. Bybit y MEXC miden cada una con lo suyo.
+OKX se puede elegir y no mide. Beru, Iron e Igris no están sentados.
 El préstamo de spot no está.
 
 ## Qué no se hace desde aquí
