@@ -5,6 +5,8 @@ Si la casa ya está despierta, no abre otra: solo muestra la que ya mide.
 
 from __future__ import annotations
 
+import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -62,6 +64,46 @@ def plantar(donde: Path | None = None) -> Path:
     return destino
 
 
+def navegador_de_ventana() -> Path | None:
+    """El navegador que sabe abrir la casa como ventana, sin pestañas."""
+    candidatos: list[Path] = []
+    if sys.platform == "win32":
+        bases = [
+            os.environ.get("PROGRAMFILES", ""),
+            os.environ.get("PROGRAMFILES(X86)", ""),
+            os.environ.get("LOCALAPPDATA", ""),
+        ]
+        for base in bases:
+            if not base:
+                continue
+            raiz = Path(base)
+            candidatos.append(raiz / "Google" / "Chrome" / "Application" / "chrome.exe")
+            candidatos.append(raiz / "Microsoft" / "Edge" / "Application" / "msedge.exe")
+    else:
+        candidatos.extend(
+            Path(ruta)
+            for ruta in (
+                "/usr/bin/google-chrome",
+                "/usr/bin/google-chrome-stable",
+                "/usr/bin/chromium",
+                "/usr/bin/chromium-browser",
+                "/usr/bin/microsoft-edge",
+            )
+        )
+    for candidato in candidatos:
+        if candidato.is_file():
+            return candidato
+    for nombre in ("google-chrome", "google-chrome-stable", "chromium", "msedge", "microsoft-edge"):
+        hallado = shutil.which(nombre)
+        if hallado:
+            return Path(hallado)
+    return None
+
+
+def mandato_ventana(navegador: Path) -> list[str]:
+    return [str(navegador), f"--app={URL}", "--window-size=1100,820", "--new-window"]
+
+
 def abrir() -> None:
     if not despierta():
         subprocess.Popen(
@@ -74,6 +116,15 @@ def abrir() -> None:
             if despierta():
                 break
             time.sleep(0.1)
+    navegador = navegador_de_ventana()
+    if navegador is not None:
+        subprocess.Popen(
+            mandato_ventana(navegador),
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return
     webbrowser.open(URL)
 
 

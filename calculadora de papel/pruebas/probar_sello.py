@@ -7,7 +7,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pantalla"))
 
-from abrir import ICONO, despierta, plantar, texto_del_sello  # noqa: E402
+from abrir import (  # noqa: E402
+    ICONO,
+    URL,
+    despierta,
+    mandato_ventana,
+    navegador_de_ventana,
+    plantar,
+    texto_del_sello,
+)
 
 
 def _falla(mensaje: str) -> None:
@@ -34,6 +42,12 @@ def main() -> None:
     orden = (ICONO.parent / "poner_sello.ps1").read_text(encoding="utf-8")
     if "Desktop" not in orden or "abrir.py" not in orden or "icono.ico" not in orden:
         _falla("el sello de Windows no apunta a la casa")
+    navegador = navegador_de_ventana()
+    if navegador is None:
+        _falla("no hay ventana propia en esta pantalla")
+    orden_ventana = mandato_ventana(navegador)
+    if f"--app={URL}" not in orden_ventana:
+        _falla("la casa seguiría abriéndose como pestaña")
     print("OK  sello listo")
 
 
