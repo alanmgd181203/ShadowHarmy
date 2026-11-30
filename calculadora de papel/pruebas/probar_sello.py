@@ -1,0 +1,34 @@
+"""El sello del escritorio apunta a esta casa y no abre otra puerta."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pantalla"))
+
+from abrir import ICONO, despierta, plantar, texto_del_sello  # noqa: E402
+
+
+def _falla(mensaje: str) -> None:
+    raise SystemExit("FALLA " + mensaje)
+
+
+def main() -> None:
+    if not ICONO.is_file() or ICONO.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+        _falla("el sello no es una imagen")
+    texto = texto_del_sello()
+    if "Name=Casa de papel" not in texto or "abrir.py" not in texto or str(ICONO) not in texto:
+        _falla(texto)
+    mesa = Path("/tmp/escritorio-de-prueba")
+    mesa.mkdir(exist_ok=True)
+    puesto = plantar(mesa)
+    if not puesto.is_file() or "Casa de papel" not in puesto.read_text(encoding="utf-8"):
+        _falla("no se pudo dejar el sello")
+    if not despierta():
+        _falla("la casa de esta pantalla no estaba despierta; el sello no debe abrir otra")
+    print("OK  sello listo")
+
+
+if __name__ == "__main__":
+    main()

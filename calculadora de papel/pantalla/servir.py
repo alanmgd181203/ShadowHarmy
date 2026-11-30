@@ -13,20 +13,27 @@ sys.path.insert(0, str(RAIZ))
 from casa.puerta import medir  # noqa: E402
 
 PAGINA_PATH = Path(__file__).with_name("index.html")
+ICONO_PATH = Path(__file__).with_name("icono.png")
 
 
 class Puerta(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
-        if self.path.split("?", 1)[0] not in ("/", "/index.html"):
+        ruta = self.path.split("?", 1)[0]
+        if ruta in ("/", "/index.html"):
+            cuerpo = PAGINA_PATH.read_bytes()
+            tipo = "text/html; charset=utf-8"
+        elif ruta == "/icono.png":
+            cuerpo = ICONO_PATH.read_bytes()
+            tipo = "image/png"
+        else:
             self.send_error(404)
             return
-        pagina = PAGINA_PATH.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", tipo)
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(len(pagina)))
+        self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
-        self.wfile.write(pagina)
+        self.wfile.write(cuerpo)
 
     def do_POST(self) -> None:  # noqa: N802
         if self.path.split("?", 1)[0] != "/medir":
