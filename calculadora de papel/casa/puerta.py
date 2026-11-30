@@ -64,6 +64,94 @@ def _escala(pedido: dict) -> dict:
     }
 
 
+def _companeras(pedido: dict) -> list[dict]:
+    """Otras monedas en el mismo aire. Si no vienen, la cuenta sigue con una."""
+    crudo = pedido.get("companeras")
+    if not crudo:
+        return []
+    if isinstance(crudo, dict):
+        crudo = [crudo]
+    if not isinstance(crudo, list):
+        raise ValueError("Las otras monedas van juntas, cada una con su precio.")
+    salida = []
+    vistas: set[str] = set()
+    for item in crudo:
+        if not isinstance(item, dict):
+            raise ValueError("Cada moneda trae su nombre y su precio.")
+        nombre = str(item.get("santo", "")).strip().upper()
+        if not nombre:
+            raise ValueError("La otra moneda no tiene nombre.")
+        if nombre in vistas:
+            raise ValueError(f"{nombre} ya está en la cuenta.")
+        vistas.add(nombre)
+        precio = float(item.get("precio", 0))
+        if precio <= 0:
+            raise ValueError(f"El precio de {nombre} tiene que ser positivo.")
+        caida = float(item.get("caida", 0))
+        if caida < 0:
+            raise ValueError(f"La caída de {nombre} no puede ser negativa.")
+        salida.append({"santo": nombre, "precio": precio, "caida": caida})
+    return salida
+
+
+def _tramos(precio: float, paso: float, caida: float, orden_usd: float) -> tuple[list[tuple[float, float]], float]:
+    """Entradas de la orden por peldaño, y el precio donde queda el mark.
+
+    Caída cero: una sola compra en su precio, y ese precio no se mueve.
+    """
+    if precio <= 0 or paso <= 0 or orden_usd <= 0:
+        raise ValueError("El precio, el paso y la orden tienen que ser positivos.")
+    if caida <= 1e-12:
+        return [(precio, orden_usd / precio)], precio
+    ordenes = int(round(caida / paso))
+    if ordenes < 1:
+        raise ValueError("La caída de la otra moneda no alcanza ni para una orden.")
+    tramos = []
+    for i in range(ordenes):
+        entrada = precio * (1.0 - paso * i)
+        if entrada <= 0:
+            raise ValueError("El precio de la otra moneda se fue a cero.")
+        tramos.append((entrada, orden_usd / entrada))
+    mark = precio * (1.0 - paso * ordenes)
+    if mark <= 0:
+        raise ValueError("La caída de la otra moneda se llevó el precio.")
+    return tramos, mark
+
+
+def _revisar_otras(e: dict, otras: list[dict]) -> list[dict]:
+    for otra in otras:
+        if otra["santo"] == e["santo"]:
+            raise ValueError(f"{e['santo']} ya es la primera moneda. La segunda es otra.")
+        if e["escudo"] and otra["santo"] == "BTC":
+            raise ValueError("BTC ya camina como escudo. La segunda moneda es otra.")
+    return otras
+
+
+def _nota_varias(primera: str, otras: list[dict], borde_sola, borde_quieta, vacia: bool) -> str:
+    nombres = " y ".join(otra["santo"] for otra in otras)
+    precios = ", ".join(f"{otra['santo']} sale en {_num(otra['precio'])}" for otra in otras)
+    queda = "se quedan quietas" if len(otras) > 1 else "se queda quieta"
+    quieta = "quietas" if len(otras) > 1 else "quieta"
+    if vacia:
+        return (
+            f" {precios}. Caen en el mismo aire y la cuenta se vacía. "
+            f"Si {nombres} {queda}, el borde de {primera} sigue en {_num(borde_quieta)}. "
+            f"Sin {nombres}, {primera} aguanta hasta {_num(borde_sola)}."
+        )
+    todas_quietas = all(otra["caida"] <= 1e-12 for otra in otras)
+    if todas_quietas:
+        return (
+            f" {precios}, y no cae. Comparte el aire sin sumar herida. "
+            f"El borde de {primera}, con {nombres} {quieta}, queda en {_num(borde_quieta)}. "
+            f"Sin {nombres}, {primera} aguanta hasta {_num(borde_sola)}."
+        )
+    return (
+        f" {precios}. Comparte el aire y suma su herida. "
+        f"El borde de {primera}, con las demás quietas a la hora de buscarlo, queda en {_num(borde_quieta)}. "
+        f"Sin {nombres}, {primera} aguanta hasta {_num(borde_sola)}."
+    )
+
+
 def _bybit(pedido: dict) -> dict:
     from dataclasses import replace
 
@@ -97,6 +185,25 @@ def _bybit(pedido: dict) -> dict:
         leverage=e["apalancamiento"],
     )
     santo = e["santo"]
+    otras = _revisar_otras(e, _companeras(pedido))
+    borde_sola = find_liquidation_threshold(estado, santo, "down")
+    borde_quieta = borde_sola
+    if otras:
+        orden_usd = e["orden"] * e["santos"]
+        posiciones = list(estado.positions)
+        precios = dict(estado.prices)
+        quietas = list(posiciones)
+        precios_quietos = dict(precios)
+        for otra in otras:
+            tramos, mark = _tramos(otra["precio"], e["paso"], otra["caida"], orden_usd)
+            for entrada, qty in tramos:
+                posiciones.append(Position(otra["santo"], "linear", "long", qty, entrada))
+            precios[otra["santo"]] = mark
+            quietas.append(Position(otra["santo"], "linear", "long", orden_usd / otra["precio"], otra["precio"]))
+            precios_quietos[otra["santo"]] = otra["precio"]
+        estado = replace(estado, positions=tuple(posiciones), prices=precios)
+        quieto = replace(estado, positions=tuple(quietas), prices=precios_quietos)
+        borde_quieta = find_liquidation_threshold(quieto, santo, "down")
     riesgo = calculate_account_risk(estado)
     borde = find_liquidation_threshold(estado, santo, "down")
     herida = -riesgo.unrealized_pnl
@@ -108,6 +215,8 @@ def _bybit(pedido: dict) -> dict:
         borde_texto = "Esa caída, con las demás quietas, no llega a vaciarla."
     else:
         borde_texto = f"Si el precio sigue cayendo, sin órdenes nuevas, el borde está en {_num(borde.price)}."
+    if otras:
+        nota += _nota_varias(santo, otras, borde_sola.price, borde_quieta.price, riesgo.liquidated)
     texto = f"Herida de {_num(herida)}. Aire que queda: {_num(riesgo.equity)}. {cierre} {borde_texto}{nota}"
     return {
         "casa": "bybit",
@@ -120,7 +229,7 @@ def _bybit(pedido: dict) -> dict:
             {"nombre": "Aire que queda", "valor": _num(riesgo.equity)},
             {"nombre": "Se vació", "valor": "sí" if riesgo.liquidated else "no"},
             {"nombre": "Borde", "valor": _num(borde.price) if borde.price is not None else "no llega"},
-        ],
+        ] + ([{"nombre": "Otra moneda", "valor": " y ".join(otra["santo"] for otra in otras)}] if otras else []),
     }
 
 
@@ -210,6 +319,54 @@ def _mexc_semilla(pedido: dict) -> dict:
                 mmr=e["tasa"],
             )
         )
+    otras = _revisar_otras(e, _companeras(pedido))
+    nota_aislada = ""
+    if otras and modo == "isolated":
+        nombres = " y ".join(otra["santo"] for otra in otras)
+        nota_aislada = (
+            f" En aislado cada moneda guarda su aire. {nombres} no entra: "
+            "la segunda moneda solo comparte el aire en cruzado."
+        )
+        otras = []
+    cuenta_sola = MexcAccount(wallets={"USDT": e["aire"]}, positions=tuple(patas))
+    borde_sola = findLiquidationThreshold(cuenta_sola, e["santo"], "down")
+    borde_quieta = borde_sola
+    if otras:
+        orden_usd = e["orden"] * e["santos"]
+        quietas = list(patas)
+        for otra in otras:
+            tramos, mark_otra = _tramos(otra["precio"], e["paso"], otra["caida"], orden_usd)
+            for entrada, qty in tramos:
+                patas.append(
+                    MexcPosition(
+                        symbol=otra["santo"],
+                        kind="linear",
+                        side="long",
+                        contracts=qty,
+                        contract_size=1.0,
+                        entry=entrada,
+                        fair=mark_otra,
+                        leverage=e["apalancamiento"],
+                        mode=modo,  # type: ignore[arg-type]
+                        mmr=e["tasa"],
+                    )
+                )
+            quietas.append(
+                MexcPosition(
+                    symbol=otra["santo"],
+                    kind="linear",
+                    side="long",
+                    contracts=orden_usd / otra["precio"],
+                    contract_size=1.0,
+                    entry=otra["precio"],
+                    fair=otra["precio"],
+                    leverage=e["apalancamiento"],
+                    mode=modo,  # type: ignore[arg-type]
+                    mmr=e["tasa"],
+                )
+            )
+        quieta = MexcAccount(wallets={"USDT": e["aire"]}, positions=tuple(quietas))
+        borde_quieta = findLiquidationThreshold(quieta, e["santo"], "down")
     cuenta = MexcAccount(wallets={"USDT": e["aire"]}, positions=tuple(patas))
     visto = calculateAccountRisk(patas, {"USDT": e["aire"]}, modo)
     herida = -sum(p.unrealized_pnl for p in visto.positions)
@@ -226,9 +383,11 @@ def _mexc_semilla(pedido: dict) -> dict:
     else:
         borde_texto = f"Si el precio sigue cayendo, sin órdenes nuevas, el borde está en {_num(limite.price)}."
         borde_valor = _num(limite.price)
-    nota = ""
+    nota = nota_aislada
     if e["escudo"]:
-        nota = " En MEXC el escudo inverso no bebe del mismo aire que el lineal, así que no lo mezclo."
+        nota += " En MEXC el escudo inverso no bebe del mismo aire que el lineal, así que no lo mezclo."
+    if otras:
+        nota += _nota_varias(e["santo"], otras, borde_sola.price, borde_quieta.price, visto.liquidated)
     texto = f"Herida de {_num(herida)}. Aire que queda: {_num(aire)}. {cierre} {borde_texto}{nota}"
     return {
         "casa": "mexc",
@@ -241,7 +400,7 @@ def _mexc_semilla(pedido: dict) -> dict:
             {"nombre": "Aire que queda", "valor": _num(aire)},
             {"nombre": "Se vació", "valor": "sí" if visto.liquidated else "no"},
             {"nombre": "Borde", "valor": borde_valor},
-        ],
+        ] + ([{"nombre": "Otra moneda", "valor": " y ".join(otra["santo"] for otra in otras)}] if otras else []),
     }
 
 
@@ -280,6 +439,22 @@ def _okx(pedido: dict) -> dict:
             monedas=cuenta.monedas + (Moneda("BTC", 0.0, mark),),
         )
         nota = " El escudo inverso de BTC está puesto."
+    otras = _revisar_otras(e, _companeras(pedido))
+    borde_sola = borde(cuenta, santo, "down")
+    borde_quieta = borde_sola
+    if otras:
+        orden_usd = e["orden"] * e["santos"]
+        extra: list[Pata] = []
+        quietas: list[Pata] = []
+        for otra in otras:
+            tramos, mark_otra = _tramos(otra["precio"], e["paso"], otra["caida"], orden_usd)
+            for entrada, qty in tramos:
+                extra.append(Pata(otra["santo"], "USDT", "linear", "long", qty, entrada, mark_otra, e["tasa"]))
+            quietas.append(
+                Pata(otra["santo"], "USDT", "linear", "long", orden_usd / otra["precio"], otra["precio"], otra["precio"], e["tasa"])
+            )
+        borde_quieta = borde(replace(cuenta, patas=cuenta.patas + tuple(quietas)), santo, "down")
+        cuenta = replace(cuenta, patas=cuenta.patas + tuple(extra))
     visto = riesgo(cuenta)
     limite = borde(cuenta, santo, "down")
     herida = -visto.upl_usd
@@ -294,6 +469,8 @@ def _okx(pedido: dict) -> dict:
         borde_texto = f"Si el precio sigue cayendo, sin órdenes nuevas, la razón baja a uno en {_num(limite.price)}."
         borde_valor = _num(limite.price)
     razon = "sin piso" if visto.ratio is None else _num(visto.ratio)
+    if otras:
+        nota += _nota_varias(santo, otras, borde_sola.price, borde_quieta.price, visto.liquidated)
     texto = (
         f"Herida de {_num(herida)}. Aire ajustado: {_num(visto.adjusted)}. "
         f"Razón de OKX: {razon}. {cierre} {borde_texto}{nota}"
@@ -310,7 +487,7 @@ def _okx(pedido: dict) -> dict:
             {"nombre": "Razón", "valor": razon},
             {"nombre": "Se vació", "valor": "sí" if visto.liquidated else "no"},
             {"nombre": "Borde", "valor": borde_valor},
-        ],
+        ] + ([{"nombre": "Otra moneda", "valor": " y ".join(otra["santo"] for otra in otras)}] if otras else []),
     }
 
 

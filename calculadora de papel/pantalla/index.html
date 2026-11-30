@@ -138,6 +138,22 @@
         </div>
         <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
 
+        <div id="fila-segunda">
+          <div class="modos" role="group" aria-label="Segunda moneda">
+            <button type="button" id="segunda" aria-pressed="false">Segunda moneda apagada</button>
+          </div>
+          <div id="campos-segunda" class="oculto">
+            <div class="fila">
+              <label>Otra moneda<input id="santo-2" type="text" value="ETH" /></label>
+              <label>Precio de la otra<input id="precio-2" type="number" value="100" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Caída de la otra, en por ciento<input id="caida-2" type="number" value="30" step="any" /></label>
+            </div>
+          </div>
+          <p class="nota-escudo" id="nota-segunda">Apagada, la cuenta mide una moneda. Prendida, la otra entra al mismo aire, con su precio. Si cae, su herida se suma. En aislado no comparte.</p>
+        </div>
+
         <div id="fila-modo" class="oculto">
           <div class="modos" role="group" aria-label="Modo">
             <button type="button" id="modo-aislado" aria-pressed="false">Aislado</button>
@@ -203,6 +219,7 @@
     let escudo = false;
     let igris = true;
     let camino = "recta";
+    let segunda = false;
     let beru = "normal";
     let iron = true;
     let caza = true;
@@ -258,6 +275,7 @@
       document.getElementById("camino-recta").setAttribute("aria-pressed", nuevo === "recta" ? "true" : "false");
       document.getElementById("camino-racha").setAttribute("aria-pressed", nuevo === "racha" ? "true" : "false");
       document.getElementById("fila-recta").classList.toggle("oculto", nuevo === "racha");
+      document.getElementById("fila-segunda").classList.toggle("oculto", nuevo === "racha");
       document.getElementById("nota-racha").classList.toggle("oculto", nuevo !== "racha");
       document.getElementById("fila-beru").classList.toggle("oculto", nuevo !== "racha");
       if (nuevo === "racha") {
@@ -314,6 +332,15 @@
       boton.textContent = fantasma ? "Fantasma puesto" : "Fantasma apagado";
       limpiar();
     };
+    document.getElementById("segunda").onclick = () => {
+      segunda = !segunda;
+      const boton = document.getElementById("segunda");
+      boton.setAttribute("aria-pressed", segunda ? "true" : "false");
+      boton.textContent = segunda ? "Segunda moneda puesta" : "Segunda moneda apagada";
+      document.getElementById("campos-segunda").classList.toggle("oculto", !segunda);
+      limpiar();
+    };
+
     document.getElementById("escudo").onclick = () => {
       if (camino === "racha") {
         igris = !igris;
@@ -349,6 +376,13 @@
         precio_btc: Number(document.getElementById("precio-btc").value),
         caida_btc: Number(document.getElementById("caida-btc").value) / 100
       };
+      if (camino === "recta" && segunda) {
+        pedido.companeras = [{
+          santo: document.getElementById("santo-2").value,
+          precio: Number(document.getElementById("precio-2").value),
+          caida: Number(document.getElementById("caida-2").value) / 100
+        }];
+      }
       if (camino === "racha") {
         pedido.beru = beru;
         pedido.iron = iron;

@@ -1,6 +1,6 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **el fantasma ya espera después del hacha.**
+Estado: **la caída recta ya admite una segunda moneda en el mismo aire.**
 Prendido, no abre el otro lado en el golpe del corte. El cero
 nuevo nace solo cuando la punta respira una puerta entera.
 Desde un alto, largo. Desde un bajo, este santo no abre el
@@ -282,10 +282,19 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
     el reloj puesto vuelven el 97,24 y el 80,10. En la escalera de
     diez dólares la casa se vacía en 51,35 y el cierre sigue en
     19,27: la cinta acaba en la punta y no hay respiro.
-11. Muchos tramos y el peor.
+11. Varias monedas en el mismo aire. **Hecho en la caída recta.**
+    Apagada, la cuenta sigue con una moneda: herida 5,18, aire 4,82,
+    borde 56,73. Prendida, la otra trae su precio y su caída, y la
+    orden es la misma. ETH quieta en 100 no suma herida y el borde de
+    LTC apenas se mueve a 56,74. ETH con la misma caída del 30 % suma
+    la herida: 10,36, el aire queda en -0,36 y la cuenta se vacía.
+    Bybit, OKX y MEXC cruzado la aceptan. En aislado no entra: cada
+    moneda guarda su aire. La racha sigue siendo de una moneda.
+12. Muchos tramos y el peor.
 
 Hasta aquí la pantalla no miente el oficio que está sentado. Con la
 caza apagada, la escalera sigue siendo la escalera. Con la caza
 prendida, el cero es el del viaje. La caída recta no es el Igris nuevo.
 El reloj sella la clase del camino. El fantasma, si se prende, no
-abre el otro lado después del hacha.
+abre el otro lado después del hacha. La segunda moneda, si se prende
+en la caída recta, comparte el aire con su propio precio.
