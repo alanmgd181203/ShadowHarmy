@@ -14,6 +14,7 @@ from casa.puerta import medir  # noqa: E402
 
 PAGINA_PATH = Path(__file__).with_name("index.html")
 ICONO_PATH = Path(__file__).with_name("icono.png")
+MONEDAS_PATH = Path(__file__).resolve().parents[1] / "casa" / "monedas.json"
 
 
 class Puerta(BaseHTTPRequestHandler):
@@ -25,6 +26,9 @@ class Puerta(BaseHTTPRequestHandler):
         elif ruta == "/icono.png":
             cuerpo = ICONO_PATH.read_bytes()
             tipo = "image/png"
+        elif ruta == "/monedas":
+            cuerpo = MONEDAS_PATH.read_bytes()
+            tipo = "application/json; charset=utf-8"
         else:
             self.send_error(404)
             return

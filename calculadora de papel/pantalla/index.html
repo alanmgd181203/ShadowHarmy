@@ -61,7 +61,7 @@
     }
     form { display: grid; gap: 12px; }
     label { display: grid; gap: 4px; color: var(--suave); font-size: 15px; }
-    input {
+    input, select {
       font: inherit;
       color: var(--texto);
       background: var(--fondo);
@@ -70,6 +70,22 @@
       padding: 8px 10px;
       width: 100%;
     }
+    .hallazgos, .elegidas { display: grid; gap: 8px; margin-top: 8px; }
+    .hallazgos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    .hallazgos button {
+      font-size: 14px;
+      padding: 6px 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .elegida {
+      display: grid;
+      grid-template-columns: 72px 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .elegida b { font-weight: normal; color: var(--oro); padding-bottom: 8px; }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .medir {
       background: var(--texto);
@@ -132,7 +148,7 @@
     <div class="tablero">
       <form id="formulario">
         <div class="fila">
-          <label>Aire<input id="aire" type="number" value="10" step="any" /></label>
+          <label>Margen<input id="aire" type="number" value="10" step="any" /></label>
           <label>Santos<input id="santos" type="number" value="1" min="1" step="1" /></label>
         </div>
         <div class="fila">
@@ -143,13 +159,21 @@
           <label>Caída recta, en por ciento<input id="caida" type="number" value="30" step="any" /></label>
           <label>Precio de salida<input id="precio" type="number" value="100" step="any" /></label>
         </div>
-        <div class="fila">
-          <label>Moneda<input id="santo" type="text" value="LTC" /></label>
+        <div class="fila" id="fila-moneda">
+          <div id="caja-una">
+            <label>Moneda<select id="santo-lista"></select></label>
+          </div>
           <label>Apalancamiento<input id="apalancamiento" type="number" value="10" step="any" /></label>
+        </div>
+        <div id="caja-varias" class="oculto">
+          <label>Buscar monedas<input id="busca" type="search" placeholder="Escribe y elige" autocomplete="off" /></label>
+          <div id="hallazgos" class="hallazgos"></div>
+          <div id="elegidas" class="elegidas"></div>
+          <p class="nota-escudo">Si eliges una sola, el número son copias de esa. Si eliges varias, cada una entra con su precio.</p>
         </div>
         <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
 
-        <div id="fila-segunda">
+        <div id="fila-segunda" class="oculto">
           <div class="modos" role="group" aria-label="Segunda moneda">
             <button type="button" id="segunda" aria-pressed="false">Segunda moneda apagada</button>
           </div>
@@ -223,13 +247,13 @@
       <canvas id="grafica"></canvas>
       <p class="lectura" id="lectura">Pasa por el dibujo para ver ese punto.</p>
     </section>
-    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el aire. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el margen. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
   </main>
   <script>
     const leyes = {
       bybit: "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
-      mexc: "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
-      okx: "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit."
+      mexc: "MEXC. El cien por ciento es el margen que ya no cubre el mantenimiento.",
+      okx: "OKX, cruzado, varias monedas. El cien por ciento es el margen que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit."
     };
     let casa = "bybit";
     let modo = "cross";
@@ -242,6 +266,8 @@
     let caza = true;
     let reloj = true;
     let fantasma = true;
+    let catalogo = { bybit: [], okx: [], mexc: [] };
+    let elegidas = [];
 
     let ultimoDibujo = null;
     let zona = null;
@@ -269,6 +295,11 @@
       }
       document.getElementById("ley").textContent = leyes[nueva];
       document.getElementById("fila-modo").classList.toggle("oculto", nueva !== "mexc");
+      elegidas = [];
+      llenarLista();
+      pintarBusca();
+      pintarElegidas();
+      pintarMonedas();
       pintarEscudo();
       limpiar();
     }
@@ -305,12 +336,9 @@
       document.getElementById("camino-recta").setAttribute("aria-pressed", nuevo === "recta" ? "true" : "false");
       document.getElementById("camino-racha").setAttribute("aria-pressed", nuevo === "racha" ? "true" : "false");
       document.getElementById("fila-recta").classList.toggle("oculto", nuevo === "racha");
-      document.getElementById("fila-segunda").classList.toggle("oculto", nuevo === "racha");
       document.getElementById("nota-racha").classList.toggle("oculto", nuevo !== "racha");
       document.getElementById("fila-beru").classList.toggle("oculto", nuevo !== "racha");
-      if (nuevo === "racha") {
-        document.getElementById("santo").value = "LTC";
-      }
+      pintarMonedas();
       pintarEscudo();
       limpiar();
     }
@@ -371,6 +399,117 @@
       limpiar();
     };
 
+    function monedasDeLaCasa() {
+      return catalogo[casa] || [];
+    }
+
+    function llenarLista() {
+      const sel = document.getElementById("santo-lista");
+      const previa = sel.value || "LTC";
+      sel.replaceChildren();
+      for (const nombre of monedasDeLaCasa()) {
+        const opcion = document.createElement("option");
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+        sel.appendChild(opcion);
+      }
+      if (monedasDeLaCasa().includes(previa)) sel.value = previa;
+      else if (monedasDeLaCasa().includes("LTC")) sel.value = "LTC";
+    }
+
+    function pintarMonedas() {
+      const varias = camino === "recta" && Number(document.getElementById("santos").value) >= 2;
+      document.getElementById("caja-una").classList.toggle("oculto", camino !== "recta" || varias);
+      document.getElementById("caja-varias").classList.toggle("oculto", !varias);
+    }
+
+    function monedaDelCaso() {
+      if (camino === "racha") return "LTC";
+      if (Number(document.getElementById("santos").value) >= 2 && elegidas.length === 1) return elegidas[0].santo;
+      return document.getElementById("santo-lista").value || "LTC";
+    }
+
+    function otrasDelCaso() {
+      if (camino !== "recta" || elegidas.length < 2) return [];
+      return elegidas.slice(1).map((moneda) => ({
+        santo: moneda.santo,
+        precio: Number(moneda.precio),
+        caida: Number(moneda.caida) / 100
+      }));
+    }
+
+    function pintarElegidas() {
+      const caja = document.getElementById("elegidas");
+      caja.replaceChildren();
+      elegidas.forEach((moneda, indice) => {
+        const fila = document.createElement("div");
+        fila.className = "elegida";
+        const nombre = document.createElement("b");
+        nombre.textContent = moneda.santo;
+        const precio = document.createElement("input");
+        precio.type = "number";
+        precio.step = "any";
+        precio.value = moneda.precio;
+        precio.setAttribute("aria-label", "Precio de " + moneda.santo);
+        precio.oninput = () => { moneda.precio = precio.value; };
+        const caida = document.createElement("input");
+        caida.type = "number";
+        caida.step = "any";
+        caida.value = moneda.caida;
+        caida.setAttribute("aria-label", "Caída de " + moneda.santo);
+        caida.oninput = () => { moneda.caida = caida.value; };
+        const quitar = document.createElement("button");
+        quitar.type = "button";
+        quitar.textContent = "Quitar";
+        quitar.onclick = () => {
+          elegidas.splice(indice, 1);
+          pintarElegidas();
+          pintarBusca();
+        };
+        fila.append(nombre, precio, caida, quitar);
+        caja.appendChild(fila);
+      });
+    }
+
+    function tomar(nombre) {
+      if (elegidas.some((moneda) => moneda.santo === nombre)) return;
+      elegidas.push({
+        santo: nombre,
+        precio: document.getElementById("precio").value,
+        caida: document.getElementById("caida").value
+      });
+      document.getElementById("busca").value = "";
+      pintarElegidas();
+      pintarBusca();
+    }
+
+    function pintarBusca() {
+      const caja = document.getElementById("hallazgos");
+      const texto = document.getElementById("busca").value.trim().toUpperCase();
+      const ya = new Set(elegidas.map((moneda) => moneda.santo));
+      const halladas = monedasDeLaCasa().filter((nombre) => !ya.has(nombre) && (!texto || nombre.includes(texto))).slice(0, 12);
+      caja.replaceChildren();
+      for (const nombre of halladas) {
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = nombre;
+        boton.onclick = () => tomar(nombre);
+        caja.appendChild(boton);
+      }
+    }
+
+    document.getElementById("santos").addEventListener("input", pintarMonedas);
+    document.getElementById("busca").addEventListener("input", pintarBusca);
+    fetch("/monedas").then((respuesta) => respuesta.json()).then((dato) => {
+      catalogo = {
+        bybit: dato.bybit || [],
+        okx: dato.okx || [],
+        mexc: dato.mexc || []
+      };
+      llenarLista();
+      pintarBusca();
+    });
+
     document.getElementById("escudo").onclick = () => {
       if (camino === "racha") {
         igris = !igris;
@@ -388,30 +527,36 @@
       aviso.textContent = "";
       resultado.textContent = "Midiendo…";
       const paso = Number(document.getElementById("paso").value);
+      const cuantos = Number(document.getElementById("santos").value);
       const pedido = {
         casa,
         caso: "semilla",
         camino,
         modo,
         aire: Number(document.getElementById("aire").value),
-        santos: Number(document.getElementById("santos").value),
+        santos: cuantos,
         orden: Number(document.getElementById("orden").value),
         paso: paso / 100,
         caida: Number(document.getElementById("caida").value) / 100,
         precio: Number(document.getElementById("precio").value),
-        santo: document.getElementById("santo").value,
+        santo: monedaDelCaso(),
         apalancamiento: Number(document.getElementById("apalancamiento").value),
         tasa: Number(document.getElementById("tasa").value),
         escudo,
         precio_btc: Number(document.getElementById("precio-btc").value),
         caida_btc: Number(document.getElementById("caida-btc").value) / 100
       };
-      if (camino === "recta" && segunda) {
-        pedido.companeras = [{
-          santo: document.getElementById("santo-2").value,
-          precio: Number(document.getElementById("precio-2").value),
-          caida: Number(document.getElementById("caida-2").value) / 100
-        }];
+      const otras = otrasDelCaso();
+      if (otras.length) {
+        pedido.santos = 1;
+        pedido.santo = elegidas[0].santo;
+        pedido.precio = Number(elegidas[0].precio);
+        pedido.caida = Number(elegidas[0].caida) / 100;
+        pedido.companeras = otras;
+      } else if (camino === "recta" && elegidas.length === 1) {
+        pedido.santo = elegidas[0].santo;
+        pedido.precio = Number(elegidas[0].precio);
+        pedido.caida = Number(elegidas[0].caida) / 100;
       }
       if (camino === "racha") {
         pedido.beru = beru;
@@ -444,7 +589,7 @@
           const valor = document.createElement("b");
           valor.textContent = linea.valor;
           const nombre = document.createElement("span");
-          nombre.textContent = linea.nombre;
+          nombre.textContent = linea.nombre.replaceAll("Aire", "Margen").replaceAll("aire", "margen");
           caja.append(valor, nombre);
           cifras.append(caja);
         }
@@ -581,7 +726,7 @@
       ctx.fillStyle = "#b7b09a";
       ctx.font = "13px Georgia, serif";
       ctx.fillText("precio", izq + 8, 22);
-      ctx.fillText("aire", izq + 8, corte + 12);
+      ctx.fillText("margen", izq + 8, corte + 12);
       if (dias.length) {
         ctx.fillText(dias[0].etiqueta, izq, alto - 8);
         ctx.fillText(dias[dias.length - 1].etiqueta, der - 48, alto - 8);
@@ -674,7 +819,7 @@
       lectura.textContent = dia.etiqueta
         + ". Mínimo " + coma(dia.l)
         + ", cierre " + coma(dia.c)
-        + ", aire " + coma(dia.aire)
+        + ", margen " + coma(dia.aire)
         + (hechos.length ? ". " + hechos.join(", ") + "." : ".");
     });
 
