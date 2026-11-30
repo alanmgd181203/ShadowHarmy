@@ -593,7 +593,7 @@
           caja.append(valor, nombre);
           cifras.append(caja);
         }
-        resultado.textContent = dato.texto;
+        resultado.textContent = dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen");
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
         if (dato.dibujo) pintar(dato.dibujo);
       } catch (error) {
