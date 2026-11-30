@@ -152,6 +152,54 @@ def _nota_varias(primera: str, otras: list[dict], borde_sola, borde_quieta, vaci
     )
 
 
+def _puntos_caida(precio: float, paso: float, ordenes: int) -> list[dict]:
+    return [
+        {"paso": i, "precio": round(precio * (1.0 - paso * i), 6)}
+        for i in range(ordenes + 1)
+    ]
+
+
+def _dibujo_recta(e: dict, otras: list[dict], borde) -> dict:
+    """La caída, peldaño a peldaño. El último punto es donde queda el precio."""
+    series = [{"nombre": e["santo"], "puntos": _puntos_caida(e["precio"], e["paso"], e["ordenes"])}]
+    for otra in otras:
+        if otra["caida"] <= 1e-12:
+            puntos = [{"paso": i, "precio": round(otra["precio"], 6)} for i in range(e["ordenes"] + 1)]
+        else:
+            puntos = _puntos_caida(otra["precio"], e["paso"], int(round(otra["caida"] / e["paso"])))
+        series.append({"nombre": otra["santo"], "puntos": puntos})
+    return {
+        "tipo": "recta",
+        "titulo": "La caída, peldaño a peldaño",
+        "nota": "Cada punto es una orden. La raya es el borde: si el precio de la primera llega ahí, con las demás quietas, el aire se acaba.",
+        "borde": None if borde is None else round(float(borde), 6),
+        "series": series,
+    }
+
+
+def _dia_dibujo(vela: dict, aire, marcas: list[str]) -> dict:
+    from casa.racha import etiqueta
+
+    return {
+        "etiqueta": etiqueta(int(vela["t"])),
+        "o": round(float(vela["o"]), 4),
+        "h": round(float(vela["h"]), 4),
+        "l": round(float(vela["l"]), 4),
+        "c": round(float(vela["c"]), 4),
+        "aire": None if aire is None else round(float(aire), 4),
+        "marcas": marcas,
+    }
+
+
+def _dibujo_racha(dias: list[dict]) -> dict:
+    return {
+        "tipo": "racha",
+        "titulo": "La racha, día a día",
+        "nota": "Arriba, el precio del día. Abajo, el aire al cierre de ese día. El punto de oro es una compra. El punto claro es la red. Si un día se marca vaciado, el rebote de después no lo deshace.",
+        "dias": dias,
+    }
+
+
 def _bybit(pedido: dict) -> dict:
     from dataclasses import replace
 
@@ -224,6 +272,7 @@ def _bybit(pedido: dict) -> dict:
         "ley": "Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.",
         "vacia": riesgo.liquidated,
         "texto": texto,
+        "dibujo": _dibujo_recta(e, otras, borde.price),
         "lineas": [
             {"nombre": "Herida", "valor": _num(herida)},
             {"nombre": "Aire que queda", "valor": _num(riesgo.equity)},
@@ -395,6 +444,7 @@ def _mexc_semilla(pedido: dict) -> dict:
         "ley": "MEXC. El cien por ciento es el aire que ya no cubre el mantenimiento.",
         "vacia": visto.liquidated,
         "texto": texto,
+        "dibujo": _dibujo_recta(e, otras, limite.price),
         "lineas": [
             {"nombre": "Herida", "valor": _num(herida)},
             {"nombre": "Aire que queda", "valor": _num(aire)},
@@ -481,6 +531,7 @@ def _okx(pedido: dict) -> dict:
         "ley": "OKX, cruzado, varias monedas. El cien por ciento es el aire que apenas cubre el mínimo. Por encima hay colchón. No es el llenado de Bybit.",
         "vacia": visto.liquidated,
         "texto": texto,
+        "dibujo": _dibujo_recta(e, otras, limite.price),
         "lineas": [
             {"nombre": "Herida", "valor": _num(herida)},
             {"nombre": "Aire ajustado", "valor": _num(visto.adjusted)},
@@ -568,9 +619,12 @@ def _racha(casa: str, pedido: dict) -> dict:
     vacio = False
     vacio_t = None
     modo = str(pedido.get("modo", "cross"))
-    for paso in pasos:
+    dias = []
+    for vela, paso in zip(cinta["velas"], pasos):
         entradas.extend(paso["nuevas"])
+        marcas = ["compra"] if paso["nuevas"] else []
         if not entradas:
+            dias.append(_dia_dibujo(vela, e["aire"], marcas))
             continue
         aire, herida, muerto, _razon = _libro(casa, e, entradas, paso["low"], modo)
         if peor_aire is None or aire < peor_aire:
@@ -581,6 +635,9 @@ def _racha(casa: str, pedido: dict) -> dict:
         if muerto and not vacio:
             vacio = True
             vacio_t = paso["t"]
+            marcas.append("vacio")
+        aire_dia, _, _, _ = _libro(casa, e, entradas, paso["close"], modo)
+        dias.append(_dia_dibujo(vela, aire_dia, marcas))
     if peor_aire is None:
         raise ValueError("La racha no llegó a llenar una orden.")
     ultimo = pasos[-1]
@@ -626,6 +683,7 @@ def _racha(casa: str, pedido: dict) -> dict:
         "ley": ley,
         "vacia": vacio,
         "texto": texto,
+        "dibujo": _dibujo_racha(dias),
         "lineas": [
             {"nombre": "Órdenes", "valor": str(len(entradas))},
             {"nombre": "Peor aire", "valor": _num(peor_aire)},
@@ -694,8 +752,31 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         bolsa += igris.ver(float(vela_btc["c"]))
         btc_visto = float(vela_btc["c"])
 
-    for paso in pasos:
+    dias: list[dict] = []
+    velas_cinta = cinta["velas"]
+
+    def anotar(indice: int, paso: dict, compro: bool, sueltas_antes: float) -> None:
+        marcas = []
+        if compro:
+            marcas.append("compra")
+        if sueltas > sueltas_antes + 1e-8:
+            marcas.append("suelta")
+        if toque_t == paso["t"]:
+            marcas.append("iron")
+        if vacio and vacio_t == paso["t"]:
+            marcas.append("vacio")
+        if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None:
+            aire_dia, _, _, _ = _libro(
+                casa, e, [], paso["close"], modo, bolsa, lotes, _pata_igris(igris), btc_visto
+            )
+        else:
+            aire_dia = bolsa
+        dias.append(_dia_dibujo(velas_cinta[indice], aire_dia, marcas))
+
+    for indice, paso in enumerate(pasos):
         sellado_ahora = False
+        compro = False
+        sueltas_antes = sueltas
         vela_btc = btc.get(paso["t"]) if con_igris else None
         if con_igris and vela_btc is None:
             raise ValueError("La cinta de BTC no cubre un día de LTC.")
@@ -717,6 +798,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     sellado_ahora = True
         if fantasma is None:
             for entrada in paso["nuevas"]:
+                compro = True
                 lote = [orden / entrada, entrada]
                 if con_iron:
                     lote.append(0.0)
@@ -734,6 +816,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             reloj_sello = None
             reloj_ahora = None
             cerrar_dia(vela_btc)
+            anotar(indice, paso, compro, sueltas_antes)
             continue
         aire, herida, muerto, _razon = _libro(
             casa, e, [], paso["low"], modo, bolsa, lotes, _pata_igris(igris), btc_visto
@@ -786,6 +869,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     igris.solto(float(hecho.get("dolares") or 0))
         if not con_iron or paso["close"] <= 0 or (hierro is not None and hierro.tocada):
             cerrar_dia(vela_btc)
+            anotar(indice, paso, compro, sueltas_antes)
             continue
         monedas = _monedas(lotes)
         if hierro is None or not hierro.nacido:
@@ -799,9 +883,11 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         marcar_condena(lotes)
                     nacio_t = paso["t"]
             cerrar_dia(vela_btc)
+            anotar(indice, paso, compro, sueltas_antes)
             continue
         hierro.ver(paso["close"], monedas)
         cerrar_dia(vela_btc)
+        anotar(indice, paso, compro, sueltas_antes)
     if peor_aire is None:
         raise ValueError("La racha no llegó a llenar una orden.")
     ultimo = pasos[-1]
@@ -830,6 +916,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         valor,
         frase_fantasma,
         valor_fantasma,
+        _dibujo_racha(dias),
     )
 
 
@@ -906,8 +993,11 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         flotante = sum(lote[0] * (precio - lote[1]) for lote in lotes if lote[0] > 1e-8)
         return factor_de_ganancia(ganancia_fraccion(realizado_vida, flotante, monedas * precio))
 
+    dias: list[dict] = []
     for vela in velas:
         sellado_ahora = False
+        compro = False
+        cobro = False
         t = int(vela["t"])
         low = float(vela["l"])
         high = float(vela["h"])
@@ -969,6 +1059,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 vacio_t = t
         for hecho in hechos:
             if hecho["tipo"] == "toma":
+                compro = True
                 dolares = float(hecho["dolares"])
                 precio = float(hecho["precio"])
                 if dolares <= 1e-8 or precio <= 0:
@@ -981,6 +1072,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 if igris is not None:
                     igris.tomo(dolares)
             elif hecho["tipo"] == "red":
+                cobro = True
                 precio = float(hecho["precio"])
                 pnl, tomado = _vaciar_lotes(lotes, precio)
                 if tomado > 1e-12:
@@ -1050,6 +1142,22 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             reloj_sello = None
             reloj_ahora = None
         cerrar_dia(vela_btc)
+        marcas = []
+        if compro:
+            marcas.append("compra")
+        if cobro:
+            marcas.append("red")
+        if toque_t == t:
+            marcas.append("iron")
+        if vacio and vacio_t == t:
+            marcas.append("vacio")
+        if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None:
+            aire_dia, _, _, _ = _libro(
+                casa, e, [], close, modo, bolsa, lotes, _pata_igris(igris), btc_visto
+            )
+        else:
+            aire_dia = bolsa
+        dias.append(_dia_dibujo(vela, aire_dia, marcas))
         if abs(viaje.largo.cantidad - _monedas(lotes)) > 1e-4:
             raise ValueError("El viaje y la bolsa de monedas no coinciden.")
     ultimo = velas[-1]
@@ -1090,6 +1198,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         valor,
         frase_fantasma,
         valor_fantasma,
+        _dibujo_racha(dias),
     )
 
 
@@ -1371,6 +1480,7 @@ def _texto_beru(
     reloj_valor: str = "",
     fantasma_txt: str = "",
     fantasma_valor: str = "",
+    dibujo: dict | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -1436,6 +1546,7 @@ def _texto_beru(
         "ley": ley,
         "vacia": vacio,
         "texto": texto,
+        "dibujo": dibujo,
         "lineas": [
             {"nombre": "Órdenes", "valor": str(ordenes)},
             {"nombre": "Peor aire", "valor": _num(peor_aire)},
@@ -1462,6 +1573,7 @@ def _texto_caza(
     reloj_valor: str = "",
     fantasma_txt: str = "",
     fantasma_valor: str = "",
+    dibujo: dict | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -1587,6 +1699,7 @@ def _texto_caza(
         "ley": ley,
         "vacia": vacio,
         "texto": texto,
+        "dibujo": dibujo,
         "lineas": lineas + (lineas_iron or []) + (lineas_igris or []),
     }
 

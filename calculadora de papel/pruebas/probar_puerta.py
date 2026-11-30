@@ -138,6 +138,31 @@ def la_segunda_moneda_comparte_el_aire() -> None:
     print("OK  segunda moneda: quieta 5,18; las dos 10,36")
 
 
+def el_dibujo_cuenta_el_camino() -> None:
+    recta = medir({"casa": "bybit"})
+    dibujo = recta.get("dibujo") or {}
+    puntos = dibujo.get("series", [{}])[0].get("puntos", [])
+    if dibujo.get("tipo") != "recta" or not puntos or puntos[0]["precio"] != 100 or puntos[-1]["precio"] != 70:
+        _falla(f"la caída no se dibujó: {puntos[:1]} {puntos[-1:]}")
+    if abs(float(dibujo.get("borde") or 0) - 56.7258) > 0.02:
+        _falla(f"el borde del dibujo no es el de la semilla: {dibujo.get('borde')}")
+    juntas = medir({"casa": "bybit", "companeras": [_eth(0.30)]})
+    if len(juntas.get("dibujo", {}).get("series", [])) != 2:
+        _falla("las dos monedas no salieron en el dibujo")
+    racha = medir({
+        "casa": "bybit", "camino": "racha", "aire": 10,
+        "caza": True, "reloj": True, "fantasma": True, "iron": True, "igris": True, "beru": "normal",
+    })
+    dias = racha.get("dibujo", {}).get("dias") or []
+    if racha["dibujo"].get("tipo") != "racha" or len(dias) < 50:
+        _falla(f"la racha no trajo los días: {len(dias)}")
+    if not any("compra" in dia["marcas"] for dia in dias) or not any("red" in dia["marcas"] for dia in dias):
+        _falla("la racha no marcó la compra ni la red")
+    if "11,90" not in racha["texto"]:
+        _falla(f"el dibujo no debía mover el cierre: {racha['texto'][:180]}")
+    print(f"OK  dibujo: {len(puntos)} peldaños y {len(dias)} días")
+
+
 def mexc_tambien_mide_la_semilla() -> None:
     salida = medir({"casa": "mexc", "caso": "semilla", "modo": "cruzado"})
     if "5,18" not in salida["texto"] or "7.720" in salida["texto"]:
@@ -162,6 +187,7 @@ def main() -> None:
     el_escudo_amortigua()
     mexc_tambien_mide_la_semilla()
     la_segunda_moneda_comparte_el_aire()
+    el_dibujo_cuenta_el_camino()
     print("PUERTA EN PIE")
 
 

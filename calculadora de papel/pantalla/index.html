@@ -97,6 +97,16 @@
     .nota-escudo { color: var(--suave); font-size: 15px; margin: 0; }
     .oculto { display: none; }
     .pie { margin-top: 18px; font-size: 15px; }
+    .lienzo {
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px solid var(--linea);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .lienzo h2 { font-size: 22px; font-weight: normal; margin: 0 0 6px; }
+    #grafica { width: 100%; height: 460px; display: block; cursor: crosshair; }
+    .lectura { color: var(--oro); min-height: 1.4em; margin: 8px 0 0; font-size: 16px; }
     @media (max-width: 800px) {
       .tablero, .fila, .cifras { grid-template-columns: 1fr; }
     }
@@ -206,7 +216,13 @@
         <p class="aviso" id="aviso"></p>
       </section>
     </div>
-    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
+    <section class="lienzo oculto" id="lienzo">
+      <h2 id="lienzo-titulo">El camino</h2>
+      <p class="bajada" id="lienzo-nota"></p>
+      <canvas id="grafica"></canvas>
+      <p class="lectura" id="lectura">Pasa por el dibujo para ver ese punto.</p>
+    </section>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el aire. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
   </main>
   <script>
     const leyes = {
@@ -226,10 +242,23 @@
     let reloj = true;
     let fantasma = true;
 
+    let ultimoDibujo = null;
+    let zona = null;
+
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
       document.getElementById("resultado").textContent = "Todavía no se ha medido.";
       document.getElementById("aviso").textContent = "";
+      ultimoDibujo = null;
+      zona = null;
+      document.getElementById("lienzo").classList.add("oculto");
+    }
+
+    function coma(n) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
+      const v = Number(n);
+      const texto = Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2);
+      return texto.replace(".", ",");
     }
 
     function elegirCasa(nueva) {
@@ -403,6 +432,7 @@
           document.getElementById("cifras").replaceChildren();
           resultado.textContent = "";
           aviso.textContent = dato.error || "No se pudo medir.";
+          document.getElementById("lienzo").classList.add("oculto");
           return;
         }
         const cifras = document.getElementById("cifras");
@@ -419,11 +449,237 @@
         }
         resultado.textContent = dato.texto;
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
+        if (dato.dibujo) pintar(dato.dibujo);
       } catch (error) {
         resultado.textContent = "";
         aviso.textContent = "La puerta no contestó.";
       }
     };
+
+    function escala(valores, alto, arriba, abajo) {
+      const min = Math.min(...valores);
+      const max = Math.max(...valores);
+      const holgura = (max - min) * 0.08 || Math.abs(max) * 0.05 || 1;
+      const piso = min - holgura;
+      const techo = max + holgura;
+      return (v) => abajo - ((v - piso) / (techo - piso)) * (abajo - arriba);
+    }
+
+    function pintar(dibujo) {
+      ultimoDibujo = dibujo;
+      const caja = document.getElementById("lienzo");
+      caja.classList.remove("oculto");
+      document.getElementById("lienzo-titulo").textContent = dibujo.titulo;
+      document.getElementById("lienzo-nota").textContent = dibujo.nota;
+      const canvas = document.getElementById("grafica");
+      const ancho = canvas.clientWidth || 900;
+      const alto = 460;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(ancho * dpr);
+      canvas.height = Math.round(alto * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.fillStyle = "#1e1e16";
+      ctx.fillRect(0, 0, ancho, alto);
+      if (dibujo.tipo === "recta") pintarRecta(ctx, dibujo, ancho, alto);
+      else pintarRacha(ctx, dibujo, ancho, alto);
+    }
+
+    function pintarRecta(ctx, dibujo, ancho, alto) {
+      const series = dibujo.series || [];
+      const colores = ["#e2c56a", "#8fb4c9", "#c8d6a3"];
+      const precios = [];
+      let pasos = 1;
+      for (const serie of series) {
+        for (const punto of serie.puntos) {
+          precios.push(punto.precio);
+          if (punto.paso > pasos) pasos = punto.paso;
+        }
+      }
+      if (dibujo.borde !== null && dibujo.borde !== undefined) precios.push(dibujo.borde);
+      const izq = 56;
+      const der = ancho - 16;
+      const arriba = 36;
+      const abajo = alto - 32;
+      const yDe = escala(precios, alto, arriba, abajo);
+      const xDe = (paso) => izq + (paso / pasos) * (der - izq);
+      ctx.strokeStyle = "#3a382c";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(izq, arriba);
+      ctx.lineTo(izq, abajo);
+      ctx.lineTo(der, abajo);
+      ctx.stroke();
+      ctx.fillStyle = "#b7b09a";
+      ctx.font = "13px Georgia, serif";
+      ctx.fillText(coma(Math.max(...precios)), 4, arriba + 4);
+      ctx.fillText(coma(Math.min(...precios)), 4, abajo);
+      ctx.fillText("salida", izq, alto - 12);
+      ctx.fillText("queda", der - 36, alto - 12);
+      if (dibujo.borde !== null && dibujo.borde !== undefined) {
+        const y = yDe(dibujo.borde);
+        ctx.strokeStyle = "#c86b6b";
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(izq, y);
+        ctx.lineTo(der, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#c86b6b";
+        ctx.fillText("borde " + coma(dibujo.borde), izq + 8, y - 6);
+      }
+      series.forEach((serie, indice) => {
+        const color = colores[indice % colores.length];
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(indice === 0 ? [] : [7, 5]);
+        ctx.beginPath();
+        serie.puntos.forEach((punto, i) => {
+          const x = xDe(punto.paso);
+          const y = yDe(punto.precio);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (const punto of serie.puntos) {
+          ctx.beginPath();
+          ctx.arc(xDe(punto.paso), yDe(punto.precio), indice === 0 ? 3.5 : 5, 0, Math.PI * 2);
+          if (indice === 0) ctx.fill();
+          else ctx.stroke();
+        }
+        ctx.fillText(serie.nombre, izq + 70 + indice * 70, 22);
+      });
+      zona = { tipo: "recta", izq, der, pasos, series, yDe, xDe };
+    }
+
+    function pintarRacha(ctx, dibujo, ancho, alto) {
+      const dias = dibujo.dias || [];
+      const izq = 56;
+      const der = ancho - 16;
+      const corte = Math.round(alto * 0.62);
+      const precios = [];
+      const aires = [];
+      for (const dia of dias) {
+        precios.push(dia.l, dia.h);
+        if (dia.aire !== null && dia.aire !== undefined) aires.push(dia.aire);
+      }
+      const yPrecio = escala(precios, alto, 28, corte - 16);
+      const yAire = escala(aires.length ? aires : [0], alto, corte + 16, alto - 28);
+      const xDe = (i) => izq + ((dias.length <= 1 ? 0.5 : i / (dias.length - 1)) * (der - izq));
+      ctx.strokeStyle = "#3a382c";
+      ctx.beginPath();
+      ctx.moveTo(izq, 28);
+      ctx.lineTo(izq, corte - 16);
+      ctx.moveTo(izq, corte + 16);
+      ctx.lineTo(izq, alto - 28);
+      ctx.lineTo(der, alto - 28);
+      ctx.stroke();
+      ctx.fillStyle = "#b7b09a";
+      ctx.font = "13px Georgia, serif";
+      ctx.fillText("precio", izq + 8, 22);
+      ctx.fillText("aire", izq + 8, corte + 12);
+      if (dias.length) {
+        ctx.fillText(dias[0].etiqueta, izq, alto - 8);
+        ctx.fillText(dias[dias.length - 1].etiqueta, der - 48, alto - 8);
+      }
+      const anchoVela = Math.max(2, (der - izq) / Math.max(dias.length, 1) * 0.55);
+      dias.forEach((dia, i) => {
+        const x = xDe(i);
+        const sube = dia.c >= dia.o;
+        ctx.strokeStyle = sube ? "#c8d6a3" : "#e2c56a";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yPrecio(dia.h));
+        ctx.lineTo(x, yPrecio(dia.l));
+        ctx.stroke();
+        const techo = yPrecio(Math.max(dia.o, dia.c));
+        const suelo = yPrecio(Math.min(dia.o, dia.c));
+        ctx.fillRect(x - anchoVela / 2, techo, anchoVela, Math.max(1, suelo - techo));
+        if (dia.marcas.includes("compra")) {
+          ctx.fillStyle = "#e2c56a";
+          ctx.beginPath();
+          ctx.arc(x, yPrecio(dia.l), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (dia.marcas.includes("red")) {
+          ctx.fillStyle = "#c8d6a3";
+          ctx.beginPath();
+          ctx.arc(x, yPrecio(dia.c), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (dia.marcas.includes("vacio")) {
+          ctx.fillStyle = "#c86b6b";
+          ctx.fillRect(x - 1, yPrecio(dia.h), 2, 10);
+        }
+      });
+      ctx.strokeStyle = "#8fb4c9";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let empezado = false;
+      dias.forEach((dia, i) => {
+        if (dia.aire === null || dia.aire === undefined) return;
+        const x = xDe(i);
+        const y = yAire(dia.aire);
+        if (!empezado) {
+          ctx.moveTo(x, y);
+          empezado = true;
+        } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      zona = { tipo: "racha", izq, der, dias, xDe };
+    }
+
+    document.getElementById("grafica").addEventListener("mousemove", (evento) => {
+      if (!zona || !ultimoDibujo) return;
+      const canvas = evento.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const x = evento.clientX - rect.left;
+      const lectura = document.getElementById("lectura");
+      if (zona.tipo === "recta") {
+        const paso = Math.round(((x - zona.izq) / (zona.der - zona.izq)) * zona.pasos);
+        const partes = [];
+        for (const serie of zona.series) {
+          let cerca = null;
+          for (const punto of serie.puntos) {
+            if (cerca === null || Math.abs(punto.paso - paso) < Math.abs(cerca.paso - paso)) cerca = punto;
+          }
+          if (cerca) partes.push(serie.nombre + " " + coma(cerca.precio));
+        }
+        lectura.textContent = "Peldaño " + Math.max(0, paso) + ". " + partes.join(". ") + ".";
+        return;
+      }
+      const n = zona.dias.length;
+      if (!n) return;
+      let mejor = 0;
+      let dist = Infinity;
+      for (let i = 0; i < n; i += 1) {
+        const d = Math.abs(zona.xDe(i) - x);
+        if (d < dist) {
+          dist = d;
+          mejor = i;
+        }
+      }
+      const dia = zona.dias[mejor];
+      const hechos = [];
+      if (dia.marcas.includes("compra")) hechos.push("compra");
+      if (dia.marcas.includes("red")) hechos.push("la red cobra");
+      if (dia.marcas.includes("suelta")) hechos.push("Beru suelta");
+      if (dia.marcas.includes("iron")) hechos.push("Iron toca");
+      if (dia.marcas.includes("vacio")) hechos.push("se vacía");
+      lectura.textContent = dia.etiqueta
+        + ". Mínimo " + coma(dia.l)
+        + ", cierre " + coma(dia.c)
+        + ", aire " + coma(dia.aire)
+        + (hechos.length ? ". " + hechos.join(", ") + "." : ".");
+    });
+
+    window.addEventListener("resize", () => {
+      if (ultimoDibujo) pintar(ultimoDibujo);
+    });
   </script>
 </body>
 </html>

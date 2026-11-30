@@ -91,6 +91,13 @@ def caminar(velas: list[dict], paso: float) -> list[dict]:
     return pasos
 
 
+def etiqueta(ms: int) -> str:
+    """Día corto para el dibujo. La hora larga sigue en ``cuando``."""
+    momento = datetime.fromtimestamp(ms / 1000, _MX)
+    corto = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+    return f"{momento.day} {corto[momento.month - 1]}"
+
+
 def cuando(ms: int) -> str:
     momento = datetime.fromtimestamp(ms / 1000, _MX)
     mes = _MESES[momento.month - 1]

@@ -1,6 +1,6 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **la caída recta ya admite una segunda moneda en el mismo aire.**
+Estado: **la pantalla ya dibuja la caída y la racha.**
 Prendido, no abre el otro lado en el golpe del corte. El cero
 nuevo nace solo cuando la punta respira una puerta entera.
 Desde un alto, largo. Desde un bajo, este santo no abre el
