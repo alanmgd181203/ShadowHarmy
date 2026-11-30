@@ -27,6 +27,13 @@ def main() -> None:
         _falla("no se pudo dejar el sello")
     if not despierta():
         _falla("la casa de esta pantalla no estaba despierta; el sello no debe abrir otra")
+    ico = ICONO.with_suffix(".ico")
+    crudo = ico.read_bytes()
+    if crudo[:4] != b"\x00\x00\x01\x00" or b"PNG" not in crudo[:40]:
+        _falla("el sello de Windows no es un icono")
+    orden = (ICONO.parent / "poner_sello.ps1").read_text(encoding="utf-8")
+    if "Desktop" not in orden or "abrir.py" not in orden or "icono.ico" not in orden:
+        _falla("el sello de Windows no apunta a la casa")
     print("OK  sello listo")
 
 

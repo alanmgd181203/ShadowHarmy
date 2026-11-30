@@ -1,6 +1,6 @@
 # Casa de papel — plano sellado antes de construir
 
-Estado: **la pantalla ya dibuja la caída y la racha, y el escritorio tiene el sello que la abre.**
+Estado: **la pantalla ya dibuja la caída y la racha. El escritorio de este campamento tiene el sello. En la computadora del Monarca se clava abriéndolo una vez.**
 Prendido, no abre el otro lado en el golpe del corte. El cero
 nuevo nace solo cuando la punta respira una puerta entera.
 Desde un alto, largo. Desde un bajo, este santo no abre el

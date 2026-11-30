@@ -22,7 +22,7 @@ En OKX el cien por ciento es el aire que apenas cubre el mínimo.
 La racha real de LTC ya está, en cinta guardada, con la de BTC de los mismos días. La caza, si se prende, camina el vacío y la red, y Beru suelta desde el cero del viaje. Apagada, vuelve la escalera de un dólar. El reloj, si se prende, lee la clase en el camino (mínimo y después cierre) y el botón de la clase espera. En esta cinta diaria el cierre ya pasó el suelo, así que se sella limpia y Beru no suelta. El fantasma, si se prende, espera después del hacha: no abre el otro lado en el mismo golpe, y el cero nuevo nace solo cuando la punta respira una puerta entera. Desde un bajo, este santo no abre el corto. Iron cierra lo condenado, si se prende. Igris camina el inverso de BTC a su paso, si se prende.
 En la caída recta se puede prender una segunda moneda: entra al mismo aire, con su precio y su caída. Apagada, la semilla sigue en 5,18 y 4,82. La racha sigue siendo de una moneda.
 Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el aire.
-En el escritorio hay un sello. Un doble clic abre la casa. Si ya está despierta, no abre otra.
+En el escritorio de este campamento hay un sello. Un doble clic abre la casa. Si ya está despierta, no abre otra. En la computadora del Monarca el anillo se clava abriendo una vez el sello de Windows que va en esta casa.
 El préstamo de spot no está.
 
 ## Qué no se hace desde aquí
