@@ -1,0 +1,26 @@
+{
+  "casa": "okx",
+  "simbolo": "LTC-USDT-SWAP",
+  "moneda": "LTC",
+  "intervalo": "1D",
+  "fuente": "https://www.okx.com/api/v5/market/history-candles",
+  "desde": 1795759200000,
+  "hasta": 1795932000000,
+  "nota": "Cinta diaria pública. 2 días en el periodo pedido.",
+  "velas": [
+    {
+      "t": 1795795200000,
+      "o": 43.65,
+      "h": 45.64,
+      "l": 43.37,
+      "c": 44.02
+    },
+    {
+      "t": 1795881600000,
+      "o": 44.02,
+      "h": 44.33,
+      "l": 42.72,
+      "c": 44.24
+    }
+  ]
+}

@@ -162,30 +162,29 @@ def en_la_cinta_el_cierre_sella_limpia() -> None:
     })
     if pleno["vacia"]:
         raise SystemExit(pleno["texto"])
-    if cifra(pleno, "Al cierre") != "97,24" or cifra(pleno, "Peor aire") != "80,10":
+    if cifra(pleno, "Al cierre") != "229,57" or cifra(pleno, "Peor aire") != "80,04":
         raise SystemExit(pleno["texto"])
-    if cifra(pleno, "Reloj") != "limpia" or cifra(pleno, "Cara") != "17,31":
+    if cifra(pleno, "Reloj") != "limpia" or cifra(pleno, "Cara") != "140,15":
         raise SystemExit(pleno["texto"])
     if "En la limpia Beru calla" not in pleno["texto"] or "manda el camino" not in pleno["texto"]:
         raise SystemExit(pleno["texto"])
-    if "ganancia de 17,39" not in pleno["texto"] or "condenó 0,19" not in pleno["texto"]:
+    if "ganancia de 57,23" not in pleno["texto"] or "liberó 28,09" not in pleno["texto"]:
         raise SystemExit(pleno["texto"])
     diez = medir({
         "casa": "bybit", "camino": "racha", "aire": 10,
         "caza": True, "beru": "normal", "iron": True, "igris": True, "reloj": True,
     })
-    if diez["vacia"] or cifra(diez, "Al cierre") != "27,24" or cifra(diez, "Peor aire") != "10,10":
+    if diez["vacia"] or cifra(diez, "Al cierre") != "159,57" or cifra(diez, "Peor aire") != "10,04":
         raise SystemExit(diez["texto"])
     apagado = medir({
         "casa": "bybit", "camino": "racha", "aire": 80,
         "caza": True, "beru": "normal", "iron": True, "igris": True,
     })
-    if cifra(apagado, "Al cierre") != "83,85" or cifra(apagado, "Peor aire") != "79,81":
+    if cifra(apagado, "Al cierre") != "135,44" or cifra(apagado, "Peor aire") != "80,04":
         raise SystemExit(apagado["texto"])
     if "Reloj" in {linea["nombre"] for linea in apagado["lineas"]}:
         raise SystemExit("el reloj hablo estando apagado")
-    print("OK  con reloj cierra en 97,24  sin reloj sigue en 83,85  diez sigue en pie")
-
+    print("OK  con reloj cierra en 229,57  sin reloj sigue en 135,44  diez sigue en pie")
 
 def main() -> None:
     la_recta_no_suelta_al_llegar()

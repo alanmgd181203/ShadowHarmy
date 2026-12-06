@@ -23,8 +23,10 @@ def main() -> None:
     if len(lista["okx"]) < 400:
         _falla("OKX no se puso al día")
     pagina = (RAIZ / "pantalla" / "index.html").read_text(encoding="utf-8")
-    if "Margen" not in pagina or 'id="santo-lista"' not in pagina or 'id="busca"' not in pagina:
-        _falla("la pantalla no abre la lista ni el buscador")
+    if "Margen" not in pagina or 'id="lista-santos"' not in pagina or 'id="santos"' not in pagina:
+        _falla("la pantalla no abre Santos como buscador")
+    if "Buscar monedas" in pagina or 'id="busca"' in pagina:
+        _falla("sigue el bloque viejo de buscar monedas")
     if ">Aire<" in pagina:
         _falla("la casilla sigue diciendo aire")
     print(f"OK  monedas: bybit {len(lista['bybit'])}, okx {len(lista['okx'])}, mexc {len(lista['mexc'])}")

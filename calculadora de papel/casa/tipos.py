@@ -43,6 +43,7 @@ class Position:
     side: Lado
     qty: float
     entry: float
+    leverage: float | None = None
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,26 @@
+{
+  "casa": "okx",
+  "simbolo": "BTC-USDT-SWAP",
+  "moneda": "BTC",
+  "intervalo": "1D",
+  "fuente": "https://www.okx.com/api/v5/market/history-candles",
+  "desde": 1795759200000,
+  "hasta": 1795932000000,
+  "nota": "Cinta diaria pública. 2 días en el periodo pedido.",
+  "velas": [
+    {
+      "t": 1795795200000,
+      "o": 60076.5,
+      "h": 60525.1,
+      "l": 58903.8,
+      "c": 59464.4
+    },
+    {
+      "t": 1795881600000,
+      "o": 59464.3,
+      "h": 60186.0,
+      "l": 58188.7,
+      "c": 59948.2
+    }
+  ]
+}

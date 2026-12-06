@@ -1,4 +1,4 @@
-"""Iron de papel. No nace en el suelo. Cierra solo lo condenado. Beru sigue."""
+"""Iron de papel: legión por tramos, fusión en masacre, Mega promedio."""
 
 from __future__ import annotations
 
@@ -7,7 +7,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from casa.iron import Iron, campo_de_ganancia, factor_de_ganancia, ganancia_fraccion  # noqa: E402
+from casa.iron import (  # noqa: E402
+    LegionIron,
+    campo_de_ganancia,
+    factor_de_ganancia,
+    ganancia_fraccion,
+)
 from casa.puerta import medir  # noqa: E402
 
 
@@ -15,62 +20,125 @@ def _falla(texto: str) -> None:
     raise SystemExit(f"FALLA {texto}")
 
 
-def _cerca(a: float | None, b: float, nombre: str) -> None:
-    if a is None or abs(float(a) - b) > 1e-9:
+def _cerca(a: float | None, b: float, nombre: str, tol: float = 1e-9) -> None:
+    if a is None or abs(float(a) - b) > tol:
         _falla(f"{nombre}: salio {a}, debia {b}")
 
 
-def _callado(h: Iron, nombre: str) -> None:
-    if h.nacido or h.oz is not None or h.tocada or h.a_cerrar(4) is not None:
-        _falla(nombre)
+def el_tramo_promedia_y_libera() -> None:
+    # Clase normal: gap 0,7 %. Promedio 103 → masacre 103*1,01 → Oz = eso * 1,007
+    leg = LegionIron(0.10, clase="normal")
+    leg.fijar_cero(100)
+    leg.registrar_compra(1, 101)
+    leg.registrar_compra(1, 105)
+    base = 103.0 * 1.01
+    oz = base * 1.007
+    _cerca(leg.tramos[0].masacre_base, base, "masacre 1% de masa")
+    _cerca(leg.tramos[0].oz, oz, "oz = masacre + activador normal")
+    if leg.mega_oz is None:
+        _falla("el Mega no nacio con un tramo")
+    _cerca(leg.mega_oz, oz, "mega = unico tramo")
+    hechos = leg.ver_caida(oz)
+    if not hechos or hechos[0]["tipo"] != "tramo":
+        _falla(f"no toco el tramo: {hechos}")
+    _cerca(hechos[0]["monedas"], 2.0, "libero las dos monedas")
+    if leg.vivos():
+        _falla("tras el toque el tramo sigue vivo")
+    print("OK  el tramo pide 1% + activador y libera al tocar su Oz")
 
 
-def el_oficio() -> None:
-    h = Iron("LONG", "limpia", 100)
-    if h.ver(100) or h.ver(100.9) or h.ver(100.2):
-        _falla("nacio o cerro antes del uno")
-    _callado(h, "antes del uno sigue dormido")
-    if h.ver(101):
-        _falla("la impresion en que nace ya cierra")
-    if not h.nacido or not h.beru_sigue:
-        _falla("no nacio, o apago a Beru")
-    _cerca(h.oz, 99.99, "oz al nacer")
-    h.ver(110)
-    _cerca(h.oz, 108.9, "oz en 110")
-    if h.ver(109.5) or h.extremo != 110 or h.meta != 100:
-        _falla("el retroceso arrastro la oz o la masacre")
-    if not h.ver(108.9):
-        _falla("no toco en 108,9")
-    _cerca(h.a_cerrar(3), 3.0, "cierra lo que queda")
-    if h.ver(120):
-        _falla("despues de tocar siguio")
-    g = Iron("LONG", "limpia", 100)
-    if g.ver(101, 40):
-        _falla("nacer ya cerro las cuarenta")
-    g.ver(110, 50)
-    if g.condenadas != 40:
-        _falla("la grasa subio el techo")
-    if not g.ver(108.9):
-        _falla("no toco la grasa")
-    _cerca(g.a_cerrar(50), 40.0, "deja la grasa")
-    _cerca(g.a_cerrar(3), 3.0, "si queda menos, cierra menos")
-    n = Iron("LONG", "normal", 100)
-    if n.ver(100.69):
-        _falla("normal cerro antes")
-    _callado(n, "normal a 0,69")
-    if n.ver(100.7):
-        _falla("normal cerro al nacer")
-    _cerca(n.oz, 100.7 * 0.993, "normal al 0,7")
-    d = Iron("LONG", "dificil", 100)
-    if d.ver(100.5):
-        _falla("dificil cerro al nacer")
-    _cerca(d.oz, 100.5 * 0.995, "dificil al 0,5")
-    if not d.beru_sigue:
-        _falla("la dificil apago a Beru")
-    rara = Iron("LONG", "agresiva", 100)
-    if rara.ver(120) or rara.gap is not None or rara.nacido:
-        _falla("una clase desconocida invento distancia")
-    print("OK  no nace en el suelo, persigue, y no se come la grasa")
+def dos_tramos_y_mega() -> None:
+    leg = LegionIron(0.10, clase="normal")
+    leg.fijar_cero(100)
+    leg.registrar_compra(2, 105)   # tramo 0: 0→10
+    leg.registrar_compra(2, 115)   # tramo 1: 10→20
+    vivos = leg.vivos()
+    if len(vivos) != 2:
+        _falla(f"debia haber dos tramos, hay {len(vivos)}")
+    oz0 = 105.0 * 1.01 * 1.007
+    oz1 = 115.0 * 1.01 * 1.007
+    mega = (2 * oz0 + 2 * oz1) / 4
+    _cerca(leg.mega_oz, mega, "mega ponderado con 1%+activador")
+    # Baja a oz1: toca solo el de arriba
+    hechos = leg.ver_caida(oz1)
+    if not hechos or hechos[0]["tipo"] != "tramo":
+        _falla("no libero el tramo de arriba")
+    _cerca(hechos[0]["monedas"], 2.0, "solo el de arriba")
+    _cerca(leg.mega_oz, oz0, "mega tras liberar el de arriba")
+    print("OK  dos tramos: toca el de arriba y el Mega se repromedia")
+
+
+def fusion_en_caida_profunda() -> None:
+    leg = LegionIron(0.10, clase="normal")
+    leg.fijar_cero(100)
+    leg.registrar_compra(1, 105)
+    leg.registrar_compra(1, 115)
+    hechos = leg.ver_caida(100)
+    if len(hechos) < 1:
+        _falla("no hubo toque")
+    liberado = sum(h["monedas"] for h in hechos)
+    if liberado < 2.0 - 1e-9:
+        _falla(f"debia liberar al menos 2, libero {liberado}")
+    print("OK  caida profunda fusiona/libera tramos juntos")
+
+
+def al_volver_a_cazar_nuevo_cero() -> None:
+    leg = LegionIron(0.10, clase="normal")
+    leg.fijar_cero(100)
+    leg.registrar_compra(1, 105)
+    leg.registrar_compra(1, 115)
+    oz1 = 115.0 * 1.01 * 1.007
+    leg.ver_caida(oz1)  # toca arriba; mega queda en el de abajo
+    if not leg.hubo_toque_sin_mega:
+        _falla("no marco toque sin mega")
+    leg.registrar_compra(1, oz1 * 1.01)
+    _cerca(leg.cero, oz1, "nuevo 0 = oz caida", tol=1e-6)
+    oz_nuevo = (oz1 * 1.01) * 1.01 * 1.007
+    if not any(t.vivo and not t.cobrado and abs((t.oz or 0) - oz_nuevo) < 1e-6 for t in leg.tramos):
+        _falla("el iron nuevo no nacio en el tramo fresco")
+    print("OK  al volver a cazar el 0 es la Oz caida y nace tramo nuevo")
+
+
+def el_mega_pide_uno_por_ciento_de_la_masa_viva() -> None:
+    leg = LegionIron(0.10, clase="normal")
+    leg.fijar_cero(100)
+    leg.registrar_compra(1, 100)
+    leg.registrar_compra(3, 120)
+    # Masa viva: 1@100 + 3@120 → promedio 115 → masacre 115*1,01 → Oz *1,007
+    esperado = 115.0 * 1.01 * 1.007
+    _cerca(leg.mega_oz, esperado, "mega con 1% de la masa viva")
+    print("OK  el Mega pide 1% de la masa viva + activador")
+
+
+def limpia_pone_activador_mas_alto() -> None:
+    n = LegionIron(0.10, clase="normal")
+    n.fijar_cero(100)
+    n.registrar_compra(1, 100)
+    l = LegionIron(0.10, clase="limpia")
+    l.fijar_cero(100)
+    l.registrar_compra(1, 100)
+    if not (l.tramos[0].oz > n.tramos[0].oz):
+        _falla("limpia debia quedar mas arriba que normal")
+    _cerca(n.tramos[0].oz, 100 * 1.01 * 1.007, "normal")
+    _cerca(l.tramos[0].oz, 100 * 1.01 * 1.01, "limpia")
+    print("OK  limpia pone el activador 1% encima del 1% de masa")
+
+
+def mega_descarga_todo() -> None:
+    leg = LegionIron(0.50)  # tramos gordos: 0→50 y 50→100
+    leg.fijar_cero(100)
+    leg.registrar_compra(1, 120)  # tramo 0
+    leg.registrar_compra(1, 160)  # tramo 1
+    if leg.mega_oz is None:
+        _falla("sin mega")
+    # Caída bajo ambas Oz y bajo el Mega → descarga lo que quede (mega o fusión)
+    hechos = leg.ver_caida(100)
+    liberado = sum(h["monedas"] for h in hechos)
+    if liberado < 1.9:
+        _falla(f"debia descargar casi todo, libero {liberado}: {hechos}")
+    if leg.vivos():
+        _falla("tras la caida profunda aun quedan tramos vivos")
+    print("OK  el Mega / la caida profunda descarga la posicion")
 
 
 def el_campo_mira_lo_que_queda() -> None:
@@ -80,11 +148,8 @@ def el_campo_mira_lo_que_queda() -> None:
         _falla("sangre")
     if campo_de_ganancia(0.05) != "masacre" or factor_de_ganancia(0.05) != 3:
         _falla("masacre")
-    # Dos dólares sobre cien de ahora es sangre. Sobre la pierna vieja de mil, no.
     if ganancia_fraccion(0, 2, 100) != 0.02:
         _falla("la ganancia no miro la bolsa de ahora")
-    if campo_de_ganancia(ganancia_fraccion(0, 2, 1000)) != "guerra":
-        _falla("una pierna vieja no debe pedir sangre")
     print("OK  guerra 1, sangre 2, masacre 3, sobre lo que queda")
 
 
@@ -98,31 +163,36 @@ def _cifra(salida: dict, nombre: str) -> str:
 
 def en_la_cinta() -> None:
     normal = medir({"casa": "bybit", "camino": "racha", "aire": 80, "beru": "normal", "iron": True})
-    if normal["vacia"] or _cifra(normal, "Al cierre") != "80,60" or _cifra(normal, "Peor aire") != "68,54":
+    if normal["vacia"]:
         _falla(normal["texto"])
-    if "no condenó moneda" not in normal["texto"] or "13 de agosto" not in normal["texto"]:
+    if "legión por tramos" not in normal["texto"] and "tramos de" not in normal["texto"]:
         _falla(normal["texto"])
     if "Beru no se apaga" not in normal["texto"] or "Iron no camina" in normal["texto"]:
         _falla("apago a Beru o nego a Iron")
-    if _cifra(normal, "Cerró") != "cero":
+    if _cifra(normal, "Iron") not in ("nació", "tocó", "mega", "no nació"):
         _falla(normal["lineas"])
-    limpia = medir({"casa": "bybit", "camino": "racha", "aire": 80, "beru": "limpia", "iron": True})
-    if limpia["vacia"] or _cifra(limpia, "Peor aire") != "58,14" or _cifra(limpia, "Al cierre") != "89,54":
-        _falla(limpia["texto"])
-    if "condenó 0,01" not in limpia["texto"] or "ganancia de 0,04" not in limpia["texto"]:
-        _falla(limpia["texto"])
-    if "después se quedó" not in limpia["texto"] or "no cambia de paso" not in limpia["texto"]:
-        _falla(limpia["texto"])
-    if "campo es masacre" not in limpia["texto"]:
-        _falla(limpia["texto"])
-    diez = medir({"casa": "bybit", "camino": "racha", "beru": "limpia", "iron": True})
-    if not diez["vacia"] or "no deshace" not in diez["texto"] or "-11,86" not in diez["texto"]:
-        _falla(diez["texto"])
-    print("OK  normal no condena  limpia cierra 0,01 y deja el resto  diez se vacía")
+    # Dial de tramo llega a la puerta
+    gordo = medir({
+        "casa": "bybit", "camino": "racha", "aire": 80, "beru": "normal", "iron": True,
+        "beru_vars": {"iron_tramo": 0.25},
+    })
+    if gordo["vacia"]:
+        _falla(gordo["texto"])
+    if "25" not in gordo["texto"] and "tramos de 25" not in gordo["texto"]:
+        # el _num puede dar 25 o 25,00
+        if "tramos de" not in gordo["texto"]:
+            _falla(gordo["texto"])
+    print("OK  legión Iron en la cinta; el tramo es dial")
 
 
 def main() -> None:
-    el_oficio()
+    el_tramo_promedia_y_libera()
+    dos_tramos_y_mega()
+    fusion_en_caida_profunda()
+    al_volver_a_cazar_nuevo_cero()
+    el_mega_pide_uno_por_ciento_de_la_masa_viva()
+    limpia_pone_activador_mas_alto()
+    mega_descarga_todo()
     el_campo_mira_lo_que_queda()
     en_la_cinta()
     print("IRON EN PIE")

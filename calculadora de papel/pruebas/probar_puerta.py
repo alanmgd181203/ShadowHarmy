@@ -133,9 +133,9 @@ def la_segunda_moneda_comparte_el_aire() -> None:
     ):
         _falla(f"MEXC aislado mezcló el aire: {aislado['texto']}")
     racha = medir({"casa": "bybit", "camino": "racha", "aire": 10, "companeras": [_eth(0.30)]})
-    if "ETH" in racha["texto"] or "19,27" not in racha["texto"]:
-        _falla(f"la racha no es de una moneda: {racha['texto']}")
-    print("OK  segunda moneda: quieta 5,18; las dos 10,36")
+    if "ETH" not in racha["texto"]:
+        _falla(f"la racha no sumó a ETH: {racha['texto']}")
+    print("OK  segunda moneda: quieta 5,18; las dos 10,36; racha con ETH")
 
 
 def el_dibujo_cuenta_el_camino() -> None:

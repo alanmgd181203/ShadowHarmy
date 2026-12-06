@@ -57,7 +57,8 @@ def calculate_account_risk(state: AccountState) -> AccountRisk:
         mark = _mark(state, pos.asset)
         value, pnl = _pata(pos, mark)
         upl += pnl
-        im += value / state.leverage + value * state.taker_fee
+        apal = float(pos.leverage) if pos.leverage and pos.leverage > 0 else state.leverage
+        im += value / apal + value * state.taker_fee
         mm += max(0.0, value * state.mmr - state.mm_deduction) + value * state.taker_fee
 
     borrow_usd = 0.0

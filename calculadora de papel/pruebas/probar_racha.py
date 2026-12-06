@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from casa.puerta import medir  # noqa: E402
-from casa.racha import caminar, cargar  # noqa: E402
+from casa.racha import caminar, cargar, resolver_periodo  # noqa: E402
 
 
 def _falla(texto: str) -> None:
@@ -66,15 +66,24 @@ def okx_dice_su_razon() -> None:
     print("OK  okx razón al cierre")
 
 
-def otra_moneda_no_hereda_la_cinta() -> None:
-    try:
-        medir({"casa": "bybit", "camino": "racha", "santo": "ETH"})
-    except ValueError as exc:
-        if "LTC" not in str(exc):
-            _falla(str(exc))
-        print("OK  la racha no se presta a otra moneda")
-        return
-    _falla("aceptó otra moneda")
+def otra_moneda_pide_su_cinta() -> None:
+    salida = medir({"casa": "bybit", "camino": "racha", "santo": "ETH", "aire": 80})
+    if salida.get("casa") != "bybit" or "ETH" not in salida["texto"]:
+        _falla(f"la racha de ETH no caminó: {salida.get('texto')}")
+    print("OK  la racha pide la cinta de ETH")
+
+
+def el_periodo_se_entiende() -> None:
+    d0, d1, etiqueta = resolver_periodo({"periodo": "legado"})
+    if etiqueta != "legado" or d0 >= d1:
+        _falla("el legado no quedó quieto")
+    p0, p1, nombre = resolver_periodo({"periodo": "personalizado", "desde": "2025-09-01", "hasta": "2025-09-10"})
+    if nombre != "personalizado" or p0 >= p1:
+        _falla("el personalizado no ordenó los días")
+    m0, m1, mes = resolver_periodo({"periodo": "mes"})
+    if mes != "último mes" or m0 >= m1:
+        _falla("el último mes no se armó")
+    print("OK  periodo legado / personalizado / mes")
 
 
 def main() -> None:
@@ -83,7 +92,8 @@ def main() -> None:
     con_ochenta_sobrevive()
     mexc_usa_su_cinta()
     okx_dice_su_razon()
-    otra_moneda_no_hereda_la_cinta()
+    otra_moneda_pide_su_cinta()
+    el_periodo_se_entiende()
     print("RACHA EN PIE")
 
 

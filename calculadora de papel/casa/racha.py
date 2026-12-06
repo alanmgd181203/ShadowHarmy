@@ -1,21 +1,19 @@
-"""Una racha real, guardada. No se vuelve a pedir la cinta en cada medida.
+"""Una racha real. La cinta se pide por el periodo elegido y sirve a todas las monedas.
 
-Las velas se leyeron el 29 de noviembre de 2026.
+- OKX: cinta diaria del swap en USDT. Bybit usa esos precios y lo dice.
+- MEXC: su propia cinta diaria del perpetual en USDT.
 
-- OKX: cinta diaria de LTC-USDT-SWAP. Bybit no abrió la suya desde aquí,
-  así que cuando se elige Bybit se usan estos precios y se dice.
-- MEXC: su propia cinta diaria de LTC_USDT. El día no abre a la misma hora.
-
-Dentro de cada vela, para un libro largo, el peligro es el mínimo.
-Una orden se llena si ese mínimo toca el siguiente peldaño, contado desde
-la apertura de la primera vela. Esta caminata solo compra. La suelta
-de Beru, el cierre de Iron y el paso de Igris los aplica la puerta,
-después de mirar el mínimo. Igris no usa el mínimo de LTC: usa el cierre de BTC.
+El periodo (último día, semana, mes, año o personalizado) manda para la
+primera moneda y para las compañeras. El legado sin periodo sigue siendo
+la cinta de agosto a octubre de 2025, para no romper las cifras selladas.
 """
 
 from __future__ import annotations
 
 import json
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -36,25 +34,220 @@ _MESES = (
     "diciembre",
 )
 _DIR = Path(__file__).resolve().parents[1] / "rachas"
+_DESDE_LEGADO = 1755014400000  # 12 ago 2025, UTC
+_HASTA_LEGADO = 1760112000000  # 10 oct 2025, UTC
+_UA = {"User-Agent": "CasaDePapel/1.0"}
 
 
-def cargar(casa: str) -> dict:
-    nombre = "ltc-mexc-2025-08.json" if casa == "mexc" else "ltc-okx-2025-08.json"
-    path = _DIR / nombre
-    data = json.loads(path.read_text())
+def _ms(dia: datetime) -> int:
+    return int(dia.astimezone(timezone.utc).timestamp() * 1000)
+
+
+def _parse_dia(texto: str) -> datetime:
+    crudo = str(texto or "").strip()
+    if not crudo:
+        raise ValueError("Falta el día del periodo.")
+    try:
+        partido = datetime.fromisoformat(crudo[:10])
+    except ValueError as exc:
+        raise ValueError("El día del periodo no se entiende.") from exc
+    return datetime(partido.year, partido.month, partido.day, tzinfo=_MX)
+
+
+def resolver_periodo(pedido: dict) -> tuple[int, int, str]:
+    """Devuelve desde, hasta (ms) y una etiqueta corta."""
+    clave = str(pedido.get("periodo") or "legado").strip().lower().replace(" ", "")
+    if clave in ("", "legado", "legacy"):
+        return _DESDE_LEGADO, _HASTA_LEGADO, "legado"
+    if clave in ("personalizado", "custom"):
+        desde = _parse_dia(pedido.get("desde"))
+        hasta = _parse_dia(pedido.get("hasta"))
+        if hasta < desde:
+            desde, hasta = hasta, desde
+        return _ms(desde), _ms(hasta), "personalizado"
+    hoy = datetime.now(_MX).replace(hour=0, minute=0, second=0, microsecond=0)
+    fin = hoy - timedelta(days=1)
+    dias = {
+        "dia": 1,
+        "ultimodia": 1,
+        "3dias": 3,
+        "ultimos3dias": 3,
+        "semana": 7,
+        "ultimasemana": 7,
+        "mes": 30,
+        "ultimomes": 30,
+        "anio": 365,
+        "año": 365,
+        "ultimoanio": 365,
+        "ultimoaño": 365,
+    }.get(clave)
+    if dias is None:
+        raise ValueError("El periodo de la racha no se reconoce.")
+    inicio = fin - timedelta(days=dias - 1)
+    nombres = {
+        1: "último día",
+        3: "últimos 3 días",
+        7: "última semana",
+        30: "último mes",
+        365: "último año",
+    }
+    return _ms(inicio), _ms(fin), nombres[dias]
+
+
+def _archivo(casa: str, santo: str, desde: int, hasta: int) -> Path:
+    nombre = santo.lower()
+    tag = "mexc" if casa == "mexc" else "okx"
+    if desde == _DESDE_LEGADO and hasta == _HASTA_LEGADO:
+        return _DIR / (f"{nombre}-mexc-2025-08.json" if casa == "mexc" else f"{nombre}-okx-2025-08.json")
+    return _DIR / f"{nombre}-{tag}-{desde}-{hasta}.json"
+
+
+def cargar(casa: str, santo: str = "LTC", desde: int | None = None, hasta: int | None = None) -> dict:
+    santo = str(santo or "LTC").strip().upper() or "LTC"
+    d0 = _DESDE_LEGADO if desde is None else int(desde)
+    d1 = _HASTA_LEGADO if hasta is None else int(hasta)
+    if d1 < d0:
+        d0, d1 = d1, d0
+    path = _archivo(casa, santo, d0, d1)
+    if not path.is_file():
+        pedir(casa, santo, d0, d1)
+    data = json.loads(path.read_text(encoding="utf-8"))
     if not data.get("velas"):
-        raise ValueError("La racha guardada está vacía.")
+        raise ValueError(f"La racha guardada de {santo} está vacía.")
     return data
 
 
-def cargar_btc() -> dict[int, dict]:
-    """BTC de los mismos días que la cinta de LTC en OKX. MEXC no la usa."""
-    path = _DIR / "btc-okx-2025-08.json"
-    data = json.loads(path.read_text())
+def cargar_btc(desde: int | None = None, hasta: int | None = None) -> dict[int, dict]:
+    """BTC de los mismos días que la cinta principal. MEXC no la usa."""
+    d0 = _DESDE_LEGADO if desde is None else int(desde)
+    d1 = _HASTA_LEGADO if hasta is None else int(hasta)
+    data = cargar("okx", "BTC", d0, d1)
     velas = data.get("velas") or []
     if not velas:
         raise ValueError("La cinta de BTC está vacía.")
     return {int(v["t"]): v for v in velas}
+
+
+def _get_json(url: str) -> dict | list:
+    req = urllib.request.Request(url, headers=_UA)
+    with urllib.request.urlopen(req, timeout=60) as respuesta:
+        return json.loads(respuesta.read().decode())
+
+
+def _velas_okx(santo: str, desde: int, hasta: int) -> list[dict]:
+    inst = f"{santo}-USDT-SWAP"
+    por_t: dict[int, dict] = {}
+    after = hasta + 86_400_000
+    for _ in range(50):
+        params = urllib.parse.urlencode(
+            {"instId": inst, "bar": "1D", "after": str(after), "limit": "100"}
+        )
+        cuerpo = _get_json("https://www.okx.com/api/v5/market/history-candles?" + params)
+        filas = cuerpo.get("data") or []
+        if not filas:
+            break
+        for fila in filas:
+            t = int(fila[0])
+            if t < desde or t > hasta:
+                continue
+            por_t[t] = {
+                "t": t,
+                "o": float(fila[1]),
+                "h": float(fila[2]),
+                "l": float(fila[3]),
+                "c": float(fila[4]),
+            }
+        after = int(filas[-1][0])
+        if after <= desde:
+            break
+    return [por_t[t] for t in sorted(por_t)]
+
+
+def _velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
+    simbolo = f"{santo}_USDT"
+    params = urllib.parse.urlencode(
+        {
+            "symbol": simbolo,
+            "interval": "Day1",
+            "start": str(desde),
+            "end": str(hasta + 86_400_000),
+        }
+    )
+    cuerpo = _get_json("https://contract.mexc.com/api/v1/contract/kline/" + simbolo + "?" + params)
+    if isinstance(cuerpo, dict) and cuerpo.get("success") is False:
+        raise ValueError(cuerpo.get("message") or f"MEXC no dio la cinta de {santo}.")
+    data = cuerpo.get("data") if isinstance(cuerpo, dict) else cuerpo
+    por_t: dict[int, dict] = {}
+    if isinstance(data, dict) and "time" in data:
+        tiempos = data.get("time") or []
+        for i, t_raw in enumerate(tiempos):
+            t = int(t_raw)
+            if t < 10_000_000_000:
+                t *= 1000
+            if t < desde or t > hasta:
+                continue
+            por_t[t] = {
+                "t": t,
+                "o": float(data["open"][i]),
+                "h": float(data["high"][i]),
+                "l": float(data["low"][i]),
+                "c": float(data["close"][i]),
+            }
+    elif isinstance(data, list):
+        for fila in data:
+            if isinstance(fila, dict):
+                t = int(fila.get("time") or fila.get("t") or 0)
+                if t < 10_000_000_000:
+                    t *= 1000
+                if t < desde or t > hasta:
+                    continue
+                por_t[t] = {
+                    "t": t,
+                    "o": float(fila.get("open") or fila["o"]),
+                    "h": float(fila.get("high") or fila["h"]),
+                    "l": float(fila.get("low") or fila["l"]),
+                    "c": float(fila.get("close") or fila["c"]),
+                }
+    return [por_t[t] for t in sorted(por_t)]
+
+
+def pedir(casa: str, santo: str, desde: int | None = None, hasta: int | None = None) -> Path:
+    """Pide la cinta pública del periodo y la guarda."""
+    santo = str(santo or "LTC").strip().upper() or "LTC"
+    d0 = _DESDE_LEGADO if desde is None else int(desde)
+    d1 = _HASTA_LEGADO if hasta is None else int(hasta)
+    if d1 < d0:
+        d0, d1 = d1, d0
+    _DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        if casa == "mexc":
+            velas = _velas_mexc(santo, d0, d1)
+            simbolo = f"{santo}_USDT"
+            fuente = "https://contract.mexc.com/api/v1/contract/kline/"
+        else:
+            velas = _velas_okx(santo, d0, d1)
+            simbolo = f"{santo}-USDT-SWAP"
+            fuente = "https://www.okx.com/api/v5/market/history-candles"
+    except urllib.error.HTTPError as exc:
+        raise ValueError(f"No se pudo pedir la cinta de {santo}: {exc.code}.") from exc
+    except urllib.error.URLError as exc:
+        raise ValueError(f"No se pudo pedir la cinta de {santo}.") from exc
+    if not velas:
+        raise ValueError(f"La cinta de {santo} no trae días en ese periodo.")
+    salida = {
+        "casa": "mexc" if casa == "mexc" else "okx",
+        "simbolo": simbolo,
+        "moneda": santo,
+        "intervalo": "1D",
+        "fuente": fuente,
+        "desde": d0,
+        "hasta": d1,
+        "nota": f"Cinta diaria pública. {len(velas)} días en el periodo pedido.",
+        "velas": velas,
+    }
+    path = _archivo(casa, santo, d0, d1)
+    path.write_text(json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
 
 
 def caminar(velas: list[dict], paso: float) -> list[dict]:
@@ -67,7 +260,7 @@ def caminar(velas: list[dict], paso: float) -> list[dict]:
     if salida <= 0:
         raise ValueError("La apertura de la racha no sirve.")
     niveles: list[float] = []
-    for i in range(500):
+    for i in range(5000):
         nivel = salida * (1.0 - paso * i)
         if nivel <= salida * 0.05:
             break

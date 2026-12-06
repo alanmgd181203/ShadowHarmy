@@ -70,15 +70,7 @@
       padding: 8px 10px;
       width: 100%;
     }
-    .hallazgos, .elegidas { display: grid; gap: 8px; margin-top: 8px; }
-    .hallazgos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
-    .hallazgos button {
-      font-size: 14px;
-      padding: 6px 8px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .elegidas { display: grid; gap: 8px; margin-top: 8px; }
     .elegida {
       display: grid;
       grid-template-columns: 72px 1fr 1fr auto;
@@ -87,6 +79,115 @@
     }
     .elegida b { font-weight: normal; color: var(--oro); padding-bottom: 8px; }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .columna-derecha { display: grid; gap: 12px; align-content: start; }
+    .lista-santos {
+      background: var(--panel);
+      border: 1px solid var(--oro);
+      border-radius: 16px;
+      padding: 12px;
+      max-height: 320px;
+      overflow: auto;
+    }
+    .lista-santos h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: normal;
+      color: var(--oro);
+    }
+    .lista-santos .vacia {
+      color: var(--suave);
+      margin: 0;
+      font-size: 15px;
+    }
+    .lista-santos .hallazgos {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .lista-santos button {
+      width: 100%;
+      text-align: left;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+    .lista-santos button:hover {
+      border-color: var(--oro);
+      color: var(--oro);
+    }
+    .calendario {
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 10px;
+      background: var(--fondo);
+    }
+    .cal-cabeza {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--oro);
+    }
+    .cal-cabeza button { padding: 4px 10px; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-grid span {
+      color: var(--suave);
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .cal-grid button {
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 14px;
+    }
+    .cal-grid button.fuera { opacity: 0.35; }
+    .cal-grid button.en-rango {
+      background: #3a3420;
+      border-color: var(--oro);
+      color: var(--oro);
+    }
+    .cal-grid button.punta {
+      background: var(--oro);
+      color: #1a160c;
+      border-color: var(--oro);
+    }
+    .cal-nota { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+    details.apartado {
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--fondo);
+    }
+    details.apartado > summary {
+      cursor: pointer;
+      color: var(--oro);
+      font-size: 17px;
+      list-style: none;
+    }
+    details.apartado > summary::-webkit-details-marker { display: none; }
+    details.apartado > summary::before {
+      content: "▸ ";
+    }
+    details.apartado[open] > summary::before {
+      content: "▾ ";
+    }
+    .bloque-vars {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .bloque-vars h3 {
+      margin: 8px 0 0;
+      font-size: 15px;
+      font-weight: normal;
+      color: var(--oro);
+    }
     .medir {
       background: var(--texto);
       color: #16140e;
@@ -122,8 +223,88 @@
       padding: 16px;
     }
     .lienzo h2 { font-size: 22px; font-weight: normal; margin: 0 0 6px; }
-    #grafica { width: 100%; height: 460px; display: block; cursor: crosshair; }
+    #grafica, #grafica-btc { width: 100%; display: block; cursor: crosshair; }
+    #grafica { height: 320px; }
+    #grafica-btc { height: 220px; }
+    .paso-barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+    .paso-barra button { min-width: 42px; padding: 6px 10px; }
+    .paso-barra input[type="range"] { flex: 1; min-width: 140px; }
+    .paso-etiqueta { color: #c8d6a3; font-size: 14px; }
+    .doble-lienzo { display: grid; gap: 14px; }
+    .panel-graf h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: normal;
+      color: var(--suave);
+    }
+    .registro {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--linea);
+      background: #18180f;
+      border-radius: 12px;
+    }
+    .registro h3 { margin: 0 0 8px; font-size: 16px; font-weight: normal; color: var(--oro); }
+    .registro ul { margin: 0; padding-left: 18px; }
+    .registro li { margin: 4px 0; }
+    .registro .quien { color: #8fb4c9; }
+    .fotos {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .foto {
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #15150e;
+      min-height: 7.5em;
+    }
+    .foto h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: normal;
+      color: var(--oro);
+      letter-spacing: 0.02em;
+    }
+    .foto .apagado { color: var(--suave); font-size: 14px; }
+    .foto dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      font-size: 13px;
+    }
+    .foto dt { color: var(--suave); }
+    .foto dd { margin: 0; color: var(--texto); text-align: right; }
+    .foto .tramos {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+      color: #c8d6a3;
+    }
+    .foto .tramos li {
+      border-top: 1px solid #2c2a20;
+      padding: 4px 0 0;
+      margin-top: 4px;
+    }
+    .foto.alerta { border-color: #8a4a3a; }
+    .foto.vivo { border-color: #4a5a3a; }
     .lectura { color: var(--oro); min-height: 1.4em; margin: 8px 0 0; font-size: 16px; }
+    @media (max-width: 900px) {
+      .fotos { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .fotos { grid-template-columns: 1fr; }
+    }
     @media (max-width: 800px) {
       .tablero, .fila, .cifras { grid-template-columns: 1fr; }
     }
@@ -143,15 +324,37 @@
       <button type="button" id="camino-racha" aria-pressed="false">Racha real</button>
     </div>
     <p class="ley" id="ley">Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.</p>
-    <p class="bajada oculto" id="nota-racha">LTC, cinta diaria de agosto a octubre de 2025. Bybit usa los precios de OKX, porque su cinta no abrió. MEXC usa la suya.</p>
+    <p class="bajada oculto" id="nota-racha">Elige el periodo y las monedas en Santos. Ese tramo manda para todas. Bybit usa los precios de OKX. Si faltaba una cinta, se pide y se guarda.</p>
 
     <div class="tablero">
       <form id="formulario">
         <div class="fila">
           <label>Margen<input id="aire" type="number" value="10" step="any" /></label>
-          <label>Santos<input id="santos" type="number" value="1" min="1" step="1" /></label>
+          <label id="caja-santos">Santos<input id="santos" type="search" value="" placeholder="Escribe B, BTC…" autocomplete="off" /></label>
         </div>
-        <div class="fila">
+        <div id="elegidas" class="elegidas"></div>
+        <div id="fila-periodo" class="oculto">
+          <label>Periodo
+            <select id="periodo">
+              <option value="dia">Último día</option>
+              <option value="3dias">Últimos 3 días</option>
+              <option value="semana">Última semana</option>
+              <option value="mes" selected>Último mes</option>
+              <option value="anio">Último año</option>
+              <option value="personalizado">Personalizado</option>
+            </select>
+          </label>
+          <div id="caja-calendario" class="calendario oculto">
+            <div class="cal-cabeza">
+              <button type="button" id="cal-prev">‹</button>
+              <strong id="cal-titulo"></strong>
+              <button type="button" id="cal-next">›</button>
+            </div>
+            <div class="cal-grid" id="cal-dias"></div>
+            <p class="cal-nota" id="cal-nota">Un clic el primer día. Otro clic el último. Ese tramo vale para todas las monedas.</p>
+          </div>
+        </div>
+        <div class="fila" id="fila-grid">
           <label>Orden, en dólares<input id="orden" type="number" value="1" step="any" /></label>
           <label>Paso, en por ciento<input id="paso" type="number" value="1" step="any" /></label>
         </div>
@@ -160,18 +363,12 @@
           <label>Precio de salida<input id="precio" type="number" value="100" step="any" /></label>
         </div>
         <div class="fila" id="fila-moneda">
-          <div id="caja-una">
-            <label>Moneda<select id="santo-lista"></select></label>
-          </div>
-          <label>Apalancamiento<input id="apalancamiento" type="number" value="10" step="any" /></label>
+          <label>Apalancamiento
+            <input id="apalancamiento" type="text" value="Máximo" readonly />
+          </label>
+          <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
         </div>
-        <div id="caja-varias" class="oculto">
-          <label>Buscar monedas<input id="busca" type="search" placeholder="Escribe y elige" autocomplete="off" /></label>
-          <div id="hallazgos" class="hallazgos"></div>
-          <div id="elegidas" class="elegidas"></div>
-          <p class="nota-escudo">Si eliges una sola, el número son copias de esa. Si eliges varias, cada una entra con su precio.</p>
-        </div>
-        <label>Tasa de mantenimiento<input id="tasa" type="number" value="0.005" step="any" /></label>
+        <p class="nota-escudo" id="nota-apal">Cada moneda entra con su apalancamiento máximo. LTC: 50.</p>
 
         <div id="fila-segunda" class="oculto">
           <div class="modos" role="group" aria-label="Segunda moneda">
@@ -196,31 +393,85 @@
           </div>
         </div>
 
-        <div id="fila-beru" class="oculto">
+        <details id="fila-beru" class="apartado oculto" open>
+          <summary>Beru</summary>
+          <p class="nota-escudo">Apagado, el grid tonto (orden y paso). Prendido, abre el oficio y puedes tocar cada dial.</p>
           <div class="modos" role="group" aria-label="Beru">
             <button type="button" id="beru-apagado" aria-pressed="false">Beru apagado</button>
             <button type="button" id="beru-limpia" aria-pressed="false">Limpia</button>
             <button type="button" id="beru-normal" aria-pressed="true">Normal</button>
             <button type="button" id="beru-dificil" aria-pressed="false">Difícil</button>
           </div>
-          <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo, hasta el uno por ciento. La difícil, en la mitad. Con el reloj apagado, la clase se elige aquí. Con el reloj puesto, manda el camino: el mínimo y después el cierre.</p>
-          <div class="modos" role="group" aria-label="Iron">
-            <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
+          <div id="caja-beru-vars" class="bloque-vars">
+            <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo. La difícil, en la mitad. Con el reloj puesto, manda el camino.</p>
+
+            <h3>Caza</h3>
+            <div class="modos" role="group" aria-label="Caza">
+              <button type="button" id="caza" aria-pressed="true">Caza puesta</button>
+            </div>
+            <div class="fila">
+              <label>Vacío, en por ciento<input id="beru-vacio" type="number" value="1.2" step="any" /></label>
+              <label>Sangre, en por ciento<input id="beru-sangre" type="number" value="1.2" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Oz detrás del extremo, en por ciento<input id="beru-oz" type="number" value="0.2" step="any" /></label>
+              <label>Red nace, en por ciento<input id="beru-red" type="number" value="0.7" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Red para el engorde, en por ciento<input id="beru-red-engorde" type="number" value="0.7" step="any" /></label>
+              <label>Sangre se aleja al activar, en por ciento<input id="beru-sangre-aleja" type="number" value="0.1" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Red se aleja al tocar, en por ciento<input id="beru-red-aleja" type="number" value="0.1" step="any" /></label>
+              <label>Paso del engorde, en por ciento<input id="beru-paso-engorde" type="number" value="0.1" step="any" /></label>
+            </div>
+            <h3>Sala del engorde</h3>
+            <label>Sala
+              <select id="beru-sala">
+                <option value="rojo" selected>Rojo</option>
+                <option value="amarillo">Amarillo</option>
+                <option value="verde">Verde</option>
+              </select>
+            </label>
+            <div class="fila">
+              <label>Engorde arranca, en dólares<input id="beru-engorde-inicio" type="number" value="0.2" step="any" /></label>
+              <label>Suma por peldaño, en dólares<input id="beru-engorde-incremento" type="number" value="0.01" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.5" step="any" /></label>
+            </div>
+            <p class="nota-escudo">La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque. Puedes retocar los diales. Al activar la red, la sangre se aleja; al tocarla, la siguiente nace más lejos.</p>
+
+            <h3>Iron</h3>
+            <div class="modos" role="group" aria-label="Iron">
+              <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
+            </div>
+            <div class="fila">
+              <label>Tramo de la legión, en por ciento<input id="beru-iron-tramo" type="number" value="10" step="any" /></label>
+            </div>
+            <p class="nota-escudo">Cada tramo (p. ej. 0→10, 10→20…) promedia las compras de esa franja. La Oz pide al menos 1 % de ganancia sobre la masa del saco, y encima el activador de la clase (limpia 1 %, normal 0,7 %, difícil 0,5 %). El Mega junta la masa de los vivos y pide también ese 1 % (+ activador): si se toca, descarga todo. Si solo caen tramos y el precio se vuelve a cazar, el Mega se repromedia y el Iron nuevo nace desde la Oz caída.</p>
+            <div class="fila">
+              <label>Distancia limpia, en por ciento<input id="beru-iron-limpia" type="number" value="1" step="any" /></label>
+              <label>Distancia normal, en por ciento<input id="beru-iron-normal" type="number" value="0.7" step="any" /></label>
+            </div>
+            <div class="fila">
+              <label>Distancia difícil, en por ciento<input id="beru-iron-dificil" type="number" value="0.5" step="any" /></label>
+            </div>
+
+            <h3>Reloj</h3>
+            <div class="modos" role="group" aria-label="Reloj">
+              <button type="button" id="reloj" aria-pressed="true">Reloj puesto</button>
+            </div>
+            <p class="nota-escudo" id="nota-reloj">El reloj suelta con la clase del camino y la misma sala. Mira el mínimo y después el cierre. La mecha de arriba no entra.</p>
+
+            <h3>Fantasma</h3>
+            <div class="modos" role="group" aria-label="Fantasma">
+              <button type="button" id="fantasma" aria-pressed="true">Fantasma puesto</button>
+            </div>
+            <label>Puerta, en por ciento<input id="beru-puerta" type="number" value="1.2" step="any" /></label>
+            <p class="nota-escudo" id="nota-fantasma">Después del hacha no se abre el otro lado en el mismo golpe. El cero nuevo espera una puerta entera desde la punta.</p>
           </div>
-          <p class="nota-escudo">Iron nace pasado el suelo y, si el precio vuelve, cierra solo lo que ya estaba condenado. Beru no se apaga. Con la caza puesta, el campo multiplica el engorde. Apagada, la escalera no cambia de paso.</p>
-          <div class="modos" role="group" aria-label="Caza">
-            <button type="button" id="caza" aria-pressed="true">Caza puesta</button>
-          </div>
-          <p class="nota-escudo" id="nota-caza">La caza espera el vacío del 1,2 % bajo la apertura. La Oz queda 0,2 % detrás del extremo y la red, 0,7 % desde esa Oz. Arma con cinco dólares y engorda un dólar cada 0,2 %. Un solo lado. Si se apaga, vuelve la escalera de un dólar.</p>
-          <div class="modos" role="group" aria-label="Reloj">
-            <button type="button" id="reloj" aria-pressed="true">Reloj puesto</button>
-          </div>
-          <p class="nota-escudo" id="nota-reloj">El reloj suelta mientras el precio camina, con la clase que el camino ya muestra. Mira el mínimo y después el cierre. La mecha de arriba no entra. Si el cierre ya pasó el suelo de un paso, se sella limpia y no suelta.</p>
-          <div class="modos" role="group" aria-label="Fantasma">
-            <button type="button" id="fantasma" aria-pressed="true">Fantasma puesto</button>
-          </div>
-          <p class="nota-escudo" id="nota-fantasma">Después del hacha no se abre el otro lado en el mismo golpe. El cero nuevo espera a que la punta respire una puerta entera. Desde un alto, largo. Desde un bajo, este santo no abre el corto.</p>
-        </div>
+        </details>
 
         <div class="escudo-fila">
           <button type="button" id="escudo" aria-pressed="false">Escudo inverso apagado</button>
@@ -235,19 +486,49 @@
         <button class="medir" id="medir" type="submit">Medir</button>
       </form>
 
-      <section class="resultado-caja" aria-live="polite">
-        <div class="cifras" id="cifras"></div>
-        <p class="texto" id="resultado">Todavía no se ha medido.</p>
-        <p class="aviso" id="aviso"></p>
-      </section>
+      <div class="columna-derecha">
+        <aside class="lista-santos oculto" id="lista-santos" aria-live="polite">
+          <h2>Monedas</h2>
+          <p class="vacia" id="lista-vacia">Escribe en Santos para ver monedas.</p>
+          <div class="hallazgos" id="hallazgos"></div>
+        </aside>
+        <section class="resultado-caja" aria-live="polite">
+          <div class="cifras" id="cifras"></div>
+          <p class="texto" id="resultado">Todavía no se ha medido.</p>
+          <p class="aviso" id="aviso"></p>
+        </section>
+      </div>
     </div>
     <section class="lienzo oculto" id="lienzo">
       <h2 id="lienzo-titulo">El camino</h2>
       <p class="bajada" id="lienzo-nota"></p>
-      <canvas id="grafica"></canvas>
-      <p class="lectura" id="lectura">Pasa por el dibujo para ver ese punto.</p>
+      <div class="paso-barra oculto" id="paso-barra">
+        <button type="button" id="paso-inicio" title="Primera vela">«</button>
+        <button type="button" id="paso-atras" title="Vela anterior">‹</button>
+        <input id="paso-slider" type="range" min="0" max="0" value="0" />
+        <button type="button" id="paso-adelante" title="Siguiente vela">›</button>
+        <button type="button" id="paso-fin" title="Última vela">»</button>
+        <span class="paso-etiqueta" id="paso-etiqueta">Vela 0</span>
+      </div>
+      <div class="doble-lienzo" id="doble-lienzo">
+        <div class="panel-graf">
+          <h3>LTC</h3>
+          <canvas id="grafica" aria-label="Velas de LTC"></canvas>
+        </div>
+        <div class="panel-graf oculto" id="panel-btc">
+          <h3>BTC (Igris)</h3>
+          <canvas id="grafica-btc" aria-label="Velas de BTC"></canvas>
+        </div>
+      </div>
+      <div class="registro oculto" id="registro">
+        <h3>Estado vivo de esta vela</h3>
+        <div class="fotos" id="registro-fotos"></div>
+        <h3>Hechos de esta vela</h3>
+        <ul id="registro-lista"></ul>
+      </div>
+      <p class="lectura" id="lectura">Pasa por el dibujo o avanza vela a vela para auditar cada general y cada hecho.</p>
     </section>
-    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el margen. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron cierra lo condenado, e Igris el inverso de BTC.</p>
+    <p class="pie">En la racha, la caza puede caminar con el cero del viaje. Debajo de las cifras, el dibujo: en la caída, cada orden y el borde; en la racha, el día y el margen. El reloj, si se prende, lee la clase en el camino. El fantasma, si se prende, espera una puerta después del hacha y no abre el otro lado. Iron camina por tramos y Mega; Igris, el inverso de BTC.</p>
   </main>
   <script>
     const leyes = {
@@ -267,10 +548,182 @@
     let reloj = true;
     let fantasma = true;
     let catalogo = { bybit: [], okx: [], mexc: [] };
-    let elegidas = [];
+    let apales = { defecto: 50, bybit: {}, okx: {}, mexc: {} };
+    let elegidas = [{ santo: "LTC", precio: "100", caida: "30" }];
+    let calDesde = null;
+    let calHasta = null;
+    let calMes = new Date();
+    calMes.setDate(1);
+    calMes.setHours(0, 0, 0, 0);
 
     let ultimoDibujo = null;
+    let pasoIndex = 0;
     let zona = null;
+
+    const MESES_CAL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+    function ymd(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const dia = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + dia;
+    }
+
+    function mismoDia(a, b) {
+      return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function enRango(d, a, b) {
+      if (!a || !b) return false;
+      const t = d.getTime();
+      const x = Math.min(a.getTime(), b.getTime());
+      const y = Math.max(a.getTime(), b.getTime());
+      return t >= x && t <= y;
+    }
+
+    function pintarCalendario() {
+      const titulo = document.getElementById("cal-titulo");
+      const caja = document.getElementById("cal-dias");
+      const nota = document.getElementById("cal-nota");
+      titulo.textContent = MESES_CAL[calMes.getMonth()] + " " + calMes.getFullYear();
+      caja.replaceChildren();
+      for (const letra of ["L", "M", "M", "J", "V", "S", "D"]) {
+        const s = document.createElement("span");
+        s.textContent = letra;
+        caja.appendChild(s);
+      }
+      const primero = new Date(calMes.getFullYear(), calMes.getMonth(), 1);
+      let inicio = (primero.getDay() + 6) % 7;
+      const cursor = new Date(primero);
+      cursor.setDate(1 - inicio);
+      for (let i = 0; i < 42; i++) {
+        const dia = new Date(cursor);
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = String(dia.getDate());
+        if (dia.getMonth() !== calMes.getMonth()) boton.classList.add("fuera");
+        if (mismoDia(dia, calDesde) || mismoDia(dia, calHasta)) boton.classList.add("punta");
+        else if (enRango(dia, calDesde, calHasta)) boton.classList.add("en-rango");
+        boton.onclick = () => {
+          if (!calDesde || (calDesde && calHasta)) {
+            calDesde = dia;
+            calHasta = null;
+          } else {
+            calHasta = dia;
+            if (calHasta < calDesde) {
+              const tmp = calDesde;
+              calDesde = calHasta;
+              calHasta = tmp;
+            }
+          }
+          pintarCalendario();
+          limpiar();
+        };
+        caja.appendChild(boton);
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      if (calDesde && calHasta) {
+        nota.textContent = "Del " + ymd(calDesde) + " al " + ymd(calHasta) + ". Ese tramo vale para todas las monedas.";
+      } else if (calDesde) {
+        nota.textContent = "Primer día: " + ymd(calDesde) + ". Ahora elige el último.";
+      } else {
+        nota.textContent = "Un clic el primer día. Otro clic el último. Ese tramo vale para todas las monedas.";
+      }
+    }
+
+    function pintarPeriodo() {
+      const enRacha = camino === "racha";
+      document.getElementById("fila-periodo").classList.toggle("oculto", !enRacha);
+      const clave = document.getElementById("periodo").value;
+      const caja = document.getElementById("caja-calendario");
+      caja.classList.toggle("oculto", !enRacha || clave !== "personalizado");
+      if (enRacha && clave === "personalizado") pintarCalendario();
+    }
+
+    function maxDe(santo) {
+      const mapa = apales[casa] || {};
+      const v = mapa[santo];
+      if (v && Number(v) > 0) return Number(v);
+      return Number(apales.defecto) || 50;
+    }
+
+    function mapaApalElegidas() {
+      const salida = {};
+      for (const moneda of elegidas) {
+        salida[moneda.santo] = maxDe(moneda.santo);
+      }
+      return salida;
+    }
+
+    function pintarApal() {
+      const mapa = mapaApalElegidas();
+      const nombres = Object.keys(mapa);
+      const campo = document.getElementById("apalancamiento");
+      const nota = document.getElementById("nota-apal");
+      if (!nombres.length) {
+        campo.value = "Máximo";
+        nota.textContent = "Cada moneda entra con su apalancamiento máximo.";
+        return;
+      }
+      if (nombres.length === 1) {
+        campo.value = "Máximo · " + mapa[nombres[0]] + "×";
+        nota.textContent = nombres[0] + " entra con su máximo: " + mapa[nombres[0]] + ".";
+        return;
+      }
+      campo.value = "Máximo por moneda";
+      nota.textContent = nombres.map((n) => n + " " + mapa[n] + "×").join(" · ") + ".";
+    }
+
+    function pintarBeruVista() {
+      const enRacha = camino === "racha";
+      const gridTonto = !enRacha || beru === "apagado";
+      document.getElementById("fila-grid").classList.toggle("oculto", !gridTonto);
+      const vars = document.getElementById("caja-beru-vars");
+      if (vars) vars.classList.toggle("oculto", !enRacha || beru === "apagado");
+    }
+
+    function pct(id) {
+      return Number(document.getElementById(id).value) / 100;
+    }
+
+    const SALAS_ENGORDE = {
+      rojo: { inicio: 0.2, incremento: 0.01, tope: 0.5 },
+      amarillo: { inicio: 0.3, incremento: 0.01, tope: 0.8 },
+      verde: { inicio: 0.5, incremento: 0.01, tope: 1.0 }
+    };
+
+    function cargarSalaEngorde() {
+      const sala = document.getElementById("beru-sala").value;
+      const t = SALAS_ENGORDE[sala] || SALAS_ENGORDE.rojo;
+      document.getElementById("beru-engorde-inicio").value = String(t.inicio);
+      document.getElementById("beru-engorde-incremento").value = String(t.incremento);
+      document.getElementById("beru-engorde-tope").value = String(t.tope);
+      limpiar();
+    }
+
+    function leerBeruVars() {
+      return {
+        vacio: pct("beru-vacio"),
+        sangre: pct("beru-sangre"),
+        oz_gap: pct("beru-oz"),
+        red: pct("beru-red"),
+        red_engorde: pct("beru-red-engorde"),
+        paso_sangre_aleja: pct("beru-sangre-aleja"),
+        paso_red_aleja: pct("beru-red-aleja"),
+        sala: document.getElementById("beru-sala").value,
+        engorde_inicio: Number(document.getElementById("beru-engorde-inicio").value),
+        engorde_incremento: Number(document.getElementById("beru-engorde-incremento").value),
+        engorde_tope: Number(document.getElementById("beru-engorde-tope").value),
+        paso: pct("beru-paso-engorde"),
+        iron_tramo: pct("beru-iron-tramo"),
+        iron_limpia: pct("beru-iron-limpia"),
+        iron_normal: pct("beru-iron-normal"),
+        iron_dificil: pct("beru-iron-dificil"),
+        puerta: pct("beru-puerta")
+      };
+    }
+
+    document.getElementById("beru-sala").onchange = cargarSalaEngorde;
 
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
@@ -295,11 +748,15 @@
       }
       document.getElementById("ley").textContent = leyes[nueva];
       document.getElementById("fila-modo").classList.toggle("oculto", nueva !== "mexc");
-      elegidas = [];
-      llenarLista();
-      pintarBusca();
+      elegidas = [{
+        santo: monedasDeLaCasa().includes("LTC") ? "LTC" : (monedasDeLaCasa()[0] || "LTC"),
+        precio: document.getElementById("precio").value,
+        caida: document.getElementById("caida").value
+      }];
+      document.getElementById("santos").value = "";
       pintarElegidas();
-      pintarMonedas();
+      pintarBusca();
+      pintarApal();
       pintarEscudo();
       limpiar();
     }
@@ -338,10 +795,28 @@
       document.getElementById("fila-recta").classList.toggle("oculto", nuevo === "racha");
       document.getElementById("nota-racha").classList.toggle("oculto", nuevo !== "racha");
       document.getElementById("fila-beru").classList.toggle("oculto", nuevo !== "racha");
-      pintarMonedas();
+      document.getElementById("lista-santos").classList.add("oculto");
+      document.getElementById("santos").value = "";
+      pintarElegidas();
+      pintarPeriodo();
+      pintarBeruVista();
+      pintarApal();
       pintarEscudo();
       limpiar();
     }
+
+    document.getElementById("periodo").onchange = () => {
+      pintarPeriodo();
+      limpiar();
+    };
+    document.getElementById("cal-prev").onclick = () => {
+      calMes.setMonth(calMes.getMonth() - 1);
+      pintarCalendario();
+    };
+    document.getElementById("cal-next").onclick = () => {
+      calMes.setMonth(calMes.getMonth() + 1);
+      pintarCalendario();
+    };
 
     document.getElementById("camino-recta").onclick = () => elegirCamino("recta");
     document.getElementById("camino-racha").onclick = () => elegirCamino("racha");
@@ -355,6 +830,7 @@
       for (const nombre of ["apagado", "limpia", "normal", "dificil"]) {
         document.getElementById("beru-" + nombre).setAttribute("aria-pressed", nombre === nuevo ? "true" : "false");
       }
+      pintarBeruVista();
       limpiar();
     }
 
@@ -403,39 +879,23 @@
       return catalogo[casa] || [];
     }
 
-    function llenarLista() {
-      const sel = document.getElementById("santo-lista");
-      const previa = sel.value || "LTC";
-      sel.replaceChildren();
-      for (const nombre of monedasDeLaCasa()) {
-        const opcion = document.createElement("option");
-        opcion.value = nombre;
-        opcion.textContent = nombre;
-        sel.appendChild(opcion);
-      }
-      if (monedasDeLaCasa().includes(previa)) sel.value = previa;
-      else if (monedasDeLaCasa().includes("LTC")) sel.value = "LTC";
-    }
-
-    function pintarMonedas() {
-      const varias = camino === "recta" && Number(document.getElementById("santos").value) >= 2;
-      document.getElementById("caja-una").classList.toggle("oculto", camino !== "recta" || varias);
-      document.getElementById("caja-varias").classList.toggle("oculto", !varias);
-    }
-
     function monedaDelCaso() {
-      if (camino === "racha") return "LTC";
-      if (Number(document.getElementById("santos").value) >= 2 && elegidas.length === 1) return elegidas[0].santo;
-      return document.getElementById("santo-lista").value || "LTC";
+      if (elegidas.length) return elegidas[0].santo;
+      return "LTC";
     }
 
     function otrasDelCaso() {
-      if (camino !== "recta" || elegidas.length < 2) return [];
-      return elegidas.slice(1).map((moneda) => ({
-        santo: moneda.santo,
-        precio: Number(moneda.precio),
-        caida: Number(moneda.caida) / 100
-      }));
+      if (elegidas.length < 2) return [];
+      return elegidas.slice(1).map((moneda) => {
+        if (camino === "racha") {
+          return { santo: moneda.santo, precio: 1, caida: 0 };
+        }
+        return {
+          santo: moneda.santo,
+          precio: Number(moneda.precio),
+          caida: Number(moneda.caida) / 100
+        };
+      });
     }
 
     function pintarElegidas() {
@@ -446,27 +906,33 @@
         fila.className = "elegida";
         const nombre = document.createElement("b");
         nombre.textContent = moneda.santo;
-        const precio = document.createElement("input");
-        precio.type = "number";
-        precio.step = "any";
-        precio.value = moneda.precio;
-        precio.setAttribute("aria-label", "Precio de " + moneda.santo);
-        precio.oninput = () => { moneda.precio = precio.value; };
-        const caida = document.createElement("input");
-        caida.type = "number";
-        caida.step = "any";
-        caida.value = moneda.caida;
-        caida.setAttribute("aria-label", "Caída de " + moneda.santo);
-        caida.oninput = () => { moneda.caida = caida.value; };
         const quitar = document.createElement("button");
         quitar.type = "button";
         quitar.textContent = "Quitar";
         quitar.onclick = () => {
           elegidas.splice(indice, 1);
           pintarElegidas();
+          pintarApal();
           pintarBusca();
         };
-        fila.append(nombre, precio, caida, quitar);
+        if (camino === "racha") {
+          fila.style.gridTemplateColumns = "1fr auto";
+          fila.append(nombre, quitar);
+        } else {
+          const precio = document.createElement("input");
+          precio.type = "number";
+          precio.step = "any";
+          precio.value = moneda.precio;
+          precio.setAttribute("aria-label", "Precio de " + moneda.santo);
+          precio.oninput = () => { moneda.precio = precio.value; };
+          const caida = document.createElement("input");
+          caida.type = "number";
+          caida.step = "any";
+          caida.value = moneda.caida;
+          caida.setAttribute("aria-label", "Caída de " + moneda.santo);
+          caida.oninput = () => { moneda.caida = caida.value; };
+          fila.append(nombre, precio, caida, quitar);
+        }
         caja.appendChild(fila);
       });
     }
@@ -478,17 +944,34 @@
         precio: document.getElementById("precio").value,
         caida: document.getElementById("caida").value
       });
-      document.getElementById("busca").value = "";
+      document.getElementById("santos").value = "";
+      document.getElementById("lista-santos").classList.add("oculto");
       pintarElegidas();
+      pintarApal();
       pintarBusca();
+      limpiar();
     }
 
     function pintarBusca() {
+      const panel = document.getElementById("lista-santos");
       const caja = document.getElementById("hallazgos");
-      const texto = document.getElementById("busca").value.trim().toUpperCase();
+      const vacia = document.getElementById("lista-vacia");
+      const texto = document.getElementById("santos").value.trim().toUpperCase();
+      if (!texto) {
+        panel.classList.add("oculto");
+        caja.replaceChildren();
+        return;
+      }
       const ya = new Set(elegidas.map((moneda) => moneda.santo));
-      const halladas = monedasDeLaCasa().filter((nombre) => !ya.has(nombre) && (!texto || nombre.includes(texto))).slice(0, 12);
+      const halladas = monedasDeLaCasa().filter((nombre) => !ya.has(nombre) && nombre.includes(texto)).slice(0, 20);
       caja.replaceChildren();
+      panel.classList.remove("oculto");
+      if (!halladas.length) {
+        vacia.classList.remove("oculto");
+        vacia.textContent = "Ninguna moneda con «" + texto + "».";
+        return;
+      }
+      vacia.classList.add("oculto");
       for (const nombre of halladas) {
         const boton = document.createElement("button");
         boton.type = "button";
@@ -498,16 +981,25 @@
       }
     }
 
-    document.getElementById("santos").addEventListener("input", pintarMonedas);
-    document.getElementById("busca").addEventListener("input", pintarBusca);
+    document.getElementById("santos").addEventListener("input", pintarBusca);
+    document.getElementById("santos").addEventListener("focus", pintarBusca);
     fetch("/monedas").then((respuesta) => respuesta.json()).then((dato) => {
       catalogo = {
         bybit: dato.bybit || [],
         okx: dato.okx || [],
         mexc: dato.mexc || []
       };
-      llenarLista();
-      pintarBusca();
+      pintarElegidas();
+      pintarApal();
+    });
+    fetch("/apalancamientos").then((respuesta) => respuesta.json()).then((dato) => {
+      apales = {
+        defecto: Number(dato.defecto) || 50,
+        bybit: dato.bybit || {},
+        okx: dato.okx || {},
+        mexc: dato.mexc || {}
+      };
+      pintarApal();
     });
 
     document.getElementById("escudo").onclick = () => {
@@ -527,45 +1019,69 @@
       aviso.textContent = "";
       resultado.textContent = "Midiendo…";
       const paso = Number(document.getElementById("paso").value);
-      const cuantos = Number(document.getElementById("santos").value);
+      if (!elegidas.length) {
+        resultado.textContent = "";
+        aviso.textContent = "Elige al menos una moneda en Santos.";
+        return;
+      }
       const pedido = {
         casa,
         caso: "semilla",
         camino,
         modo,
         aire: Number(document.getElementById("aire").value),
-        santos: cuantos,
+        santos: 1,
         orden: Number(document.getElementById("orden").value),
         paso: paso / 100,
         caida: Number(document.getElementById("caida").value) / 100,
         precio: Number(document.getElementById("precio").value),
         santo: monedaDelCaso(),
-        apalancamiento: Number(document.getElementById("apalancamiento").value),
+        apalancamiento: maxDe(monedaDelCaso()),
+        apalancamientos: mapaApalElegidas(),
+        maximo: true,
         tasa: Number(document.getElementById("tasa").value),
         escudo,
         precio_btc: Number(document.getElementById("precio-btc").value),
         caida_btc: Number(document.getElementById("caida-btc").value) / 100
       };
+      if (camino === "recta") {
+        pedido.santo = elegidas[0].santo;
+        pedido.precio = Number(elegidas[0].precio);
+        pedido.caida = Number(elegidas[0].caida) / 100;
+      } else {
+        pedido.santo = elegidas[0].santo;
+      }
       const otras = otrasDelCaso();
       if (otras.length) {
-        pedido.santos = 1;
-        pedido.santo = elegidas[0].santo;
-        pedido.precio = Number(elegidas[0].precio);
-        pedido.caida = Number(elegidas[0].caida) / 100;
         pedido.companeras = otras;
-      } else if (camino === "recta" && elegidas.length === 1) {
-        pedido.santo = elegidas[0].santo;
-        pedido.precio = Number(elegidas[0].precio);
-        pedido.caida = Number(elegidas[0].caida) / 100;
       }
       if (camino === "racha") {
         pedido.beru = beru;
-        pedido.iron = iron;
-        pedido.igris = igris;
-        pedido.caza = caza;
-        pedido.reloj = reloj;
-        pedido.fantasma = fantasma;
         pedido.escudo = false;
+        pedido.periodo = document.getElementById("periodo").value;
+        pedido.beru_vars = leerBeruVars();
+        if (beru === "apagado") {
+          pedido.iron = false;
+          pedido.igris = false;
+          pedido.caza = false;
+          pedido.reloj = false;
+          pedido.fantasma = false;
+        } else {
+          pedido.iron = iron;
+          pedido.igris = igris;
+          pedido.caza = caza;
+          pedido.reloj = reloj;
+          pedido.fantasma = fantasma;
+        }
+        if (pedido.periodo === "personalizado") {
+          if (!calDesde || !calHasta) {
+            resultado.textContent = "";
+            aviso.textContent = "En personalizado elige el primer día y el último en el calendario.";
+            return;
+          }
+          pedido.desde = ymd(calDesde);
+          pedido.hasta = ymd(calHasta);
+        }
       }
       try {
         const respuesta = await fetch("/medir", {
@@ -611,15 +1127,9 @@
       return (v) => abajo - ((v - piso) / (techo - piso)) * (abajo - arriba);
     }
 
-    function pintar(dibujo) {
-      ultimoDibujo = dibujo;
-      const caja = document.getElementById("lienzo");
-      caja.classList.remove("oculto");
-      document.getElementById("lienzo-titulo").textContent = dibujo.titulo;
-      document.getElementById("lienzo-nota").textContent = dibujo.nota;
-      const canvas = document.getElementById("grafica");
+    function prepararCanvas(canvas, altoFijo) {
       const ancho = canvas.clientWidth || 900;
-      const alto = 460;
+      const alto = altoFijo || 320;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(ancho * dpr);
       canvas.height = Math.round(alto * dpr);
@@ -628,8 +1138,236 @@
       ctx.clearRect(0, 0, ancho, alto);
       ctx.fillStyle = "#1e1e16";
       ctx.fillRect(0, 0, ancho, alto);
-      if (dibujo.tipo === "recta") pintarRecta(ctx, dibujo, ancho, alto);
-      else pintarRacha(ctx, dibujo, ancho, alto);
+      return { ctx, ancho, alto };
+    }
+
+    function textoHecho(h) {
+      const quien = h.quien || "?";
+      const que = h.que || "";
+      const partes = [];
+      if (h.precio != null) partes.push("precio " + coma(h.precio));
+      if (h.dolares != null) partes.push("$" + coma(h.dolares));
+      if (h.monedas != null) partes.push("monedas " + coma(h.monedas));
+      if (h.pnl != null) partes.push("pnl " + coma(h.pnl));
+      if (h.clase) partes.push("clase " + h.clase);
+      if (h.lado) partes.push("lado " + h.lado);
+      if (h.cero != null) partes.push("cero " + coma(h.cero));
+      if (h.distancia != null) partes.push("dist " + coma(h.distancia));
+      return quien + " · " + que + (partes.length ? " — " + partes.join(", ") : "");
+    }
+
+    function fila(dl, clave, valor) {
+      if (valor == null || valor === "") return;
+      const dt = document.createElement("dt");
+      dt.textContent = clave;
+      const dd = document.createElement("dd");
+      dd.textContent = typeof valor === "number" ? coma(valor) : String(valor);
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    }
+
+    function tarjeta(titulo, cuerpo, claseExtra) {
+      const art = document.createElement("article");
+      art.className = "foto" + (claseExtra ? " " + claseExtra : "");
+      const h = document.createElement("h4");
+      h.textContent = titulo;
+      art.appendChild(h);
+      art.appendChild(cuerpo);
+      return art;
+    }
+
+    function textoApagado(msg) {
+      const p = document.createElement("p");
+      p.className = "apagado";
+      p.textContent = msg || "Quietos";
+      return p;
+    }
+
+    function pintarFotos(foto) {
+      const caja = document.getElementById("registro-fotos");
+      caja.replaceChildren();
+      const f = foto || {};
+
+      const margen = f.margen || {};
+      const dlM = document.createElement("dl");
+      fila(dlM, "aire", margen.aire);
+      fila(dlM, "herida", margen.herida);
+      fila(dlM, "monedas", margen.monedas);
+      fila(dlM, "vacío", margen.vacio ? "sí" : "no");
+      caja.appendChild(tarjeta(
+        "Margen",
+        dlM,
+        margen.vacio ? "alerta" : (margen.monedas > 0 ? "vivo" : "")
+      ));
+
+      const caza = f.caza;
+      if (!caza) {
+        caja.appendChild(tarjeta("Caza", textoApagado("Caza apagada")));
+      } else {
+        const dl = document.createElement("dl");
+        const estado = caza.lleno
+          ? (caza.red_viva ? "lleno · red viva" : "lleno · sin red")
+          : (caza.armado ? "armado · espera Oz" : "busca suelo");
+        fila(dl, "estado", estado);
+        fila(dl, "extremo", caza.extremo);
+        fila(dl, "Oz", caza.oz);
+        fila(dl, "red", caza.red);
+        fila(dl, "sangre %", caza.sangre_pct);
+        fila(dl, "red gap %", caza.red_gap_pct);
+        fila(dl, "peldaño", caza.peldaño);
+        fila(dl, "sala", caza.sala);
+        fila(dl, "compras/ventas", (caza.compras || 0) + " / " + (caza.ventas || 0));
+        caja.appendChild(tarjeta("Caza", dl, caza.armado || caza.lleno ? "vivo" : ""));
+      }
+
+      const beru = f.beru || {};
+      if (!beru.vivo) {
+        caja.appendChild(tarjeta("Beru", textoApagado(beru.texto || "Beru apagado")));
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "perfil", beru.perfil);
+        fila(dl, "monedas", beru.monedas);
+        fila(dl, "quiebre", beru.quiebre);
+        fila(dl, "suelo", beru.suelo);
+        fila(dl, "promedio", beru.promedio);
+        fila(dl, "sello", beru.sello || "—");
+        fila(dl, "clase camino", beru.clase_camino || "—");
+        caja.appendChild(tarjeta("Beru / reloj", dl, "vivo"));
+      }
+
+      const iron = f.iron || {};
+      if (!iron.vivo) {
+        caja.appendChild(tarjeta("Iron", textoApagado(iron.texto || "Iron dormido")));
+      } else {
+        const wrap = document.createElement("div");
+        const dl = document.createElement("dl");
+        fila(dl, "clase", iron.clase);
+        fila(dl, "gap %", iron.gap);
+        fila(dl, "tramo %", iron.tramo_pct);
+        fila(dl, "cero", iron.cero);
+        fila(dl, "Mega Oz", iron.mega);
+        fila(dl, "vivos", iron.tramos_vivos);
+        fila(dl, "cerrado", iron.cerrado);
+        fila(dl, "tocó Mega", iron.toco_mega ? "sí" : "no");
+        wrap.appendChild(dl);
+        if ((iron.tramos || []).length) {
+          const ul = document.createElement("ul");
+          ul.className = "tramos";
+          for (const t of iron.tramos) {
+            const li = document.createElement("li");
+            li.textContent =
+              "#" + t.indice
+              + " · mon " + coma(t.monedas)
+              + " · prom " + coma(t.promedio)
+              + " · Oz " + coma(t.oz);
+            ul.appendChild(li);
+          }
+          wrap.appendChild(ul);
+        }
+        caja.appendChild(tarjeta(
+          "Iron",
+          wrap,
+          iron.toco_mega ? "alerta" : "vivo"
+        ));
+      }
+
+      const igris = f.igris || {};
+      if (!igris.vivo) {
+        caja.appendChild(tarjeta("Igris", textoApagado(igris.texto || "Igris apagado")));
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "lado", igris.lado);
+        fila(dl, "cara $", igris.cara);
+        fila(dl, "entrada", igris.entrada);
+        fila(dl, "ancla", igris.ancla);
+        fila(dl, "pendiente $", igris.pendiente);
+        fila(dl, "pasos", igris.pasos);
+        fila(dl, "realizado", igris.realizado);
+        fila(dl, "flotante", igris.flotante);
+        const alerta = igris.lado && igris.lado !== "plano" && Number(igris.cara) > 0;
+        caja.appendChild(tarjeta("Igris (escudo BTC)", dl, alerta ? "vivo" : ""));
+      }
+
+      const fant = f.fantasma || {};
+      if (!fant.vivo) {
+        caja.appendChild(tarjeta("Fantasma", textoApagado(fant.texto || "Fantasma quieto")));
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "lado", fant.lado);
+        fila(dl, "cero", fant.cero);
+        fila(dl, "corte", fant.corte);
+        caja.appendChild(tarjeta("Fantasma", dl, "vivo"));
+      }
+    }
+
+    function pintarRegistro(dia) {
+      const caja = document.getElementById("registro");
+      const lista = document.getElementById("registro-lista");
+      lista.replaceChildren();
+      pintarFotos((dia && dia.foto) || {});
+      const hechos = (dia && dia.hechos) || [];
+      if (!hechos.length) {
+        const li = document.createElement("li");
+        li.textContent = "Sin hechos en esta vela.";
+        lista.appendChild(li);
+      } else {
+        for (const h of hechos) {
+          const li = document.createElement("li");
+          const q = document.createElement("span");
+          q.className = "quien";
+          q.textContent = (h.quien || "?") + ": ";
+          li.appendChild(q);
+          li.appendChild(document.createTextNode(textoHecho(h).replace(/^[^·]+·\s*/, "")));
+          lista.appendChild(li);
+        }
+      }
+      caja.classList.remove("oculto");
+    }
+
+    function irPaso(i) {
+      if (!ultimoDibujo || ultimoDibujo.tipo !== "racha") return;
+      const dias = ultimoDibujo.dias || [];
+      if (!dias.length) return;
+      pasoIndex = Math.max(0, Math.min(dias.length - 1, i));
+      document.getElementById("paso-slider").value = String(pasoIndex);
+      document.getElementById("paso-etiqueta").textContent =
+        "Vela " + (pasoIndex + 1) + " / " + dias.length + " · " + (dias[pasoIndex].etiqueta || "");
+      pintarRachaHasta(pasoIndex);
+      pintarRegistro(dias[pasoIndex]);
+      const dia = dias[pasoIndex];
+      document.getElementById("lectura").textContent =
+        dia.etiqueta
+        + ". Mín " + coma(dia.l)
+        + ", cierre " + coma(dia.c)
+        + ", margen " + coma(dia.aire)
+        + ((dia.hechos || []).length ? ". " + (dia.hechos || []).length + " hecho(s)." : ".");
+    }
+
+    function pintar(dibujo) {
+      ultimoDibujo = dibujo;
+      const caja = document.getElementById("lienzo");
+      caja.classList.remove("oculto");
+      document.getElementById("lienzo-titulo").textContent = dibujo.titulo;
+      document.getElementById("lienzo-nota").textContent = dibujo.nota;
+      const barra = document.getElementById("paso-barra");
+      const panelBtc = document.getElementById("panel-btc");
+      if (dibujo.tipo === "recta") {
+        barra.classList.add("oculto");
+        panelBtc.classList.add("oculto");
+        document.getElementById("registro").classList.add("oculto");
+        const { ctx, ancho, alto } = prepararCanvas(document.getElementById("grafica"), 460);
+        pintarRecta(ctx, dibujo, ancho, alto);
+        return;
+      }
+      const dias = dibujo.dias || [];
+      const hayBtc = dias.some((d) => d.btc);
+      panelBtc.classList.toggle("oculto", !hayBtc);
+      barra.classList.toggle("oculto", !dias.length);
+      const slider = document.getElementById("paso-slider");
+      slider.max = String(Math.max(0, dias.length - 1));
+      pasoIndex = Math.max(0, dias.length - 1);
+      slider.value = String(pasoIndex);
+      irPaso(pasoIndex);
     }
 
     function pintarRecta(ctx, dibujo, ancho, alto) {
@@ -701,83 +1439,125 @@
       zona = { tipo: "recta", izq, der, pasos, series, yDe, xDe };
     }
 
-    function pintarRacha(ctx, dibujo, ancho, alto) {
-      const dias = dibujo.dias || [];
+    function pintarVelas(ctx, dias, hasta, ancho, alto, campo) {
       const izq = 56;
       const der = ancho - 16;
-      const corte = Math.round(alto * 0.62);
       const precios = [];
-      const aires = [];
-      for (const dia of dias) {
-        precios.push(dia.l, dia.h);
-        if (dia.aire !== null && dia.aire !== undefined) aires.push(dia.aire);
+      for (let i = 0; i <= hasta && i < dias.length; i += 1) {
+        const v = campo === "btc" ? dias[i].btc : dias[i];
+        if (!v) continue;
+        precios.push(v.l, v.h);
       }
-      const yPrecio = escala(precios, alto, 28, corte - 16);
-      const yAire = escala(aires.length ? aires : [0], alto, corte + 16, alto - 28);
-      const xDe = (i) => izq + ((dias.length <= 1 ? 0.5 : i / (dias.length - 1)) * (der - izq));
+      if (!precios.length) {
+        ctx.fillStyle = "#b7b09a";
+        ctx.font = "14px Georgia, serif";
+        ctx.fillText(campo === "btc" ? "BTC aún no camina en esta cinta." : "Sin velas.", izq, 40);
+        return { izq, der, xDe: () => izq };
+      }
+      const yDe = escala(precios, alto, 28, alto - 28);
+      const n = Math.max(hasta + 1, 1);
+      const xDe = (i) => izq + ((n <= 1 ? 0.5 : i / (n - 1)) * (der - izq));
       ctx.strokeStyle = "#3a382c";
       ctx.beginPath();
       ctx.moveTo(izq, 28);
-      ctx.lineTo(izq, corte - 16);
-      ctx.moveTo(izq, corte + 16);
       ctx.lineTo(izq, alto - 28);
       ctx.lineTo(der, alto - 28);
       ctx.stroke();
       ctx.fillStyle = "#b7b09a";
       ctx.font = "13px Georgia, serif";
-      ctx.fillText("precio", izq + 8, 22);
-      ctx.fillText("margen", izq + 8, corte + 12);
-      if (dias.length) {
-        ctx.fillText(dias[0].etiqueta, izq, alto - 8);
-        ctx.fillText(dias[dias.length - 1].etiqueta, der - 48, alto - 8);
-      }
-      const anchoVela = Math.max(2, (der - izq) / Math.max(dias.length, 1) * 0.55);
-      dias.forEach((dia, i) => {
+      ctx.fillText(coma(Math.max(...precios)), 4, 32);
+      ctx.fillText(coma(Math.min(...precios)), 4, alto - 24);
+      const anchoVela = Math.max(2, (der - izq) / Math.max(n, 1) * 0.55);
+      for (let i = 0; i <= hasta && i < dias.length; i += 1) {
+        const dia = dias[i];
+        const v = campo === "btc" ? dia.btc : dia;
+        if (!v) continue;
         const x = xDe(i);
-        const sube = dia.c >= dia.o;
-        ctx.strokeStyle = sube ? "#c8d6a3" : "#e2c56a";
+        const actual = i === hasta;
+        const sube = v.c >= v.o;
+        ctx.strokeStyle = actual ? "#ffffff" : (sube ? "#c8d6a3" : "#e2c56a");
         ctx.fillStyle = ctx.strokeStyle;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = actual ? 2 : 1;
         ctx.beginPath();
-        ctx.moveTo(x, yPrecio(dia.h));
-        ctx.lineTo(x, yPrecio(dia.l));
+        ctx.moveTo(x, yDe(v.h));
+        ctx.lineTo(x, yDe(v.l));
         ctx.stroke();
-        const techo = yPrecio(Math.max(dia.o, dia.c));
-        const suelo = yPrecio(Math.min(dia.o, dia.c));
+        const techo = yDe(Math.max(v.o, v.c));
+        const suelo = yDe(Math.min(v.o, v.c));
         ctx.fillRect(x - anchoVela / 2, techo, anchoVela, Math.max(1, suelo - techo));
-        if (dia.marcas.includes("compra")) {
-          ctx.fillStyle = "#e2c56a";
-          ctx.beginPath();
-          ctx.arc(x, yPrecio(dia.l), 3.2, 0, Math.PI * 2);
-          ctx.fill();
+        if (campo !== "btc") {
+          const marcas = dia.marcas || [];
+          if (marcas.includes("compra")) {
+            ctx.fillStyle = "#e2c56a";
+            ctx.beginPath();
+            ctx.arc(x, yDe(v.l), 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (marcas.includes("red")) {
+            ctx.fillStyle = "#c8d6a3";
+            ctx.beginPath();
+            ctx.arc(x, yDe(v.c), 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (marcas.includes("iron")) {
+            ctx.fillStyle = "#8fb4c9";
+            ctx.beginPath();
+            ctx.arc(x, yDe(v.h), 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (marcas.includes("vacio")) {
+            ctx.fillStyle = "#c86b6b";
+            ctx.fillRect(x - 1, yDe(v.h), 2, 10);
+          }
         }
-        if (dia.marcas.includes("red")) {
-          ctx.fillStyle = "#c8d6a3";
-          ctx.beginPath();
-          ctx.arc(x, yPrecio(dia.c), 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        if (dia.marcas.includes("vacio")) {
-          ctx.fillStyle = "#c86b6b";
-          ctx.fillRect(x - 1, yPrecio(dia.h), 2, 10);
-        }
-      });
-      ctx.strokeStyle = "#8fb4c9";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      let empezado = false;
-      dias.forEach((dia, i) => {
-        if (dia.aire === null || dia.aire === undefined) return;
-        const x = xDe(i);
-        const y = yAire(dia.aire);
-        if (!empezado) {
-          ctx.moveTo(x, y);
-          empezado = true;
-        } else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      zona = { tipo: "racha", izq, der, dias, xDe };
+      }
+      return { izq, der, xDe, dias };
     }
+
+    function pintarRachaHasta(hasta) {
+      const dibujo = ultimoDibujo;
+      if (!dibujo || dibujo.tipo !== "racha") return;
+      const dias = dibujo.dias || [];
+      const lim = Math.max(0, Math.min(hasta, dias.length - 1));
+      const ltc = prepararCanvas(document.getElementById("grafica"), 320);
+      zona = Object.assign({ tipo: "racha" }, pintarVelas(ltc.ctx, dias, lim, ltc.ancho, ltc.alto, "ltc"));
+      // margen como línea bajo LTC
+      const aires = [];
+      for (let i = 0; i <= lim; i += 1) {
+        if (dias[i].aire != null) aires.push(dias[i].aire);
+      }
+      if (aires.length) {
+        const ctx = ltc.ctx;
+        const yAire = escala(aires, ltc.alto, ltc.alto - 70, ltc.alto - 20);
+        ctx.strokeStyle = "#8fb4c9";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let ok = false;
+        for (let i = 0; i <= lim; i += 1) {
+          if (dias[i].aire == null) continue;
+          const x = zona.xDe(i);
+          const y = yAire(dias[i].aire);
+          if (!ok) { ctx.moveTo(x, y); ok = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "#8fb4c9";
+        ctx.font = "12px Georgia, serif";
+        ctx.fillText("margen", 8, ltc.alto - 8);
+      }
+      if (!document.getElementById("panel-btc").classList.contains("oculto")) {
+        const btc = prepararCanvas(document.getElementById("grafica-btc"), 220);
+        pintarVelas(btc.ctx, dias, lim, btc.ancho, btc.alto, "btc");
+      }
+    }
+
+    document.getElementById("paso-inicio").onclick = () => irPaso(0);
+    document.getElementById("paso-atras").onclick = () => irPaso(pasoIndex - 1);
+    document.getElementById("paso-adelante").onclick = () => irPaso(pasoIndex + 1);
+    document.getElementById("paso-fin").onclick = () => {
+      if (ultimoDibujo && ultimoDibujo.dias) irPaso(ultimoDibujo.dias.length - 1);
+    };
+    document.getElementById("paso-slider").oninput = (ev) => irPaso(Number(ev.target.value));
 
     document.getElementById("grafica").addEventListener("mousemove", (evento) => {
       if (!zona || !ultimoDibujo) return;
@@ -798,8 +1578,9 @@
         lectura.textContent = "Peldaño " + Math.max(0, paso) + ". " + partes.join(". ") + ".";
         return;
       }
-      const n = zona.dias.length;
-      if (!n) return;
+      const dias = (ultimoDibujo.dias || []).slice(0, pasoIndex + 1);
+      const n = dias.length;
+      if (!n || !zona.xDe) return;
       let mejor = 0;
       let dist = Infinity;
       for (let i = 0; i < n; i += 1) {
@@ -809,22 +1590,14 @@
           mejor = i;
         }
       }
-      const dia = zona.dias[mejor];
-      const hechos = [];
-      if (dia.marcas.includes("compra")) hechos.push("compra");
-      if (dia.marcas.includes("red")) hechos.push("la red cobra");
-      if (dia.marcas.includes("suelta")) hechos.push("Beru suelta");
-      if (dia.marcas.includes("iron")) hechos.push("Iron toca");
-      if (dia.marcas.includes("vacio")) hechos.push("se vacía");
-      lectura.textContent = dia.etiqueta
-        + ". Mínimo " + coma(dia.l)
-        + ", cierre " + coma(dia.c)
-        + ", margen " + coma(dia.aire)
-        + (hechos.length ? ". " + hechos.join(", ") + "." : ".");
+      irPaso(mejor);
     });
 
     window.addEventListener("resize", () => {
-      if (ultimoDibujo) pintar(ultimoDibujo);
+      if (ultimoDibujo) {
+        if (ultimoDibujo.tipo === "racha") irPaso(pasoIndex);
+        else pintar(ultimoDibujo);
+      }
     });
   </script>
 </body>
