@@ -16,58 +16,76 @@ Luego **abre solo este archivo** y ejecuta la misión de abajo.
 
 ---
 
-## 2) Misión actual — Revisar Beru rango (Oz trailing)
+## 2) Misión actual — Encender la casa de papel (auditoría visual)
 
-**Qué es:** el Monarca selló Beru rango como **trailing de activación**:
-Vacío/sangre act. **1,2** · Oz callback **0,2** · **Red también trailing**
-(act. **0,7** + callback 0,2 · $5). Sangre cancela Red pendiente.
-Jess **revisa** (smokes + teatro). **No** manos ni Bybit live.
+**Qué es:** el Monarca mandó la **casa de papel** (calculadora aparte del campamento)
+con caza engorde continuo, Iron por tramos + Mega, Igris (escudo BTC) y
+**registro visual vela a vela** (margen, caza, Beru, Iron, Igris, fantasma).
+Jess baja la rama, corre los sellos y abre la casa en su lap para auditar.
 
-**Receta / detalle:** ninguna · doctrina [`22_DOCTRINA_BERU_RANGO.md`](22_DOCTRINA_BERU_RANGO.md)
+**Receta:** ninguna (purgadas 2026-08-20).
 
 ### Comandos exactos
 
 ```
 git pull origin master
-python scripts/validar_beru_rango_smoke.py
-python scripts/validar_teatro_beru_rango_smoke.py
-python scripts/teatro_beru_rango.py --activo HYPE --dias 3 --abrir
+git fetch origin
+git checkout cursor/casa-papel-plano-14ad
+git pull origin cursor/casa-papel-plano-14ad
+cd "calculadora de papel"
+python pruebas/probar_caza.py
+python pruebas/probar_iron.py
+python pruebas/probar_reloj.py
+python pruebas/probar_fantasma.py
+python pantalla/abrir.py
 ```
 
-Lee la crónica y el HTML del teatro (Play). Comprueba que la narración diga
-trailing (Vacío arma rastro · Oz detona al pullback/rebote · Red→$5).
+Si `pantalla/abrir.py` no abre ventana sola, en otra consola:
+
+```
+cd "calculadora de papel"
+python pantalla/servir.py
+```
+
+y abre el navegador en `http://127.0.0.1:8765/`.
+
+En la pantalla: camino **Racha real**, prende Beru + Iron + Igris (y reloj/fantasma si quieres),
+elige LTC (periodo con cinta), mide, y usa la **barra de paso de vela**.
+Debajo deben verse los tableros vivos (margen / caza / Beru / Iron / Igris / fantasma)
+y la lista de hechos de esa vela.
 
 ---
 
 ## 3) Qué NO hacer
 
-- No `BERU_RANGO_MANOS=true` ni place_order / Bridge live.
-- No despertar Beru spot / flota / `arise_beru_*` / Igris / Greed.
-- No cancelar ni tocar órdenes en Bybit.
-- No regenerar pase / ranking.
-- No subir `.env` ni secretos.
-- No mezclar este oficio con el Beru spot fósil.
+- No encender el campamento (Beru live, arise, manos, Bridge, Bybit real).
+- No tocar `.env`, secretos, pase ni ranking.
+- No mezclar esta casa con el oficio vivo de Beru/Iron/Igris del ejército.
+- No subir basura de disco ni commits ajenos a esta orden.
+- No cambiar de rama a otra cosa salvo la indicada arriba.
 
 ---
 
 ## 4) Qué mirar al terminar
 
-1. Ambos smokes: línea `OK validar_beru_rango_smoke` y `OK validar_teatro_beru_rango_smoke`.
-2. Teatro: `data/coliseo/rango_teatro/teatro_HYPE_3d.html` + `cronica_HYPE_3d.md`.
-3. Doctrina `22_DOCTRINA_BERU_RANGO.md`: Oz = trailing 0,2; sangre 1,2; Red→$5.
-4. Marcar **HECHO** y avisar al Monarca: smokes OK/FALLO + 2–3 frases de si el
-   teatro se entiende (trailing vs Oz fija).
+1. Los cuatro sellos (`probar_caza`, `probar_iron`, `probar_reloj`, `probar_fantasma`) sin FALLA.
+2. La casa abre en el lap (ventana o `http://127.0.0.1:8765/`).
+3. En una racha con Igris: gráfica LTC + BTC, paso de vela, tableros de estado + hechos.
+4. Marcar **HECHO** y avisar al Monarca: sellos OK/FALLO + si los tableros se entienden al avanzar vela.
 
 ---
 
 ## 5) HECHO (Jess / Cursor marca)
 
 - [ ] `git pull origin master` hecho
-- [ ] `validar_beru_rango_smoke` OK
-- [ ] `validar_teatro_beru_rango_smoke` OK
-- [ ] Teatro HYPE 3d abierto / crónica leída
-- [ ] Aviso al Monarca con veredicto corto
+- [ ] Rama `cursor/casa-papel-plano-14ad` bajada
+- [ ] Sellos caza / Iron / reloj / fantasma OK
+- [ ] Casa de papel abierta en el lap
+- [ ] Paso de vela + tableros revisados
+- [ ] Monarca avisado
+
+**Fecha / notas Jess:** _(vacío)_
 
 ---
 
-*Shadow Army · puerta única · Beru rango Oz trailing · sin manos*
+*Shadow Army · puerta única · casa de papel · sin manos*
