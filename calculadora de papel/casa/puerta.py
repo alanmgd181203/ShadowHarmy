@@ -866,8 +866,11 @@ def _perfil_beru(pedido: dict) -> str:
     nombre = str(pedido.get("beru", "")).strip().lower().replace("í", "i")
     if nombre in ("", "apagado", "off", "no", "0"):
         return ""
+    # "puesto": Beru prende el oficio; la clase la sella el reloj / la gráfica.
+    if nombre in ("puesto", "on", "si", "sí", "true", "1"):
+        return ""
     if nombre not in ("limpia", "normal", "dificil"):
-        raise ValueError("Beru, en esta cinta, es limpia, normal o difícil.")
+        raise ValueError("Beru, en esta cinta, es puesto (clase del camino) o limpia/normal/difícil.")
     return nombre
 
 

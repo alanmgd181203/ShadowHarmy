@@ -395,15 +395,13 @@
 
         <details id="fila-beru" class="apartado oculto" open>
           <summary>Beru</summary>
-          <p class="nota-escudo">Apagado, el grid tonto (orden y paso). Prendido, abre el oficio y puedes tocar cada dial.</p>
+          <p class="nota-escudo">Apagado, el grid tonto (orden y paso). Prendido, abre el oficio. La clase de la subida (limpia / normal / difícil) la lee la gráfica; Iron también la toma de ahí.</p>
           <div class="modos" role="group" aria-label="Beru">
             <button type="button" id="beru-apagado" aria-pressed="false">Beru apagado</button>
-            <button type="button" id="beru-limpia" aria-pressed="false">Limpia</button>
-            <button type="button" id="beru-normal" aria-pressed="true">Normal</button>
-            <button type="button" id="beru-dificil" aria-pressed="false">Difícil</button>
+            <button type="button" id="beru-puesto" aria-pressed="true">Beru puesto</button>
           </div>
           <div id="caja-beru-vars" class="bloque-vars">
-            <p class="nota-escudo">La limpia no suelta. La normal suelta en todo el tramo. La difícil, en la mitad. Con el reloj puesto, manda el camino.</p>
+            <p class="nota-escudo">No eliges limpia, normal ni difícil: el camino de la racha las sella. La limpia no suelta; la normal suelta en todo el tramo; la difícil, en la mitad.</p>
 
             <h3>Caza</h3>
             <div class="modos" role="group" aria-label="Caza">
@@ -459,10 +457,7 @@
             </div>
 
             <h3>Reloj</h3>
-            <div class="modos" role="group" aria-label="Reloj">
-              <button type="button" id="reloj" aria-pressed="true">Reloj puesto</button>
-            </div>
-            <p class="nota-escudo" id="nota-reloj">El reloj suelta con la clase del camino y la misma sala. Mira el mínimo y después el cierre. La mecha de arriba no entra.</p>
+            <p class="nota-escudo" id="nota-reloj">Siempre puesto con Beru: mira el mínimo y después el cierre, sella la clase del camino y suelta con esa clase. La mecha de arriba no entra. No se apaga a mano.</p>
 
             <h3>Fantasma</h3>
             <div class="modos" role="group" aria-label="Fantasma">
@@ -542,10 +537,9 @@
     let igris = true;
     let camino = "recta";
     let segunda = false;
-    let beru = "normal";
+    let beru = "puesto";
     let iron = true;
     let caza = true;
-    let reloj = true;
     let fantasma = true;
     let catalogo = { bybit: [], okx: [], mexc: [] };
     let apales = { defecto: 50, bybit: {}, okx: {}, mexc: {} };
@@ -827,7 +821,7 @@
     document.getElementById("modo-cruzado").onclick = () => elegirModo("cross");
     function elegirBeru(nuevo) {
       beru = nuevo;
-      for (const nombre of ["apagado", "limpia", "normal", "dificil"]) {
+      for (const nombre of ["apagado", "puesto"]) {
         document.getElementById("beru-" + nombre).setAttribute("aria-pressed", nombre === nuevo ? "true" : "false");
       }
       pintarBeruVista();
@@ -835,9 +829,7 @@
     }
 
     document.getElementById("beru-apagado").onclick = () => elegirBeru("apagado");
-    document.getElementById("beru-limpia").onclick = () => elegirBeru("limpia");
-    document.getElementById("beru-normal").onclick = () => elegirBeru("normal");
-    document.getElementById("beru-dificil").onclick = () => elegirBeru("dificil");
+    document.getElementById("beru-puesto").onclick = () => elegirBeru("puesto");
     document.getElementById("iron").onclick = () => {
       iron = !iron;
       const boton = document.getElementById("iron");
@@ -850,13 +842,6 @@
       const boton = document.getElementById("caza");
       boton.setAttribute("aria-pressed", caza ? "true" : "false");
       boton.textContent = caza ? "Caza puesta" : "Caza apagada";
-      limpiar();
-    };
-    document.getElementById("reloj").onclick = () => {
-      reloj = !reloj;
-      const boton = document.getElementById("reloj");
-      boton.setAttribute("aria-pressed", reloj ? "true" : "false");
-      boton.textContent = reloj ? "Reloj puesto" : "Reloj apagado";
       limpiar();
     };
     document.getElementById("fantasma").onclick = () => {
@@ -1070,7 +1055,8 @@
           pedido.iron = iron;
           pedido.igris = igris;
           pedido.caza = caza;
-          pedido.reloj = reloj;
+          // La clase limpia/normal/difícil la sella la gráfica; Iron la lee de ahí.
+          pedido.reloj = true;
           pedido.fantasma = fantasma;
         }
         if (pedido.periodo === "personalizado") {
