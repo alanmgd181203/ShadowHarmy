@@ -7,6 +7,7 @@ No sube a Drive ni al repo: solo disco local.
 Uso:
   python descargar.py --parte 2
   python descargar.py --parte 2 --dry-run
+  python descargar.py --parte 1 --hilos 4
 """
 
 from __future__ import annotations
@@ -15,10 +16,12 @@ import argparse
 import json
 import random
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -27,9 +30,11 @@ LISTA = AQUI / "lista_1385.txt"
 DATOS = AQUI / "datos"
 UA = {"User-Agent": "CasaDePapel-Velas1m/1.0"}
 PARTES_DEFAULT = 6
+HILOS_DEFAULT = 4
 MAX_REINTENTOS = 8
 # pausa base entre peticiones: 0 = lo más rápido; si la IP frena, se espera solo entonces
 CFG = {"pausa": 0.0}
+_IO = threading.Lock()
 
 
 def _ahora_ms() -> int:
@@ -97,14 +102,21 @@ def leer_hechas(parte: int) -> dict[str, str]:
 
 def anotar_hecha(parte: int, moneda: str, dia: str) -> None:
     path = progreso_path(parte)
-    with path.open("a", encoding="utf-8") as f:
-        f.write(f"{moneda} {dia}\n")
+    with _IO:
+        with path.open("a", encoding="utf-8") as f:
+            f.write(f"{moneda} {dia}\n")
 
 
 def anotar_error(parte: int, moneda: str, motivo: str) -> None:
     path = AQUI / f"tanto{parte}_errores.txt"
-    with path.open("a", encoding="utf-8") as f:
-        f.write(f"{moneda}\t{_dia_utc(_ahora_ms())}\t{motivo}\n")
+    with _IO:
+        with path.open("a", encoding="utf-8") as f:
+            f.write(f"{moneda}\t{_dia_utc(_ahora_ms())}\t{motivo}\n")
+
+
+def _log(msg: str) -> None:
+    with _IO:
+        print(msg, flush=True)
 
 
 def _sleep_jitter(seg: float | None = None) -> None:
@@ -116,6 +128,36 @@ def _sleep_jitter(seg: float | None = None) -> None:
         time.sleep(base)
         return
     time.sleep(max(0.0, float(seg)) + random.uniform(0.0, 0.05))
+
+
+def _es_limite_api(msg: str, codigo=None) -> bool:
+    """Freno de IP aunque venga en el JSON (HTTP 200)."""
+    texto = str(msg or "").lower()
+    if any(
+        t in texto
+        for t in (
+            "rate limit",
+            "too many",
+            "exceeded",
+            "too frequent",
+            "frequency",
+            "ratelimit",
+            "429",
+        )
+    ):
+        return True
+    try:
+        c = int(codigo)
+    except (TypeError, ValueError):
+        c = None
+    # Bybit 10006; OKX 50011 / 50013
+    return c in (10006, 10018, 429, 50011, 50013)
+
+
+def _esperar_limite(intento: int, detalle: str) -> None:
+    espera = min(120.0, (2 ** intento) + random.uniform(0.5, 2.0))
+    _log(f"  … límite API ({detalle}); espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
+    _sleep_jitter(espera)
 
 
 def http_json(url: str) -> tuple[object, dict[str, str]]:
@@ -140,14 +182,14 @@ def http_json(url: str) -> tuple[object, dict[str, str]]:
                         espera = 30.0
                 else:
                     espera = min(120.0, (2 ** intento) + random.uniform(0.5, 2.0))
-                print(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
+                _log(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
                 _sleep_jitter(espera)
                 continue
             raise
         except urllib.error.URLError as e:
             ultimo_err = f"red: {e.reason}"
             espera = min(60.0, (2 ** intento) + random.uniform(0.5, 2.0))
-            print(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
+            _log(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
             _sleep_jitter(espera)
             continue
     raise RuntimeError(f"Agoté reintentos ({ultimo_err})")
@@ -188,13 +230,21 @@ def velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
             }
         )
         url = f"https://contract.mexc.com/api/v1/contract/kline/{simbolo}?{params}"
-        cuerpo, _ = http_json(url)
-        _sleep_jitter()
-        if isinstance(cuerpo, dict) and cuerpo.get("success") is False:
-            msg = str(cuerpo.get("message") or cuerpo.get("msg") or "MEXC falló")
-            if "not exist" in msg.lower() or "invalid" in msg.lower() or "symbol" in msg.lower():
-                return []
-            raise RuntimeError(msg)
+        cuerpo = None
+        for intento in range(1, MAX_REINTENTOS + 1):
+            cuerpo, _ = http_json(url)
+            _sleep_jitter()
+            if isinstance(cuerpo, dict) and cuerpo.get("success") is False:
+                msg = str(cuerpo.get("message") or cuerpo.get("msg") or "MEXC falló")
+                if _es_limite_api(msg, cuerpo.get("code")):
+                    _esperar_limite(intento, f"mexc {msg}")
+                    continue
+                if "not exist" in msg.lower() or "invalid" in msg.lower() or "symbol" in msg.lower():
+                    return []
+                raise RuntimeError(msg)
+            break
+        else:
+            raise RuntimeError("Agoté reintentos (mexc límite API)")
         data = cuerpo.get("data") if isinstance(cuerpo, dict) else cuerpo
         lote: list[dict] = []
         if isinstance(data, dict) and "time" in data:
@@ -263,15 +313,27 @@ def velas_okx(santo: str, desde: int, hasta: int) -> list[dict]:
             {"instId": inst, "bar": "1m", "after": str(after), "limit": "100"}
         )
         url = "https://www.okx.com/api/v5/market/history-candles?" + params
-        cuerpo, _ = http_json(url)
-        _sleep_jitter()
+        cuerpo = None
+        for intento in range(1, MAX_REINTENTOS + 1):
+            cuerpo, _ = http_json(url)
+            _sleep_jitter()
+            if not isinstance(cuerpo, dict):
+                cuerpo = None
+                break
+            if str(cuerpo.get("code", "0")) not in ("0", "0.0"):
+                msg = str(cuerpo.get("msg") or "OKX error")
+                codigo = cuerpo.get("code")
+                if _es_limite_api(msg, codigo):
+                    _esperar_limite(intento, f"okx {msg}")
+                    continue
+                if "doesn't exist" in msg.lower() or "not exist" in msg.lower() or "51001" in msg:
+                    return []
+                raise RuntimeError(msg)
+            break
+        else:
+            raise RuntimeError("Agoté reintentos (okx límite API)")
         if not isinstance(cuerpo, dict):
             break
-        if str(cuerpo.get("code", "0")) not in ("0", "0.0"):
-            msg = str(cuerpo.get("msg") or "OKX error")
-            if "doesn't exist" in msg.lower() or "not exist" in msg.lower() or "51001" in msg:
-                return []
-            raise RuntimeError(msg)
         filas = cuerpo.get("data") or []
         if not filas:
             vacios += 1
@@ -314,20 +376,31 @@ def velas_bybit(santo: str, desde: int, hasta: int) -> list[dict]:
             }
         )
         url = "https://api.bybit.com/v5/market/kline?" + params
-        cuerpo, _ = http_json(url)
-        _sleep_jitter()
+        cuerpo = None
+        for intento in range(1, MAX_REINTENTOS + 1):
+            cuerpo, _ = http_json(url)
+            _sleep_jitter()
+            if not isinstance(cuerpo, dict):
+                cuerpo = None
+                break
+            rc = cuerpo.get("retCode")
+            try:
+                rc_i = int(rc)
+            except (TypeError, ValueError):
+                rc_i = -1
+            if rc_i != 0:
+                msg = str(cuerpo.get("retMsg") or "Bybit error")
+                if _es_limite_api(msg, rc_i):
+                    _esperar_limite(intento, f"bybit {msg}")
+                    continue
+                if "not found" in msg.lower() or "invalid symbol" in msg.lower() or "10001" in msg:
+                    return []
+                raise RuntimeError(msg)
+            break
+        else:
+            raise RuntimeError("Agoté reintentos (bybit límite API)")
         if not isinstance(cuerpo, dict):
             break
-        rc = cuerpo.get("retCode")
-        try:
-            rc_i = int(rc)
-        except (TypeError, ValueError):
-            rc_i = -1
-        if rc_i != 0:
-            msg = str(cuerpo.get("retMsg") or "Bybit error")
-            if "not found" in msg.lower() or "invalid symbol" in msg.lower() or "10001" in msg:
-                return []
-            raise RuntimeError(msg)
         filas = ((cuerpo.get("result") or {}).get("list")) or []
         if not filas:
             vacios += 1
@@ -395,11 +468,42 @@ def guardar(santo: str, velas: list[dict], fuente: str, desde: int, hasta: int) 
     return final
 
 
+def _una_moneda(
+    parte: int,
+    i: int,
+    total: int,
+    moneda: str,
+    desde: int,
+    hasta: int,
+) -> str:
+    """ok | fail — una moneda, sin carrera entre casas."""
+    _log(f"[{i}/{total}] {moneda} — descargando…")
+    try:
+        velas, fuente = descargar_moneda(moneda, desde, hasta)
+        if not velas:
+            raise RuntimeError("sin velas")
+        path = guardar(moneda, velas, fuente, desde, hasta)
+        dia = _dia_utc(velas[-1]["t"])
+        anotar_hecha(parte, moneda, dia)
+        _log(f"  OK {moneda} fuente={fuente} velas={len(velas)} última={dia} → {path.name}")
+        return "ok"
+    except Exception as e:
+        _log(f"  FALLA {moneda}: {e}")
+        anotar_error(parte, moneda, str(e))
+        return "fail"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Descarga velas 1m en 6 tantos (casa de papel).")
     ap.add_argument("--parte", type=int, required=True, help="Número de tanto (1..6)")
     ap.add_argument("--partes", type=int, default=PARTES_DEFAULT, help="Total de tantos (default 6)")
     ap.add_argument("--dry-run", action="store_true", help="Solo lista monedas del tanto")
+    ap.add_argument(
+        "--hilos",
+        type=int,
+        default=HILOS_DEFAULT,
+        help=f"Monedas en paralelo (default {HILOS_DEFAULT}; cada una sigue MEXC→OKX→Bybit)",
+    )
     ap.add_argument(
         "--pausa",
         type=float,
@@ -409,6 +513,7 @@ def main() -> int:
     args = ap.parse_args()
 
     CFG["pausa"] = max(0.0, float(args.pausa))
+    hilos = max(1, int(args.hilos))
 
     monedas = cargar_lista()
     lote = trozo(monedas, args.parte, args.partes)
@@ -419,6 +524,7 @@ def main() -> int:
     print(f"Lista total: {len(monedas)}")
     print(f"Parte {args.parte}/{args.partes}: {len(lote)} monedas")
     print(f"Rango UTC: {_dia_utc(desde)} → {_dia_utc(hasta)}")
+    print(f"Hilos: {hilos} (varias monedas; sin carrera entre casas)")
     print(f"Pausa base: {CFG['pausa']}s (0 = a tope; si la IP frena, espera y sigue)")
     print(f"Progreso: {progreso_path(args.parte)}")
     print(f"Datos: {DATOS}")
@@ -430,29 +536,28 @@ def main() -> int:
         return 0
 
     DATOS.mkdir(parents=True, exist_ok=True)
-    ok = 0
+    pendientes: list[tuple[int, str]] = []
     skip = 0
-    fail = 0
     for i, moneda in enumerate(lote, 1):
         clave = moneda.upper()
         if clave in hechas and (DATOS / f"{clave}.json").is_file():
-            print(f"[{i}/{len(lote)}] {moneda} — ya en tanto{args.parte}.txt, salto")
+            _log(f"[{i}/{len(lote)}] {moneda} — ya en tanto{args.parte}.txt, salto")
             skip += 1
             continue
-        print(f"[{i}/{len(lote)}] {moneda} — descargando…")
-        try:
-            velas, fuente = descargar_moneda(moneda, desde, hasta)
-            if not velas:
-                raise RuntimeError("sin velas")
-            path = guardar(moneda, velas, fuente, desde, hasta)
-            dia = _dia_utc(velas[-1]["t"])
-            anotar_hecha(args.parte, moneda, dia)
-            print(f"  OK fuente={fuente} velas={len(velas)} última={dia} → {path.name}")
-            ok += 1
-        except Exception as e:
-            print(f"  FALLA {moneda}: {e}")
-            anotar_error(args.parte, moneda, str(e))
-            fail += 1
+        pendientes.append((i, moneda))
+
+    ok = 0
+    fail = 0
+    with ThreadPoolExecutor(max_workers=hilos) as pool:
+        futuros = [
+            pool.submit(_una_moneda, args.parte, i, len(lote), moneda, desde, hasta)
+            for i, moneda in pendientes
+        ]
+        for fut in as_completed(futuros):
+            if fut.result() == "ok":
+                ok += 1
+            else:
+                fail += 1
 
     print(f"\nListo parte {args.parte}: ok={ok} saltadas={skip} fallas={fail}")
     return 0 if fail == 0 else 2

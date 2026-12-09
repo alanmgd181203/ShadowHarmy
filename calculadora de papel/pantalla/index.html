@@ -442,12 +442,12 @@
 
             <h3>Iron</h3>
             <div class="modos" role="group" aria-label="Iron">
-              <button type="button" id="iron" aria-pressed="true">Iron puesto</button>
+              <button type="button" id="iron" aria-pressed="false">Iron apagado</button>
             </div>
             <div class="fila">
               <label>Tramo de la legión, en por ciento<input id="beru-iron-tramo" type="number" value="10" step="any" /></label>
             </div>
-            <p class="nota-escudo">Cada tramo (p. ej. 0→10, 10→20…) promedia las compras de esa franja. La Oz pide al menos 1 % de ganancia sobre la masa del saco, y encima el activador de la clase (limpia 1 %, normal 0,7 %, difícil 0,5 %). El Mega junta la masa de los vivos y pide también ese 1 % (+ activador): si se toca, descarga todo. Si solo caen tramos y el precio se vuelve a cazar, el Mega se repromedia y el Iron nuevo nace desde la Oz caída.</p>
+            <p class="nota-escudo">Nace apagado: se prende a mano cuando toque revisar la legión. Cada tramo (p. ej. 0→10, 10→20…) promedia las compras de esa franja. La Oz pide al menos 1 % de ganancia sobre la masa del saco, y encima el activador de la clase (limpia 1 %, normal 0,7 %, difícil 0,5 %). El Mega junta la masa de los vivos y pide también ese 1 % (+ activador): si se toca, descarga todo. Si solo caen tramos y el precio se vuelve a cazar, el Mega se repromedia y el Iron nuevo nace desde la Oz caída.</p>
             <div class="fila">
               <label>Distancia limpia, en por ciento<input id="beru-iron-limpia" type="number" value="1" step="any" /></label>
               <label>Distancia normal, en por ciento<input id="beru-iron-normal" type="number" value="0.7" step="any" /></label>
@@ -534,13 +534,22 @@
     let casa = "bybit";
     let modo = "cross";
     let escudo = false;
-    let igris = true;
     let camino = "recta";
     let segunda = false;
     let beru = "puesto";
-    let iron = true;
-    let caza = true;
-    let fantasma = true;
+    // Un solo nacimiento del oficio en la racha: se prende a mano lo que falte.
+    // Hoy Beru + caza + reloj + fantasma; Iron e Igris esperan el siguiente corte.
+    const NACIMIENTO_RACHA = {
+      caza: true,
+      iron: false,
+      igris: false,
+      fantasma: true,
+      reloj: true
+    };
+    let caza = NACIMIENTO_RACHA.caza;
+    let iron = NACIMIENTO_RACHA.iron;
+    let igris = NACIMIENTO_RACHA.igris;
+    let fantasma = NACIMIENTO_RACHA.fantasma;
     let catalogo = { bybit: [], okx: [], mexc: [] };
     let apales = { defecto: 50, bybit: {}, okx: {}, mexc: {} };
     let elegidas = [{ santo: "LTC", precio: "100", caida: "30" }];
@@ -676,6 +685,33 @@
       if (vars) vars.classList.toggle("oculto", !enRacha || beru === "apagado");
     }
 
+    function pintarInterruptor(id, puesto, textoPuesto, textoApagado) {
+      const boton = document.getElementById(id);
+      if (!boton) return;
+      boton.setAttribute("aria-pressed", puesto ? "true" : "false");
+      boton.textContent = puesto ? textoPuesto : textoApagado;
+    }
+
+    function pintarOficioRacha() {
+      pintarInterruptor("caza", caza, "Caza puesta", "Caza apagada");
+      pintarInterruptor("iron", iron, "Iron puesto", "Iron apagado");
+      pintarInterruptor("fantasma", fantasma, "Fantasma puesto", "Fantasma apagado");
+      pintarEscudo();
+    }
+
+    function oficioRachaParaPedido() {
+      if (beru === "apagado") {
+        return { caza: false, iron: false, igris: false, reloj: false, fantasma: false };
+      }
+      return {
+        caza,
+        iron,
+        igris,
+        reloj: NACIMIENTO_RACHA.reloj,
+        fantasma
+      };
+    }
+
     function pct(id) {
       return Number(document.getElementById(id).value) / 100;
     }
@@ -751,7 +787,7 @@
       pintarElegidas();
       pintarBusca();
       pintarApal();
-      pintarEscudo();
+      pintarOficioRacha();
       limpiar();
     }
 
@@ -776,7 +812,7 @@
       if (casa === "mexc") {
         nota.textContent = "En MEXC el inverso no bebe del mismo aire que el lineal. No se mezcla.";
       } else if (enRacha) {
-        nota.textContent = "Igris es el inverso de BTC. Espera el paso de BTC, uno por ciento, y mueve solo lo que cambió de mano. No sigue a LTC vela por vela. La moneda no se vende.";
+        nota.textContent = "Igris nace apagado; se prende a mano. Es el inverso de BTC: espera el paso de BTC, uno por ciento, y mueve solo lo que cambió de mano. No sigue a LTC vela por vela. La moneda no se vende.";
       } else {
         nota.textContent = "En la caída recta, este escudo es un corto del tamaño de lo ya comprado. Igris, el nuevo, camina en la racha.";
       }
@@ -795,7 +831,7 @@
       pintarPeriodo();
       pintarBeruVista();
       pintarApal();
-      pintarEscudo();
+      pintarOficioRacha();
       limpiar();
     }
 
@@ -832,23 +868,17 @@
     document.getElementById("beru-puesto").onclick = () => elegirBeru("puesto");
     document.getElementById("iron").onclick = () => {
       iron = !iron;
-      const boton = document.getElementById("iron");
-      boton.setAttribute("aria-pressed", iron ? "true" : "false");
-      boton.textContent = iron ? "Iron puesto" : "Iron apagado";
+      pintarOficioRacha();
       limpiar();
     };
     document.getElementById("caza").onclick = () => {
       caza = !caza;
-      const boton = document.getElementById("caza");
-      boton.setAttribute("aria-pressed", caza ? "true" : "false");
-      boton.textContent = caza ? "Caza puesta" : "Caza apagada";
+      pintarOficioRacha();
       limpiar();
     };
     document.getElementById("fantasma").onclick = () => {
       fantasma = !fantasma;
-      const boton = document.getElementById("fantasma");
-      boton.setAttribute("aria-pressed", fantasma ? "true" : "false");
-      boton.textContent = fantasma ? "Fantasma puesto" : "Fantasma apagado";
+      pintarOficioRacha();
       limpiar();
     };
     document.getElementById("segunda").onclick = () => {
@@ -993,9 +1023,11 @@
       } else {
         escudo = !escudo;
       }
-      pintarEscudo();
+      pintarOficioRacha();
       limpiar();
     };
+
+    pintarOficioRacha();
 
     document.getElementById("formulario").onsubmit = async (evento) => {
       evento.preventDefault();
@@ -1045,20 +1077,7 @@
         pedido.escudo = false;
         pedido.periodo = document.getElementById("periodo").value;
         pedido.beru_vars = leerBeruVars();
-        if (beru === "apagado") {
-          pedido.iron = false;
-          pedido.igris = false;
-          pedido.caza = false;
-          pedido.reloj = false;
-          pedido.fantasma = false;
-        } else {
-          pedido.iron = iron;
-          pedido.igris = igris;
-          pedido.caza = caza;
-          // La clase limpia/normal/difícil la sella la gráfica; Iron la lee de ahí.
-          pedido.reloj = true;
-          pedido.fantasma = fantasma;
-        }
+        Object.assign(pedido, oficioRachaParaPedido());
         if (pedido.periodo === "personalizado") {
           if (!calDesde || !calHasta) {
             resultado.textContent = "";

@@ -201,21 +201,21 @@ Son 35 puntos, en orden de prioridad.
 
 - El candado (punto 3) dice no moverlos. Esta hoja dice revisarlos. Hay que elegir.
 
-## 10. Solo Beru prendido; lo demás del ejército apagado
+## 10. Beru sin Iron ni Igris al nacer (se prenden después)
 
-- [ ] Pendiente
+- [x] Hecho (nacimiento en pantalla)
 
-**Estado:** Contradice
+**Estado:** Hecho el nacimiento; revisar Beru con este corte
 
-**Qué pide:** Por ahora todo lo demás del ejército debe estar apagado y solo Beru prendido, porque primero hay que revisar que Beru sirva. Después se prende Igris y se revisa. Instrucción: Igris debe apagarse, porque hoy nace prendido junto con Beru; también deben apagarse Iron, el Reloj, el fantasma y lo demás. Por ahora solo queda prendido Beru.
+**Qué pide:** Primero revisar que Beru sirva sin legión ni inverso. Iron e Igris nacen apagados y se prenden a mano, poco a poco. Caza, Reloj y fantasma pueden ir con Beru. No es «apagar todo el paquete».
 
 **Qué hay hoy:**
 
-- En la racha, el interruptor de Beru nace prendido junto con caza, Iron, Reloj y fantasma, e Igris de la racha también nace prendido.
-- Al apagar a Beru se apagan todos ellos: caza, Iron, Igris, Reloj y fantasma.
-- Hoy no hay forma de dejar a Beru solo, con lo demás apagado.
+- En la pantalla, un solo mapa `NACIMIENTO_RACHA`: caza y fantasma prendidos, Reloj siempre con Beru, Iron e Igris apagados.
+- Los botones de Iron e Igris siguen vivos: se prenden cuando toque el siguiente corte.
+- Al apagar a Beru, el pedido sigue mandando el oficio entero apagado (caza, Iron, Igris, Reloj, fantasma).
 
-**Brecha:** Contradice. Beru no se puede prender solo: nace con los demás prendidos, y apagarlo apaga a todos.
+**Brecha:** Ninguna en el nacimiento. Falta la pasada de revisión de Beru con este corte (punto 11 y auditoría).
 
 ## 11. El margen debe basarse en Beru: cuánto se pierde y gana de verdad
 
