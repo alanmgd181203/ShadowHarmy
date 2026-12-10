@@ -201,7 +201,10 @@ def http_json(url: str) -> tuple[object, dict[str, str]]:
                 return json.loads(raw), headers
         except urllib.error.HTTPError as e:
             ultimo_err = f"HTTP {e.code}"
-            if e.code in (403, 418, 429) or e.code >= 500:
+            # 403 desde este entorno (p. ej. Bybit) suele ser bloqueo fijo: no quemar minutos.
+            if e.code == 403:
+                raise RuntimeError(ultimo_err)
+            if e.code in (418, 429) or e.code >= 500:
                 ra = e.headers.get("Retry-After") if e.headers else None
                 if ra:
                     try:
