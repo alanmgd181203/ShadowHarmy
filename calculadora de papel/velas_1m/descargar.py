@@ -201,7 +201,10 @@ def http_json(url: str) -> tuple[object, dict[str, str]]:
                 return json.loads(raw), headers
         except urllib.error.HTTPError as e:
             ultimo_err = f"HTTP {e.code}"
-            if e.code in (403, 418, 429) or e.code >= 500:
+            # 403 desde este entorno (p. ej. Bybit) suele ser bloqueo fijo: no quemar minutos.
+            if e.code == 403:
+                raise RuntimeError(ultimo_err)
+            if e.code in (418, 429) or e.code >= 500:
                 ra = e.headers.get("Retry-After") if e.headers else None
                 if ra:
                     try:
@@ -241,18 +244,18 @@ def _ordenar_unicas(velas: list[dict]) -> list[dict]:
 def velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
     """Min1 en contract USDT. Símbolos: BTC_USDT o AAPLSTOCK_USDT."""
     simbolo = f"{santo}_USDT"
-    # MEXC a veces limita la ventana; pedimos por bloques de ~3 días
-    bloque = 3 * 24 * 60 * 60 * 1000
+    # MEXC devuelve como máximo ~2000 velas por llamada → bloques de 1 día (1440 Min1).
+    bloque = 1 * 24 * 60 * 60 * 1000
     todas: list[dict] = []
     cursor = desde
-    while cursor <= hasta:
-        fin = min(cursor + bloque - 1, hasta)
+    def _bloque(inicio_ms: int, fin_ms: int) -> list[dict]:
         params = urllib.parse.urlencode(
             {
                 "symbol": simbolo,
                 "interval": "Min1",
-                "start": str(cursor),
-                "end": str(fin),
+                # MEXC contract/kline pide start/end en segundos (no ms).
+                "start": str(inicio_ms // 1000),
+                "end": str(fin_ms // 1000),
             }
         )
         url = f"https://contract.mexc.com/api/v1/contract/kline/{simbolo}?{params}"
@@ -320,10 +323,24 @@ def velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
                             "c": float(fila[4]),
                         }
                     )
-        if not lote and cursor == desde:
-            # símbolo inexistente o vacío al inicio
+        return lote
+
+    # Sonda: si el primer día y un día reciente están vacíos, el símbolo no existe.
+    primer_fin = min(desde + bloque - 1, hasta)
+    primero = _bloque(desde, primer_fin)
+    if not primero:
+        reciente_ini = max(desde, hasta - bloque + 1)
+        if reciente_ini > desde and not _bloque(reciente_ini, hasta):
             return []
-        todas.extend(lote)
+
+    if primero:
+        todas.extend(primero)
+    cursor = primer_fin + 1
+    while cursor <= hasta:
+        fin = min(cursor + bloque - 1, hasta)
+        lote = _bloque(cursor, fin)
+        if lote:
+            todas.extend(lote)
         cursor = fin + 1
     return _ordenar_unicas(todas)
 
