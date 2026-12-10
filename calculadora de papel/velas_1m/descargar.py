@@ -248,15 +248,14 @@ def velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
     bloque = 1 * 24 * 60 * 60 * 1000
     todas: list[dict] = []
     cursor = desde
-    while cursor <= hasta:
-        fin = min(cursor + bloque - 1, hasta)
-        # MEXC contract/kline pide start/end en segundos (no ms).
+    def _bloque(inicio_ms: int, fin_ms: int) -> list[dict]:
         params = urllib.parse.urlencode(
             {
                 "symbol": simbolo,
                 "interval": "Min1",
-                "start": str(cursor // 1000),
-                "end": str(fin // 1000),
+                # MEXC contract/kline pide start/end en segundos (no ms).
+                "start": str(inicio_ms // 1000),
+                "end": str(fin_ms // 1000),
             }
         )
         url = f"https://contract.mexc.com/api/v1/contract/kline/{simbolo}?{params}"
@@ -324,12 +323,24 @@ def velas_mexc(santo: str, desde: int, hasta: int) -> list[dict]:
                             "c": float(fila[4]),
                         }
                     )
-        if not lote:
-            # Día vacío: la moneda pudo listarse después. Seguir; si todo el
-            # año sale vacío, devolvemos [] al final.
-            cursor = fin + 1
-            continue
-        todas.extend(lote)
+        return lote
+
+    # Sonda: si el primer día y un día reciente están vacíos, el símbolo no existe.
+    primer_fin = min(desde + bloque - 1, hasta)
+    primero = _bloque(desde, primer_fin)
+    if not primero:
+        reciente_ini = max(desde, hasta - bloque + 1)
+        if reciente_ini > desde and not _bloque(reciente_ini, hasta):
+            return []
+
+    if primero:
+        todas.extend(primero)
+    cursor = primer_fin + 1
+    while cursor <= hasta:
+        fin = min(cursor + bloque - 1, hasta)
+        lote = _bloque(cursor, fin)
+        if lote:
+            todas.extend(lote)
         cursor = fin + 1
     return _ordenar_unicas(todas)
 
