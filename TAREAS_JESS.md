@@ -79,26 +79,25 @@ Son 35 puntos, en orden de prioridad.
 
 ## 4. Gráfica como la del exchange, para estudiarla junto a las marcas del ejército
 
-- [ ] Pendiente
+- [x] Hecho (primer corte)
 
-**Estado:** Parcial
+**Estado:** Hecho el primer corte; Sangre y Mega después
 
 **Qué pide:** Poder visualizar una gráfica como la del exchange, con sus velas, indicadores y líneas o escala de precio con los precios exactos, para estudiarla mejor cuando se vean las marcas que deja el ejército (compras, red, Iron, vaciado…).
 
 **Qué hay hoy:**
 
-- En la racha hay botones y una barra para ir vela a vela. Al pasar el mouse, la lectura salta a esa vela y dice mínimo, cierre y margen.
-- En el dibujo solo se escriben el precio más alto y el más bajo del tramo visible.
-- Hay puntos de color si esa vela tuvo compra, red, Iron o vaciado.
-- No hay zoom, no hay arrastre y no hay una línea horizontal en el precio exacto de la Oz, la red o el hacha.
-- El dibujo marca la vela, no el precio del gatillo.
-- La red se pinta en el cierre de la vela; la compra, en el mínimo. El eje solo rotula el máximo y el mínimo.
+- Lightweight Charts 4.2.3 vive en `pantalla/vendor/` (offline). La racha usa fondo oscuro, velas verdes/rojas, volumen abajo (cero hasta que la cinta traiga volumen), eje de precios a la derecha, cruz con precio y hora, zoom con rueda y arrastre.
+- LTC y BTC (si Igris camina) comparten el mismo estilo.
+- Líneas horizontales de Oz, red, hacha y borde (si hay dato). Marcas del ejército en el **precio de gatillo** del hecho, no en el mínimo/cierre de la vela.
+- Sigue la barra vela a vela y el panel de estado/hechos. La caída recta sigue en el dibujo viejo de canvas.
+- Candado: no se tocó Caza, Resto, Sala Roja ni lo de abajo.
 
-**Brecha:** Parcial. Hay vela a vela, lectura al pasar el mouse y puntos de color. Faltan el zoom y las líneas de precio exacto del exchange.
+**Brecha:** Sangre y Mega como líneas/marcas quedan para un corte siguiente. El volumen se llenará cuando las velas traigan ese campo.
 
 **Dudas:**
 
-- Qué líneas son obligatorias en el primer dibujo: Oz, red, sangre, hacha, Mega, y el borde donde el margen se vacía.
+- Ninguna abierta en este corte.
 
 ## 5. «Beru debe estar ya»
 

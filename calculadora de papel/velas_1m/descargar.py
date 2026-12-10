@@ -7,7 +7,7 @@ No sube a Drive ni al repo: solo disco local.
 Uso:
   python descargar.py --parte 2
   python descargar.py --parte 2 --dry-run
-  python descargar.py --parte 1 --hilos 4
+  python descargar.py --parte 1 --hilos 2
 """
 
 from __future__ import annotations
@@ -30,11 +30,14 @@ LISTA = AQUI / "lista_1385.txt"
 DATOS = AQUI / "datos"
 UA = {"User-Agent": "CasaDePapel-Velas1m/1.0"}
 PARTES_DEFAULT = 6
-HILOS_DEFAULT = 4
-MAX_REINTENTOS = 8
+HILOS_DEFAULT = 2
+MAX_REINTENTOS = 12
 # pausa base entre peticiones: 0 = lo más rápido; si la IP frena, se espera solo entonces
 CFG = {"pausa": 0.0}
 _IO = threading.Lock()
+# Un solo reloj de castigo: si un hilo ve 429, todos esperan.
+_FRENADO = {"hasta": 0.0, "avisos": 0}
+_FRENADO_LOCK = threading.Lock()
 
 
 def _ahora_ms() -> int:
@@ -154,16 +157,42 @@ def _es_limite_api(msg: str, codigo=None) -> bool:
     return c in (10006, 10018, 429, 50011, 50013)
 
 
+def _respetar_freno() -> None:
+    """Si la IP está castigada, todos los hilos miran el mismo reloj."""
+    while True:
+        with _FRENADO_LOCK:
+            falta = float(_FRENADO["hasta"]) - time.time()
+        if falta <= 0:
+            return
+        time.sleep(min(falta, 1.0) + random.uniform(0.0, 0.05))
+
+
+def _castigar_ip(segundos: float, detalle: str) -> None:
+    """Alarga el castigo global y espera. Poco ruido en el log."""
+    segundos = max(3.0, float(segundos))
+    with _FRENADO_LOCK:
+        nuevo = time.time() + segundos
+        alarga = nuevo > float(_FRENADO["hasta"])
+        if alarga:
+            _FRENADO["hasta"] = nuevo
+        _FRENADO["avisos"] = int(_FRENADO["avisos"]) + 1
+        avisos = int(_FRENADO["avisos"])
+        if alarga and (avisos <= 2 or avisos % 15 == 0):
+            _log(f"  … freno IP ({detalle}); pausa global {segundos:.1f}s")
+    _respetar_freno()
+
+
 def _esperar_limite(intento: int, detalle: str) -> None:
-    espera = min(120.0, (2 ** intento) + random.uniform(0.5, 2.0))
-    _log(f"  … límite API ({detalle}); espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
-    _sleep_jitter(espera)
+    # Empieza en ~5s y sube; todos los hilos comparten el castigo.
+    espera = min(180.0, 5.0 * (2 ** max(0, intento - 1)) + random.uniform(0.5, 2.0))
+    _castigar_ip(espera, detalle)
 
 
 def http_json(url: str) -> tuple[object, dict[str, str]]:
     """GET JSON. Respeta 429 / Retry-After. No tumba el script."""
     ultimo_err = ""
     for intento in range(1, MAX_REINTENTOS + 1):
+        _respetar_freno()
         req = urllib.request.Request(url, headers=UA)
         try:
             with urllib.request.urlopen(req, timeout=90) as resp:
@@ -172,7 +201,6 @@ def http_json(url: str) -> tuple[object, dict[str, str]]:
                 return json.loads(raw), headers
         except urllib.error.HTTPError as e:
             ultimo_err = f"HTTP {e.code}"
-            espera = None
             if e.code in (403, 418, 429) or e.code >= 500:
                 ra = e.headers.get("Retry-After") if e.headers else None
                 if ra:
@@ -181,16 +209,14 @@ def http_json(url: str) -> tuple[object, dict[str, str]]:
                     except ValueError:
                         espera = 30.0
                 else:
-                    espera = min(120.0, (2 ** intento) + random.uniform(0.5, 2.0))
-                _log(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
-                _sleep_jitter(espera)
+                    espera = min(180.0, 5.0 * (2 ** max(0, intento - 1)) + random.uniform(0.5, 2.0))
+                _castigar_ip(espera, ultimo_err)
                 continue
             raise
         except urllib.error.URLError as e:
             ultimo_err = f"red: {e.reason}"
             espera = min(60.0, (2 ** intento) + random.uniform(0.5, 2.0))
-            _log(f"  … {ultimo_err}; espero {espera:.1f}s (intento {intento}/{MAX_REINTENTOS})")
-            _sleep_jitter(espera)
+            _castigar_ip(espera, ultimo_err)
             continue
     raise RuntimeError(f"Agoté reintentos ({ultimo_err})")
 

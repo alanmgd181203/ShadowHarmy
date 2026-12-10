@@ -14,19 +14,51 @@ from casa.puerta import medir  # noqa: E402
 
 PAGINA_PATH = Path(__file__).with_name("index.html")
 ICONO_PATH = Path(__file__).with_name("icono.png")
+VENDOR = Path(__file__).with_name("vendor")
+ESTATICOS = Path(__file__).resolve().parent
 MONEDAS_PATH = Path(__file__).resolve().parents[1] / "casa" / "monedas.json"
 APAL_PATH = Path(__file__).resolve().parents[1] / "casa" / "apalancamientos.json"
+
+_TIPOS = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+}
+
+
+def _archivo_local(ruta: str) -> tuple[Path, str] | None:
+    """Sirve solo archivos de la carpeta pantalla (y vendor/), sin salir."""
+    limpia = ruta.split("?", 1)[0]
+    if limpia in ("/", "/index.html"):
+        return PAGINA_PATH, _TIPOS[".html"]
+    if limpia == "/icono.png":
+        return ICONO_PATH, _TIPOS[".png"]
+    if limpia.startswith("/vendor/"):
+        nombre = Path(limpia).name
+        if not nombre or nombre != Path(limpia).name:
+            return None
+        archivo = VENDOR / nombre
+        if archivo.is_file():
+            return archivo, _TIPOS.get(archivo.suffix, "application/octet-stream")
+        return None
+    if limpia.startswith("/") and limpia.count("/") == 1:
+        nombre = limpia.lstrip("/")
+        if nombre in ("grafica-racha.js",):
+            archivo = ESTATICOS / nombre
+            if archivo.is_file():
+                return archivo, _TIPOS[".js"]
+    return None
 
 
 class Puerta(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         ruta = self.path.split("?", 1)[0]
-        if ruta in ("/", "/index.html"):
-            cuerpo = PAGINA_PATH.read_bytes()
-            tipo = "text/html; charset=utf-8"
-        elif ruta == "/icono.png":
-            cuerpo = ICONO_PATH.read_bytes()
-            tipo = "image/png"
+        local = _archivo_local(ruta)
+        if local is not None:
+            archivo, tipo = local
+            cuerpo = archivo.read_bytes()
         elif ruta == "/monedas":
             cuerpo = MONEDAS_PATH.read_bytes()
             tipo = "application/json; charset=utf-8"

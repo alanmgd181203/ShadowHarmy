@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Casa de papel</title>
   <link rel="icon" href="/icono.png" />
+  <script src="/vendor/lightweight-charts.js"></script>
+  <script src="/grafica-racha.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -223,9 +225,42 @@
       padding: 16px;
     }
     .lienzo h2 { font-size: 22px; font-weight: normal; margin: 0 0 6px; }
-    #grafica, #grafica-btc { width: 100%; display: block; cursor: crosshair; }
-    #grafica { height: 320px; }
-    #grafica-btc { height: 220px; }
+    #grafica-recta {
+      width: 100%;
+      cursor: crosshair;
+      height: 420px;
+    }
+    #grafica-recta:not(.oculto) { display: block; }
+    #grafica-recta.oculto { display: none !important; height: 0; }
+    .graf-exchange {
+      width: 100%;
+      height: 380px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0e11;
+      border: 1px solid #1e222d;
+    }
+    #grafica-btc.graf-exchange { height: 240px; }
+    .panel-graf { margin: 0; }
+    .panel-graf h3 { margin: 0 0 4px; }
+    .doble-lienzo { display: grid; gap: 8px; margin-top: 4px; }
+    .lienzo { padding: 12px 14px; }
+    .paso-barra { margin: 8px 0 10px; }
+    .leyenda-graf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--suave);
+    }
+    .leyenda-graf span { display: inline-flex; align-items: center; gap: 6px; }
+    .leyenda-graf i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
     .paso-barra {
       display: flex;
       flex-wrap: wrap;
@@ -236,9 +271,7 @@
     .paso-barra button { min-width: 42px; padding: 6px 10px; }
     .paso-barra input[type="range"] { flex: 1; min-width: 140px; }
     .paso-etiqueta { color: #c8d6a3; font-size: 14px; }
-    .doble-lienzo { display: grid; gap: 14px; }
     .panel-graf h3 {
-      margin: 0 0 6px;
       font-size: 15px;
       font-weight: normal;
       color: var(--suave);
@@ -506,13 +539,24 @@
         <span class="paso-etiqueta" id="paso-etiqueta">Vela 0</span>
       </div>
       <div class="doble-lienzo" id="doble-lienzo">
-        <div class="panel-graf">
+        <canvas id="grafica-recta" class="oculto" aria-label="Caída recta"></canvas>
+        <div class="panel-graf" id="panel-ltc">
           <h3>LTC</h3>
-          <canvas id="grafica" aria-label="Velas de LTC"></canvas>
+          <div id="grafica" class="graf-exchange" role="img" aria-label="Velas de LTC">
+            <p class="leyenda-graf" id="grafica-aviso" style="padding:12px;margin:0">Cargando gráfica…</p>
+          </div>
+          <p class="leyenda-graf" id="leyenda-graf">
+            <span><i style="background:#f0b90b"></i>Oz / compra</span>
+            <span><i style="background:#0ecb81"></i>Red</span>
+            <span><i style="background:#60a5fa"></i>Iron</span>
+            <span><i style="background:#c084fc"></i>Hacha</span>
+            <span><i style="background:#f6465d"></i>Borde / vaciado</span>
+            <span>Rueda = zoom · arrastre = desplazar · cruz = precio y hora</span>
+          </p>
         </div>
         <div class="panel-graf oculto" id="panel-btc">
           <h3>BTC (Igris)</h3>
-          <canvas id="grafica-btc" aria-label="Velas de BTC"></canvas>
+          <div id="grafica-btc" class="graf-exchange" role="img" aria-label="Velas de BTC"></div>
         </div>
       </div>
       <div class="registro oculto" id="registro">
@@ -562,6 +606,8 @@
     let ultimoDibujo = null;
     let pasoIndex = 0;
     let zona = null;
+    let apiRacha = null;
+    let syncRacha = false;
 
     const MESES_CAL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -761,6 +807,11 @@
       document.getElementById("aviso").textContent = "";
       ultimoDibujo = null;
       zona = null;
+      if (apiRacha) {
+        apiRacha.destruir();
+        apiRacha = null;
+      }
+      if (window.GraficaRacha) window.GraficaRacha.destruir();
       document.getElementById("lienzo").classList.add("oculto");
     }
 
@@ -1348,6 +1399,33 @@
         + ((dia.hechos || []).length ? ". " + (dia.hechos || []).length + " hecho(s)." : ".");
     }
 
+    function asegurarApiRacha(hayBtc) {
+      if (apiRacha) return apiRacha;
+      const aviso = document.getElementById("grafica-aviso");
+      if (!window.GraficaRacha || !window.LightweightCharts) {
+        const msg = "No cargó la librería de la gráfica. Cierra la casa y ábrela de nuevo con el sello.";
+        if (aviso) aviso.textContent = msg;
+        document.getElementById("lectura").textContent = msg;
+        return null;
+      }
+      if (aviso) aviso.remove();
+      apiRacha = window.GraficaRacha.montar({
+        elLtc: document.getElementById("grafica"),
+        elBtc: document.getElementById("grafica-btc"),
+        conBtc: hayBtc,
+        altoLtc: 380,
+        altoBtc: 240,
+        diasRef: () => (ultimoDibujo && ultimoDibujo.dias) || [],
+        onPaso: (indice) => {
+          if (syncRacha) return;
+          syncRacha = true;
+          irPaso(indice);
+          syncRacha = false;
+        }
+      });
+      return apiRacha;
+    }
+
     function pintar(dibujo) {
       ultimoDibujo = dibujo;
       const caja = document.getElementById("lienzo");
@@ -1356,18 +1434,33 @@
       document.getElementById("lienzo-nota").textContent = dibujo.nota;
       const barra = document.getElementById("paso-barra");
       const panelBtc = document.getElementById("panel-btc");
+      const panelLtc = document.getElementById("panel-ltc");
+      const canvasRecta = document.getElementById("grafica-recta");
       if (dibujo.tipo === "recta") {
         barra.classList.add("oculto");
         panelBtc.classList.add("oculto");
+        panelLtc.classList.add("oculto");
+        canvasRecta.classList.remove("oculto");
         document.getElementById("registro").classList.add("oculto");
-        const { ctx, ancho, alto } = prepararCanvas(document.getElementById("grafica"), 460);
+        if (apiRacha) {
+          apiRacha.destruir();
+          apiRacha = null;
+        }
+        const { ctx, ancho, alto } = prepararCanvas(canvasRecta, 460);
         pintarRecta(ctx, dibujo, ancho, alto);
         return;
       }
+      canvasRecta.classList.add("oculto");
+      panelLtc.classList.remove("oculto");
       const dias = dibujo.dias || [];
       const hayBtc = dias.some((d) => d.btc);
       panelBtc.classList.toggle("oculto", !hayBtc);
       barra.classList.toggle("oculto", !dias.length);
+      if (apiRacha) {
+        apiRacha.destruir();
+        apiRacha = null;
+      }
+      asegurarApiRacha(hayBtc);
       const slider = document.getElementById("paso-slider");
       slider.max = String(Math.max(0, dias.length - 1));
       pasoIndex = Math.max(0, dias.length - 1);
@@ -1444,115 +1537,19 @@
       zona = { tipo: "recta", izq, der, pasos, series, yDe, xDe };
     }
 
-    function pintarVelas(ctx, dias, hasta, ancho, alto, campo) {
-      const izq = 56;
-      const der = ancho - 16;
-      const precios = [];
-      for (let i = 0; i <= hasta && i < dias.length; i += 1) {
-        const v = campo === "btc" ? dias[i].btc : dias[i];
-        if (!v) continue;
-        precios.push(v.l, v.h);
-      }
-      if (!precios.length) {
-        ctx.fillStyle = "#b7b09a";
-        ctx.font = "14px Georgia, serif";
-        ctx.fillText(campo === "btc" ? "BTC aún no camina en esta cinta." : "Sin velas.", izq, 40);
-        return { izq, der, xDe: () => izq };
-      }
-      const yDe = escala(precios, alto, 28, alto - 28);
-      const n = Math.max(hasta + 1, 1);
-      const xDe = (i) => izq + ((n <= 1 ? 0.5 : i / (n - 1)) * (der - izq));
-      ctx.strokeStyle = "#3a382c";
-      ctx.beginPath();
-      ctx.moveTo(izq, 28);
-      ctx.lineTo(izq, alto - 28);
-      ctx.lineTo(der, alto - 28);
-      ctx.stroke();
-      ctx.fillStyle = "#b7b09a";
-      ctx.font = "13px Georgia, serif";
-      ctx.fillText(coma(Math.max(...precios)), 4, 32);
-      ctx.fillText(coma(Math.min(...precios)), 4, alto - 24);
-      const anchoVela = Math.max(2, (der - izq) / Math.max(n, 1) * 0.55);
-      for (let i = 0; i <= hasta && i < dias.length; i += 1) {
-        const dia = dias[i];
-        const v = campo === "btc" ? dia.btc : dia;
-        if (!v) continue;
-        const x = xDe(i);
-        const actual = i === hasta;
-        const sube = v.c >= v.o;
-        ctx.strokeStyle = actual ? "#ffffff" : (sube ? "#c8d6a3" : "#e2c56a");
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.lineWidth = actual ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(x, yDe(v.h));
-        ctx.lineTo(x, yDe(v.l));
-        ctx.stroke();
-        const techo = yDe(Math.max(v.o, v.c));
-        const suelo = yDe(Math.min(v.o, v.c));
-        ctx.fillRect(x - anchoVela / 2, techo, anchoVela, Math.max(1, suelo - techo));
-        if (campo !== "btc") {
-          const marcas = dia.marcas || [];
-          if (marcas.includes("compra")) {
-            ctx.fillStyle = "#e2c56a";
-            ctx.beginPath();
-            ctx.arc(x, yDe(v.l), 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          if (marcas.includes("red")) {
-            ctx.fillStyle = "#c8d6a3";
-            ctx.beginPath();
-            ctx.arc(x, yDe(v.c), 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          if (marcas.includes("iron")) {
-            ctx.fillStyle = "#8fb4c9";
-            ctx.beginPath();
-            ctx.arc(x, yDe(v.h), 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          if (marcas.includes("vacio")) {
-            ctx.fillStyle = "#c86b6b";
-            ctx.fillRect(x - 1, yDe(v.h), 2, 10);
-          }
-        }
-      }
-      return { izq, der, xDe, dias };
-    }
-
     function pintarRachaHasta(hasta) {
       const dibujo = ultimoDibujo;
       if (!dibujo || dibujo.tipo !== "racha") return;
       const dias = dibujo.dias || [];
       const lim = Math.max(0, Math.min(hasta, dias.length - 1));
-      const ltc = prepararCanvas(document.getElementById("grafica"), 320);
-      zona = Object.assign({ tipo: "racha" }, pintarVelas(ltc.ctx, dias, lim, ltc.ancho, ltc.alto, "ltc"));
-      // margen como línea bajo LTC
-      const aires = [];
-      for (let i = 0; i <= lim; i += 1) {
-        if (dias[i].aire != null) aires.push(dias[i].aire);
-      }
-      if (aires.length) {
-        const ctx = ltc.ctx;
-        const yAire = escala(aires, ltc.alto, ltc.alto - 70, ltc.alto - 20);
-        ctx.strokeStyle = "#8fb4c9";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        let ok = false;
-        for (let i = 0; i <= lim; i += 1) {
-          if (dias[i].aire == null) continue;
-          const x = zona.xDe(i);
-          const y = yAire(dias[i].aire);
-          if (!ok) { ctx.moveTo(x, y); ok = true; }
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-        ctx.fillStyle = "#8fb4c9";
-        ctx.font = "12px Georgia, serif";
-        ctx.fillText("margen", 8, ltc.alto - 8);
-      }
-      if (!document.getElementById("panel-btc").classList.contains("oculto")) {
-        const btc = prepararCanvas(document.getElementById("grafica-btc"), 220);
-        pintarVelas(btc.ctx, dias, lim, btc.ancho, btc.alto, "btc");
+      const hayBtc = !document.getElementById("panel-btc").classList.contains("oculto");
+      const api = asegurarApiRacha(hayBtc);
+      if (!api) return;
+      zona = { tipo: "racha" };
+      if (syncRacha) {
+        api.enfocar(dias[lim]);
+      } else {
+        api.actualizar(dias, lim, hayBtc);
       }
     }
 
@@ -1564,44 +1561,31 @@
     };
     document.getElementById("paso-slider").oninput = (ev) => irPaso(Number(ev.target.value));
 
-    document.getElementById("grafica").addEventListener("mousemove", (evento) => {
-      if (!zona || !ultimoDibujo) return;
+    document.getElementById("grafica-recta").addEventListener("mousemove", (evento) => {
+      if (!zona || !ultimoDibujo || zona.tipo !== "recta") return;
       const canvas = evento.currentTarget;
       const rect = canvas.getBoundingClientRect();
       const x = evento.clientX - rect.left;
       const lectura = document.getElementById("lectura");
-      if (zona.tipo === "recta") {
-        const paso = Math.round(((x - zona.izq) / (zona.der - zona.izq)) * zona.pasos);
-        const partes = [];
-        for (const serie of zona.series) {
-          let cerca = null;
-          for (const punto of serie.puntos) {
-            if (cerca === null || Math.abs(punto.paso - paso) < Math.abs(cerca.paso - paso)) cerca = punto;
-          }
-          if (cerca) partes.push(serie.nombre + " " + coma(cerca.precio));
+      const paso = Math.round(((x - zona.izq) / (zona.der - zona.izq)) * zona.pasos);
+      const partes = [];
+      for (const serie of zona.series) {
+        let cerca = null;
+        for (const punto of serie.puntos) {
+          if (cerca === null || Math.abs(punto.paso - paso) < Math.abs(cerca.paso - paso)) cerca = punto;
         }
-        lectura.textContent = "Peldaño " + Math.max(0, paso) + ". " + partes.join(". ") + ".";
-        return;
+        if (cerca) partes.push(serie.nombre + " " + coma(cerca.precio));
       }
-      const dias = (ultimoDibujo.dias || []).slice(0, pasoIndex + 1);
-      const n = dias.length;
-      if (!n || !zona.xDe) return;
-      let mejor = 0;
-      let dist = Infinity;
-      for (let i = 0; i < n; i += 1) {
-        const d = Math.abs(zona.xDe(i) - x);
-        if (d < dist) {
-          dist = d;
-          mejor = i;
-        }
-      }
-      irPaso(mejor);
+      lectura.textContent = "Peldaño " + Math.max(0, paso) + ". " + partes.join(". ") + ".";
     });
 
     window.addEventListener("resize", () => {
-      if (ultimoDibujo) {
-        if (ultimoDibujo.tipo === "racha") irPaso(pasoIndex);
-        else pintar(ultimoDibujo);
+      if (!ultimoDibujo) return;
+      if (ultimoDibujo.tipo === "racha") {
+        if (apiRacha) apiRacha.resize();
+        else irPaso(pasoIndex);
+      } else {
+        pintar(ultimoDibujo);
       }
     });
   </script>

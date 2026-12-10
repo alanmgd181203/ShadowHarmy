@@ -456,9 +456,10 @@ def _dibujo_racha(dias: list[dict]) -> dict:
         "tipo": "racha",
         "titulo": "La racha, día a día",
         "nota": (
-            "Arriba LTC, abajo BTC si Igris caminó. "
-            "Avanza vela a vela: debajo ves el estado vivo de margen, caza, Beru, Iron, Igris y fantasma, "
-            "más los hechos de esa vela. Oro = compra; claro = red; rojo = vaciado."
+            "Gráfica estilo exchange: velas, volumen, zoom y arrastre. "
+            "Líneas de Oz, red, hacha y borde; marcas del ejército en el precio de gatillo. "
+            "Abajo, el estado vivo y los hechos de la vela. "
+            "BTC aparece debajo si Igris caminó."
         ),
         "dias": dias,
         "revision": True,
