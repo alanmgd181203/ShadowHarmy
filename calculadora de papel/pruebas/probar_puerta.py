@@ -158,7 +158,7 @@ def el_dibujo_cuenta_el_camino() -> None:
         _falla(f"la racha no trajo los días: {len(dias)}")
     if not any("compra" in dia["marcas"] for dia in dias) or not any("red" in dia["marcas"] for dia in dias):
         _falla("la racha no marcó la compra ni la red")
-    if "11,90" not in racha["texto"]:
+    if "10,90" not in racha["texto"]:
         _falla(f"el dibujo no debía mover el cierre: {racha['texto'][:180]}")
     print(f"OK  dibujo: {len(puntos)} peldaños y {len(dias)} días")
 

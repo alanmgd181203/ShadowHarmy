@@ -2,7 +2,8 @@
 
 El cero absoluto es la apertura de la primera vela. No se mueve con la
 Oz ni con el llenado. El vacío suena a 1,2 % por debajo. La Oz queda
-0,2 % detrás del extremo. La red nace a 0,7 % por encima de la Oz.
+0,2 % detrás del extremo. La red normal nace a 0,7 % por encima de la Oz;
+la primera de cada vuelta, 0,1 % más lejos.
 
 El engorde es la escalera vieja del semáforo (antes de Soldado/Mariscal):
 paso de 0,1 %, +0,01 $ por peldaño, con arranque y tope por color.
@@ -13,9 +14,19 @@ peldaño es 0,30. Solo la sangre del lado contrario lo resetea. Si ya tocó
 el tope, cada 0,1 % más engorda solo con el máximo.
 
 Cuando la red se activa, la sangre se aleja un 0,1 % (dial). La cuenta
-del engorde de sangre sigue mirando la sangre base. Cada vez que se toca
-una red, la siguiente nace 0,1 % más lejos y el engorde de esa vida usa
-esa distancia. En el corto se puede nacer a 0,8 y asumir 0,7.
+del engorde de sangre sigue mirando la sangre base.
+
+Una vuelta empieza cuando la caza arma desde el vacío y acaba cuando
+una red cobra. La primera compra de esa vuelta nace PRIMERA_RED_EXTRA
+(0,1 %) más lejos que el hueco vivo: con los diales de siempre, 0,8 %
+en vez de 0,7 %. Si la sangre apaga la red y la misma vuelta vuelve a
+comprar, esa roja nace a la distancia normal (el hueco, sin el extra).
+El extra no se acumula: la vuelta siguiente lo suma otra vez encima del
+hueco de ese momento, y nada más.
+
+Cada vez que una red cobra, el hueco y el engorde crecen 0,1 %. El
+engorde nunca cuenta el extra: sigue mirando la distancia normal.
+En el corto se puede nacer a 0,8 y asumir 0,7; ese lado sigue pendiente.
 """
 
 from __future__ import annotations
@@ -27,6 +38,8 @@ RED = 0.007
 PASO = 0.001
 PASO_SANGRE_ALEJA = 0.001
 PASO_RED_ALEJA = 0.001
+# La primera roja de cada vuelta. No se guarda: se suma al hueco vivo y se olvida.
+PRIMERA_RED_EXTRA = 0.001
 INCREMENTO_ENGORDE = 0.01
 
 # Sala en paz (pierna < 100 $). Fuente: doctrina semáforo del Monarca (2026-08-31).
@@ -79,6 +92,7 @@ class Cazador:
         paso: float | None = None,
         paso_sangre_aleja: float | None = None,
         paso_red_aleja: float | None = None,
+        primera_red_extra: float | None = None,
         # Compat: diales viejos ignorados (ya no hay arma fija).
         masa: float | None = None,
         engorde: float | None = None,
@@ -106,6 +120,9 @@ class Cazador:
             PASO_SANGRE_ALEJA if paso_sangre_aleja is None else float(paso_sangre_aleja)
         )
         self.paso_red_aleja = PASO_RED_ALEJA if paso_red_aleja is None else float(paso_red_aleja)
+        self.primera_red_extra = (
+            PRIMERA_RED_EXTRA if primera_red_extra is None else float(primera_red_extra)
+        )
         if self.vacio <= 0 or self.vacio >= 1:
             raise ValueError("El vacío de la caza no sirve.")
         if self.sangre_base <= 0 or self.sangre_base >= 1:
@@ -128,6 +145,8 @@ class Cazador:
             raise ValueError("El paso de la sangre que se aleja no sirve.")
         if self.paso_red_aleja < 0 or self.paso_red_aleja >= 1:
             raise ValueError("El paso de la red que se aleja no sirve.")
+        if self.primera_red_extra < 0 or self.primera_red_extra >= 1:
+            raise ValueError("El extra de la primera red no sirve.")
         self.campana = self.wake * (1.0 - self.vacio)
         self.lado = "LONG"
         self.armado = False
@@ -147,6 +166,10 @@ class Cazador:
         self.sangre = self.sangre_base
         self.red_gap = self.red_base
         self.red_engorde = self.red_engorde_base
+        # Distancia real de la roja que está (o estuvo) puesta. El hecho la cuenta así.
+        self.red_distancia = 0.0
+        # True solo desde que arma el vacío hasta la primera compra de esa vuelta.
+        self._primera_de_vuelta = False
         self.escalones_red = 0
         # Índice del próximo peldaño de engorde (1 = arranque). Sigue tras Oz/red.
         self.siguiente_peldaño = 1
@@ -173,6 +196,7 @@ class Cazador:
             "paso": self.paso_engorde,
             "paso_sangre_aleja": self.paso_sangre_aleja,
             "paso_red_aleja": self.paso_red_aleja,
+            "primera_red_extra": self.primera_red_extra,
         }
 
     def _reset_engorde(self) -> None:
@@ -206,6 +230,7 @@ class Cazador:
             if bajo <= self.campana * (1.0 + 1e-12):
                 self._sentar(bajo, f)
                 self.armado = True
+                self._primera_de_vuelta = True
         elif self.armado and self.extremo > 0 and bajo < self.extremo - self.extremo * 1e-12:
             self._sentar(bajo, f)
 
@@ -217,14 +242,7 @@ class Cazador:
             hechos.append({"tipo": "sangre", "distancia": self.sangre, "engorde": self.sangre_para_engorde})
 
         if self.lleno and self.red_viva and alto >= self.red * (1.0 - 1e-12):
-            hechos.append(
-                {
-                    "tipo": "red",
-                    "precio": self.red,
-                    "distancia": self.red_gap,
-                    "engorde": self.red_para_engorde,
-                }
-            )
+            hechos.append(self._hecho_red())
             self._cobrar()
             return hechos
 
@@ -239,7 +257,7 @@ class Cazador:
                 self.compras += 1
                 self.lleno = True
                 self.fill_px = precio
-                self.red = precio * (1.0 + self.red_gap)
+                self._poner_red(precio)
                 self._avanzar_engorde(pasos)
                 if f > 1.0 + 1e-12 and self._pasos(self.extremo) > 0:
                     self.uso_campo = True
@@ -254,16 +272,27 @@ class Cazador:
                     self._activar_red()
                 hechos.append({"tipo": "toma", "dolares": falta, "precio": precio})
                 if self.red_viva and cierre >= self.red * (1.0 - 1e-12):
-                    hechos.append(
-                        {
-                            "tipo": "red",
-                            "precio": self.red,
-                            "distancia": self.red_gap,
-                            "engorde": self.red_para_engorde,
-                        }
-                    )
+                    hechos.append(self._hecho_red())
                     self._cobrar()
         return hechos
+
+    def _distancia_de_red(self) -> float:
+        """Hueco vivo, más el extra si esta compra abre la vuelta. El extra no se guarda."""
+        extra = self.primera_red_extra if self._primera_de_vuelta else 0.0
+        return min(0.99, self.red_gap + extra)
+
+    def _poner_red(self, precio: float) -> None:
+        self.red_distancia = self._distancia_de_red()
+        self._primera_de_vuelta = False
+        self.red = precio * (1.0 + self.red_distancia)
+
+    def _hecho_red(self) -> dict:
+        return {
+            "tipo": "red",
+            "precio": self.red,
+            "distancia": self.red_distancia,
+            "engorde": self.red_para_engorde,
+        }
 
     def _activar_red(self) -> None:
         self.red_viva = True
@@ -313,6 +342,7 @@ class Cazador:
         self.lleno = False
         self.armado = False
         self.red_viva = False
+        self._primera_de_vuelta = False
         self.masa_puesta = 0.0
         self.ventas += 1
         self.escalones_red += 1
