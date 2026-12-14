@@ -1208,7 +1208,10 @@
       if (h.clase) partes.push("clase " + h.clase);
       if (h.lado) partes.push("lado " + h.lado);
       if (h.cero != null) partes.push("cero " + coma(h.cero));
-      if (h.distancia != null) partes.push("dist " + coma(h.distancia));
+      if (h.distancia != null) {
+        const pct = Number(h.distancia) * 100;
+        partes.push("dist " + pct.toFixed(2).replace(".", ",") + " %");
+      }
       return quien + " · " + que + (partes.length ? " — " + partes.join(", ") : "");
     }
 
@@ -1270,6 +1273,7 @@
         fila(dl, "red", caza.red);
         fila(dl, "sangre %", caza.sangre_pct);
         fila(dl, "red gap %", caza.red_gap_pct);
+        fila(dl, "distancia %", caza.red_distancia_pct);
         fila(dl, "peldaño", caza.peldaño);
         fila(dl, "sala", caza.sala);
         fila(dl, "compras/ventas", (caza.compras || 0) + " / " + (caza.ventas || 0));

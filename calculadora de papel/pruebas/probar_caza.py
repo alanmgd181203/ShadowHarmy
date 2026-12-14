@@ -7,7 +7,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from casa.caza import OZ_GAP, RED, VACIO, Cazador, masa_de_peldaños  # noqa: E402
+from casa.caza import (  # noqa: E402
+    OZ_GAP,
+    PASO_RED_ALEJA,
+    PRIMERA_RED_EXTRA,
+    RED,
+    VACIO,
+    Cazador,
+    masa_de_peldaños,
+)
 from casa.puerta import _escala, _racha_caza, medir  # noqa: E402
 from casa.viaje import Libro  # noqa: E402
 
@@ -54,12 +62,15 @@ def la_oz_queda_detras_y_la_red_delante() -> None:
     toma = [h for h in hechos if h["tipo"] == "toma"]
     if len(toma) != 1 or not c.lleno or not c.red_viva:
         _falla(f"no lleno en la vuelta {hechos}")
-    _cerca(c.red, c.fill_px * (1 + RED), "la red es 0,7 desde la Oz")
+    _cerca(c.red, c.fill_px * (1 + RED + PRIMERA_RED_EXTRA), "la primera red es 0,8 desde la Oz")
+    _cerca(c.red_distancia, RED + PRIMERA_RED_EXTRA, "la distancia de esa roja")
+    if abs(c.red_gap - RED) > 1e-12 or abs(c.red_engorde - RED) > 1e-12:
+        _falla("el extra de la primera se guardo en el hueco o en el engorde")
     if any(h["tipo"] == "red" for h in hechos):
         _falla("la misma vela cobro la red con el cierre debajo")
     if abs(c.campana - 100 * (1 - VACIO)) > 1e-9:
         _falla("el cero se movio")
-    print("OK  Oz 0,2  red 0,7  el cero no se mueve")
+    print("OK  Oz 0,2  primera red 0,8  el engorde sigue en 0,7  el cero no se mueve")
 
 
 def la_sangre_apaga_la_red() -> None:
@@ -85,27 +96,160 @@ def la_sangre_apaga_la_red() -> None:
 
 def la_red_siguiente_nace_mas_lejos() -> None:
     c = Cazador(100)
-    c.ver(98, 120, 110)
-    if c.ventas != 1 or abs(c.red_gap - 0.008) > 1e-9:
+    hechos = c.ver(98, 120, 110)
+    rojas = [h for h in hechos if h["tipo"] == "red"]
+    if len(rojas) != 1:
+        _falla(f"la primera vuelta no cobro: {hechos}")
+    _cerca(rojas[0]["distancia"], RED + PRIMERA_RED_EXTRA, "el hecho de la primera es el 0,8 real")
+    if abs(rojas[0]["engorde"] - RED) > 1e-12:
+        _falla("el hecho de engorde conto el extra")
+    hueco = RED + PASO_RED_ALEJA
+    if c.ventas != 1 or abs(c.red_gap - hueco) > 1e-9:
         _falla(f"tras el toque la red no paso a 0,8: gap={c.red_gap}")
-    if abs(c.red_para_engorde - 0.008) > 1e-9:
+    if abs(c.red_para_engorde - hueco) > 1e-9:
         _falla(f"el engorde no siguio la red: {c.red_para_engorde}")
     c.ver(98, 98.2, 98.05)
     c.ver(98, 98.6, 98.5)
-    _cerca(c.red, c.fill_px * (1 + 0.008), "la segunda red nace a 0,8")
-    print("OK  la siguiente red nace a 0,8 y el engorde la sigue")
+    esperada = hueco + PRIMERA_RED_EXTRA
+    _cerca(c.red_distancia, esperada, "la vuelta nueva suma el extra al hueco")
+    _cerca(c.red, c.fill_px * (1 + esperada), "el precio de la vuelta nueva")
+    if abs(c.red_gap - hueco) > 1e-12:
+        _falla("el extra de la vuelta nueva se guardo en el hueco")
+    print("OK  tras cobrar, la vuelta nueva nace en el hueco mas el extra")
 
 
 def el_corto_asume_engorde_mas_cerca() -> None:
-    c = Cazador(100, red=0.008, red_engorde=0.007)
+    # El corto de verdad sigue pendiente. Este dial nace a 0,8 y el engorde asume 0,7.
+    # La primera de la vuelta suma el extra encima; el engorde no lo usa.
+    dial = 0.008
+    engorde = 0.007
+    c = Cazador(100, red=dial, red_engorde=engorde)
     c.ver(98, 98.6, 98.5)
-    _cerca(c.red, c.fill_px * (1 + 0.008), "nace a 0,8")
-    if abs(c.red_para_engorde - 0.007) > 1e-9:
-        _falla("el engorde no asumio 0,7")
-    c.ver(98.2, c.red + 0.2, 99)
-    if abs(c.red_gap - 0.009) > 1e-9 or abs(c.red_para_engorde - 0.008) > 1e-9:
-        _falla(f"tras el toque corto: gap={c.red_gap} engorde={c.red_para_engorde}")
-    print("OK  corto nace a 0,8 y engorda como 0,7")
+    _cerca(c.red_distancia, dial + PRIMERA_RED_EXTRA, "el extra se suma al dial")
+    _cerca(c.red, c.fill_px * (1 + c.red_distancia), "el precio usa esa distancia")
+    if abs(c.red_para_engorde - engorde) > 1e-9 or abs(c.red_gap - dial) > 1e-9:
+        _falla("el extra se metio en el hueco o en el engorde")
+    c.ver(98.2, c.red + 0.2, c.red + 0.05)
+    if abs(c.red_gap - (dial + PASO_RED_ALEJA)) > 1e-9 or abs(c.red_para_engorde - (engorde + PASO_RED_ALEJA)) > 1e-9:
+        _falla(f"tras el toque: gap={c.red_gap} engorde={c.red_para_engorde}")
+    print("OK  el extra no entra en el engorde; al cobrar el hueco crece como siempre")
+
+
+def _una_roja(hechos: list[dict]) -> dict:
+    rojas = [h for h in hechos if h["tipo"] == "red"]
+    if len(rojas) != 1:
+        _falla(f"debia una sola roja: {hechos}")
+    return rojas[0]
+
+
+def la_vuelta_separa_la_primera_roja_del_engorde() -> None:
+    """Arma, compra, roja a hueco+extra. Sangre y engorde, roja al hueco.
+    Tras el cobro, la vuelta nueva vuelve a sumar el extra sobre el hueco crecido.
+    """
+    a = Cazador(100)
+    a.ver(98, 98.2, 98.05)
+    if not a.armado or a.lleno:
+        _falla("no armo desde el vacio")
+    a.ver(98, 98.6, 98.5)
+    if not a.lleno or not a.red_viva or a.compras != 1:
+        _falla("no compro la primera de la vuelta")
+    primera = RED + PRIMERA_RED_EXTRA
+    _cerca(a.red_distancia, primera, "primera de la vuelta")
+    _cerca(a.red, a.fill_px * (1.0 + primera), "precio de la primera")
+    if abs(a.red_gap - RED) > 1e-12 or abs(a.red_engorde - RED) > 1e-12:
+        _falla("el extra se guardo en el dial")
+    roja = _una_roja(a.ver(a.fill_px, a.red * 1.01, a.red * 1.001))
+    _cerca(roja["distancia"], primera, "el hecho de la primera dice la distancia real")
+    if abs(roja["engorde"] - RED) > 1e-12:
+        _falla("el hecho de engorde no miro la distancia normal")
+    hueco = RED + PASO_RED_ALEJA
+    if abs(a.red_gap - hueco) > 1e-12 or abs(a.red_engorde - hueco) > 1e-12:
+        _falla(f"al cobrar no crecio solo el paso: gap={a.red_gap} engorde={a.red_engorde}")
+
+    b = Cazador(100)
+    b.ver(98, 98.2, 98.05)
+    b.ver(98, 98.6, 98.5)
+    umbral = b.fill_px * (1.0 - b.sangre)
+    sangre = b.ver(umbral - 0.01, b.red - 0.01, umbral - 0.05)
+    if not any(h["tipo"] == "sangre" for h in sangre) or any(h["tipo"] == "red" for h in sangre):
+        _falla(f"la sangre no apago sin cobrar: {sangre}")
+    if b.ventas or not b.lleno or b.red_viva:
+        _falla("la sangre cerro la vuelta")
+    piso = b.extremo * (1.0 - 0.002)
+    b.ver(piso, piso, piso)
+    if b.compras != 1:
+        _falla("compro al bajar, antes de volver a la Oz")
+    engorde = b.ver(piso, b.oz, b.oz)
+    if len([h for h in engorde if h["tipo"] == "toma"]) != 1 or b.compras != 2:
+        _falla(f"el engorde no compro: {engorde}")
+    _cerca(b.red_distancia, RED, "tras la sangre la roja es la normal")
+    _cerca(b.red, b.fill_px * (1.0 + RED), "precio del engorde")
+    if abs(b.red_gap - RED) > 1e-12 or abs(b.red_engorde - RED) > 1e-12:
+        _falla("el engorde movio el dial")
+    sin = Cazador(100, primera_red_extra=0)
+    sin.ver(98, 98.2, 98.05)
+    sin.ver(98, 98.6, 98.5)
+    umbral_sin = sin.fill_px * (1.0 - sin.sangre)
+    sin.ver(umbral_sin - 0.01, sin.red - 0.01, umbral_sin - 0.05)
+    sin.ver(piso, piso, piso)
+    sin.ver(piso, sin.oz, sin.oz)
+    _cerca(b.ultima, sin.ultima, "el dolar del engorde ignora el extra")
+    roja = _una_roja(b.ver(b.fill_px, b.red * 1.01, b.red * 1.001))
+    _cerca(roja["distancia"], RED, "el hecho del engorde dice 0,7")
+    if abs(b.red_gap - hueco) > 1e-12 or abs(b.red_engorde - hueco) > 1e-12:
+        _falla(f"el cobro del engorde no dejo el hueco crecido: gap={b.red_gap}")
+
+    b.ver(98, 98.2, 98.05)
+    if not b.armado or b.lleno:
+        _falla("no abrio la vuelta nueva desde el vacio")
+    b.ver(98, 98.6, 98.5)
+    esperada = hueco + PRIMERA_RED_EXTRA
+    _cerca(b.red_distancia, esperada, "la vuelta nueva suma el extra al hueco crecido")
+    _cerca(b.red, b.fill_px * (1.0 + esperada), "precio de la vuelta nueva")
+    if abs(b.red_gap - hueco) > 1e-12 or abs(b.red_engorde - hueco) > 1e-12:
+        _falla("el extra de la vuelta nueva se guardo")
+    print("OK  primera +0,8; tras sangre +0,7; vuelta nueva hueco+0,1; el engorde no lo cuenta")
+
+
+def la_pantalla_cuenta_la_distancia_de_esa_roja() -> None:
+    """El relato de la vela trae la distancia real, no el hueco pelado."""
+    pedido = {
+        "casa": "bybit",
+        "camino": "racha",
+        "aire": 80,
+        "beru": "apagado",
+        "caza": True,
+        "santo": "LTC",
+        "caida": 0.3,
+        "paso": 0.01,
+    }
+    e = _escala(pedido)
+    cinta = {
+        "velas": [
+            {"t": 1754954400000, "o": 100, "h": 100, "l": 98, "c": 98.5},
+            {"t": 1755040800000, "o": 98.5, "h": 110, "l": 98.3, "c": 105},
+        ]
+    }
+    salida = _racha_caza("bybit", pedido, e, cinta, "", False, False)
+    dias = salida["dibujo"]["dias"]
+    if len(dias) != 2:
+        _falla(f"la cinta corta no trajo dos velas: {len(dias)}")
+    foto = (dias[0].get("foto") or {}).get("caza") or {}
+    _cerca(foto.get("red_distancia_pct"), (RED + PRIMERA_RED_EXTRA) * 100, "la ficha viva dice 0,8")
+    if abs(float(foto.get("red_gap_pct")) - RED * 100) > 1e-6:
+        _falla(f"la ficha confundio el hueco con el extra: {foto}")
+    rojas = [
+        h
+        for dia in dias
+        for h in (dia.get("hechos") or [])
+        if h.get("quien") == "caza" and h.get("que") == "red"
+    ]
+    if len(rojas) != 1:
+        _falla(f"la pantalla no conto una roja: {rojas}")
+    _cerca(rojas[0]["distancia"], RED + PRIMERA_RED_EXTRA, "el hecho de la pantalla es 0,8")
+    if "más lejos" not in salida["texto"] or "no cuenta ese extra" not in salida["texto"]:
+        _falla(salida["texto"])
+    print("OK  la pantalla y el relato cuentan la distancia real de la roja")
 
 
 def la_misma_vela_cobra_solo_si_el_cierre_pasa() -> None:
@@ -117,15 +261,17 @@ def la_misma_vela_cobra_solo_si_el_cierre_pasa() -> None:
     hechos = cobra.ver(98, 120, 110)
     if not any(h["tipo"] == "red" for h in hechos) or cobra.lleno:
         _falla("el cierre pasó la red y no cobro")
+    _cerca(_una_roja(hechos)["distancia"], RED + PRIMERA_RED_EXTRA, "la misma vela cuenta el 0,8")
     print("OK  el cierre que pasa la red la cobra; la mecha sola, no")
 
 
 def la_red_que_ya_esperaba_si_la_toca_la_mecha() -> None:
     c = Cazador(100)
     c.ver(98, 98.6, 98.5)
-    hechos = c.ver(98.2, c.red + 0.2, 99)
+    hechos = c.ver(98.2, c.red + 0.2, c.red + 0.05)
     if not any(h["tipo"] == "red" for h in hechos) or c.lleno or c.ventas != 1:
         _falla("la red que ya esperaba no cobro")
+    _cerca(_una_roja(hechos)["distancia"], RED + PRIMERA_RED_EXTRA, "la roja que esperaba mide el 0,8")
     if abs(c.campana - 100 * (1 - VACIO)) > 1e-9:
         _falla("cobrar movio el cero")
     print("OK  la red que ya esperaba cobra, y el cero sigue")
@@ -256,14 +402,14 @@ def en_la_cinta() -> None:
     solo = medir({"casa": "bybit", "camino": "racha", "aire": 80, "caza": True, "beru": "apagado", "iron": False, "igris": False})
     if solo["vacia"]:
         _falla(solo["texto"])
-    _exige(solo, "Peor aire", "79,13")
-    _exige(solo, "Al cierre", "219,87")
-    _exige(solo, "Compras", "33")
-    _exige(solo, "Red", "30")
+    _exige(solo, "Peor aire", "79,39")
+    _exige(solo, "Al cierre", "209,34")
+    _exige(solo, "Compras", "32")
+    _exige(solo, "Red", "29")
     _exige(solo, "Quiebre", "duerme")
     if "51,35" not in solo["texto"] or "no tenía la bolsa abierta" not in solo["texto"]:
         _falla(solo["texto"])
-    if "ganancia de 139,87" not in solo["texto"] or "le multiplicó el dólar" not in solo["texto"]:
+    if "ganancia de 129,34" not in solo["texto"] or "le multiplicó el dólar" not in solo["texto"]:
         _falla(solo["texto"])
     if "escalera de un dólar" not in solo["texto"] or "la otra bolsa" not in solo["texto"]:
         _falla(solo["texto"])
@@ -272,16 +418,16 @@ def en_la_cinta() -> None:
     diez = medir({"casa": "bybit", "camino": "racha", "caza": True, "beru": "apagado", "iron": False, "igris": False})
     if diez["vacia"]:
         _falla(diez["texto"])
-    _exige(diez, "Peor aire", "9,13")
-    _exige(diez, "Al cierre", "149,87")
+    _exige(diez, "Peor aire", "9,39")
+    _exige(diez, "Al cierre", "139,34")
     pleno = medir({"casa": "bybit", "camino": "racha", "aire": 80, "caza": True, "beru": "normal", "iron": True, "igris": True})
     if pleno["vacia"]:
         _falla(pleno["texto"])
-    _exige(pleno, "Peor aire", "80,04")
-    _exige(pleno, "Al cierre", "135,44")
-    _exige(pleno, "Cara", "54,89")
+    _exige(pleno, "Peor aire", "80,05")
+    _exige(pleno, "Al cierre", "133,90")
+    _exige(pleno, "Cara", "53,37")
     _exige(pleno, "Igris", "largo")
-    if "ganancia de 82,58" not in pleno["texto"] or "herida de 33,14" not in pleno["texto"]:
+    if "ganancia de 81,33" not in pleno["texto"] or "herida de 33,22" not in pleno["texto"]:
         _falla(pleno["texto"])
     if "legión por tramos" not in pleno["texto"] and "tramos de 10" not in pleno["texto"]:
         _falla(pleno["texto"])
@@ -292,18 +438,18 @@ def en_la_cinta() -> None:
     pantalla = medir({"casa": "bybit", "camino": "racha", "caza": True, "beru": "normal", "iron": True, "igris": True})
     if pantalla["vacia"]:
         _falla(pantalla["texto"])
-    _exige(pantalla, "Peor aire", "10,04")
-    _exige(pantalla, "Al cierre", "65,44")
+    _exige(pantalla, "Peor aire", "10,05")
+    _exige(pantalla, "Al cierre", "63,90")
     mexc = medir({"casa": "mexc", "camino": "racha", "aire": 80, "caza": True, "beru": "apagado", "iron": False, "modo": "cruzado"})
-    _exige(mexc, "Peor aire", "74,19")
-    _exige(mexc, "Al cierre", "297,88")
+    _exige(mexc, "Peor aire", "74,58")
+    _exige(mexc, "Al cierre", "267,34")
     if "cinta de MEXC" not in mexc["texto"] or "52,29" not in mexc["texto"] or "no tenía la bolsa abierta" not in mexc["texto"]:
         _falla(mexc["texto"])
     okx = medir({"casa": "okx", "camino": "racha", "aire": 80, "caza": True, "beru": "apagado", "iron": False, "igris": False})
-    _exige(okx, "Al cierre", "219,87")
+    _exige(okx, "Al cierre", "209,34")
     if "razón de OKX no se pide" not in okx["texto"]:
         _falla(okx["texto"])
-    print("OK  caza con sala roja, engorde continuo y legión Iron; Igris en 135,44")
+    print("OK  caza con sala roja, engorde continuo y legión Iron; Igris en 133,90")
 
 
 def main() -> None:
@@ -311,6 +457,8 @@ def main() -> None:
     la_oz_queda_detras_y_la_red_delante()
     la_sangre_apaga_la_red()
     la_red_siguiente_nace_mas_lejos()
+    la_vuelta_separa_la_primera_roja_del_engorde()
+    la_pantalla_cuenta_la_distancia_de_esa_roja()
     el_corto_asume_engorde_mas_cerca()
     la_misma_vela_cobra_solo_si_el_cierre_pasa()
     la_red_que_ya_esperaba_si_la_toca_la_mecha()

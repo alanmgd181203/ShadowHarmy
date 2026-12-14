@@ -322,6 +322,7 @@ def _foto_caza(caza) -> dict | None:
         "red": _r(caza.red, 4),
         "sangre_pct": _r(caza.sangre * 100, 3),
         "red_gap_pct": _r(caza.red_gap * 100, 3),
+        "red_distancia_pct": _r(caza.red_distancia * 100, 3) if caza.red > 0 else None,
         "peldaño": int(caza.siguiente_peldaño),
         "sala": caza.sala,
         "compras": int(caza.compras),
@@ -1519,7 +1520,16 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     bolsa += pnl
                     realizado_caza += pnl
                     viaje.reducir_largo(tomado, precio)
-                    registro.append(_hecho("caza", "red", precio=precio, monedas=tomado, pnl=pnl))
+                    registro.append(
+                        _hecho(
+                            "caza",
+                            "red",
+                            precio=precio,
+                            monedas=tomado,
+                            pnl=pnl,
+                            distancia=hecho.get("distancia"),
+                        )
+                    )
                     if igris is not None:
                         igris.solto(tomado * precio)
                         registro.append(_hecho("igris", "solto", dolares=tomado * precio))
@@ -2223,10 +2233,13 @@ def _texto_caza(
         f"Racha real de {santo}, del {de} al {a}. {de_quien} "
         f"Esta vez no camina la escalera de un dólar: camina la caza. "
         f"El vacío es {_num(caza.vacio * 100)} % bajo la apertura, y ese cero no se mueve. "
-        f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo y la red nace a {_num(caza.red_base * 100)} % desde esa Oz"
+        f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo. "
+        f"La distancia normal de la red es {_num(caza.red_base * 100)} % desde esa Oz"
         f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}. "
+        f"La primera compra de cada vuelta nace {_num(caza.primera_red_extra * 100)} % más lejos; el engorde no cuenta ese extra. "
+        f"Si la sangre apaga la red, la misma vuelta vuelve a la distancia normal. "
         f"Al activar la red, la sangre se aleja {_num(caza.paso_sangre_aleja * 100)} %; su engorde sigue mirando {_num(caza.sangre_base * 100)} % con esa Oz. "
-        f"Al tocar la red, la siguiente nace {_num(caza.paso_red_aleja * 100)} % más lejos y el engorde de esa vida usa esa distancia. "
+        f"Al cobrar, el hueco crece {_num(caza.paso_red_aleja * 100)} % y el engorde de la vida siguiente usa ese hueco. El extra de la primera no se guarda. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
         f"Un solo lado: la subida no abre la otra bolsa. "
         f"Si el cierre de la compra ya pasó la red, la red se cobra: el cierre es el último precio. La mecha de arriba, sola, no. "

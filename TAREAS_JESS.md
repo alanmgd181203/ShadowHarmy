@@ -121,24 +121,24 @@ Son 35 puntos, en orden de prioridad.
 
 ## 6. Red en short 0,8 (en long 0,7); el movimiento se cuenta en 0,7
 
-- [ ] Pendiente
+- [x] Largo hecho. La primera roja de cada vuelta nace 0,1 más lejos; el engorde sigue en la distancia normal. Corto pendiente.
 
-**Estado:** Parcial
+**Estado:** Parcial — largo hecho, corto pendiente
 
 **Qué pide:** La red del corto (apostar a que el precio baja) es 0,8 % y la del largo (apostar a que sube) es 0,7 %. El movimiento se cuenta en 0,7; solo la primera queda 0,1 arriba. La cantidad del engorde tiene que cuadrar.
 
 **Qué hay hoy:**
 
-- El cazador de papel no abre cortos. La red de la pantalla es 0,7 para todo.
-- La prueba del corto, si se le pasan los números, nace a 0,8 y cuenta el engorde en 0,7. Después del primer toque, las dos se alejan otro 0,1, así que la segunda ya no conserva ese desfase.
+- Largo, en la caza de papel: una vuelta empieza cuando arma desde el vacío y acaba cuando una red cobra. La primera compra de esa vuelta nace 0,1 % más lejos que el hueco vivo (con los diales de siempre, 0,8 % en vez de 0,7 %). Si la sangre apaga la red, la misma vuelta vuelve a comprar a la distancia normal. Al cobrar, el hueco y el engorde crecen 0,1 % como antes; la vuelta nueva suma otra vez el 0,1 de la primera encima de ese hueco, sin guardarlo. El engorde no cuenta ese extra. La pantalla dice la distancia real de esa roja.
+- El cazador de papel no abre cortos. El corto sigue pendiente.
 - En `casa/beru.py` hay otra tabla, la del «paso del tonto», que sí distingue lados: con Oz 0,2, largo 0,7 y corto 0,8. El paso que sale de restar la Oz es 0,5 en largo y 0,6 en corto. Esa tabla clasifica la subida; no arma la orden del cazador.
 
-**Brecha:** Parcial, y solo en una prueba. El camino normal no lo hace.
+**Brecha:** El corto no está. El largo de este punto ya camina.
 
 **Dudas:**
 
-- El 0,7 que «se contabiliza»: ¿es la distancia del engorde, o el paso 0,5 de la hoja siguiente?
-- ¿El desfase de 0,1 es solo en la primera red de cada vida?
+- En el largo, el 0,7 que se contabiliza es la distancia del engorde. El 0,1 de más es solo la primera roja de cada vuelta.
+- El corto (nacer a 0,8 y contar el movimiento en 0,7) queda para después.
 
 ## 7. Segundo Beru de short a 0,8 del 0,6 de la última Oz; engorde 0,5, no 0,6
 
