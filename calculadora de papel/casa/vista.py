@@ -1,0 +1,479 @@
+"""Lo que la pantalla ve de una racha de un minuto.
+
+La cuenta camina cada vela. Aquí no se vuelve a calcular: solo se guarda
+el estado, flaco, y se arma el tramo que ella pide.
+El año y el mes se juntan para que la gráfica no se ahogue.
+El día y la semana salen al minuto.
+"""
+
+from __future__ import annotations
+
+import math
+import threading
+from array import array
+from datetime import datetime, timedelta, timezone
+
+_MX = timezone(timedelta(hours=-6))
+_MX_MS = 6 * 3600 * 1000
+_DIA_MS = 86_400_000
+_HORA_MS = 3_600_000
+_QUINCE_MS = 15 * 60 * 1000
+
+_MESES = (
+    "ene", "feb", "mar", "abr", "may", "jun",
+    "jul", "ago", "sep", "oct", "nov", "dic",
+)
+_MESES_LARGO = (
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+_LOCK = threading.Lock()
+_CORRIDA: Corrida | None = None
+
+
+def _nan(v) -> float:
+    if v is None:
+        return float("nan")
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def _json(v):
+    if v is None:
+        return None
+    if isinstance(v, float) and math.isnan(v):
+        return None
+    return v
+
+
+def _r4(v):
+    n = _json(v)
+    if n is None:
+        return None
+    return round(float(n), 4)
+
+
+def civil_from_days(z: int) -> tuple[int, int, int]:
+    """Día juliano unix → año, mes, día. Algoritmo de Hinnant."""
+    z += 719468
+    era = (z if z >= 0 else z - 146096) // 146097
+    doe = z - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    y = yoe + era * 400
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    d = doy - (153 * mp + 2) // 5 + 1
+    m = mp + 3 if mp < 10 else mp - 9
+    if m <= 2:
+        y += 1
+    return int(y), int(m), int(d)
+
+
+def days_from_civil(y: int, m: int, d: int) -> int:
+    y -= 1 if m <= 2 else 0
+    era = (y if y >= 0 else y - 399) // 400
+    yoe = y - era * 400
+    doy = (153 * (m - 3 if m > 2 else m + 9) + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return int(era * 146097 + doe - 719468)
+
+
+def dia_mexico(ms: int) -> int:
+    return (int(ms) - _MX_MS) // _DIA_MS
+
+
+def etiqueta_dia(y: int, m: int, d: int) -> str:
+    return f"{d} {_MESES[m - 1]} {y}"
+
+
+class Corrida:
+    """Una pasada ya hecha, vela por vela. No vuelve a cazar."""
+
+    def __init__(self) -> None:
+        self.t = array("q")
+        self.o = array("d")
+        self.h = array("d")
+        self.l = array("d")
+        self.c = array("d")
+        self.aire = array("d")
+        self.herida = array("d")
+        self.monedas = array("d")
+        self.borde = array("d")
+        self.extremo = array("d")
+        self.oz = array("d")
+        self.red = array("d")
+        self.compra = array("d")
+        self.sangre = array("d")
+        self.gap = array("d")
+        self.quiebre = array("d")
+        self.suelo = array("d")
+        self.promedio = array("d")
+        self.corte = array("d")
+        self.cero = array("d")
+        self.peldaño = array("i")
+        self.compras = array("i")
+        self.ventas = array("i")
+        self.bits = array("I")
+        self.dia = array("i")
+        self.mes = array("i")
+        self.semana = array("i")
+        self.notas: list[str] = []
+        self.sala: list[str] = []
+        self.sello: list[str] = []
+        self.clase: list[str] = []
+        self.lado: list[str] = []
+        self.perfil: list[str] = []
+        self.hechos: dict[int, list] = {}
+        self._cal: dict | None = None
+        self._anio: list | None = None
+
+    def __len__(self) -> int:
+        return len(self.t)
+
+    def anotar(self, vela: dict, foto: dict | None, hechos: list | None, btc: dict | None = None) -> None:
+        del btc  # el dibujo de BTC, si Igris camina, no cabe en el año flaco
+        f = foto or {}
+        margen = f.get("margen") or {}
+        caza = f.get("caza") or {}
+        beru = f.get("beru") or {}
+        fant = f.get("fantasma") or {}
+        t = int(vela["t"])
+        dnum = dia_mexico(t)
+        y, m, _d = civil_from_days(dnum)
+        # 1970-01-01 es jueves. Lunes = día - (día + 3) % 7.
+        lunes = dnum - (dnum + 3) % 7
+        bits = 0
+        if caza:
+            bits |= 1
+        if caza.get("armado"):
+            bits |= 2
+        if caza.get("lleno"):
+            bits |= 4
+        if caza.get("red_viva"):
+            bits |= 8
+        if margen.get("vacio"):
+            bits |= 16
+        if caza.get("cuenta_vacia"):
+            bits |= 32
+        if caza.get("oye", True):
+            bits |= 64
+        if beru.get("vivo"):
+            bits |= 128
+        if fant.get("vivo"):
+            bits |= 256
+        self.t.append(t)
+        self.o.append(float(vela["o"]))
+        self.h.append(float(vela["h"]))
+        self.l.append(float(vela["l"]))
+        self.c.append(float(vela["c"]))
+        self.aire.append(_nan(margen.get("aire", f.get("aire"))))
+        self.herida.append(_nan(margen.get("herida")))
+        self.monedas.append(_nan(margen.get("monedas")))
+        self.borde.append(_nan(margen.get("borde")))
+        self.extremo.append(_nan(caza.get("extremo")))
+        self.oz.append(_nan(caza.get("oz")))
+        self.red.append(_nan(caza.get("red")))
+        self.compra.append(_nan(caza.get("compra")))
+        self.sangre.append(_nan(caza.get("sangre_pct")))
+        self.gap.append(_nan(caza.get("red_gap_pct")))
+        self.quiebre.append(_nan(beru.get("quiebre")))
+        self.suelo.append(_nan(beru.get("suelo")))
+        self.promedio.append(_nan(beru.get("promedio")))
+        self.corte.append(_nan(fant.get("corte")))
+        self.cero.append(_nan(fant.get("cero")))
+        self.peldaño.append(int(caza.get("peldaño") or 0))
+        self.compras.append(int(caza.get("compras") or 0))
+        self.ventas.append(int(caza.get("ventas") or 0))
+        self.bits.append(bits)
+        self.dia.append(dnum)
+        self.mes.append(y * 12 + m)
+        self.semana.append(lunes)
+        self.notas.append(sys_intern(caza.get("nota") or ""))
+        self.sala.append(sys_intern(str(caza.get("sala") or "")))
+        self.sello.append(sys_intern(str(beru.get("sello") or "")))
+        self.clase.append(sys_intern(str(beru.get("clase_camino") or "")))
+        self.lado.append(sys_intern(str(fant.get("lado") or "")))
+        self.perfil.append(sys_intern(str(beru.get("perfil") or "")))
+        if hechos:
+            self.hechos[len(self.t) - 1] = list(hechos)
+        if margen.get("aire") is None and "aire" not in margen:
+            # el margen a veces viene suelto: la llamada ya pasó aire dentro de foto
+            pass
+
+    def anotar_simple(self, vela: dict, aire, hechos: list | None = None) -> None:
+        """Camino sin foto (la escalera tonta). Igual guarda cada minuto."""
+        self.anotar(
+            vela,
+            {"margen": {"aire": aire, "herida": None, "monedas": None, "vacio": False}},
+            hechos,
+        )
+
+    def calendario(self) -> dict:
+        if self._cal is not None:
+            return self._cal
+        meses: list[dict] = []
+        semanas: list[dict] = []
+        dias: list[dict] = []
+        visto_m: set[int] = set()
+        visto_s: set[int] = set()
+        prev = None
+        for i, dnum in enumerate(self.dia):
+            if dnum == prev:
+                continue
+            prev = dnum
+            y, m, d = civil_from_days(int(dnum))
+            dias.append({"id": f"{y:04d}-{m:02d}-{d:02d}", "etiqueta": etiqueta_dia(y, m, d)})
+            mes = y * 12 + m
+            if mes not in visto_m:
+                visto_m.add(mes)
+                meses.append({
+                    "id": f"{y:04d}-{m:02d}",
+                    "etiqueta": f"{_MESES_LARGO[m - 1]} {y}",
+                })
+            sem = int(self.semana[i])
+            if sem not in visto_s:
+                visto_s.add(sem)
+                y1, m1, d1 = civil_from_days(sem)
+                y2, m2, d2 = civil_from_days(sem + 6)
+                semanas.append({
+                    "id": f"{y1:04d}-{m1:02d}-{d1:02d}",
+                    "etiqueta": f"{d1} {_MESES[m1 - 1]} – {d2} {_MESES[m2 - 1]} {y2}",
+                })
+        self._cal = {"meses": meses, "semanas": semanas, "dias": dias}
+        return self._cal
+
+    def vista(self, modo: str, ancla: str = "") -> dict:
+        clave = str(modo or "anio").strip().lower()
+        if clave in ("anio", "año", "todo", "year"):
+            if self._anio is None:
+                self._anio = self._barras(range(len(self)), _HORA_MS)
+            dias = self._anio
+            paso = "Hora"
+            nota = (
+                f"Año completo: {len(self)} velas de un minuto, caminadas una por una. "
+                "En esta vista cada vela de la gráfica es una hora: el estado es el del último minuto de esa hora. "
+                "El día y la semana se ven al minuto."
+            )
+        elif clave == "mes":
+            cual = ancla or self._ultima("mes")
+            idxs = self._donde_mes(cual)
+            dias = self._barras(idxs, _QUINCE_MS)
+            paso = "Bloque"
+            nota = (
+                f"Mes {self._etiqueta_ancla('mes', cual)}: {len(idxs)} velas de un minuto. "
+                "Aquí cada vela junta 15 minutos. El día muestra el minuto."
+            )
+        elif clave == "semana":
+            cual = ancla or self._ultima("semana")
+            idxs = self._donde_semana(cual)
+            dias = self._barras(idxs, 0)
+            paso = "Vela"
+            nota = (
+                f"Semana {self._etiqueta_ancla('semana', cual)}: {len(idxs)} velas de un minuto, "
+                "tal cual."
+            )
+        elif clave == "dia":
+            cual = ancla or self._ultima("dia")
+            idxs = self._donde_dia(cual)
+            dias = self._barras(idxs, 0)
+            paso = "Vela"
+            nota = (
+                f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto, tal cual."
+            )
+        else:
+            raise ValueError("El tramo tiene que ser el año, un mes, una semana o un día.")
+        if not dias:
+            raise ValueError("Ese tramo no tiene velas.")
+        return {
+            "tipo": "racha",
+            "titulo": "La racha, minuto a minuto",
+            "nota": nota,
+            "dias": dias,
+            "calendario": self.calendario(),
+            "modo": "anio" if clave in ("anio", "año", "todo", "year") else clave,
+            "paso_nombre": paso,
+            "n_minutos": len(self),
+            "revision": True,
+        }
+
+    def _ultima(self, cual: str) -> str:
+        cal = self.calendario()
+        mapa = {"mes": "meses", "semana": "semanas", "dia": "dias"}
+        lista = cal.get(mapa[cual]) or []
+        if not lista:
+            raise ValueError("La cinta no trae fechas.")
+        return str(lista[-1]["id"])
+
+    def _etiqueta_ancla(self, cual: str, ancla: str) -> str:
+        cal = self.calendario()
+        mapa = {"mes": "meses", "semana": "semanas", "dia": "dias"}
+        for item in cal.get(mapa[cual]) or []:
+            if item["id"] == ancla:
+                return str(item["etiqueta"])
+        return ancla
+
+    def _donde_mes(self, ancla: str) -> list[int]:
+        try:
+            y_s, m_s = ancla.split("-", 1)
+            clave = int(y_s) * 12 + int(m_s)
+        except (ValueError, AttributeError) as exc:
+            raise ValueError("Ese mes no se entiende.") from exc
+        return [i for i, m in enumerate(self.mes) if int(m) == clave]
+
+    def _donde_semana(self, ancla: str) -> list[int]:
+        lunes = _ancla_dia(ancla)
+        return [i for i, s in enumerate(self.semana) if int(s) == lunes]
+
+    def _donde_dia(self, ancla: str) -> list[int]:
+        dnum = _ancla_dia(ancla)
+        return [i for i, d in enumerate(self.dia) if int(d) == dnum]
+
+    def _barras(self, indices, paso_ms: int) -> list[dict]:
+        if paso_ms <= 0:
+            return [self._una(i) for i in indices]
+        barras: list[dict] = []
+        cur_key = None
+        acc: dict | None = None
+        for i in indices:
+            key = (int(self.t[i]) - _MX_MS) // paso_ms
+            if acc is None or key != cur_key:
+                if acc is not None:
+                    barras.append(self._cerrar(acc))
+                acc = {
+                    "i0": i,
+                    "i1": i,
+                    "o": float(self.o[i]),
+                    "h": float(self.h[i]),
+                    "l": float(self.l[i]),
+                    "n": 1,
+                    "hechos": list(self.hechos.get(i) or ()),
+                }
+                cur_key = key
+            else:
+                acc["i1"] = i
+                acc["n"] += 1
+                alto = float(self.h[i])
+                bajo = float(self.l[i])
+                if alto > acc["h"]:
+                    acc["h"] = alto
+                if bajo < acc["l"]:
+                    acc["l"] = bajo
+                extra = self.hechos.get(i)
+                if extra:
+                    acc["hechos"].extend(extra)
+        if acc is not None:
+            barras.append(self._cerrar(acc))
+        return barras
+
+    def _cerrar(self, acc: dict) -> dict:
+        i = int(acc["i1"])
+        dia = self._una(i)
+        dia["o"] = round(float(acc["o"]), 4)
+        dia["h"] = round(float(acc["h"]), 4)
+        dia["l"] = round(float(acc["l"]), 4)
+        dia["n"] = int(acc["n"])
+        dia["hechos"] = acc["hechos"]
+        return dia
+
+    def _una(self, i: int) -> dict:
+        bits = int(self.bits[i])
+        caza = None
+        if bits & 1:
+            caza = {
+                "armado": bool(bits & 2),
+                "lleno": bool(bits & 4),
+                "red_viva": bool(bits & 8),
+                "oye": bool(bits & 64),
+                "cuenta_vacia": bool(bits & 32),
+                "extremo": _r4(self.extremo[i]),
+                "oz": _r4(self.oz[i]),
+                "red": _r4(self.red[i]),
+                "compra": (_r4(self.compra[i]) or None),
+                "sangre_pct": _r4(self.sangre[i]),
+                "red_gap_pct": _r4(self.gap[i]),
+                "peldaño": int(self.peldaño[i]),
+                "sala": self.sala[i] or None,
+                "compras": int(self.compras[i]),
+                "ventas": int(self.ventas[i]),
+                "nota": self.notas[i],
+            }
+        beru_vivo = bool(bits & 128)
+        fant_vivo = bool(bits & 256)
+        foto = {
+            "margen": {
+                "aire": _r4(self.aire[i]),
+                "herida": _r4(self.herida[i]),
+                "monedas": _r4(self.monedas[i]),
+                "vacio": bool(bits & 16),
+                "borde": _r4(self.borde[i]),
+            },
+            "caza": caza,
+            "beru": {
+                "vivo": beru_vivo,
+                "perfil": self.perfil[i] or "reloj",
+                "monedas": _r4(self.monedas[i]),
+                "quiebre": _r4(self.quiebre[i]),
+                "suelo": _r4(self.suelo[i]),
+                "promedio": _r4(self.promedio[i]),
+                "sello": self.sello[i] or "—",
+                "clase_camino": self.clase[i] or "—",
+                "texto": "" if beru_vivo else "Beru apagado",
+            },
+            "iron": {"vivo": False, "texto": "Iron dormido"},
+            "igris": {"vivo": False, "texto": "Igris apagado"},
+            "fantasma": {
+                "vivo": fant_vivo,
+                "lado": self.lado[i] or None,
+                "cero": _r4(self.cero[i]),
+                "corte": _r4(self.corte[i]),
+                "texto": "" if fant_vivo else "Fantasma quieto",
+            },
+        }
+        momento = datetime.fromtimestamp(int(self.t[i]) / 1000, _MX)
+        return {
+            "t": int(self.t[i]),
+            "etiqueta": f"{momento.day} {_MESES[momento.month - 1]}",
+            "o": round(float(self.o[i]), 4),
+            "h": round(float(self.h[i]), 4),
+            "l": round(float(self.l[i]), 4),
+            "c": round(float(self.c[i]), 4),
+            "aire": _r4(self.aire[i]),
+            "hechos": list(self.hechos.get(i) or ()),
+            "foto": foto,
+            "n": 1,
+        }
+
+
+def sys_intern(texto: str) -> str:
+    return sys_intern_cache(texto)
+
+
+def sys_intern_cache(texto: str) -> str:
+    import sys
+    return sys.intern(texto)
+
+
+def _ancla_dia(ancla: str) -> int:
+    try:
+        y_s, m_s, d_s = str(ancla).split("-")
+        return days_from_civil(int(y_s), int(m_s), int(d_s))
+    except (ValueError, AttributeError) as exc:
+        raise ValueError("Esa fecha no se entiende.") from exc
+
+
+def publicar(corrida: Corrida) -> dict:
+    global _CORRIDA
+    with _LOCK:
+        _CORRIDA = corrida
+    return corrida.vista("anio", "")
+
+
+def tramo(pedido: dict) -> dict:
+    with _LOCK:
+        corrida = _CORRIDA
+    if corrida is None:
+        raise ValueError("Primero mide la racha. El año se camina una vez; después el tramo solo elige qué mirar.")
+    return corrida.vista(str(pedido.get("modo") or "anio"), str(pedido.get("ancla") or ""))

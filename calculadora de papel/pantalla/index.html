@@ -246,6 +246,26 @@
     .doble-lienzo { display: grid; gap: 8px; margin-top: 4px; }
     .lienzo { padding: 12px 14px; }
     .paso-barra { margin: 8px 0 10px; }
+    .niveles-fuera {
+      position: absolute;
+      right: 72px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      max-width: 46%;
+    }
+    .niveles-fuera.arriba { top: 8px; }
+    .niveles-fuera.abajo { bottom: 32px; }
+    .chip-nivel {
+      align-self: flex-end;
+      font: 600 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+      color: #0b0e11;
+      border-radius: 4px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
     .leyenda-graf {
       display: flex;
       flex-wrap: wrap;
@@ -265,12 +285,34 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
+      align-items: flex-end;
       margin: 12px 0 16px;
     }
     .paso-barra button { min-width: 42px; padding: 6px 10px; }
-    .paso-barra input[type="range"] { flex: 1; min-width: 140px; }
-    .paso-etiqueta { color: #c8d6a3; font-size: 14px; }
+    .paso-barra .vista-campo {
+      display: grid;
+      gap: 2px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .paso-barra .vista-campo input,
+    .paso-barra .vista-campo select {
+      width: auto;
+      min-width: 11.5em;
+      font-size: 14px;
+      padding: 6px 8px;
+    }
+    .paso-barra .vista-campo.oculto { display: none; }
+    .paso-barra .vista-campo select { min-width: 7.5em; }
+    #encajar-niveles { min-width: 0; font-size: 14px; padding: 6px 12px; }
+    .paso-etiqueta { color: #c8d6a3; font-size: 14px; align-self: center; }
+    .vista-hora { color: var(--suave); font-size: 12px; align-self: center; }
+    .foto .nota-caza {
+      margin: 8px 0 0;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--oro);
+    }
     .panel-graf h3 {
       font-size: 15px;
       font-weight: normal;
@@ -357,7 +399,7 @@
       <button type="button" id="camino-racha" aria-pressed="false">Racha real</button>
     </div>
     <p class="ley" id="ley">Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.</p>
-    <p class="bajada oculto" id="nota-racha">Elige el periodo y las monedas en Santos. Ese tramo manda para todas. Bybit usa los precios de OKX. Si faltaba una cinta, se pide y se guarda.</p>
+    <p class="bajada oculto" id="nota-racha">La racha camina el año entero de velas de un minuto, una por una. Abajo eliges qué mirar: el año, un mes, una semana o un día.</p>
 
     <div class="tablero">
       <form id="formulario">
@@ -531,11 +573,23 @@
       <h2 id="lienzo-titulo">El camino</h2>
       <p class="bajada" id="lienzo-nota"></p>
       <div class="paso-barra oculto" id="paso-barra">
-        <button type="button" id="paso-inicio" title="Primera vela">«</button>
+        <label class="vista-campo">Mirar
+          <select id="vista-modo">
+            <option value="anio" selected>Todo el año</option>
+            <option value="mes">Mes</option>
+            <option value="semana">Semana</option>
+            <option value="dia">Día</option>
+          </select>
+        </label>
+        <label class="vista-campo" id="caja-ancla"><span id="ancla-nombre">Cuál</span>
+          <select id="vista-ancla"></select>
+        </label>
+        <span class="vista-hora">Ciudad de México</span>
+        <button type="button" id="paso-inicio" title="Primera vela del tramo">«</button>
         <button type="button" id="paso-atras" title="Vela anterior">‹</button>
-        <input id="paso-slider" type="range" min="0" max="0" value="0" />
         <button type="button" id="paso-adelante" title="Siguiente vela">›</button>
-        <button type="button" id="paso-fin" title="Última vela">»</button>
+        <button type="button" id="paso-fin" title="Última vela del tramo">»</button>
+        <button type="button" id="encajar-niveles" aria-pressed="false" title="Mete Oz, red, hacha y borde en la escala">Ver líneas</button>
         <span class="paso-etiqueta" id="paso-etiqueta">Vela 0</span>
       </div>
       <div class="doble-lienzo" id="doble-lienzo">
@@ -551,7 +605,7 @@
             <span><i style="background:#60a5fa"></i>Iron</span>
             <span><i style="background:#c084fc"></i>Hacha</span>
             <span><i style="background:#f6465d"></i>Borde / vaciado</span>
-            <span>Rueda = zoom · arrastre = desplazar · cruz = precio y hora</span>
+            <span>Rueda = zoom · arrastre = desplazar · cruz = precio y hora · ▲▼ = precio fuera de la escala</span>
           </p>
         </div>
         <div class="panel-graf oculto" id="panel-btc">
@@ -605,9 +659,15 @@
 
     let ultimoDibujo = null;
     let pasoIndex = 0;
+    let vistaDesde = 0;
+    let vistaHasta = 0;
+    let vistaCache = [];
+    let vistaAplicando = false;
+    let calendarioVista = null;
+    let cargandoTramo = false;
     let zona = null;
     let apiRacha = null;
-    let syncRacha = false;
+    const MX_MS = 6 * 60 * 60 * 1000;
 
     const MESES_CAL = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -681,12 +741,8 @@
     }
 
     function pintarPeriodo() {
-      const enRacha = camino === "racha";
-      document.getElementById("fila-periodo").classList.toggle("oculto", !enRacha);
-      const clave = document.getElementById("periodo").value;
-      const caja = document.getElementById("caja-calendario");
-      caja.classList.toggle("oculto", !enRacha || clave !== "personalizado");
-      if (enRacha && clave === "personalizado") pintarCalendario();
+      document.getElementById("fila-periodo").classList.add("oculto");
+      document.getElementById("caja-calendario").classList.add("oculto");
     }
 
     function maxDe(santo) {
@@ -1126,18 +1182,9 @@
       if (camino === "racha") {
         pedido.beru = beru;
         pedido.escudo = false;
-        pedido.periodo = document.getElementById("periodo").value;
+        pedido.cinta = "1m";
         pedido.beru_vars = leerBeruVars();
         Object.assign(pedido, oficioRachaParaPedido());
-        if (pedido.periodo === "personalizado") {
-          if (!calDesde || !calHasta) {
-            resultado.textContent = "";
-            aviso.textContent = "En personalizado elige el primer día y el último en el calendario.";
-            return;
-          }
-          pedido.desde = ymd(calDesde);
-          pedido.hasta = ymd(calHasta);
-        }
       }
       try {
         const respuesta = await fetch("/medir", {
@@ -1267,13 +1314,22 @@
         fila(dl, "estado", estado);
         fila(dl, "extremo", caza.extremo);
         fila(dl, "Oz", caza.oz);
+        fila(dl, "compra", caza.compra);
         fila(dl, "red", caza.red);
         fila(dl, "sangre %", caza.sangre_pct);
         fila(dl, "red gap %", caza.red_gap_pct);
         fila(dl, "peldaño", caza.peldaño);
         fila(dl, "sala", caza.sala);
         fila(dl, "compras/ventas", (caza.compras || 0) + " / " + (caza.ventas || 0));
-        caja.appendChild(tarjeta("Caza", dl, caza.armado || caza.lleno ? "vivo" : ""));
+        const cuerpo = document.createElement("div");
+        cuerpo.appendChild(dl);
+        if (caza.nota) {
+          const nota = document.createElement("p");
+          nota.className = "nota-caza";
+          nota.textContent = caza.nota;
+          cuerpo.appendChild(nota);
+        }
+        caja.appendChild(tarjeta("Caza", cuerpo, caza.armado || caza.lleno ? "vivo" : ""));
       }
 
       const beru = f.beru || {};
@@ -1380,23 +1436,125 @@
       caja.classList.remove("oculto");
     }
 
-    function irPaso(i) {
+    function epochMs(dia) {
+      const t = Number(dia && dia.t);
+      if (t > 1e12) return t;
+      if (t > 1e9) return t * 1000;
+      return NaN;
+    }
+
+    function textoMexico(ms) {
+      if (!Number.isFinite(ms)) return "";
+      const s = new Date(ms - MX_MS);
+      const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      const p = (n) => String(n).padStart(2, "0");
+      return s.getUTCDate() + " " + meses[s.getUTCMonth()] + " " + s.getUTCFullYear()
+        + ", " + p(s.getUTCHours()) + ":" + p(s.getUTCMinutes());
+    }
+
+    function listaAncla(modo) {
+      const cal = calendarioVista || {};
+      if (modo === "mes") return cal.meses || [];
+      if (modo === "semana") return cal.semanas || [];
+      if (modo === "dia") return cal.dias || [];
+      return [];
+    }
+
+    function llenarAncla() {
+      const modo = document.getElementById("vista-modo").value;
+      const nombres = { mes: "Mes", semana: "Semana", dia: "Día" };
+      document.getElementById("ancla-nombre").textContent = nombres[modo] || "Cuál";
+      const caja = document.getElementById("caja-ancla");
+      const sel = document.getElementById("vista-ancla");
+      const lista = listaAncla(modo);
+      caja.classList.toggle("oculto", modo === "anio" || !lista.length);
+      const previo = sel.value;
+      sel.replaceChildren();
+      for (const item of lista) {
+        const op = document.createElement("option");
+        op.value = item.id;
+        op.textContent = item.etiqueta;
+        sel.appendChild(op);
+      }
+      if (previo && lista.some((item) => item.id === previo)) sel.value = previo;
+      else if (lista.length) sel.value = lista[lista.length - 1].id;
+    }
+
+    async function cargarTramo() {
+      if (cargandoTramo || !ultimoDibujo) return;
+      cargandoTramo = true;
+      const modo = document.getElementById("vista-modo").value;
+      const ancla = modo === "anio" ? "" : document.getElementById("vista-ancla").value;
+      document.getElementById("lectura").textContent = "Armando el tramo…";
+      try {
+        const respuesta = await fetch("/tramo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ modo, ancla })
+        });
+        const dato = await respuesta.json();
+        if (!respuesta.ok) {
+          document.getElementById("lectura").textContent = dato.error || "No se pudo armar el tramo.";
+          return;
+        }
+        ultimoDibujo.dias = dato.dias || [];
+        ultimoDibujo.nota = dato.nota || ultimoDibujo.nota;
+        ultimoDibujo.paso_nombre = dato.paso_nombre;
+        ultimoDibujo.modo = dato.modo;
+        if (dato.calendario) calendarioVista = dato.calendario;
+        document.getElementById("lienzo-nota").textContent = ultimoDibujo.nota || "";
+        mostrarDias(ultimoDibujo);
+      } catch (error) {
+        document.getElementById("lectura").textContent = "La puerta no contestó.";
+      } finally {
+        cargandoTramo = false;
+      }
+    }
+
+    function mostrarDias(dibujo) {
+      const dias = dibujo.dias || [];
+      vistaDesde = 0;
+      vistaHasta = Math.max(0, dias.length - 1);
+      vistaCache = dias;
+      pasoIndex = vistaHasta;
+      const hayBtc = dias.some((d) => d.btc);
+      document.getElementById("panel-btc").classList.toggle("oculto", !hayBtc);
+      if (apiRacha) {
+        apiRacha.destruir();
+        apiRacha = null;
+      }
+      asegurarApiRacha(hayBtc);
+      if (!dias.length) return;
+      const api = apiRacha;
+      if (api) api.poner(dias, hayBtc);
+      irPaso(pasoIndex, { sinMover: true });
+    }
+
+    function irPaso(i, opts) {
       if (!ultimoDibujo || ultimoDibujo.tipo !== "racha") return;
       const dias = ultimoDibujo.dias || [];
-      if (!dias.length) return;
-      pasoIndex = Math.max(0, Math.min(dias.length - 1, i));
-      document.getElementById("paso-slider").value = String(pasoIndex);
-      document.getElementById("paso-etiqueta").textContent =
-        "Vela " + (pasoIndex + 1) + " / " + dias.length + " · " + (dias[pasoIndex].etiqueta || "");
-      pintarRachaHasta(pasoIndex);
-      pintarRegistro(dias[pasoIndex]);
+      if (!dias.length || vistaHasta < vistaDesde) return;
+      const destino = Math.max(vistaDesde, Math.min(vistaHasta, i));
+      const desdeCruz = opts && opts.desdeCruz;
+      const quieto = opts && (opts.desdeCruz || opts.sinMover);
+      if (desdeCruz && destino === pasoIndex) return;
+      pasoIndex = destino;
       const dia = dias[pasoIndex];
+      const n = vistaHasta - vistaDesde + 1;
+      const pos = pasoIndex - vistaDesde + 1;
+      const nombrePaso = (ultimoDibujo && ultimoDibujo.paso_nombre) || "Vela";
+      const junta = dia.n > 1 ? " · junta " + dia.n + " minutos" : "";
+      document.getElementById("paso-etiqueta").textContent =
+        nombrePaso + " " + pos + " / " + n + " · " + textoMexico(epochMs(dia)) + junta;
+      pintarRegistro(dia);
       document.getElementById("lectura").textContent =
-        dia.etiqueta
+        textoMexico(epochMs(dia))
         + ". Mín " + coma(dia.l)
         + ", cierre " + coma(dia.c)
         + ", margen " + coma(dia.aire)
+        + junta
         + ((dia.hechos || []).length ? ". " + (dia.hechos || []).length + " hecho(s)." : ".");
+      if (apiRacha) apiRacha.enfocar(dia, pasoIndex - vistaDesde, !quieto);
     }
 
     function asegurarApiRacha(hayBtc) {
@@ -1415,12 +1573,9 @@
         conBtc: hayBtc,
         altoLtc: 380,
         altoBtc: 240,
-        diasRef: () => (ultimoDibujo && ultimoDibujo.dias) || [],
+        diasRef: () => vistaCache,
         onPaso: (indice) => {
-          if (syncRacha) return;
-          syncRacha = true;
-          irPaso(indice);
-          syncRacha = false;
+          irPaso(vistaDesde + indice, { desdeCruz: true });
         }
       });
       return apiRacha;
@@ -1460,12 +1615,11 @@
         apiRacha.destruir();
         apiRacha = null;
       }
-      asegurarApiRacha(hayBtc);
-      const slider = document.getElementById("paso-slider");
-      slider.max = String(Math.max(0, dias.length - 1));
-      pasoIndex = Math.max(0, dias.length - 1);
-      slider.value = String(pasoIndex);
-      irPaso(pasoIndex);
+      if (dibujo.calendario) calendarioVista = dibujo.calendario;
+      const modo = dibujo.modo || "anio";
+      document.getElementById("vista-modo").value = modo;
+      llenarAncla();
+      mostrarDias(dibujo);
     }
 
     function pintarRecta(ctx, dibujo, ancho, alto) {
@@ -1537,29 +1691,22 @@
       zona = { tipo: "recta", izq, der, pasos, series, yDe, xDe };
     }
 
-    function pintarRachaHasta(hasta) {
-      const dibujo = ultimoDibujo;
-      if (!dibujo || dibujo.tipo !== "racha") return;
-      const dias = dibujo.dias || [];
-      const lim = Math.max(0, Math.min(hasta, dias.length - 1));
-      const hayBtc = !document.getElementById("panel-btc").classList.contains("oculto");
-      const api = asegurarApiRacha(hayBtc);
-      if (!api) return;
-      zona = { tipo: "racha" };
-      if (syncRacha) {
-        api.enfocar(dias[lim]);
-      } else {
-        api.actualizar(dias, lim, hayBtc);
-      }
-    }
-
-    document.getElementById("paso-inicio").onclick = () => irPaso(0);
+    document.getElementById("paso-inicio").onclick = () => irPaso(vistaDesde);
     document.getElementById("paso-atras").onclick = () => irPaso(pasoIndex - 1);
     document.getElementById("paso-adelante").onclick = () => irPaso(pasoIndex + 1);
-    document.getElementById("paso-fin").onclick = () => {
-      if (ultimoDibujo && ultimoDibujo.dias) irPaso(ultimoDibujo.dias.length - 1);
+    document.getElementById("paso-fin").onclick = () => irPaso(vistaHasta);
+    document.getElementById("vista-modo").onchange = () => {
+      llenarAncla();
+      cargarTramo();
     };
-    document.getElementById("paso-slider").oninput = (ev) => irPaso(Number(ev.target.value));
+    document.getElementById("vista-ancla").onchange = () => cargarTramo();
+    document.getElementById("encajar-niveles").onclick = () => {
+      const btn = document.getElementById("encajar-niveles");
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "Líneas en la escala" : "Ver líneas";
+      if (apiRacha && apiRacha.incluirNiveles) apiRacha.incluirNiveles(on);
+    };
 
     document.getElementById("grafica-recta").addEventListener("mousemove", (evento) => {
       if (!zona || !ultimoDibujo || zona.tipo !== "recta") return;

@@ -79,21 +79,28 @@ Son 35 puntos, en orden de prioridad.
 
 ## 4. Gráfica como la del exchange, para estudiarla junto a las marcas del ejército
 
-- [x] Hecho (primer corte)
+- [x] Hecho (corte de líneas, tramo y año de minutos)
 
-**Estado:** Hecho el primer corte; Sangre y Mega después
+**Estado:** Hecho este corte; Sangre y Mega después
 
-**Qué pide:** Poder visualizar una gráfica como la del exchange, con sus velas, indicadores y líneas o escala de precio con los precios exactos, para estudiarla mejor cuando se vean las marcas que deja el ejército (compras, red, Iron, vaciado…).
+**Qué pide:** Gráfica de exchange, con las líneas del ejército siempre visibles, un filtro de periodo simple, y la racha real de LTC sobre el año entero de velas de un minuto.
 
-**Qué hay hoy:**
+**Qué cambió:**
 
-- Lightweight Charts 4.2.3 vive en `pantalla/vendor/` (offline). La racha usa fondo oscuro, velas verdes/rojas, volumen abajo (cero hasta que la cinta traiga volumen), eje de precios a la derecha, cruz con precio y hora, zoom con rueda y arrastre.
-- LTC y BTC (si Igris camina) comparten el mismo estilo.
-- Líneas horizontales de Oz, red, hacha y borde (si hay dato). Marcas del ejército en el **precio de gatillo** del hecho, no en el mínimo/cierre de la vela.
-- Sigue la barra vela a vela y el panel de estado/hechos. La caída recta sigue en el dibujo viejo de canvas.
-- Candado: no se tocó Caza, Resto, Sala Roja ni lo de abajo.
+- La racha real lee el año de `calculadora de papel/velas_1m/datos/LTC.json` (no se sube al repo) y camina cada vela de un minuto. Si el archivo no está, lo dice y no recorta a un mes.
+- La gráfica no dibuja las ~525 mil velas de golpe: el año junta cada hora, el mes junta 15 minutos, la semana y el día se ven al minuto. El estado de una hora es el del último minuto de esa hora.
+- Arriba de la gráfica: un menú «Todo el año / Mes / Semana / Día» y, si hace falta, otro para elegir cuál. Al abrir se ve el año. Se quitó la barra deslizante. Siguen « ‹ › ».
+- Si Oz, red, hacha o el borde quedan fuera de la escala, su precio se queda clavado en el borde (▲ o ▼). «Ver líneas» mete esos precios en la escala. Las marcas de compra, red, Iron y vaciado salen en la vela del hecho, al precio de gatillo.
+- Candado: no se movió la matemática de Caza, ni Resto, ni Sala Roja, ni el fantasma.
 
-**Brecha:** Sangre y Mega como líneas/marcas quedan para un corte siguiente. El volumen se llenará cuando las velas traigan ese campo.
+**Hallazgo de la red (no se cambió la cuenta):**
+
+En la captura (vela con precio ~43,6), la pantalla redondea a dos decimales: extremo 41,17, Oz 41,25, red 42,07, hueco 1,80 %. 41,25 × 1,018 no da 42,07 porque esa Oz ya no es el precio de la compra. La red se clava en la compra del momento (compra × (1 + hueco)). Si después el suelo baja, la Oz sigue al extremo y la red no se mueve. Con los números de esa vela: compra 41,3251, red 41,3251 × 1,018 = 42,0690 (se ve 42,07), Oz nueva 41,17 × 1,002 = 41,2523 (se ve 41,25). El hueco 1,80 % cuadra con 11 ventas (nace 0,7 y cada toque suma 0,1). La sangre 3,50 % cuadra con 23 compras (nace 1,2 y cada activación suma 0,1).
+Además, si el fantasma está sentado —sobre todo si en el hacha la cuenta se marcó vacía— la caza no recibe las velas de después y sigue diciendo «lleno · red viva» aunque el precio ya pasó la red. No se tocó esa regla. La tarjeta ahora muestra la compra y una nota cuando los números son de antes o cuando la Oz ya no es esa compra.
+
+**Archivos:** `casa/racha.py`, `casa/vista.py`, `casa/puerta.py`, `pantalla/index.html`, `pantalla/grafica-racha.js`, `pantalla/servir.py`, `pruebas/probar_caza.py`, `pruebas/probar_minutos.py`.
+
+**Brecha:** Sangre y Mega como líneas quedan para otro corte. El volumen sigue en cero si la cinta no trae ese campo.
 
 **Dudas:**
 

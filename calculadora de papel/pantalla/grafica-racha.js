@@ -1,5 +1,6 @@
 /* Gráfica de la racha estilo exchange (Lightweight Charts v4.2.3, offline).
-   No toca Caza / diales: solo dibuja lo que ya viene en el dibujo. */
+   No toca Caza / diales: solo dibuja lo que ya viene en el dibujo.
+   La cinta se pone una vez; caminar vela a vela solo mueve las líneas. */
 (function (global) {
   "use strict";
 
@@ -17,17 +18,32 @@
     toma: "#0ecb81",
     iron: "#60a5fa",
     vaciado: "#f6465d",
-    suelta: "#a78bfa"
+    suelta: "#a78bfa",
+    hachaMarca: "#c084fc"
   };
 
   let estado = {
     ltc: null,
-    btc: null,
-    sync: false
+    btc: null
   };
+  let incluirNiveles = false;
+  let callarCruz = false;
 
   function LWC() {
     return global.LightweightCharts;
+  }
+
+  function indiceDeTiempo(dias, t) {
+    let lo = 0;
+    let hi = dias.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const tm = tiempoDe(dias[mid]);
+      if (tm === t) return mid;
+      if (tm < t) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    return -1;
   }
 
   function tiempoDe(dia) {
@@ -40,22 +56,37 @@
   }
 
   function coma(n) {
-    if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
-    return String(Number(n)).replace(".", ",");
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "—";
+    const texto = v.toFixed(4).replace(/\.?0+$/, "");
+    return texto.replace(".", ",");
   }
 
   function destruir() {
-    if (estado.ltc && estado.ltc.chart) {
-      estado.ltc.chart.remove();
-    }
-    if (estado.btc && estado.btc.chart) {
-      estado.btc.chart.remove();
-    }
+    if (estado.ltc && estado.ltc.chart) estado.ltc.chart.remove();
+    if (estado.btc && estado.btc.chart) estado.btc.chart.remove();
     estado.ltc = null;
     estado.btc = null;
   }
 
-  function crearChart(el, alto) {
+  function escalaConNiveles(pack) {
+    return function (original) {
+      const base = original ? original() : null;
+      if (!incluirNiveles || !base || !base.priceRange) return base;
+      let min = base.priceRange.minValue;
+      let max = base.priceRange.maxValue;
+      for (const n of pack.niveles || []) {
+        if (n.precio < min) min = n.precio;
+        if (n.precio > max) max = n.precio;
+      }
+      const pad = (max - min) * 0.06 || Math.abs(max) * 0.02 || 1;
+      base.priceRange.minValue = min - pad;
+      base.priceRange.maxValue = max + pad;
+      return base;
+    };
+  }
+
+  function crearChart(el, alto, conNiveles) {
     const tv = LWC();
     const chart = tv.createChart(el, {
       width: el.clientWidth || 900,
@@ -108,7 +139,37 @@
     chart.priceScale("vol").applyOptions({
       scaleMargins: { top: 0.82, bottom: 0 }
     });
-    return { chart, velas, volumen, lineas: [], marcas: {} };
+    const pack = {
+      chart: chart,
+      velas: velas,
+      volumen: volumen,
+      lineas: [],
+      marcas: {},
+      el: el,
+      niveles: [],
+      datos: [],
+      chipsArriba: null,
+      chipsAbajo: null
+    };
+    if (conNiveles) {
+      velas.applyOptions({ autoscaleInfoProvider: escalaConNiveles(pack) });
+      el.style.position = "relative";
+      const arriba = document.createElement("div");
+      arriba.className = "niveles-fuera arriba";
+      const abajo = document.createElement("div");
+      abajo.className = "niveles-fuera abajo";
+      el.appendChild(arriba);
+      el.appendChild(abajo);
+      pack.chipsArriba = arriba;
+      pack.chipsAbajo = abajo;
+      chart.timeScale().subscribeVisibleLogicalRangeChange(function () {
+        pintarChips(pack);
+      });
+      el.addEventListener("pointerup", function () {
+        pintarChips(pack);
+      });
+    }
+    return pack;
   }
 
   function velasData(dias, campo) {
@@ -152,11 +213,11 @@
   function tipoMarca(h) {
     const quien = String(h.quien || "").toLowerCase();
     const que = String(h.que || "").toLowerCase();
-    if (que === "compra" || (quien === "caza" && que === "compra")) return "compra";
-    if (que === "toma" || que === "red" || (quien === "caza" && (que === "toma" || que === "red"))) return "toma";
-    if (quien === "iron" || que === "toque" || que === "mega") return "iron";
+    if (que === "compra" || que === "toma") return "compra";
+    if (que === "red") return "toma";
+    if (quien === "iron" || que === "toque" || que === "mega" || que === "tramo") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
-    if (que === "suelta" || quien === "beru") return "suelta";
+    if (que === "suelta" || quien === "beru" || quien === "reloj") return "suelta";
     if (que === "hacha" || quien === "fantasma") return "hacha";
     return null;
   }
@@ -165,16 +226,22 @@
     const porTipo = { compra: [], toma: [], iron: [], vaciado: [], suelta: [], hacha: [] };
     for (const dia of dias) {
       const t = tiempoDe(dia);
-      const hechos = dia.hechos || [];
-      for (const h of hechos) {
+      for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
         if (!tipo || px == null || !porTipo[tipo]) continue;
         porTipo[tipo].push({ time: t, value: px });
       }
-      // Marcas viejas sin precio: no inventar OHLC (regla del punto 4).
     }
     return porTipo;
+  }
+
+  function unicosPorTiempo(puntos) {
+    const vistos = new Map();
+    for (const p of puntos) vistos.set(p.time, p);
+    return Array.from(vistos.values()).sort(function (a, b) {
+      return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+    });
   }
 
   function nivelesDeDia(dia) {
@@ -197,7 +264,7 @@
     if (borde != null && borde > 0) {
       lista.push({ id: "borde", titulo: "Borde", precio: borde, color: COLORES.borde });
     }
-    return lista.filter((n) => n.precio > 0 && Number.isFinite(n.precio));
+    return lista.filter(function (n) { return n.precio > 0 && Number.isFinite(n.precio); });
   }
 
   function limpiarLineas(pack) {
@@ -211,7 +278,8 @@
 
   function pintarNiveles(pack, dia) {
     limpiarLineas(pack);
-    for (const n of nivelesDeDia(dia)) {
+    pack.niveles = nivelesDeDia(dia);
+    for (const n of pack.niveles) {
       const linea = pack.velas.createPriceLine({
         price: n.precio,
         color: n.color,
@@ -224,23 +292,80 @@
     }
   }
 
+  function llenarChips(caja, lista, flecha) {
+    if (!caja) return;
+    caja.replaceChildren();
+    for (const n of lista) {
+      const chip = document.createElement("span");
+      chip.className = "chip-nivel";
+      chip.style.background = n.color;
+      chip.textContent = flecha + " " + n.titulo + " " + coma(n.precio);
+      caja.appendChild(chip);
+    }
+  }
+
+  function rangoVisible(pack) {
+    const datos = pack.datos || [];
+    if (!datos.length) return null;
+    const rango = pack.chart.timeScale().getVisibleLogicalRange();
+    let desde = 0;
+    let hasta = datos.length - 1;
+    if (rango) {
+      desde = Math.max(0, Math.floor(rango.from));
+      hasta = Math.min(datos.length - 1, Math.ceil(rango.to));
+    }
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = desde; i <= hasta; i += 1) {
+      const b = datos[i];
+      if (!b) continue;
+      if (b.low < min) min = b.low;
+      if (b.high > max) max = b.high;
+    }
+    if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+    const pad = (max - min) * 0.1 || Math.abs(max) * 0.02 || 0.01;
+    return { min: min - pad, max: max + pad };
+  }
+
+  function pintarChips(pack) {
+    if (!pack || !pack.chipsArriba) return;
+    if (incluirNiveles) {
+      llenarChips(pack.chipsArriba, [], "▲");
+      llenarChips(pack.chipsAbajo, [], "▼");
+      return;
+    }
+    const caja = rangoVisible(pack);
+    const arriba = [];
+    const abajo = [];
+    if (caja) {
+      for (const n of pack.niveles || []) {
+        if (n.precio > caja.max) arriba.push(n);
+        else if (n.precio < caja.min) abajo.push(n);
+      }
+    }
+    llenarChips(pack.chipsArriba, arriba, "▲");
+    llenarChips(pack.chipsAbajo, abajo, "▼");
+  }
+
   function asegurarMarcas(pack, tipos) {
     const tv = LWC();
     for (const tipo of Object.keys(tipos)) {
       if (pack.marcas[tipo]) continue;
       const color = COLORES[tipo] || "#fff";
       pack.marcas[tipo] = pack.chart.addLineSeries({
-        color,
-        lineWidth: 1,
-        lineStyle: tv.LineStyle.SparseDotted,
+        color: color,
+        lineVisible: false,
         lastValueVisible: false,
         priceLineVisible: false,
-        crosshairMarkerVisible: true,
-        crosshairMarkerRadius: 5,
-        crosshairMarkerBorderColor: FONDO,
-        crosshairMarkerBackgroundColor: color,
+        crosshairMarkerVisible: false,
+        pointMarkersVisible: true,
+        pointMarkersRadius: 4,
+        autoscaleInfoProvider: function () { return null; },
         title: tipo
       });
+      if (tv && tv.LineStyle) {
+        pack.marcas[tipo].applyOptions({ lineStyle: tv.LineStyle.Solid });
+      }
     }
   }
 
@@ -250,47 +375,97 @@
     for (const tipo of Object.keys(porTipo)) {
       const serie = pack.marcas[tipo];
       if (!serie) continue;
-      const puntos = porTipo[tipo];
-      // Un solo punto no se ve bien: duplicamos el tiempo lógico no se puede.
-      // Con 1+ puntos la línea une gatillos del mismo tipo a su precio exacto.
-      serie.setData(puntos);
+      serie.setData(unicosPorTiempo(porTipo[tipo]));
     }
   }
 
   function markersBarra(dias) {
     const markers = [];
+    const letraDe = { compra: "C", toma: "R", iron: "I", vaciado: "V", suelta: "B", hacha: "H" };
     for (const dia of dias) {
       const t = tiempoDe(dia);
+      const juntos = (dia.n || 1) > 1;
+      const vistos = new Set();
       for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
         if (!tipo || px == null) continue;
-        const letra = ({ compra: "C", toma: "R", iron: "I", vaciado: "V", suelta: "B", hacha: "H" })[tipo] || "·";
+        if (juntos) {
+          if (vistos.has(tipo)) continue;
+          vistos.add(tipo);
+        }
         markers.push({
           time: t,
           position: tipo === "compra" || tipo === "vaciado" ? "belowBar" : "aboveBar",
           color: COLORES[tipo] || "#fff",
           shape: tipo === "vaciado" ? "arrowDown" : (tipo === "compra" ? "arrowUp" : "circle"),
-          text: letra + " " + coma(px)
+          text: juntos ? (letraDe[tipo] || "·") : ((letraDe[tipo] || "·") + " " + coma(px))
         });
       }
     }
-    markers.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+    markers.sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
     return markers;
   }
 
-  function rellenar(pack, dias, campo, conMarcas, encajar) {
+  function ponerDatos(pack, dias, campo, conMarcas) {
     const data = velasData(dias, campo);
+    pack.datos = data;
     pack.velas.setData(data);
     pack.volumen.setData(volumenData(dias, campo));
     if (conMarcas) {
       pintarMarcas(pack, dias);
+      pack.marcasBarra = markersBarra(dias);
       if (typeof pack.velas.setMarkers === "function") {
-        pack.velas.setMarkers(markersBarra(dias));
+        pack.velas.setMarkers(pack.marcasBarra);
       }
-      if (dias.length) pintarNiveles(pack, dias[dias.length - 1]);
     }
-    if (encajar) pack.chart.timeScale().fitContent();
+  }
+
+  function refrescarEscala(pack) {
+    if (!pack || !pack.datos) return;
+    const rango = pack.chart.timeScale().getVisibleLogicalRange();
+    pack.velas.setData(pack.datos);
+    if (pack.marcasBarra && typeof pack.velas.setMarkers === "function") {
+      pack.velas.setMarkers(pack.marcasBarra);
+    }
+    if (rango) pack.chart.timeScale().setVisibleLogicalRange(rango);
+    requestAnimationFrame(function () { pintarChips(pack); });
+  }
+
+  function desplazarA(pack, indice) {
+    const ts = pack.chart.timeScale();
+    const rango = ts.getVisibleLogicalRange();
+    if (!rango) {
+      ts.setVisibleLogicalRange({ from: indice - 40, to: indice + 12 });
+      return;
+    }
+    if (indice >= rango.from && indice <= rango.to) return;
+    const span = Math.min(Math.max(30, rango.to - rango.from), 160);
+    const from = Math.max(-1, indice - span * 0.35);
+    ts.setVisibleLogicalRange({ from: from, to: from + span });
+  }
+
+  function ponerCruz(pack, dia) {
+    const t = tiempoDe(dia);
+    const precio = Number(dia.c);
+    if (!Number.isFinite(precio)) return;
+    callarCruz = true;
+    try {
+      pack.chart.setCrosshairPosition(precio, t, pack.velas);
+    } catch (e) { /* la vela todavía no está */ }
+    callarCruz = false;
+  }
+
+  function enfocarPack(pack, dia, indice, desplazar) {
+    if (!pack || !dia) return;
+    pintarNiveles(pack, dia);
+    requestAnimationFrame(function () {
+      pintarChips(pack);
+      if (desplazar) {
+        desplazarA(pack, indice);
+        ponerCruz(pack, dia);
+      }
+    });
   }
 
   function montar(opts) {
@@ -307,27 +482,20 @@
     elLtc.replaceChildren();
     if (elBtc) elBtc.replaceChildren();
 
-    const ltc = crearChart(elLtc, altoLtc);
+    const ltc = crearChart(elLtc, altoLtc, true);
     estado.ltc = ltc;
     let btc = null;
     if (opts.conBtc && elBtc) {
-      btc = crearChart(elBtc, altoBtc);
+      btc = crearChart(elBtc, altoBtc, false);
       estado.btc = btc;
     }
 
     const onPaso = typeof opts.onPaso === "function" ? opts.onPaso : null;
     if (onPaso) {
-      ltc.chart.subscribeCrosshairMove((param) => {
-        if (!param || !param.time || estado.sync) return;
+      ltc.chart.subscribeCrosshairMove(function (param) {
+        if (callarCruz || !param || param.time == null) return;
         const dias = opts.diasRef();
-        const t = param.time;
-        let mejor = -1;
-        for (let i = 0; i < dias.length; i += 1) {
-          if (tiempoDe(dias[i]) === t) {
-            mejor = i;
-            break;
-          }
-        }
+        const mejor = indiceDeTiempo(dias, param.time);
         if (mejor >= 0) onPaso(mejor, param);
       });
     }
@@ -335,28 +503,42 @@
     function resize() {
       if (estado.ltc) estado.ltc.chart.applyOptions({ width: elLtc.clientWidth });
       if (estado.btc && elBtc) estado.btc.chart.applyOptions({ width: elBtc.clientWidth });
+      if (estado.ltc) pintarChips(estado.ltc);
     }
     global.addEventListener("resize", resize);
 
-    let yaEncajo = false;
     return {
+      poner(dias, conBtc) {
+        const lista = dias || [];
+        ponerDatos(ltc, lista, "ltc", true);
+        if (btc && conBtc) ponerDatos(btc, lista, "btc", false);
+        ltc.chart.timeScale().fitContent();
+        if (btc && conBtc) btc.chart.timeScale().fitContent();
+        if (lista.length) enfocarPack(ltc, lista[lista.length - 1], lista.length - 1, false);
+      },
+      enfocar(dia, indice, desplazar) {
+        enfocarPack(ltc, dia, indice, !!desplazar);
+      },
+      incluirNiveles(on) {
+        incluirNiveles = !!on;
+        refrescarEscala(ltc);
+      },
       actualizar(dias, hasta, conBtc) {
         const lim = Math.max(0, Math.min(hasta, dias.length - 1));
-        const slice = dias.slice(0, lim + 1);
-        const encajar = !yaEncajo;
-        rellenar(ltc, slice, "ltc", true, encajar);
-        if (btc && conBtc) {
-          rellenar(btc, slice, "btc", false, encajar);
-        }
-        yaEncajo = true;
+        this.poner(dias.slice(0, lim + 1), conBtc);
       },
-      enfocar(dia) {
-        if (ltc && dia) pintarNiveles(ltc, dia);
-      },
-      destruir,
-      resize
+      destruir: destruir,
+      resize: resize
     };
   }
 
-  global.GraficaRacha = { montar, destruir, tiempoDe, coma, COLORES };
+  global.GraficaRacha = {
+    montar: montar,
+    destruir: destruir,
+    tiempoDe: tiempoDe,
+    coma: coma,
+    COLORES: COLORES,
+    tipoMarca: tipoMarca,
+    nivelesDeDia: nivelesDeDia
+  };
 })(window);

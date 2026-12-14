@@ -102,6 +102,35 @@ def _archivo(casa: str, santo: str, desde: int, hasta: int) -> Path:
     return _DIR / f"{nombre}-{tag}-{desde}-{hasta}.json"
 
 
+def ruta_minutos(santo: str) -> Path:
+    """Año de velas de un minuto, en disco. No se sube al repo."""
+    return Path(__file__).resolve().parents[1] / "velas_1m" / "datos" / f"{str(santo or '').strip().upper()}.json"
+
+
+def cargar_minutos(santo: str = "LTC") -> dict:
+    """La cinta entera de un minuto. No recorta el mes: es el año del archivo."""
+    santo = str(santo or "LTC").strip().upper() or "LTC"
+    path = ruta_minutos(santo)
+    if not path.is_file():
+        raise ValueError(
+            f"No está el año de velas de un minuto de {santo}. "
+            "La racha lo lee del archivo local de velas de un minuto; desde aquí no se descarga."
+        )
+    data = json.loads(path.read_text(encoding="utf-8"))
+    velas = list(data.get("velas") or [])
+    if len(velas) < 2:
+        raise ValueError(f"La cinta de un minuto de {santo} no trae velas.")
+    if int(velas[0]["t"]) > int(velas[-1]["t"]):
+        velas.sort(key=lambda v: int(v["t"]))
+    return {
+        "velas": velas,
+        "intervalo": "1m",
+        "fuente": data.get("fuente") or "velas de un minuto",
+        "n": len(velas),
+        "nota": data.get("nota") or "",
+    }
+
+
 def cargar(casa: str, santo: str = "LTC", desde: int | None = None, hasta: int | None = None) -> dict:
     santo = str(santo or "LTC").strip().upper() or "LTC"
     d0 = _DESDE_LEGADO if desde is None else int(desde)

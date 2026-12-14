@@ -306,6 +306,55 @@ def en_la_cinta() -> None:
     print("OK  caza con sala roja, engorde continuo y legión Iron; Igris en 135,44")
 
 
+def la_foto_separa_la_compra_de_la_oz() -> None:
+    """La red sale de la compra. Si el extremo baja después, la Oz de la foto ya no es esa compra.
+    El fantasma sentado no mueve esos números: la foto lo dice. La caza no se reescribe."""
+    from casa.puerta import _armar_foto
+
+    c = Cazador(42, red=0.018)
+    c.ver(41.24266, 41.30, 41.25)
+    c.ver(41.24266, 41.40, 41.33)
+    if not c.lleno or not c.red_viva:
+        _falla(f"no quedo llena {c.lleno} {c.red_viva}")
+    compra = c.fill_px
+    red = c.red
+    c.ver(41.17, 41.20, 41.18)
+    if not c.lleno or not c.red_viva:
+        _falla("el suelo nuevo cobro la red o solto la vida")
+    if abs(c.red - red) > 1e-9:
+        _falla(f"la red se movio con el extremo: {c.red}")
+    if abs(c.red - compra * (1.0 + c.red_gap)) > 1e-6:
+        _falla(f"la red no es la compra por el hueco: red={c.red} compra={compra} gap={c.red_gap}")
+    if abs(c.oz - 41.17 * (1.0 + c.oz_gap)) > 1e-6:
+        _falla(f"la Oz no siguio al extremo: {c.oz}")
+    if abs(c.oz - compra) < 1e-4:
+        _falla("la Oz no se aparto de la compra")
+    foto = _armar_foto(
+        aire=11.16,
+        herida=-0.91,
+        monedas=4.08,
+        vacio=False,
+        caza=c,
+        oye_caza=False,
+        cuenta_vacia=True,
+        lado_fantasma="LONG",
+        fantasma=object(),
+        corte_fantasma=41.17,
+        borde=41.17,
+    )
+    nota = foto["caza"]["nota"]
+    if "compra" not in nota or "fantasma" not in nota.lower():
+        _falla(nota)
+    if foto["caza"]["compra"] is None:
+        _falla("falta la compra en la foto")
+    if abs(foto["caza"]["compra"] - round(compra, 4)) > 1e-9:
+        _falla(f"compra {foto['caza']['compra']}")
+    if foto["margen"]["borde"] != round(41.17, 4):
+        _falla(f"borde {foto['margen']}")
+    print("OK  la foto separa compra y Oz, y avisa si el fantasma sienta la caza")
+    print("    ", nota)
+
+
 def main() -> None:
     un_cero_coma_nueve_no_arma()
     la_oz_queda_detras_y_la_red_delante()
@@ -321,6 +370,7 @@ def main() -> None:
     la_venta_deja_el_quiebre_lejos_del_promedio()
     la_escalera_no_se_mueve_si_la_caza_esta_apagada()
     en_la_cinta()
+    la_foto_separa_la_compra_de_la_oz()
     print("CAZA EN PIE")
 
 
