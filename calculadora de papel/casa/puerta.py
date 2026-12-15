@@ -320,11 +320,15 @@ def _foto_caza(caza) -> dict | None:
         "extremo": _r(caza.extremo, 4),
         "oz": _r(caza.oz, 4),
         "red": _r(caza.red, 4),
+        "sangre_px": _r(getattr(caza, "sangre_px", 0), 4),
         "sangre_pct": _r(caza.sangre * 100, 3),
         "red_gap_pct": _r(caza.red_gap * 100, 3),
+        "rastro": str(getattr(caza, "rastro", "") or ""),
         "peldaño": int(caza.siguiente_peldaño),
+        "escalones": int(getattr(caza, "escalones_red", 0) or 0),
         "sala": caza.sala,
         "compras": int(caza.compras),
+        "redes": int(getattr(caza, "redes", 0) or 0),
         "ventas": int(caza.ventas),
         "matadas": int(caza.matadas),
     }
@@ -457,7 +461,7 @@ def _dibujo_racha(dias: list[dict]) -> dict:
         "titulo": "La racha, día a día",
         "nota": (
             "Gráfica estilo exchange: velas, volumen, zoom y arrastre. "
-            "Líneas de Oz, red, hacha y borde; marcas del ejército en el precio de gatillo. "
+            "Líneas de Oz, roja (abajo), sangre (arriba), hacha y borde; marcas en el precio de gatillo. "
             "Abajo, el estado vivo y los hechos de la vela. "
             "BTC aparece debajo si Igris caminó."
         ),
@@ -833,7 +837,7 @@ def _vars_beru(pedido: dict) -> dict:
         "sangre": _pct("sangre", 0.012),
         "oz_gap": _pct("oz_gap", 0.002),
         "red": red,
-        # Corto: nace más lejos pero el engorde puede asumir la base (0,7).
+        # El largo usa la misma roja para la oreja. Si el Monarca baja el engorde, la masa lo oye.
         "red_engorde": _pct("red_engorde", red),
         "sala": sala,
         "engorde_inicio": _usd("engorde_inicio", base_sala["inicio"]),
@@ -841,7 +845,9 @@ def _vars_beru(pedido: dict) -> dict:
         "engorde_tope": _usd("engorde_tope", base_sala["tope"]),
         "paso": _pct("paso", 0.001),
         "paso_sangre_aleja": _pct("paso_sangre_aleja", 0.001),
-        "paso_red_aleja": _pct("paso_red_aleja", 0.001),
+        "paso_sangre_frente": _pct("paso_sangre_frente", 0.005),
+        # Expansiva apagada, como el vivo. El dial la enciende si el Monarca lo pide.
+        "paso_red_aleja": _pct("paso_red_aleja", 0.0),
         "iron_limpia": _pct("iron_limpia", 0.01),
         "iron_normal": _pct("iron_normal", 0.007),
         "iron_dificil": _pct("iron_dificil", 0.005),
@@ -1310,9 +1316,10 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
 def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False, con_fantasma: bool = False) -> dict:
     """La cinta con la caza de verdad. El cero es el quiebre del viaje, no el promedio.
 
-    Primero el mínimo, con lo que ya estaba abierto. La compra de la Oz
-    se cobra al cierre, porque la vela no dice si el precio volvió.
-    La sangre, si suena, apaga la red antes de que esa mecha la cobre.
+    Doctrina del Monarca: en el largo la roja queda debajo y compra más;
+    la sangre queda arriba, apaga la roja y cierra el largo. No abre corto.
+    La sangre se mira antes que la roja. La compra de la Oz se confirma
+    con el cierre, porque la vela no dice el camino de dentro.
     """
     from casa.beru import soltar_en_recta, suelo_de_lo_abierto
     from casa.caza import Cazador
@@ -1340,6 +1347,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         engorde_tope=diales["engorde_tope"],
         paso=diales["paso"],
         paso_sangre_aleja=diales["paso_sangre_aleja"],
+        paso_sangre_frente=diales["paso_sangre_frente"],
         paso_red_aleja=diales["paso_red_aleja"],
     )
     viaje = Libro()
@@ -1415,7 +1423,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     for vela in velas:
         sellado_ahora = False
         compro = False
-        cobro = False
+        engordo = False
+        cerro = False
         registro: list[dict] = []
         t = int(vela["t"])
         low = float(vela["l"])
@@ -1489,8 +1498,12 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 vacio_t = t
                 registro.append(_hecho("aire", "vaciado", precio=low, herida=herida))
         for hecho in hechos:
-            if hecho["tipo"] == "toma":
-                compro = True
+            if hecho["tipo"] in ("toma", "red"):
+                # La Oz y la roja compran el largo. La roja no vacía.
+                if hecho["tipo"] == "red":
+                    engordo = True
+                else:
+                    compro = True
                 dolares = float(hecho["dolares"])
                 precio = float(hecho["precio"])
                 if dolares <= 1e-8 or precio <= 0:
@@ -1498,7 +1511,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 lote = [dolares / precio, precio]
                 lotes.append(lote)
                 viaje.abrir_largo(lote[0], precio)
-                registro.append(_hecho("caza", "toma", precio=precio, dolares=dolares, monedas=lote[0]))
+                registro.append(
+                    _hecho("caza", hecho["tipo"], precio=precio, dolares=dolares, monedas=lote[0])
+                )
                 if legion is not None:
                     if legion.cero is None:
                         q0 = viaje.largo.quiebre()
@@ -1511,20 +1526,38 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 if igris is not None:
                     igris.tomo(dolares)
                     registro.append(_hecho("igris", "tomo", dolares=dolares))
-            elif hecho["tipo"] == "red":
-                cobro = True
+            elif hecho["tipo"] == "sangre" and hecho.get("cierra"):
+                cerro = True
                 precio = float(hecho["precio"])
                 pnl, tomado = _vaciar_lotes(lotes, precio)
                 if tomado > 1e-12:
                     bolsa += pnl
                     realizado_caza += pnl
                     viaje.reducir_largo(tomado, precio)
-                    registro.append(_hecho("caza", "red", precio=precio, monedas=tomado, pnl=pnl))
-                    if igris is not None:
-                        igris.solto(tomado * precio)
-                        registro.append(_hecho("igris", "solto", dolares=tomado * precio))
+                registro.append(
+                    _hecho(
+                        "caza",
+                        "sangre",
+                        precio=precio,
+                        monedas=tomado,
+                        pnl=pnl,
+                        cierra=True,
+                        distancia=hecho.get("distancia"),
+                    )
+                )
+                if igris is not None and tomado > 1e-12:
+                    igris.solto(tomado * precio)
+                    registro.append(_hecho("igris", "solto", dolares=tomado * precio))
             elif hecho["tipo"] == "sangre":
-                registro.append(_hecho("caza", "sangre", distancia=hecho.get("distancia")))
+                registro.append(
+                    _hecho(
+                        "caza",
+                        "sangre",
+                        fase="arma",
+                        precio=hecho.get("precio"),
+                        distancia=hecho.get("distancia"),
+                    )
+                )
         if con_fantasma and fantasma is not None:
             antes_lado = lado_fantasma
             fantasma, lado_fantasma, cero_fantasma = _oir_fantasma(
@@ -1605,8 +1638,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         marcas = []
         if compro:
             marcas.append("compra")
-        if cobro:
+        if engordo:
             marcas.append("red")
+        if cerro:
+            marcas.append("sangre")
         if toque_t == t:
             marcas.append("iron")
         if vacio and vacio_t == t:
@@ -2156,10 +2191,10 @@ def _texto_caza(
     else:
         dejado = "nada"
     if perfil == "limpia":
-        oficio = "Beru está en limpia: no suelta por tramos. La caza sigue y puede engordar. La red, si el precio la toca, sí cierra."
+        oficio = "Beru está en limpia: no suelta por tramos. La caza sigue y puede engordar. La roja, si el precio la toca, compra más. La sangre cierra el largo."
         solto = "no habla"
     elif perfil not in ("normal", "dificil"):
-        oficio = "Beru está apagado: no suelta por tramos. La caza igual compra en la Oz, y la red cierra si la toca."
+        oficio = "Beru está apagado: no suelta por tramos. La caza igual compra en la Oz, la roja compra más y la sangre cierra el largo."
         solto = "apagado"
     else:
         if queda <= 1e-6:
@@ -2188,7 +2223,7 @@ def _texto_caza(
     elif realizado_caza > 1e-9:
         red_dejo = f"dejó una ganancia de {_num(realizado_caza)}"
     else:
-        red_dejo = "todavía no ha cobrado"
+        red_dejo = "todavía no ha cerrado el largo"
     if caza.uso_campo:
         campo = "El campo le multiplicó el dólar del engorde."
     else:
@@ -2223,15 +2258,17 @@ def _texto_caza(
         f"Racha real de {santo}, del {de} al {a}. {de_quien} "
         f"Esta vez no camina la escalera de un dólar: camina la caza. "
         f"El vacío es {_num(caza.vacio * 100)} % bajo la apertura, y ese cero no se mueve. "
-        f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo y la red nace a {_num(caza.red_base * 100)} % desde esa Oz"
+        f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo. "
+        f"La roja nace a {_num(caza.red_base * 100)} % por debajo de esa Oz, del mismo lado, y al tocarla compra más"
         f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}. "
-        f"Al activar la red, la sangre se aleja {_num(caza.paso_sangre_aleja * 100)} %; su engorde sigue mirando {_num(caza.sangre_base * 100)} % con esa Oz. "
-        f"Al tocar la red, la siguiente nace {_num(caza.paso_red_aleja * 100)} % más lejos y el engorde de esa vida usa esa distancia. "
+        f"La sangre nace a {_num(caza.sangre_base * 100)} % por encima, del lado contrario: apaga la roja y, al volver el callback, cierra el largo. "
+        f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz; la escalera sigue contando {_num(caza.sangre_base * 100)} %. "
+        f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
         f"Un solo lado: la subida no abre la otra bolsa. "
-        f"Si el cierre de la compra ya pasó la red, la red se cobra: el cierre es el último precio. La mecha de arriba, sola, no. "
+        f"En la misma vela la sangre va primero. La oreja recién plantada solo mira el cierre; la que ya esperaba, la mecha. "
         f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
-        f"La red cerró {caza.ventas} veces y {red_dejo}. La sangre apagó {caza.matadas} redes. "
+        f"La roja compró más {caza.redes} veces. La sangre cerró {caza.ventas} veces y {red_dejo}. Apagó {caza.matadas} rojas. "
         f"La masa negociada queda en {_num(masa)}. {campo} "
         f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
         f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
@@ -2254,7 +2291,8 @@ def _texto_caza(
         {"nombre": "Quiebre", "valor": _num(quiebre) if quiebre is not None else "duerme"},
         {"nombre": "Beru", "valor": nombres[perfil]},
         {"nombre": "Soltó", "valor": solto},
-        {"nombre": "Red", "valor": str(caza.ventas)},
+        {"nombre": "Rojas", "valor": str(caza.redes)},
+        {"nombre": "Sangre", "valor": str(caza.ventas)},
     ]
     if reloj_valor:
         lineas.append({"nombre": "Reloj", "valor": reloj_valor})

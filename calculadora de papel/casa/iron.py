@@ -30,6 +30,11 @@ _GAP = {
 
 
 def campo_de_ganancia(ganancia_frac: float) -> str:
+    """Guerra, sangre o masacre según la ganancia abierta.
+
+    Aquí «sangre» es la franja del 1 % al 5 %. No es la oreja de la caza
+    (esa, en el largo, queda arriba y cierra). Doctrina del Monarca.
+    """
     g = float(ganancia_frac or 0)
     if g >= 0.05:
         return "masacre"

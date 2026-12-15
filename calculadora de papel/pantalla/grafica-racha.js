@@ -11,6 +11,7 @@
   const COLORES = {
     oz: "#f0b90b",
     red: "#0ecb81",
+    sangre: "#fb7185",
     hacha: "#c084fc",
     borde: "#f6465d",
     compra: "#f0b90b",
@@ -153,7 +154,9 @@
     const quien = String(h.quien || "").toLowerCase();
     const que = String(h.que || "").toLowerCase();
     if (que === "compra" || (quien === "caza" && que === "compra")) return "compra";
-    if (que === "toma" || que === "red" || (quien === "caza" && (que === "toma" || que === "red"))) return "toma";
+    if (que === "sangre" && (h.cierra === true || h.fase === "cierra")) return "sangre";
+    if (que === "red" || (quien === "caza" && que === "red")) return "red";
+    if (que === "toma" || (quien === "caza" && que === "toma")) return "toma";
     if (quien === "iron" || que === "toque" || que === "mega") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
     if (que === "suelta" || quien === "beru") return "suelta";
@@ -162,7 +165,7 @@
   }
 
   function recolectarMarcas(dias) {
-    const porTipo = { compra: [], toma: [], iron: [], vaciado: [], suelta: [], hacha: [] };
+    const porTipo = { compra: [], toma: [], red: [], sangre: [], iron: [], vaciado: [], suelta: [], hacha: [] };
     for (const dia of dias) {
       const t = tiempoDe(dia);
       const hechos = dia.hechos || [];
@@ -182,7 +185,8 @@
     const lista = [];
     const caza = f.caza;
     if (caza && caza.oz != null) lista.push({ id: "oz", titulo: "Oz", precio: Number(caza.oz), color: COLORES.oz });
-    if (caza && caza.red != null) lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
+    if (caza && caza.red != null) lista.push({ id: "red", titulo: "Roja", precio: Number(caza.red), color: COLORES.red });
+    if (caza && caza.sangre_px != null) lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
     const fant = f.fantasma || {};
     if (fant.corte != null) lista.push({ id: "hacha", titulo: "Hacha", precio: Number(fant.corte), color: COLORES.hacha });
     let borde = f.margen && f.margen.borde != null ? Number(f.margen.borde) : null;
@@ -265,12 +269,14 @@
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
         if (!tipo || px == null) continue;
-        const letra = ({ compra: "C", toma: "R", iron: "I", vaciado: "V", suelta: "B", hacha: "H" })[tipo] || "·";
+        const letra = ({ compra: "C", toma: "O", red: "R", sangre: "S", iron: "I", vaciado: "V", suelta: "B", hacha: "H" })[tipo] || "·";
+        const compra = tipo === "compra" || tipo === "toma" || tipo === "red";
+        const cierra = tipo === "sangre" || tipo === "vaciado";
         markers.push({
           time: t,
-          position: tipo === "compra" || tipo === "vaciado" ? "belowBar" : "aboveBar",
+          position: compra ? "belowBar" : "aboveBar",
           color: COLORES[tipo] || "#fff",
-          shape: tipo === "vaciado" ? "arrowDown" : (tipo === "compra" ? "arrowUp" : "circle"),
+          shape: cierra ? "arrowDown" : (compra ? "arrowUp" : "circle"),
           text: letra + " " + coma(px)
         });
       }

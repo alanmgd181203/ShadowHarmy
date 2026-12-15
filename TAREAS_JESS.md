@@ -4,6 +4,7 @@
 
 - Repositorio: `alanmgd181203/ShadowHarmy`, rama `cursor/casa-papel-plano-14ad`, carpeta `calculadora de papel/`.
 - Candado: NO MOVER Caza, Resto, Sala Roja y lo de abajo, salvo permiso del Monarca.
+- El Monarca abrió ese candado solo para enderezar la roja y la sangre (roja abajo compra; sangre arriba cierra). No es permiso para el resto.
 - Cursor no hace cálculos a mano: los hace la calculadora.
 - Trabajar solo en la casa de papel; nunca en el ejército real ni correr `arise.py`.
 
@@ -51,17 +52,19 @@ Son 35 puntos, en orden de prioridad.
 
 **Brecha:** Parcial. Los dos diales existen y no están atados al corto.
 
+**Nota del enderezado (doctrina del Monarca):** la roja del largo queda debajo y compra más; la sangre queda arriba y cierra. La roja expansiva nace apagada. El 0,8 del corto no se abre solo, y la primera roja larga no pasa a 0,8.
+
 **Dudas:**
 
-- Si el 0,8 del corto debe salir solo, sin escribirlo. Choca con el candado de no mover Caza.
+- Si el 0,8 del corto debe salir solo, sin escribirlo. El papel sigue en un solo largo.
 
 ## 3. Candado: NO MOVER Caza, Resto, Sala Roja ni lo de abajo
 
 - [ ] Pendiente
 
-**Estado:** Candado
+**Estado:** Candado, abierto solo para la roja y la sangre
 
-**Qué pide:** Dejar quietas esas piezas mientras se trabaja en lo demás.
+**Qué pide:** Dejar quietas esas piezas mientras se trabaja en lo demás. El Monarca autorizó moverlas para este enderezado y nada más.
 
 **Qué hay hoy:**
 
@@ -132,6 +135,8 @@ Son 35 puntos, en orden de prioridad.
 - El cazador de papel no abre cortos. La red de la pantalla es 0,7 para todo.
 - La prueba del corto, si se le pasan los números, nace a 0,8 y cuenta el engorde en 0,7. Después del primer toque, las dos se alejan otro 0,1, así que la segunda ya no conserva ese desfase.
 - En `casa/beru.py` hay otra tabla, la del «paso del tonto», que sí distingue lados: con Oz 0,2, largo 0,7 y corto 0,8. El paso que sale de restar la Oz es 0,5 en largo y 0,6 en corto. Esa tabla clasifica la subida; no arma la orden del cazador.
+
+**Nota del enderezado (doctrina del Monarca):** el papel sigue sin abrir el corto. La roja del largo queda en 0,7 por debajo y compra más. La expansiva nace apagada: el toque ya no aleja sola la siguiente. El 0,8 de la primera roja larga sigue en espera.
 
 **Brecha:** Parcial, y solo en una prueba. El camino normal no lo hace.
 
