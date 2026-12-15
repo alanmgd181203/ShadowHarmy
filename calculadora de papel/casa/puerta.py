@@ -321,6 +321,8 @@ def _foto_caza(caza) -> dict | None:
         "extremo": _r(caza.extremo, 4),
         "oz": _r(caza.oz, 4),
         "red": _r(caza.red, 4),
+        "campana": _r(getattr(caza, "campana", 0), 4),
+        "origen": str(getattr(caza, "origen", "") or ""),
         "compra": _r(compra, 4) if compra > 0 and (caza.lleno or caza.red_viva) else None,
         "sangre_px": _r(getattr(caza, "sangre_px", 0), 4),
         "sangre_pct": _r(caza.sangre * 100, 3),
@@ -397,6 +399,21 @@ def _foto_margen(aire, herida, monedas: float, vacio: bool, borde=None) -> dict:
         "vacio": bool(vacio),
         "borde": _r(borde, 4) if borde else None,
     }
+
+
+def _vacio_armado_en_vela(caza, antes_armado: bool, antes_lleno: bool, hechos: list) -> bool:
+    """La campana del vacío se tocó en esta vela. No mueve la caza: solo lo dice.
+
+    Vale la primera arma y cada vuelta que vuelve a armar. No vale la roja
+    ni la sangre: esas ya venían con el largo lleno.
+    """
+    if caza is None or antes_armado or antes_lleno:
+        return False
+    if str(getattr(caza, "origen", "") or "") != "vacio":
+        return False
+    if bool(getattr(caza, "armado", False)) and not bool(getattr(caza, "lleno", False)):
+        return True
+    return any(str(h.get("tipo") or "") == "toma" for h in hechos or [])
 
 
 def _dec(n: float, digitos: int = 4) -> str:
@@ -1598,7 +1615,12 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 sellado_ahora = True
                 registro.append(_hecho("fantasma", "hacha", precio=low))
         if fantasma is None:
+            antes_armado = bool(caza.armado)
+            antes_lleno = bool(caza.lleno)
+            campana = float(getattr(caza, "campana", 0) or 0)
             hechos = caza.ver(low, high, close, factor_de_ahora(close))
+            if _vacio_armado_en_vela(caza, antes_armado, antes_lleno, hechos) and campana > 0:
+                registro.append(_hecho("caza", "vacio", precio=campana, fase="arma"))
         else:
             hechos = []
         if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):

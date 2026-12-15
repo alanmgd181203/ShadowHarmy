@@ -104,6 +104,7 @@ class Corrida:
         self.borde = array("d")
         self.extremo = array("d")
         self.oz = array("d")
+        self.campana = array("d")
         self.red = array("d")
         self.compra = array("d")
         self.sangre = array("d")
@@ -175,6 +176,7 @@ class Corrida:
         self.borde.append(_nan(margen.get("borde")))
         self.extremo.append(_nan(caza.get("extremo")))
         self.oz.append(_nan(caza.get("oz")))
+        self.campana.append(_nan(caza.get("campana")))
         self.red.append(_nan(caza.get("red")))
         self.compra.append(_nan(caza.get("compra")))
         self.sangre.append(_nan(caza.get("sangre_pct")))
@@ -390,6 +392,7 @@ class Corrida:
                 "cuenta_vacia": bool(bits & 32),
                 "extremo": _r4(self.extremo[i]),
                 "oz": _r4(self.oz[i]),
+                "campana": _r4(self.campana[i]),
                 "red": _r4(self.red[i]),
                 "compra": (_r4(self.compra[i]) or None),
                 "sangre_pct": _r4(self.sangre[i]),

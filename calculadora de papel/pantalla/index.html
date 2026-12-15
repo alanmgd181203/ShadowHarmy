@@ -603,6 +603,7 @@
             <p class="leyenda-graf" id="grafica-aviso" style="padding:12px;margin:0">Cargando gráfica…</p>
           </div>
           <p class="leyenda-graf" id="leyenda-graf">
+            <span><i style="background:#2dd4bf"></i>Vacío</span>
             <span><i style="background:#f0b90b"></i>Oz</span>
             <span><i style="background:#0ecb81"></i>Red</span>
             <span><i style="background:#60a5fa"></i>Iron</span>
@@ -1260,6 +1261,7 @@
       const q = String(que || "");
       if (q === "red") return "Red";
       if (q === "toma" || q === "compra") return "Oz";
+      if (q === "vacio" || q === "vacío") return "Vacío";
       return q;
     }
 
