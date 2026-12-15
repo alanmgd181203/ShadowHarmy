@@ -359,8 +359,8 @@ def en_la_cinta() -> None:
 
 
 def la_foto_separa_la_compra_de_la_oz() -> None:
-    """La red sale de la compra. Si el extremo baja después, la Oz de la foto ya no es esa compra.
-    El fantasma sentado no mueve esos números: la foto lo dice. La caza no se reescribe."""
+    """Doctrina #6: la roja nace debajo de la compra. La foto (#4) muestra esa compra
+    y avisa si el fantasma sienta la caza. Un suelo nuevo que no toca la roja no la mueve."""
     from casa.puerta import _armar_foto
 
     c = Cazador(42, red=0.018)
@@ -370,17 +370,20 @@ def la_foto_separa_la_compra_de_la_oz() -> None:
         _falla(f"no quedo llena {c.lleno} {c.red_viva}")
     compra = c.fill_px
     red = c.red
+    sangre = c.sangre_px
+    if not (c.red < compra < c.sangre_px):
+        _falla(f"roja/compra/sangre mal ordenados: {c.red} {compra} {c.sangre_px}")
+    if abs(c.red - compra * (1.0 - c.red_gap)) > 1e-6:
+        _falla(f"la roja no es la compra por el hueco abajo: red={c.red} compra={compra} gap={c.red_gap}")
     c.ver(41.17, 41.20, 41.18)
     if not c.lleno or not c.red_viva:
         _falla("el suelo nuevo cobro la red o solto la vida")
     if abs(c.red - red) > 1e-9:
-        _falla(f"la red se movio con el extremo: {c.red}")
-    if abs(c.red - compra * (1.0 + c.red_gap)) > 1e-6:
-        _falla(f"la red no es la compra por el hueco: red={c.red} compra={compra} gap={c.red_gap}")
-    if abs(c.oz - 41.17 * (1.0 + c.oz_gap)) > 1e-6:
-        _falla(f"la Oz no siguio al extremo: {c.oz}")
-    if abs(c.oz - compra) < 1e-4:
-        _falla("la Oz no se aparto de la compra")
+        _falla(f"la roja se movio con el extremo: {c.red}")
+    if abs(c.sangre_px - sangre) > 1e-9:
+        _falla(f"la sangre se movio sola: {c.sangre_px}")
+    if abs(c.fill_px - compra) > 1e-9:
+        _falla(f"la compra se reescribio: {c.fill_px}")
     foto = _armar_foto(
         aire=11.16,
         herida=-0.91,
@@ -395,15 +398,17 @@ def la_foto_separa_la_compra_de_la_oz() -> None:
         borde=41.17,
     )
     nota = foto["caza"]["nota"]
-    if "compra" not in nota or "fantasma" not in nota.lower():
+    if "fantasma" not in nota.lower():
         _falla(nota)
     if foto["caza"]["compra"] is None:
         _falla("falta la compra en la foto")
     if abs(foto["caza"]["compra"] - round(compra, 4)) > 1e-9:
         _falla(f"compra {foto['caza']['compra']}")
+    if foto["caza"].get("sangre_px") in (None, 0):
+        _falla("falta la sangre en la foto")
     if foto["margen"]["borde"] != round(41.17, 4):
         _falla(f"borde {foto['margen']}")
-    print("OK  la foto separa compra y Oz, y avisa si el fantasma sienta la caza")
+    print("OK  la foto guarda compra y sangre; la roja queda debajo; el fantasma avisa")
     print("    ", nota)
 
 
