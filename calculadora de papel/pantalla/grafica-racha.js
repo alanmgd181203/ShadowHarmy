@@ -235,11 +235,13 @@
       if (fase === "nace") return "vacio";
       if (fase === "campana" || fase === "arma" || !fase) return "campana";
     }
+    // Toque del nivel Red → marca «Red». El llenado al regresar es Oz (mismo 0,2 %).
     if (que === "red_arma") return "red_tocada";
     // Sangre que cierra el lote = «Sangre» (nunca «Cobro» en la gráfica).
     if (que === "sangre" && (h.cierra === true || fase === "cierra")) return "sangre_cierra";
     if (que === "sangre" && (fase === "arma" || h.cierra === false)) return "sangre_tocada";
-    if (que === "red" || (quien === "caza" && que === "red")) return "red";
+    // Engorde tras Red: en la gráfica es Oz (no otra «Red»).
+    if (que === "red" || (quien === "caza" && que === "red")) return "oz";
     if (quien === "iron" || que === "toque" || que === "mega" || que === "tramo") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
     if (que === "suelta" || quien === "beru" || quien === "reloj") return "suelta";
@@ -570,19 +572,16 @@
     }
   }
 
+  /* Solo el nombre en la vela (sin precio: el número vive en la ficha / líneas). */
   function textoMarca(tipo, p) {
-    const px = p && p.value != null ? coma(p.value) : "";
     const letra = p && (p.lado === "S" || p.lado === "L") ? p.lado : "";
-    if (tipo === "oz") return letra ? ("Oz " + letra + " " + px) : ("Oz " + px);
-    if (tipo === "vacio") return px ? ("Vacío " + px) : "Vacío";
-    if (tipo === "campana") {
-      const nom = letra ? ("Campana " + letra) : "Campana";
-      return px ? (nom + " " + px) : nom;
-    }
-    if (tipo === "red_tocada") return px ? ("Red tocada " + px) : "Red tocada";
-    if (tipo === "sangre_tocada") return px ? ("Sangre tocada " + px) : "Sangre tocada";
-    if (tipo === "sangre_cierra") return px ? ("Sangre " + px) : "Sangre";
-    return px || tipo;
+    if (tipo === "oz") return letra ? ("Oz " + letra) : "Oz";
+    if (tipo === "vacio") return "Vacío";
+    if (tipo === "campana") return letra ? ("Campana " + letra) : "Campana";
+    if (tipo === "red_tocada") return "Red";
+    if (tipo === "sangre_tocada") return "Sangre tocada";
+    if (tipo === "sangre_cierra") return "Sangre";
+    return tipo;
   }
 
   function markersDeTipo(puntos, tipo) {
@@ -683,7 +682,7 @@
           position: abajo ? "belowBar" : "aboveBar",
           color: COLORES[tipo] || "#fff",
           shape: abajo ? "arrowUp" : "circle",
-          text: juntos ? letra : (letra + " " + coma(px))
+          text: letra
         });
       }
     }
@@ -784,6 +783,83 @@
         if (mejor >= 0) onPaso(mejor, param);
       });
     }
+    const onClick = typeof opts.onClick === "function" ? opts.onClick : null;
+    if (onClick) {
+      ltc.chart.subscribeClick(function (param) {
+        if (!param || param.time == null) {
+          onClick(-1, param || {});
+          return;
+        }
+        const dias = opts.diasRef();
+        const mejor = indiceDeTiempo(dias, param.time);
+        onClick(mejor, param);
+      });
+    }
+
+    /* Medidor %: clic derecho punto A, otro clic derecho punto B. */
+    let medidorA = null;
+    let medidorLineas = [];
+    const onMedidor = typeof opts.onMedidor === "function" ? opts.onMedidor : null;
+    const COLOR_MEDIDOR = "#fb7185";
+    function limpiarLineasMedidor() {
+      for (const linea of medidorLineas) {
+        try {
+          ltc.velas.removePriceLine(linea);
+        } catch (e) { /* ya no está */ }
+      }
+      medidorLineas = [];
+    }
+    function lineaMedidor(precio, titulo) {
+      if (!(precio > 0) || !ltc.velas) return;
+      const linea = ltc.velas.createPriceLine({
+        price: precio,
+        color: COLOR_MEDIDOR,
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: titulo || "",
+      });
+      medidorLineas.push(linea);
+    }
+    function precioEnPunto(ev) {
+      const rect = elLtc.getBoundingClientRect();
+      const y = ev.clientY - rect.top;
+      const x = ev.clientX - rect.left;
+      let precio = null;
+      let tiempo = null;
+      try {
+        if (ltc.velas && typeof ltc.velas.coordinateToPrice === "function") {
+          precio = ltc.velas.coordinateToPrice(y);
+        }
+      } catch (e) { /* sin escala aún */ }
+      try {
+        tiempo = ltc.chart.timeScale().coordinateToTime(x);
+      } catch (e2) { /* sin tiempo */ }
+      if (!(precio > 0) || !Number.isFinite(precio)) return null;
+      return { precio: precio, time: tiempo, x: x, y: y };
+    }
+    if (elLtc._medidorCtx) {
+      elLtc.removeEventListener("contextmenu", elLtc._medidorCtx);
+    }
+    elLtc._medidorCtx = function (ev) {
+      ev.preventDefault();
+      const punto = precioEnPunto(ev);
+      if (!punto || !onMedidor) return;
+      if (!medidorA) {
+        limpiarLineasMedidor();
+        medidorA = punto;
+        lineaMedidor(punto.precio, "A");
+        onMedidor({ fase: "a", a: medidorA, b: null, pct: null });
+        return;
+      }
+      const a = medidorA;
+      const b = punto;
+      medidorA = null;
+      lineaMedidor(b.precio, "B");
+      const pct = ((b.precio - a.precio) / a.precio) * 100;
+      onMedidor({ fase: "par", a: a, b: b, pct: pct });
+    };
+    elLtc.addEventListener("contextmenu", elLtc._medidorCtx);
 
     function resize() {
       if (estado.ltc) estado.ltc.chart.applyOptions({ width: elLtc.clientWidth });
@@ -811,6 +887,10 @@
       actualizar(dias, hasta, conBtc) {
         const lim = Math.max(0, Math.min(hasta, dias.length - 1));
         this.poner(dias.slice(0, lim + 1), conBtc);
+      },
+      limpiarMedidor() {
+        medidorA = null;
+        limpiarLineasMedidor();
       },
       destruir: destruir,
       resize: resize

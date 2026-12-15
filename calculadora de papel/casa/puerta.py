@@ -342,6 +342,13 @@ def _foto_caza(caza) -> dict | None:
         "redes": int(getattr(caza, "redes", 0) or 0),
         "ventas": int(caza.ventas),
         "matadas": int(caza.matadas),
+        "activacion_px": _r(getattr(caza, "activacion_px", 0), 4),
+        "engorde_inicio": _r(getattr(caza, "engorde_inicio", 0), 4),
+        "engorde_incremento": _r(getattr(caza, "engorde_incremento", 0), 4),
+        "engorde_tope": _r(getattr(caza, "engorde_tope", 0), 4),
+        "paso_engorde_pct": _r(float(getattr(caza, "paso_engorde", 0) or 0) * 100, 3),
+        "ultima_orden": _r(getattr(caza, "ultima", 0), 4),
+        "masa": _r(getattr(caza, "masa", 0), 4),
         "nota": "",
     }
 
@@ -574,7 +581,8 @@ def _dibujo_racha(dias: list[dict]) -> dict:
         "nota": (
             "Gráfica estilo exchange: velas, volumen, zoom y arrastre. "
             "Líneas de Oz, extremo (mín/máx mientras rastrea), roja, sangre, hacha y borde; "
-            "marcas en la vela con nombre + precio (Vacío, Campana L/S, Red tocada, Sangre tocada, Sangre, Oz L/S); "
+            "marcas en la vela solo con nombre (Vacío, Campana L/S, Red, Sangre, Oz L/S); "
+            "toque del nivel = Red; el llenado al regresar = Oz. "
             "al poner el cursor el margen muestra el mapa vivo (Oz, Red, Sangre, Extremo, orejas en espera). "
             "Si un precio no cabe en la escala, su etiqueta queda en el borde; "
             "«Ver líneas» mete esos precios en la escala. "

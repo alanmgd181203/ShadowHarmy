@@ -104,6 +104,18 @@ class Corrida:
         self.oz = array("d")
         self.campana = array("d")
         self.wake = array("d")
+        self.vacio_px = array("d")
+        self.sangre_px = array("d")
+        self.campana_abajo = array("d")
+        self.campana_arriba = array("d")
+        self.activacion = array("d")
+        self.engorde_inicio = array("d")
+        self.engorde_incremento = array("d")
+        self.engorde_tope = array("d")
+        self.paso_engorde = array("d")
+        self.ultima_orden = array("d")
+        self.masa = array("d")
+        self.redes = array("i")
         self.red = array("d")
         self.compra = array("d")
         self.sangre = array("d")
@@ -178,6 +190,18 @@ class Corrida:
         self.oz.append(_nan(caza.get("oz")))
         self.campana.append(_nan(caza.get("campana")))
         self.wake.append(_nan(caza.get("wake")))
+        self.vacio_px.append(_nan(caza.get("vacio_px")))
+        self.sangre_px.append(_nan(caza.get("sangre_px")))
+        self.campana_abajo.append(_nan(caza.get("campana_abajo")))
+        self.campana_arriba.append(_nan(caza.get("campana_arriba")))
+        self.activacion.append(_nan(caza.get("activacion_px")))
+        self.engorde_inicio.append(_nan(caza.get("engorde_inicio")))
+        self.engorde_incremento.append(_nan(caza.get("engorde_incremento")))
+        self.engorde_tope.append(_nan(caza.get("engorde_tope")))
+        self.paso_engorde.append(_nan(caza.get("paso_engorde_pct")))
+        self.ultima_orden.append(_nan(caza.get("ultima_orden")))
+        self.masa.append(_nan(caza.get("masa")))
+        self.redes.append(int(caza.get("redes") or 0))
         self.red.append(_nan(caza.get("red")))
         self.compra.append(_nan(caza.get("compra")))
         self.sangre.append(_nan(caza.get("sangre_pct")))
@@ -388,14 +412,26 @@ class Corrida:
                 "extremo": _r4(self.extremo[i]),
                 "oz": _r4(self.oz[i]),
                 "campana": _r4(self.campana[i]),
+                "campana_abajo": _r4(self.campana_abajo[i]),
+                "campana_arriba": _r4(self.campana_arriba[i]),
                 "wake": _r4(self.wake[i]),
+                "vacio_px": _r4(self.vacio_px[i]),
                 "red": _r4(self.red[i]),
                 "compra": (_r4(self.compra[i]) or None),
+                "sangre_px": _r4(self.sangre_px[i]),
                 "sangre_pct": _r4(self.sangre[i]),
                 "red_gap_pct": _r4(self.gap[i]),
+                "activacion_px": _r4(self.activacion[i]),
+                "engorde_inicio": _r4(self.engorde_inicio[i]),
+                "engorde_incremento": _r4(self.engorde_incremento[i]),
+                "engorde_tope": _r4(self.engorde_tope[i]),
+                "paso_engorde_pct": _r4(self.paso_engorde[i]),
+                "ultima_orden": _r4(self.ultima_orden[i]),
+                "masa": _r4(self.masa[i]),
                 "peldaño": int(self.peldaño[i]),
                 "sala": self.sala[i] or None,
                 "compras": int(self.compras[i]),
+                "redes": int(self.redes[i]),
                 "ventas": int(self.ventas[i]),
                 "lado": self.lado_caza[i] or None,
                 "origen": self.origen[i] or None,

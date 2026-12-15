@@ -373,6 +373,113 @@
     }
     .foto.alerta { border-color: #8a4a3a; }
     .foto.vivo { border-color: #4a5a3a; }
+    .ficha-vela {
+      position: absolute;
+      z-index: 40;
+      min-width: 17em;
+      max-width: 24em;
+      max-height: min(70vh, 440px);
+      overflow: auto;
+      padding: 12px 14px;
+      border: 1px solid #3a382c;
+      background: #14161c;
+      color: #e8e6df;
+      font: 13px/1.4 Georgia, serif;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .ficha-vela.oculto { display: none; }
+    .ficha-vela h4 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: normal;
+      color: #f0b90b;
+    }
+    .ficha-vela .ficha-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 12px;
+      margin: 0;
+      align-items: baseline;
+    }
+    .ficha-vela .ficha-grid dt {
+      margin: 0;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .ficha-vela .ficha-grid dd {
+      margin: 0;
+      text-align: right;
+      color: #e8e6df;
+      font-variant-numeric: tabular-nums;
+    }
+    .ficha-vela .ficha-grid dd .ficha-nota {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #8b8793;
+      font-weight: normal;
+    }
+    .ficha-vela .ficha-sep {
+      grid-column: 1 / -1;
+      height: 0;
+      border: 0;
+      border-top: 1px solid #2c2a20;
+      margin: 4px 0;
+    }
+    .ficha-vela .ficha-extra {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 6px 8px;
+      background: #0e1014;
+      border: 1px solid #2c2a20;
+      font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace;
+      color: #b7b09a;
+      white-space: pre-wrap;
+    }
+    .ficha-vela .ficha-vacio { color: #6b6670; font-style: italic; }
+    .ficha-vela .ficha-cerrar {
+      float: right;
+      border: 0;
+      background: transparent;
+      color: #8b8793;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .medidor-pct {
+      position: absolute;
+      z-index: 41;
+      min-width: 11em;
+      padding: 12px 14px;
+      border: 1px solid #fb7185;
+      background: #1a1214;
+      color: #f9a8d4;
+      font: 14px/1.5 Georgia, serif;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
+    }
+    .medidor-pct.oculto { display: none; }
+    .medidor-pct .medidor-pct-val {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .medidor-pct strong { color: #e8e6df; font-weight: 700; }
+    .medidor-pct .ficha-cerrar {
+      float: right;
+      border: 0;
+      background: transparent;
+      color: #f9a8d4;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 2px;
+      pointer-events: auto;
+    }
+    .panel-graf { position: relative; }
     .lectura { color: var(--oro); min-height: 1.4em; margin: 8px 0 0; font-size: 16px; }
     @media (max-width: 900px) {
       .fotos { grid-template-columns: 1fr 1fr; }
@@ -599,6 +706,8 @@
         <canvas id="grafica-recta" class="oculto" aria-label="Caída recta"></canvas>
         <div class="panel-graf" id="panel-ltc">
           <h3>LTC</h3>
+          <div id="ficha-vela" class="ficha-vela oculto" role="dialog" aria-label="Detalle de la vela"></div>
+          <div id="medidor-pct" class="medidor-pct oculto" aria-live="polite"></div>
           <div id="grafica" class="graf-exchange" role="img" aria-label="Velas de LTC">
             <p class="leyenda-graf" id="grafica-aviso" style="padding:12px;margin:0">Cargando gráfica…</p>
           </div>
@@ -931,6 +1040,8 @@
       document.getElementById("aviso").textContent = "";
       ultimoDibujo = null;
       zona = null;
+      cerrarFichaVela();
+      cerrarMedidorPct();
       if (apiRacha) {
         apiRacha.destruir();
         apiRacha = null;
@@ -1334,9 +1445,344 @@
         .replaceAll("roja", "Red");
     }
 
+    function mordidaSala(inicio, incremento, tope, indice) {
+      if (indice < 1) return 0;
+      return Math.min(Number(tope), Number(inicio) + Number(incremento) * (indice - 1));
+    }
+
+    function pctTxt(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "";
+      const s = n >= 0 ? "+" : "";
+      return s + n.toFixed(1).replace(".", ",") + " %";
+    }
+
+    function cerrarFichaVela() {
+      const caja = document.getElementById("ficha-vela");
+      if (caja) {
+        caja.classList.add("oculto");
+        caja.replaceChildren();
+      }
+    }
+
+    function cerrarMedidorPct() {
+      const caja = document.getElementById("medidor-pct");
+      if (caja) {
+        caja.classList.add("oculto");
+        caja.replaceChildren();
+      }
+      if (apiRacha && typeof apiRacha.limpiarMedidor === "function") {
+        apiRacha.limpiarMedidor();
+      }
+    }
+
+    function pintarMedidorPct(dato) {
+      const caja = document.getElementById("medidor-pct");
+      if (!caja || !dato) return;
+      const cerrar = document.createElement("button");
+      cerrar.type = "button";
+      cerrar.className = "ficha-cerrar";
+      cerrar.setAttribute("aria-label", "Cerrar medidor");
+      cerrar.textContent = "×";
+      cerrar.onclick = (ev) => {
+        ev.stopPropagation();
+        cerrarMedidorPct();
+      };
+      const cuerpo = document.createElement("div");
+      if (dato.fase === "a" && dato.a) {
+        cuerpo.innerHTML = "Punto A: <strong>" + coma(dato.a.precio)
+          + "</strong><br>Clic derecho en el segundo precio…";
+        caja.replaceChildren(cerrar, cuerpo);
+        const panel = document.getElementById("panel-ltc");
+        const maxX = Math.max(16, (panel ? panel.clientWidth : 320) - 260);
+        caja.style.left = Math.max(8, Math.min(maxX, (dato.a.x || 16) + 12)) + "px";
+        caja.style.top = Math.max(36, (dato.a.y || 40) + 12) + "px";
+        caja.classList.remove("oculto");
+        return;
+      }
+      if (dato.fase === "par" && dato.a && dato.b && dato.pct != null) {
+        const signo = dato.pct >= 0 ? "+" : "";
+        const pct = signo + dato.pct.toFixed(3).replace(".", ",") + " %";
+        cuerpo.innerHTML = "A <strong>" + coma(dato.a.precio) + "</strong> → B <strong>"
+          + coma(dato.b.precio) + "</strong>"
+          + "<span class=\"medidor-pct-val\">" + pct + "</span>";
+        caja.replaceChildren(cerrar, cuerpo);
+        const panel = document.getElementById("panel-ltc");
+        const maxX = Math.max(16, (panel ? panel.clientWidth : 320) - 280);
+        caja.style.left = Math.max(8, Math.min(maxX, (dato.b.x || 16) + 12)) + "px";
+        caja.style.top = Math.max(36, (dato.b.y || 40) + 12) + "px";
+        caja.classList.remove("oculto");
+      }
+    }
+
+    /* Recuadro del clic: lista fija de parámetros; vacío = — */
+    function armarFilasFicha(dia) {
+      const caza = (dia.foto && dia.foto.caza) || {};
+      const hechos = dia.hechos || [];
+      const short = String(caza.lado || "").toUpperCase() === "SHORT";
+      const letra = short ? "S" : (String(caza.lado || "").toUpperCase() === "LONG" ? "L" : "");
+      const vacioPct = 1.2;
+      const ozGapPct = 0.2;
+      const redPct = Number(caza.red_gap_pct);
+      const sangrePct = Number(caza.sangre_pct);
+      const pasoEng = Number(caza.paso_engorde_pct) > 0 ? Number(caza.paso_engorde_pct) : 0.1;
+      const inicio = Number(caza.engorde_inicio) || 0;
+      const inc = Number(caza.engorde_incremento) || 0;
+      const tope = Number(caza.engorde_tope) || 0;
+      const peldañoSig = Number(caza.peldaño) || 0;
+      const hechas = Math.max(0, peldañoSig - 1);
+
+      let hVacio = null;
+      let hCampana = null;
+      let hOzEntrada = null;
+      let hRed = null;
+      let hOzTrasRed = null;
+      let hSangreToca = null;
+      let hSangreCierra = null;
+      for (const h of hechos) {
+        if (String(h.quien || "").toLowerCase() !== "caza") continue;
+        const que = String(h.que || "").toLowerCase();
+        const fase = String(h.fase || "").toLowerCase();
+        if ((que === "vacio" || que === "vacío") && fase === "nace") hVacio = h;
+        else if ((que === "vacio" || que === "vacío") && (fase === "campana" || fase === "arma" || !fase)) hCampana = h;
+        else if (que === "toma" || que === "compra") hOzEntrada = h;
+        else if (que === "red_arma") hRed = h;
+        else if (que === "red") hOzTrasRed = h;
+        else if (que === "sangre" && (h.cierra === true || fase === "cierra")) hSangreCierra = h;
+        else if (que === "sangre") hSangreToca = h;
+      }
+
+      const filas = [];
+      const fila = (etiqueta, valor, nota) => {
+        filas.push({
+          tipo: "fila",
+          etiqueta: String(etiqueta || ""),
+          valor: (valor == null || valor === "") ? "—" : String(valor),
+          nota: nota ? String(nota) : "",
+        });
+      };
+      const notaSola = (texto) => {
+        filas.push({ tipo: "extra", texto: String(texto || "") });
+      };
+      const sep = () => {
+        filas.push({ tipo: "sep" });
+      };
+      const pctRed = Number.isFinite(redPct) && redPct > 0 ? redPct : 0.7;
+      const pctSangre = Number.isFinite(sangrePct) && sangrePct > 0 ? sangrePct : 1.2;
+
+      // 1) Vacío
+      if (hVacio && hVacio.precio != null) fila("Vacío", coma(hVacio.precio));
+      else if (caza.vacio_px > 0) fila("Vacío", coma(caza.vacio_px));
+      else fila("Vacío", "—");
+
+      // 2) Campana
+      if (hCampana && hCampana.precio != null) {
+        const ld = String(hCampana.lado || caza.lado || "").toUpperCase();
+        const letC = ld === "SHORT" || ld === "S" ? "S" : "L";
+        const signo = letC === "S" ? "+" : "−";
+        fila(
+          "Campana " + letC,
+          coma(hCampana.precio),
+          "(" + signo + String(vacioPct).replace(".", ",") + " %)"
+        );
+      } else if (caza.campana_abajo > 0 || caza.campana_arriba > 0) {
+        if (caza.campana_abajo > 0) {
+          fila("Campana L", coma(caza.campana_abajo), "(−" + String(vacioPct).replace(".", ",") + " %)");
+        }
+        if (caza.campana_arriba > 0) {
+          fila("Campana S", coma(caza.campana_arriba), "(+" + String(vacioPct).replace(".", ",") + " %)");
+        }
+      } else {
+        fila("Campana", "—");
+      }
+
+      // 3) Oz entrada + Orden Oz (siempre)
+      const letO = letra || "L";
+      if (hOzEntrada && hOzEntrada.precio != null) {
+        fila(
+          "Oz " + letO,
+          coma(hOzEntrada.precio),
+          "(rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo)"
+        );
+        const ord = hOzEntrada.dolares != null ? Number(hOzEntrada.dolares) : null;
+        if (ord != null) {
+          fila("Orden Oz", coma(ord) + " $", "peldaño 1");
+          if (inicio > 0) notaSola("mordida: " + coma(mordidaSala(inicio, inc, tope, 1)));
+        } else {
+          fila("Orden Oz", "—");
+        }
+      } else if (Number(caza.oz) > 0 && !hOzTrasRed) {
+        // Nivel Oz vivo en la foto (esta vela no fue la entrada).
+        fila(
+          "Oz " + letO,
+          coma(caza.oz),
+          "(rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo)"
+        );
+        const ordFoto = Number(caza.ultima_orden) || null;
+        if (ordFoto != null && ordFoto > 0) fila("Orden Oz", coma(ordFoto) + " $", "peldaño " + Math.max(1, hechas || 1));
+        else fila("Orden Oz", "—");
+      } else {
+        fila("Oz " + letO, "—");
+        fila("Orden Oz", "—");
+      }
+
+      sep();
+
+      // 4) Red (nivel) + Red toque (siempre)
+      if (caza.red > 0) {
+        const sentido = short
+          ? ("+" + String(pctRed).replace(".", ",") + " % desde Oz")
+          : ("−" + String(pctRed).replace(".", ",") + " % desde Oz");
+        fila("Red (nivel)", coma(caza.red), "(" + sentido + ")");
+      } else {
+        fila("Red (nivel)", "—");
+      }
+      const redPx = (hRed && hRed.precio != null)
+        ? Number(hRed.precio)
+        : ((hOzTrasRed && caza.activacion_px > 0) ? Number(caza.activacion_px) : null);
+      if (redPx != null) fila("Red", coma(redPx), "(mecha tocó)");
+      else fila("Red", "—");
+
+      // 5) Oz tras Red + Orden Oz + engorde (siempre las filas)
+      if (hOzTrasRed && hOzTrasRed.precio != null) {
+        const sentidoOz = short
+          ? ("−" + String(ozGapPct).replace(".", ",") + " % desde extremo tras Red")
+          : ("+" + String(ozGapPct).replace(".", ",") + " % desde extremo tras Red");
+        fila("Oz", coma(hOzTrasRed.precio), "(" + sentidoOz + ")");
+        const ord = hOzTrasRed.dolares != null ? Number(hOzTrasRed.dolares) : Number(caza.ultima_orden) || null;
+        const pel = hechas >= 1 ? hechas : Math.max(1, peldañoSig);
+        if (ord != null) {
+          fila("Orden Oz", coma(ord) + " $", "peldaño " + pel + " · sumó esta vela");
+        } else {
+          fila("Orden Oz", "—");
+        }
+        if (inicio > 0 && hechas >= 1) {
+          const partes = [];
+          let suma = 0;
+          for (let i = 1; i <= hechas; i += 1) {
+            const m = mordidaSala(inicio, inc, tope, i);
+            partes.push(coma(m));
+            suma += m;
+          }
+          const esta = mordidaSala(inicio, inc, tope, hechas);
+          notaSola("sumó " + coma(esta) + " $ · acumulado " + partes.join("+") + " = " + coma(suma) + " $");
+          notaSola("Franja: " + pctTxt(pasoEng) + " … " + pctTxt(pasoEng * hechas) + " desde activación");
+          notaSola("mordidas: " + partes.join(" + "));
+          if (caza.sala) {
+            notaSola(
+              "Sala " + caza.sala + ": arranca " + coma(inicio)
+                + " + " + coma(inc) + " → tope " + coma(tope)
+            );
+          }
+        } else {
+          notaSola("sumó — · acumulado —");
+          notaSola("Franja: —");
+          notaSola("mordidas: —");
+        }
+      } else {
+        fila("Oz", "—");
+        fila("Orden Oz", "—");
+        notaSola("sumó — · acumulado —");
+        notaSola("Franja: —");
+        notaSola("mordidas: —");
+      }
+
+      sep();
+
+      // 6) Sangre (siempre)
+      if (caza.sangre_px > 0) {
+        const sentido = short
+          ? ("−" + String(pctSangre).replace(".", ",") + " % desde Oz")
+          : ("+" + String(pctSangre).replace(".", ",") + " % desde Oz");
+        fila("Sangre (nivel)", coma(caza.sangre_px), "(" + sentido + ")");
+      } else {
+        fila("Sangre (nivel)", "—");
+      }
+      if (hSangreCierra && hSangreCierra.precio != null) {
+        fila("Sangre", coma(hSangreCierra.precio));
+      } else if (hSangreToca && hSangreToca.precio != null) {
+        fila("Sangre", coma(hSangreToca.precio), "(tocada, aún no cierra)");
+      } else {
+        fila("Sangre", "—");
+      }
+
+      sep();
+
+      // 7) Extremo + Sala (siempre)
+      if (caza.extremo > 0) {
+        fila(short ? "Extremo máx" : "Extremo mín", coma(caza.extremo), "(mientras rastrea)");
+      } else {
+        fila("Extremo", "—");
+      }
+      fila("Sala", caza.sala || "—");
+
+      return filas;
+    }
+
+    function pintarFichaVela(dia, punto) {
+      const caja = document.getElementById("ficha-vela");
+      if (!caja || !dia) return;
+      const cerrar = document.createElement("button");
+      cerrar.type = "button";
+      cerrar.className = "ficha-cerrar";
+      cerrar.setAttribute("aria-label", "Cerrar");
+      cerrar.textContent = "×";
+      cerrar.onclick = (ev) => {
+        ev.stopPropagation();
+        cerrarFichaVela();
+      };
+      const titulo = document.createElement("h4");
+      titulo.appendChild(cerrar);
+      titulo.appendChild(document.createTextNode("Vela  " + (textoMexico(epochMs(dia)) || "")));
+
+      const dl = document.createElement("dl");
+      dl.className = "ficha-grid";
+      for (const item of armarFilasFicha(dia)) {
+        if (item.tipo === "sep") {
+          const hr = document.createElement("div");
+          hr.className = "ficha-sep";
+          dl.appendChild(hr);
+          continue;
+        }
+        if (item.tipo === "extra") {
+          const extra = document.createElement("div");
+          extra.className = "ficha-extra";
+          extra.textContent = item.texto;
+          dl.appendChild(extra);
+          continue;
+        }
+        const dt = document.createElement("dt");
+        dt.textContent = item.etiqueta;
+        const dd = document.createElement("dd");
+        dd.appendChild(document.createTextNode(item.valor));
+        if (item.nota) {
+          const nota = document.createElement("span");
+          nota.className = "ficha-nota";
+          nota.textContent = item.nota;
+          dd.appendChild(nota);
+        }
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      }
+
+      caja.replaceChildren();
+      caja.appendChild(titulo);
+      caja.appendChild(dl);
+
+      const panel = document.getElementById("panel-ltc");
+      const x = punto && Number.isFinite(punto.x) ? punto.x : 16;
+      const y = punto && Number.isFinite(punto.y) ? punto.y : 48;
+      const maxX = Math.max(16, (panel ? panel.clientWidth : 320) - 340);
+      const maxY = Math.max(40, (panel ? panel.clientHeight : 240) - 80);
+      caja.style.left = Math.max(8, Math.min(maxX, x + 12)) + "px";
+      caja.style.top = Math.max(36, Math.min(maxY, y + 12)) + "px";
+      caja.classList.remove("oculto");
+    }
+
     function nombreQue(que) {
       const q = String(que || "");
-      if (q === "red") return "Red";
+      if (q === "red_arma") return "Red";
+      if (q === "red") return "Oz";
       if (q === "toma" || q === "compra") return "Oz";
       if (q === "vacio" || q === "vacío") return "Vacío";
       return q;
@@ -1677,6 +2123,20 @@
         diasRef: () => vistaCache,
         onPaso: (indice) => {
           irPaso(vistaDesde + indice, { desdeCruz: true });
+        },
+        onClick: (indice, param) => {
+          if (indice < 0) {
+            cerrarFichaVela();
+            return;
+          }
+          const dia = vistaCache[indice];
+          if (!dia) return;
+          irPaso(vistaDesde + indice, { desdeCruz: true });
+          const punto = (param && param.point) || {};
+          pintarFichaVela(dia, punto);
+        },
+        onMedidor: (dato) => {
+          pintarMedidorPct(dato);
         }
       });
       return apiRacha;
