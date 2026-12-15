@@ -546,8 +546,9 @@ def _cerrar_racha(salida: dict, cinta: dict, e: dict) -> dict:
         fuente = cinta.get("fuente") or "velas de un minuto"
         salida["texto"] += (
             f" Se caminaron {n} velas de un minuto, el archivo entero ({fuente}). "
+            "El wake es la apertura de la primera vela de toda la cinta y no se reinicia al filtrar. "
             "La gráfica del año junta cada hora; el mes junta 15 minutos; "
-            "la semana y el día se ven al minuto."
+            "la semana y el día solo cambian lo que se ve; la caza ya caminó seguida."
         )
     return salida
 
@@ -2485,8 +2486,11 @@ def _texto_caza(
         f"En el largo la roja nace a {_num(caza.red_base * 100)} % por debajo de esa Oz y al tocarla compra más"
         f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}; "
         f"la sangre nace a {_num(caza.sangre_base * 100)} % por encima y cierra el largo. "
-        f"En el corto, espejo: roja {_num(0.8)} % arriba (engorde como {_num(caza.red_base * 100)} %) y sangre {_num(caza.sangre_base * 100)} % abajo. "
+        f"En el corto, espejo: la primera roja de la vuelta nace {_num(0.8)} % arriba "
+        f"(solo distancia; el engorde asume {_num(caza.red_base * 100)} %); desde la segunda, {_num(caza.red_base * 100)} %; "
+        f"la sangre {_num(caza.sangre_base * 100)} % abajo. "
         f"El cobro planta un vacío nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
+        f"El wake es eterno: la apertura de la primera vela de toda la cinta. "
         f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz. "
         f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "

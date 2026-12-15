@@ -10,8 +10,9 @@ elige el lado; la otra se apaga.
   · Arriba → SHORT: rastrea el máximo; Oz vende al retroceso 0,2 %.
 
 Tras la Oz:
-  · LONG: Red 0,7 % abajo (compra más) · Sangre 1,2 % arriba.
-  · SHORT: Red 0,8 % arriba (vende más; engorde como 0,7) · Sangre 1,2 % abajo.
+  · LONG: Red siempre 0,7 % abajo (compra más) · Sangre 1,2 % arriba.
+  · SHORT: 1ª Red de la vuelta 0,8 % arriba (solo distancia); desde la 2ª, 0,7 %.
+    Engorde siempre como 0,7. Sangre 1,2 % abajo.
 Estirón de sangre: +0,1 % por cada 0,5 % de frente desde la primera Oz.
 
 Sangre → cancela Red, cierra con callback 0,2 %. El cobro es el NUEVO vacío
@@ -470,13 +471,16 @@ class Cazador:
         extra = self._estiron(ancla)
         self.sangre = min(0.99, self.sangre_base + extra)
         if self.lado == "LONG":
+            # Long: oreja siempre 0,7 % (más expansiva si el dial está prendido).
             self.red_gap = min(0.99, self.red_base + extra_roja)
             self.red_engorde = self.red_engorde_base
             self.red = ancla * (1.0 - self.red_gap)
             self.sangre_px = ancla * (1.0 + self.sangre)
         else:
-            # Short: oreja Red 0,8 %; engorde como 0,7.
-            self.red_gap = min(0.99, RED_CORTO + extra_roja)
+            # Short: 1ª Red de la vuelta a 0,8 % (solo distancia); desde la 2ª, 0,7 %.
+            # El engorde siempre asume 0,7: la décima extra no es dinero.
+            base_oreja = RED_CORTO if int(self.escalones_red) <= 0 else self.red_base
+            self.red_gap = min(0.99, base_oreja + extra_roja)
             self.red_engorde = self.red_base
             self.red = ancla * (1.0 + self.red_gap)
             self.sangre_px = ancla * (1.0 - self.sangre)

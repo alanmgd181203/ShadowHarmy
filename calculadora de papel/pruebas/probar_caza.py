@@ -449,6 +449,167 @@ def en_la_cinta() -> None:
     )
 
 
+def short_primera_roja_0_8_segunda_0_7() -> None:
+    """(a) Misma vuelta: 1ª Red short a 0,8; 2ª a 0,7. Engorde siempre 0,7."""
+    c = Cazador(100)
+    _vender_short(c)
+    _cerca(c.red, c.fill_px * (1 + RED_CORTO), "primera roja short 0,8")
+    if abs(c.red_para_engorde - RED) > 1e-12:
+        _falla("la primera ya no engorda como 0,7")
+    alto = c.red * 1.001
+    c.ver(c.red, alto, alto)
+    hechos = c.ver(c.oz * 0.999, alto, c.oz)
+    if not any(h["tipo"] == "red" for h in hechos) or c.redes != 1:
+        _falla(f"la primera roja short no compro {hechos}")
+    _cerca(c.red, c.fill_px * (1 + RED), "segunda roja short 0,7")
+    if abs(c.red_gap - RED) > 1e-12:
+        _falla(f"la segunda oreja short no es 0,7: {c.red_gap}")
+    if abs(c.red_para_engorde - RED) > 1e-12:
+        _falla("la segunda no engorda como 0,7")
+    print("OK  short misma vuelta: 1ª Red 0,8 · 2ª Red 0,7")
+
+
+def short_tras_cobro_primera_roja_vuelve_a_0_8() -> None:
+    """(b) Tras cobro, la 1ª Red short de la vuelta nueva vuelve a 0,8."""
+    c = Cazador(100)
+    _vender_short(c)
+    alto = c.red * 1.001
+    c.ver(c.red, alto, alto)
+    c.ver(c.oz * 0.999, alto, c.oz)
+    if abs(c.red_gap - RED) > 1e-12:
+        _falla("no bajo a 0,7 tras la primera roja")
+    bajo = c.sangre_px * 0.99
+    hechos = c.ver(bajo, c.fill_px, c.fill_px)
+    if not any(h.get("cierra") for h in hechos if h["tipo"] == "sangre"):
+        _falla(f"no cobro el short {hechos}")
+    if c.escalones_red != 0 or not c.espera_campanas:
+        _falla("tras cobro no limpio la vuelta")
+    # Nueva vuelta short desde el vacío nuevo.
+    centro = float(c.vacio_px)
+    alto = centro * (1 + VACIO)
+    c.ver(centro * 1.001, alto * 1.001, alto)
+    c.ver(c.oz * 0.999, alto * 1.001, c.oz)
+    if c.lado != "SHORT" or not c.lleno:
+        _falla("no rearmo short en la vuelta nueva")
+    _cerca(c.red, c.fill_px * (1 + RED_CORTO), "tras cobro la primera roja short vuelve a 0,8")
+    print("OK  tras cobro la primera Red short vuelve a 0,8")
+
+
+def long_roja_siempre_0_7() -> None:
+    """(c) Long: la Red siempre a 0,7 (primera y segunda)."""
+    c = Cazador(100)
+    _comprar_long(c)
+    _cerca(c.red, c.fill_px * (1 - RED), "primera roja long 0,7")
+    bajo = c.red * 0.999
+    c.ver(bajo, c.red, bajo)
+    c.ver(bajo, c.oz * 1.001, c.oz)
+    if c.redes != 1:
+        _falla("la segunda compra long no fue roja")
+    _cerca(c.red, c.fill_px * (1 - RED), "segunda roja long sigue 0,7")
+    if abs(c.red_gap - RED) > 1e-12:
+        _falla(f"el long movio la oreja: {c.red_gap}")
+    print("OK  long: Red siempre 0,7")
+
+
+def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
+    """(d) Red short (oreja 0,8) y Red long (0,7), misma profundidad tras tocar → mismo monto."""
+    profundo = 0.002  # dos peldaños de 0,1 % desde la activación de la Red
+
+    largo = Cazador(100, sala="rojo")
+    camp_l = 100 * (1 - VACIO)
+    largo.ver(camp_l, camp_l * 1.001, camp_l)
+    largo.ver(camp_l, largo.oz * 1.001, largo.oz)
+    if largo.compras != 1 or abs(largo.ultima - 0.20) > 1e-9:
+        _falla(f"long no arranco en 0,20: {largo.ultima}")
+    act_l = float(largo.red)
+    extremo_l = act_l * (1.0 - profundo)
+    largo.ver(extremo_l, act_l, extremo_l)
+    hechos_l = largo.ver(extremo_l, largo.oz * 1.001, largo.oz)
+    if not any(h["tipo"] == "red" for h in hechos_l):
+        _falla(f"long no compro la roja {hechos_l}")
+    monto_l = float(largo.ultima)
+
+    corto = Cazador(100, sala="rojo")
+    camp_c = 100 * (1 + VACIO)
+    corto.ver(camp_c * 0.999, camp_c, camp_c)
+    corto.ver(corto.oz * 0.999, camp_c, corto.oz)
+    if corto.compras != 1 or abs(corto.ultima - 0.20) > 1e-9:
+        _falla(f"short no arranco en 0,20: {corto.ultima}")
+    if abs(corto.red_gap - RED_CORTO) > 1e-12:
+        _falla("la oreja short de prueba no nacio en 0,8")
+    act_c = float(corto.red)
+    extremo_c = act_c * (1.0 + profundo)
+    corto.ver(act_c, extremo_c, extremo_c)
+    hechos_c = corto.ver(corto.oz * 0.999, extremo_c, corto.oz)
+    if not any(h["tipo"] == "red" for h in hechos_c):
+        _falla(f"short no compro la roja {hechos_c}")
+    monto_c = float(corto.ultima)
+
+    if abs(monto_l - monto_c) > 1e-9:
+        _falla(f"montos distintos long={monto_l} short={monto_c}")
+    print(f"OK  misma profundidad → mismo monto {monto_l}")
+
+
+def el_wake_del_dia_es_el_de_toda_la_cinta() -> None:
+    """(e) Pedir solo un día da el mismo wake que la cinta completa."""
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    from casa.racha import ruta_minutos
+    from casa.vista import tramo
+
+    mx = timezone(timedelta(hours=-6))
+    base = datetime(2025, 11, 27, 22, 0, tzinfo=mx)
+    velas = []
+    for i in range(180):
+        t = int((base + timedelta(minutes=i)).timestamp() * 1000)
+        px = 80 + (i % 40) * 0.05
+        velas.append({"t": t, "o": px, "h": px + 0.2, "l": px - 0.3, "c": px + 0.05})
+    wake_cinta = float(velas[0]["o"])
+    path = ruta_minutos("ZZWAKE")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"fuente": "prueba", "velas": velas}), encoding="utf-8")
+    try:
+        salida = medir({
+            "casa": "bybit",
+            "camino": "racha",
+            "cinta": "1m",
+            "santo": "ZZWAKE",
+            "aire": 10,
+            "beru": "apagado",
+            "caza": True,
+            "iron": False,
+            "igris": False,
+            "caida": 0.3,
+            "paso": 0.01,
+        })
+        if "wake es eterno" not in salida["texto"].lower() and "wake es la apertura" not in salida["texto"]:
+            _falla(salida["texto"][-300:])
+        anio = salida["dibujo"]
+        wake_anio = None
+        for dia in anio.get("dias") or []:
+            caza = ((dia.get("foto") or {}).get("caza")) or {}
+            if caza.get("wake"):
+                wake_anio = float(caza["wake"])
+                break
+        if wake_anio is None:
+            _falla("el año no trajo wake en la foto")
+        _cerca(wake_anio, wake_cinta, "wake del año")
+        dia = tramo({"modo": "dia", "ancla": "2025-11-28"})
+        wake_dia = None
+        for barra in dia.get("dias") or []:
+            caza = ((barra.get("foto") or {}).get("caza")) or {}
+            if caza.get("wake"):
+                wake_dia = float(caza["wake"])
+                break
+        if wake_dia is None:
+            _falla("el día no trajo wake en la foto")
+        _cerca(wake_dia, wake_cinta, "wake del día filtrado")
+        print("OK  filtrar un día conserva el wake de toda la cinta")
+    finally:
+        path.unlink(missing_ok=True)
+
+
 def la_foto_separa_la_compra_de_la_oz() -> None:
     """Doctrina #6: la roja nace debajo de la compra. La foto (#4) muestra esa compra
     y avisa si el fantasma sienta la caza. Un suelo nuevo que no toca la roja no la mueve."""
@@ -511,6 +672,11 @@ def main() -> None:
     la_campana_de_arriba_arma_short()
     la_oz_queda_detras_y_la_roja_debajo()
     short_roja_arriba_sangre_abajo()
+    short_primera_roja_0_8_segunda_0_7()
+    short_tras_cobro_primera_roja_vuelve_a_0_8()
+    long_roja_siempre_0_7()
+    red_short_y_long_mismo_monto_con_misma_profundidad()
+    el_wake_del_dia_es_el_de_toda_la_cinta()
     la_sangre_arriba_cierra_el_largo()
     tras_cobro_no_rearma_hasta_campana_y_primera_es_cero_veinte()
     la_roja_de_abajo_compra_mas()

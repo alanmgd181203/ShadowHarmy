@@ -105,6 +105,7 @@ class Corrida:
         self.extremo = array("d")
         self.oz = array("d")
         self.campana = array("d")
+        self.wake = array("d")
         self.red = array("d")
         self.compra = array("d")
         self.sangre = array("d")
@@ -177,6 +178,7 @@ class Corrida:
         self.extremo.append(_nan(caza.get("extremo")))
         self.oz.append(_nan(caza.get("oz")))
         self.campana.append(_nan(caza.get("campana")))
+        self.wake.append(_nan(caza.get("wake")))
         self.red.append(_nan(caza.get("red")))
         self.compra.append(_nan(caza.get("compra")))
         self.sangre.append(_nan(caza.get("sangre_pct")))
@@ -283,7 +285,8 @@ class Corrida:
             dias = self._barras(idxs, 0)
             paso = "Vela"
             nota = (
-                f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto, tal cual."
+                f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto, tal cual. "
+                "Solo cambia la vista: el wake y la caza ya caminaron desde la primera vela de la cinta."
             )
         else:
             raise ValueError("El tramo tiene que ser el año, un mes, una semana o un día.")
@@ -393,6 +396,7 @@ class Corrida:
                 "extremo": _r4(self.extremo[i]),
                 "oz": _r4(self.oz[i]),
                 "campana": _r4(self.campana[i]),
+                "wake": _r4(self.wake[i]),
                 "red": _r4(self.red[i]),
                 "compra": (_r4(self.compra[i]) or None),
                 "sangre_pct": _r4(self.sangre[i]),
