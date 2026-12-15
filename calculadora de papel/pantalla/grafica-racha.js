@@ -12,8 +12,13 @@
   const COLORES = {
     oz: "#f0b90b",
     vacio: "#2dd4bf",
+    campana: "#5eead4",
     red: "#0ecb81",
+    red_tocada: "#34d399",
     sangre: "#fb7185",
+    sangre_tocada: "#f9a8d4",
+    cobro: "#fb7185",
+    extremo: "#94a3b8",
     hacha: "#c084fc",
     borde: "#f6465d",
     compra: "#f0b90b",
@@ -225,11 +230,14 @@
     const fase = String(h.fase || "").toLowerCase();
     // La Oz se prende cuando la caza compra: el hecho dice «toma» o «compra».
     if (que === "toma" || que === "compra") return "oz";
-    // Vacío nuevo (tras cobro) o campana tocada: ambos llevan marca Vacío.
+    // Vacío solo cuando nace tras el cobro. La campana es otra marca.
     if ((que === "vacio" || que === "vacío") && quien === "caza") {
-      if (fase === "nace" || fase === "campana" || fase === "arma" || !fase) return "vacio";
+      if (fase === "nace") return "vacio";
+      if (fase === "campana" || fase === "arma" || !fase) return "campana";
     }
-    if (que === "sangre" && (h.cierra === true || fase === "cierra")) return "sangre";
+    if (que === "red_arma") return "red_tocada";
+    if (que === "sangre" && (h.cierra === true || fase === "cierra")) return "cobro";
+    if (que === "sangre" && (fase === "arma" || h.cierra === false)) return "sangre_tocada";
     if (que === "red" || (quien === "caza" && que === "red")) return "red";
     if (quien === "iron" || que === "toque" || que === "mega" || que === "tramo") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
@@ -246,27 +254,31 @@
     return cierre > 0 ? cierre : null;
   }
 
-  /* Marca Vacío: preferimos el vacío que nace (precio del cobro).
-     Si solo hay campana tocada, marcamos esa campana. */
+  /* Vacío: solo el que nace tras el cobro. */
   function puntosVacio(dias) {
+    return puntosPorTipo(dias, "vacio");
+  }
+
+  function puntosCampana(dias) {
+    return puntosPorTipo(dias, "campana");
+  }
+
+  function puntosPorTipo(dias, tipoBuscado) {
     const puntos = [];
     for (const dia of dias || []) {
       const t = tiempoDe(dia);
-      let nace = null;
-      let campana = null;
+      let elegido = null;
+      let lado = "";
       for (const h of dia.hechos || []) {
-        if (tipoMarca(h) !== "vacio") continue;
+        if (tipoMarca(h) !== tipoBuscado) continue;
         const px = precioGatillo(h);
-        if (px == null) continue;
-        const fase = String(h.fase || "").toLowerCase();
-        if (fase === "nace") {
-          nace = px;
+        if (px != null) {
+          elegido = px;
+          lado = ladoDe(h);
           break;
         }
-        if (campana == null) campana = px;
       }
-      const elegido = nace != null ? nace : campana;
-      if (elegido != null) puntos.push({ time: t, value: elegido });
+      if (elegido != null) puntos.push({ time: t, value: elegido, lado: lado });
     }
     return primeroPorTiempo(puntos);
   }
@@ -309,8 +321,7 @@
     return abajo > 0 && arriba > 0;
   }
 
-  /* Mientras espera campanas: línea del vacío + las dos campanas.
-     Si ya armó y espera Oz del vacío, también se muestra la campana tocada. */
+  /* Mientras espera campanas: línea del vacío + las dos campanas. */
   function nivelesCazaEspera(caza) {
     const lista = [];
     if (!caza) return lista;
@@ -319,8 +330,8 @@
       const abajo = Number(caza.campana_abajo || 0);
       const arriba = Number(caza.campana_arriba || 0);
       if (vacioPx > 0) lista.push({ id: "vacio", titulo: "Vacío", precio: vacioPx, color: COLORES.vacio });
-      if (abajo > 0) lista.push({ id: "campana_abajo", titulo: "Campana −", precio: abajo, color: COLORES.vacio });
-      if (arriba > 0) lista.push({ id: "campana_arriba", titulo: "Campana +", precio: arriba, color: COLORES.vacio });
+      if (abajo > 0) lista.push({ id: "campana_abajo", titulo: "Campana −", precio: abajo, color: COLORES.campana });
+      if (arriba > 0) lista.push({ id: "campana_arriba", titulo: "Campana +", precio: arriba, color: COLORES.campana });
       return lista;
     }
     if (caza.armado && !caza.lleno && String(caza.origen || "") === "vacio") {
@@ -328,19 +339,36 @@
       const campana = lado === "SHORT"
         ? Number(caza.campana_arriba || 0)
         : Number(caza.campana_abajo || caza.campana || 0);
-      if (campana > 0) lista.push({ id: "vacio", titulo: "Vacío", precio: campana, color: COLORES.vacio });
+      if (campana > 0) lista.push({ id: "campana", titulo: "Campana", precio: campana, color: COLORES.campana });
     }
     return lista;
   }
 
+  /* Mientras rastrea (armado sin llenar): el mínimo o máximo que sigue la Oz. */
+  function nivelExtremo(caza) {
+    if (!caza || !caza.armado || caza.lleno) return null;
+    const px = Number(caza.extremo);
+    if (!(px > 0)) return null;
+    const lado = String(caza.lado || "").toUpperCase();
+    const titulo = lado === "SHORT" ? "Extremo máx" : "Extremo mín";
+    return { id: "extremo", titulo: titulo, precio: px, color: COLORES.extremo };
+  }
+
   function recolectarMarcas(dias) {
-    const porTipo = { red: [], sangre: [], iron: [], vaciado: [], suelta: [], hacha: [] };
+    const porTipo = {
+      red: [],
+      cobro: [],
+      iron: [],
+      vaciado: [],
+      suelta: [],
+      hacha: []
+    };
     for (const dia of dias) {
       const t = tiempoDe(dia);
       for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
-        if (!tipo || tipo === "oz" || px == null || !porTipo[tipo]) continue;
+        if (!tipo || px == null || !porTipo[tipo]) continue;
         porTipo[tipo].push({ time: t, value: px });
       }
     }
@@ -372,7 +400,9 @@
     const lista = [];
     const caza = f.caza;
     for (const n of nivelesCazaEspera(caza)) lista.push(n);
-    if (caza && caza.oz != null) {
+    const ext = nivelExtremo(caza);
+    if (ext) lista.push(ext);
+    if (caza && caza.oz != null && Number(caza.oz) > 0) {
       const letra = ladoDe(caza);
       lista.push({
         id: "oz",
@@ -381,8 +411,12 @@
         color: COLORES.oz
       });
     }
-    if (caza && caza.red != null) lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
-    if (caza && caza.sangre_px != null) lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
+    if (caza && caza.red != null && Number(caza.red) > 0) {
+      lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
+    }
+    if (caza && caza.sangre_px != null && Number(caza.sangre_px) > 0) {
+      lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
+    }
     const fant = f.fantasma || {};
     if (fant.corte != null) lista.push({ id: "hacha", titulo: "Hacha", precio: Number(fant.corte), color: COLORES.hacha });
     let borde = f.margen && f.margen.borde != null ? Number(f.margen.borde) : null;
@@ -483,12 +517,24 @@
   const TITULO_MARCA = {
     oz: "Oz",
     vacio: "Vacío",
+    campana: "Campana",
     red: "Red",
-    sangre: "Sangre",
+    red_tocada: "Red tocada",
+    sangre_tocada: "Sangre tocada",
+    cobro: "Cobro",
     iron: "Iron",
     vaciado: "Vaciado",
     suelta: "Suelta",
     hacha: "Hacha"
+  };
+
+  const MARCAS_CON_TEXTO = {
+    oz: true,
+    vacio: true,
+    campana: true,
+    red_tocada: true,
+    sangre_tocada: true,
+    cobro: true
   };
 
   function asegurarMarcas(pack, tipos) {
@@ -496,13 +542,14 @@
     for (const tipo of Object.keys(tipos)) {
       if (pack.marcas[tipo]) continue;
       const color = COLORES[tipo] || "#fff";
+      const conTexto = !!MARCAS_CON_TEXTO[tipo];
       pack.marcas[tipo] = pack.chart.addLineSeries({
         color: color,
         lineVisible: false,
         lastValueVisible: false,
         priceLineVisible: false,
         crosshairMarkerVisible: false,
-        pointMarkersVisible: tipo !== "oz" && tipo !== "vacio",
+        pointMarkersVisible: !conTexto,
         pointMarkersRadius: 4,
         autoscaleInfoProvider: function () { return null; },
         title: TITULO_MARCA[tipo] || tipo
@@ -540,30 +587,72 @@
     });
   }
 
-  function markersVacio(puntos) {
-    return markersConTexto(puntos, "vacio");
+  function markersDeTipo(puntos, tipo) {
+    if (tipo === "oz") return markersOz(puntos);
+    if (tipo === "red_tocada") {
+      return puntos.map(function (p) {
+        const short = p.lado === "S";
+        return {
+          time: p.time,
+          position: short ? "aboveBar" : "belowBar",
+          color: COLORES.red_tocada,
+          shape: short ? "arrowDown" : "arrowUp",
+          size: 2,
+          text: "Red tocada"
+        };
+      });
+    }
+    if (tipo === "sangre_tocada") {
+      return puntos.map(function (p) {
+        const short = p.lado === "S";
+        return {
+          time: p.time,
+          position: short ? "belowBar" : "aboveBar",
+          color: COLORES.sangre_tocada,
+          shape: short ? "arrowUp" : "arrowDown",
+          size: 2,
+          text: "Sangre tocada"
+        };
+      });
+    }
+    if (tipo === "cobro") {
+      return puntos.map(function (p) {
+        return {
+          time: p.time,
+          position: "aboveBar",
+          color: COLORES.cobro,
+          shape: "arrowDown",
+          size: 2,
+          text: "Cobro"
+        };
+      });
+    }
+    return markersConTexto(puntos, tipo);
   }
 
   function pintarMarcas(pack, dias) {
     const porTipo = recolectarMarcas(dias);
     porTipo.oz = puntosOz(dias);
     porTipo.vacio = puntosVacio(dias);
+    porTipo.campana = puntosCampana(dias);
+    porTipo.red_tocada = puntosPorTipo(dias, "red_tocada");
+    porTipo.sangre_tocada = puntosPorTipo(dias, "sangre_tocada");
     asegurarMarcas(pack, porTipo);
     for (const tipo of Object.keys(porTipo)) {
       const serie = pack.marcas[tipo];
       if (!serie) continue;
-      const conTexto = tipo === "oz" || tipo === "vacio";
+      const conTexto = !!MARCAS_CON_TEXTO[tipo];
       const datos = conTexto ? porTipo[tipo] : unicosPorTiempo(porTipo[tipo]);
       serie.setData(datos);
       if (conTexto && typeof serie.setMarkers === "function") {
-        serie.setMarkers(tipo === "vacio" ? markersVacio(datos) : markersOz(datos));
+        serie.setMarkers(markersDeTipo(datos, tipo));
       }
     }
   }
 
   function markersBarra(dias) {
     const markers = [];
-    const letraDe = { red: "Red", sangre: "S", iron: "I", vaciado: "V", suelta: "B", hacha: "H" };
+    const letraDe = { red: "Red", iron: "I", vaciado: "V", suelta: "B", hacha: "H" };
     for (const dia of dias) {
       const t = tiempoDe(dia);
       const juntos = (dia.n || 1) > 1;
@@ -571,25 +660,21 @@
       for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
-        if (!tipo || tipo === "oz" || tipo === "vacio" || px == null) continue;
+        // Las marcas con texto propio (Oz, Vacío, Campana, Red/Sangre tocada, Cobro) van aparte.
+        if (!tipo || MARCAS_CON_TEXTO[tipo] || px == null) continue;
         if (juntos) {
           if (vistos.has(tipo)) continue;
           vistos.add(tipo);
         }
         const letra = letraDe[tipo] || "·";
         const lado = ladoDe(h);
-        // Largo: Red abajo. Corto en espejo: Red arriba, Sangre abajo.
         let abajo = tipo === "red";
-        if (lado === "S") {
-          if (tipo === "red") abajo = false;
-          if (tipo === "sangre") abajo = true;
-        }
-        const cierra = tipo === "sangre" || tipo === "vaciado";
+        if (lado === "S" && tipo === "red") abajo = false;
         markers.push({
           time: t,
           position: abajo ? "belowBar" : "aboveBar",
           color: COLORES[tipo] || "#fff",
-          shape: cierra ? "arrowDown" : (abajo ? "arrowUp" : "circle"),
+          shape: abajo ? "arrowUp" : "circle",
           text: juntos ? letra : (letra + " " + coma(px))
         });
       }

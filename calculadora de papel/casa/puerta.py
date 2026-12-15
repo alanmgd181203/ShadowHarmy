@@ -572,7 +572,8 @@ def _dibujo_racha(dias: list[dict]) -> dict:
         "titulo": "La racha, día a día",
         "nota": (
             "Gráfica estilo exchange: velas, volumen, zoom y arrastre. "
-            "Líneas de Oz, roja (abajo), sangre (arriba), hacha y borde; marcas en el precio de gatillo. "
+            "Líneas de Oz, extremo (mín/máx mientras rastrea), roja, sangre, hacha y borde; "
+            "marcas Vacío (solo nace), Campana, Red tocada, Sangre tocada, Cobro y Oz. "
             "Si un precio no cabe en la escala, su etiqueta queda en el borde; "
             "«Ver líneas» mete esos precios en la escala. "
             "El tramo (desde / hasta, hora de Ciudad de México) elige qué velas se ven; "

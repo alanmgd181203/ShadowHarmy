@@ -127,6 +127,8 @@ class Corrida:
         self.sello: list[str] = []
         self.clase: list[str] = []
         self.lado: list[str] = []
+        self.lado_caza: list[str] = []
+        self.origen: list[str] = []
         self.perfil: list[str] = []
         self.hechos: dict[int, list] = {}
         self._cal: dict | None = None
@@ -200,6 +202,8 @@ class Corrida:
         self.sello.append(sys_intern(str(beru.get("sello") or "")))
         self.clase.append(sys_intern(str(beru.get("clase_camino") or "")))
         self.lado.append(sys_intern(str(fant.get("lado") or "")))
+        self.lado_caza.append(sys_intern(str(caza.get("lado") or "")))
+        self.origen.append(sys_intern(str(caza.get("origen") or "")))
         self.perfil.append(sys_intern(str(beru.get("perfil") or "")))
         if hechos:
             self.hechos[len(self.t) - 1] = list(hechos)
@@ -405,6 +409,8 @@ class Corrida:
                 "sala": self.sala[i] or None,
                 "compras": int(self.compras[i]),
                 "ventas": int(self.ventas[i]),
+                "lado": self.lado_caza[i] or None,
+                "origen": self.origen[i] or None,
                 "nota": self.notas[i],
             }
         beru_vivo = bool(bits & 128)
