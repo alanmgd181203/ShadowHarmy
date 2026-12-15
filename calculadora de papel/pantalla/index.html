@@ -488,14 +488,17 @@
             </div>
             <div class="fila">
               <label>Oz detrás del extremo, en por ciento<input id="beru-oz" type="number" value="0.2" step="any" /></label>
-              <label>Red nace, en por ciento<input id="beru-red" type="number" value="0.7" step="any" /></label>
+              <label>Roja bajo la Oz, en por ciento<input id="beru-red" type="number" value="0.7" step="any" /></label>
             </div>
             <div class="fila">
-              <label>Red para el engorde, en por ciento<input id="beru-red-engorde" type="number" value="0.7" step="any" /></label>
-              <label>Sangre se aleja al activar, en por ciento<input id="beru-sangre-aleja" type="number" value="0.1" step="any" /></label>
+              <label>Roja para el engorde, en por ciento<input id="beru-red-engorde" type="number" value="0.7" step="any" /></label>
+              <label>Estirón de la sangre, en por ciento<input id="beru-sangre-aleja" type="number" value="0.1" step="any" /></label>
             </div>
             <div class="fila">
-              <label>Red se aleja al tocar, en por ciento<input id="beru-red-aleja" type="number" value="0.1" step="any" /></label>
+              <label>Paso del frente, en por ciento<input id="beru-sangre-frente" type="number" value="0.5" step="any" /></label>
+              <label>Roja expansiva, en por ciento<input id="beru-red-aleja" type="number" value="0" step="any" /></label>
+            </div>
+            <div class="fila">
               <label>Paso del engorde, en por ciento<input id="beru-paso-engorde" type="number" value="0.1" step="any" /></label>
             </div>
             <h3>Sala del engorde</h3>
@@ -513,7 +516,7 @@
             <div class="fila">
               <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.5" step="any" /></label>
             </div>
-            <p class="nota-escudo">La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque. Puedes retocar los diales. Al activar la red, la sangre se aleja; al tocarla, la siguiente nace más lejos.</p>
+            <p class="nota-escudo">En el largo, la roja queda debajo de la Oz y al tocarla compra más. La sangre queda arriba: al tocarla apaga la roja y cierra el largo; no abre un corto. El estirón aleja la sangre por cada paso de frente desde la primera Oz de la campaña. La roja expansiva nace apagada. La primera roja del largo sigue en 0,7. La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque.</p>
 
             <h3>Iron</h3>
             <div class="modos" role="group" aria-label="Iron">
@@ -841,6 +844,7 @@
         red: pct("beru-red"),
         red_engorde: pct("beru-red-engorde"),
         paso_sangre_aleja: pct("beru-sangre-aleja"),
+        paso_sangre_frente: pct("beru-sangre-frente"),
         paso_red_aleja: pct("beru-red-aleja"),
         sala: document.getElementById("beru-sala").value,
         engorde_inicio: Number(document.getElementById("beru-engorde-inicio").value),
@@ -1308,19 +1312,22 @@
         caja.appendChild(tarjeta("Caza", textoApagado("Caza apagada")));
       } else {
         const dl = document.createElement("dl");
-        const estado = caza.lleno
-          ? (caza.red_viva ? "lleno · red viva" : "lleno · sin red")
-          : (caza.armado ? "armado · espera Oz" : "busca suelo");
+        let estado = "busca suelo";
+        if (caza.rastro === "cierre") estado = "rastro de cierre";
+        else if (caza.rastro === "largo" && caza.lleno) estado = "rastro de engorde";
+        else if (caza.lleno) estado = caza.red_viva ? "largo · roja viva abajo" : "largo · sin roja";
+        else if (caza.armado) estado = "armado · espera Oz";
         fila(dl, "estado", estado);
         fila(dl, "extremo", caza.extremo);
         fila(dl, "Oz", caza.oz);
         fila(dl, "compra", caza.compra);
-        fila(dl, "red", caza.red);
+        fila(dl, "roja (abajo)", caza.red);
+        fila(dl, "sangre (arriba)", caza.sangre_px);
         fila(dl, "sangre %", caza.sangre_pct);
-        fila(dl, "red gap %", caza.red_gap_pct);
+        fila(dl, "roja %", caza.red_gap_pct);
         fila(dl, "peldaño", caza.peldaño);
         fila(dl, "sala", caza.sala);
-        fila(dl, "compras/ventas", (caza.compras || 0) + " / " + (caza.ventas || 0));
+        fila(dl, "compras / rojas / sangre", (caza.compras || 0) + " / " + (caza.redes || 0) + " / " + (caza.ventas || 0));
         const cuerpo = document.createElement("div");
         cuerpo.appendChild(dl);
         if (caza.nota) {

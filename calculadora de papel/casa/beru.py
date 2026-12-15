@@ -17,8 +17,10 @@ import math
 _EPS = 1e-12
 _DECIMA = 0.001
 
-# Sala del campamento apagado. Oz 0,2. La red larga y la corta.
-# El peldaño del tonto es la red menos la Oz.
+# Sala del campamento apagado. El peldaño del tonto es la distancia
+# (roja menos Oz): 0,7 en el largo y 0,8 en el corto, menos el callback.
+# No es el lado de la oreja. La oreja larga va debajo y la sangre arriba;
+# eso lo camina la caza, doctrina del Monarca.
 _SALAS = {
     "verde": (0.002, 0.007, 0.008),
     "amarillo": (0.002, 0.010, 0.011),

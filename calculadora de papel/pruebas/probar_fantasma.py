@@ -102,9 +102,9 @@ def en_la_cinta() -> None:
         "caza": True, "beru": "normal", "iron": True, "igris": True,
         "reloj": True, "fantasma": True,
     })
-    if pleno["vacia"] or cifra(pleno, "Al cierre") != "80,89" or cifra(pleno, "Peor aire") != "80,04":
+    if pleno["vacia"] or cifra(pleno, "Al cierre") != "80,17" or cifra(pleno, "Peor aire") != "80,14":
         raise SystemExit(pleno["texto"])
-    if cifra(pleno, "Fantasma") != "corto" or cifra(pleno, "Compras") != "2":
+    if cifra(pleno, "Fantasma") != "corto" or cifra(pleno, "Compras") != "1":
         raise SystemExit(pleno["texto"])
     if "no abre el otro lado" not in pleno["texto"]:
         raise SystemExit(pleno["texto"])
@@ -113,13 +113,13 @@ def en_la_cinta() -> None:
         "caza": True, "beru": "normal", "iron": True, "igris": True,
         "reloj": True, "fantasma": True,
     })
-    if diez["vacia"] or cifra(diez, "Al cierre") != "10,89" or cifra(diez, "Peor aire") != "10,04":
+    if diez["vacia"] or cifra(diez, "Al cierre") != "10,17" or cifra(diez, "Peor aire") != "10,14":
         raise SystemExit(diez["texto"])
     apagado = medir({
         "casa": "bybit", "camino": "racha", "aire": 80,
         "caza": True, "beru": "normal", "iron": True, "igris": True, "reloj": True,
     })
-    if cifra(apagado, "Al cierre") != "229,57" or cifra(apagado, "Peor aire") != "80,04":
+    if cifra(apagado, "Al cierre") != "366,08" or cifra(apagado, "Peor aire") != "80,14":
         raise SystemExit(apagado["texto"])
     if "Fantasma" in {linea["nombre"] for linea in apagado["lineas"]}:
         raise SystemExit("el fantasma hablo estando apagado")
@@ -130,7 +130,7 @@ def en_la_cinta() -> None:
         raise SystemExit(escalera["texto"])
     if "51,35" not in escalera["texto"] or "no respiró una puerta" not in escalera["texto"]:
         raise SystemExit(escalera["texto"])
-    print("OK  con fantasma cierra en 80,89  sin fantasma sigue en 229,57  la escalera vaciada sigue en 19,27")
+    print("OK  con fantasma cierra en 80,17  sin fantasma sigue en 366,08  la escalera vaciada sigue en 19,27")
 
 
 def main() -> None:

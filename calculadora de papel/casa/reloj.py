@@ -13,6 +13,11 @@ golpe: se reparte en la mitad del camino que todavía falta.
 
 En la cinta diaria el camino de dentro no se ve. El reloj mira
 el mínimo y después el cierre. La mecha de arriba no entra.
+
+Esta suelta no es la oreja de sangre de la caza. La sangre, en el
+largo, queda arriba y cierra el vaso; el reloj adelgaza por la clase
+del camino. Doctrina del Monarca: si las dos andan, las dos pueden
+adelgazar la bolsa.
 """
 
 from __future__ import annotations
