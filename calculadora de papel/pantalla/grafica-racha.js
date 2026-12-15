@@ -214,10 +214,10 @@
   function tipoMarca(h) {
     const quien = String(h.quien || "").toLowerCase();
     const que = String(h.que || "").toLowerCase();
-    if (que === "compra" || (quien === "caza" && que === "compra")) return "compra";
+    // La Oz se prende cuando la caza compra: el hecho dice «toma» o «compra».
+    if (que === "toma" || que === "compra") return "oz";
     if (que === "sangre" && (h.cierra === true || h.fase === "cierra")) return "sangre";
     if (que === "red" || (quien === "caza" && que === "red")) return "red";
-    if (que === "toma" || (quien === "caza" && que === "toma")) return "toma";
     if (quien === "iron" || que === "toque" || que === "mega" || que === "tramo") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
     if (que === "suelta" || quien === "beru" || quien === "reloj") return "suelta";
@@ -225,26 +225,72 @@
     return null;
   }
 
+  function precioOzRespaldo(dia) {
+    const caza = (dia && dia.foto && dia.foto.caza) || {};
+    const compra = Number(caza.compra);
+    if (compra > 0) return compra;
+    const cierre = Number(dia && dia.c);
+    return cierre > 0 ? cierre : null;
+  }
+
+  /* La Oz de la vela. En el año y el mes la barra junta minutos: el hecho
+     viaja con esa barra y el punto queda en su precio. Si el hecho no trae
+     precio, se usa la compra ya guardada en la foto. Una sola Oz por barra:
+     la primera que sí tiene precio. */
+  function puntosOz(dias) {
+    const puntos = [];
+    for (const dia of dias || []) {
+      const t = tiempoDe(dia);
+      let elegido = null;
+      let vio = false;
+      for (const h of dia.hechos || []) {
+        if (tipoMarca(h) !== "oz") continue;
+        vio = true;
+        const px = precioGatillo(h);
+        if (px != null) {
+          elegido = px;
+          break;
+        }
+      }
+      if (!vio) continue;
+      if (elegido == null) elegido = precioOzRespaldo(dia);
+      if (elegido != null) puntos.push({ time: t, value: elegido });
+    }
+    return primeroPorTiempo(puntos);
+  }
+
   function recolectarMarcas(dias) {
-    const porTipo = { compra: [], toma: [], red: [], sangre: [], iron: [], vaciado: [], suelta: [], hacha: [] };
+    const porTipo = { red: [], sangre: [], iron: [], vaciado: [], suelta: [], hacha: [] };
     for (const dia of dias) {
       const t = tiempoDe(dia);
       for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
-        if (!tipo || px == null || !porTipo[tipo]) continue;
+        if (!tipo || tipo === "oz" || px == null || !porTipo[tipo]) continue;
         porTipo[tipo].push({ time: t, value: px });
       }
     }
     return porTipo;
   }
 
+  function ordenarTiempos(lista) {
+    return lista.sort(function (a, b) {
+      return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
+    });
+  }
+
   function unicosPorTiempo(puntos) {
     const vistos = new Map();
     for (const p of puntos) vistos.set(p.time, p);
-    return Array.from(vistos.values()).sort(function (a, b) {
-      return a.time < b.time ? -1 : a.time > b.time ? 1 : 0;
-    });
+    return ordenarTiempos(Array.from(vistos.values()));
+  }
+
+  function primeroPorTiempo(puntos) {
+    const vistos = new Map();
+    for (const p of puntos) {
+      if (!vistos.has(p.time)) vistos.set(p.time, p);
+    }
+    return ordenarTiempos(Array.from(vistos.values()));
   }
 
   function nivelesDeDia(dia) {
@@ -252,7 +298,7 @@
     const lista = [];
     const caza = f.caza;
     if (caza && caza.oz != null) lista.push({ id: "oz", titulo: "Oz", precio: Number(caza.oz), color: COLORES.oz });
-    if (caza && caza.red != null) lista.push({ id: "red", titulo: "Roja", precio: Number(caza.red), color: COLORES.red });
+    if (caza && caza.red != null) lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
     if (caza && caza.sangre_px != null) lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
     const fant = f.fantasma || {};
     if (fant.corte != null) lista.push({ id: "hacha", titulo: "Hacha", precio: Number(fant.corte), color: COLORES.hacha });
@@ -351,6 +397,16 @@
     llenarChips(pack.chipsAbajo, abajo, "▼");
   }
 
+  const TITULO_MARCA = {
+    oz: "Oz",
+    red: "Red",
+    sangre: "Sangre",
+    iron: "Iron",
+    vaciado: "Vaciado",
+    suelta: "Suelta",
+    hacha: "Hacha"
+  };
+
   function asegurarMarcas(pack, tipos) {
     const tv = LWC();
     for (const tipo of Object.keys(tipos)) {
@@ -362,10 +418,10 @@
         lastValueVisible: false,
         priceLineVisible: false,
         crosshairMarkerVisible: false,
-        pointMarkersVisible: true,
+        pointMarkersVisible: tipo !== "oz",
         pointMarkersRadius: 4,
         autoscaleInfoProvider: function () { return null; },
-        title: tipo
+        title: TITULO_MARCA[tipo] || tipo
       });
       if (tv && tv.LineStyle) {
         pack.marcas[tipo].applyOptions({ lineStyle: tv.LineStyle.Solid });
@@ -373,19 +429,37 @@
     }
   }
 
+  function markersOz(puntos) {
+    return puntos.map(function (p) {
+      return {
+        time: p.time,
+        position: "aboveBar",
+        color: COLORES.oz,
+        shape: "circle",
+        size: 2,
+        text: "Oz"
+      };
+    });
+  }
+
   function pintarMarcas(pack, dias) {
     const porTipo = recolectarMarcas(dias);
+    porTipo.oz = puntosOz(dias);
     asegurarMarcas(pack, porTipo);
     for (const tipo of Object.keys(porTipo)) {
       const serie = pack.marcas[tipo];
       if (!serie) continue;
-      serie.setData(unicosPorTiempo(porTipo[tipo]));
+      const datos = tipo === "oz" ? porTipo[tipo] : unicosPorTiempo(porTipo[tipo]);
+      serie.setData(datos);
+      if (tipo === "oz" && typeof serie.setMarkers === "function") {
+        serie.setMarkers(markersOz(datos));
+      }
     }
   }
 
   function markersBarra(dias) {
     const markers = [];
-    const letraDe = { compra: "C", toma: "O", red: "R", sangre: "S", iron: "I", vaciado: "V", suelta: "B", hacha: "H" };
+    const letraDe = { red: "Red", sangre: "S", iron: "I", vaciado: "V", suelta: "B", hacha: "H" };
     for (const dia of dias) {
       const t = tiempoDe(dia);
       const juntos = (dia.n || 1) > 1;
@@ -393,19 +467,19 @@
       for (const h of dia.hechos || []) {
         const tipo = tipoMarca(h);
         const px = precioGatillo(h);
-        if (!tipo || px == null) continue;
+        if (!tipo || tipo === "oz" || px == null) continue;
         if (juntos) {
           if (vistos.has(tipo)) continue;
           vistos.add(tipo);
         }
         const letra = letraDe[tipo] || "·";
-        const compra = tipo === "compra" || tipo === "toma" || tipo === "red";
+        const abajo = tipo === "red";
         const cierra = tipo === "sangre" || tipo === "vaciado";
         markers.push({
           time: t,
-          position: compra ? "belowBar" : "aboveBar",
+          position: abajo ? "belowBar" : "aboveBar",
           color: COLORES[tipo] || "#fff",
-          shape: cierra ? "arrowDown" : (compra ? "arrowUp" : "circle"),
+          shape: cierra ? "arrowDown" : (abajo ? "arrowUp" : "circle"),
           text: juntos ? letra : (letra + " " + coma(px))
         });
       }
@@ -546,6 +620,8 @@
     coma: coma,
     COLORES: COLORES,
     tipoMarca: tipoMarca,
-    nivelesDeDia: nivelesDeDia
+    nivelesDeDia: nivelesDeDia,
+    puntosOz: puntosOz,
+    markersBarra: markersBarra
   };
 })(window);

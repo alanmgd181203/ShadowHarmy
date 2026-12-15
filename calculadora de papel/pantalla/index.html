@@ -488,15 +488,15 @@
             </div>
             <div class="fila">
               <label>Oz detrás del extremo, en por ciento<input id="beru-oz" type="number" value="0.2" step="any" /></label>
-              <label>Roja bajo la Oz, en por ciento<input id="beru-red" type="number" value="0.7" step="any" /></label>
+              <label>Red bajo la Oz, en por ciento<input id="beru-red" type="number" value="0.7" step="any" /></label>
             </div>
             <div class="fila">
-              <label>Roja para el engorde, en por ciento<input id="beru-red-engorde" type="number" value="0.7" step="any" /></label>
+              <label>Red para el engorde, en por ciento<input id="beru-red-engorde" type="number" value="0.7" step="any" /></label>
               <label>Estirón de la sangre, en por ciento<input id="beru-sangre-aleja" type="number" value="0.1" step="any" /></label>
             </div>
             <div class="fila">
               <label>Paso del frente, en por ciento<input id="beru-sangre-frente" type="number" value="0.5" step="any" /></label>
-              <label>Roja expansiva, en por ciento<input id="beru-red-aleja" type="number" value="0" step="any" /></label>
+              <label>Red expansiva, en por ciento<input id="beru-red-aleja" type="number" value="0" step="any" /></label>
             </div>
             <div class="fila">
               <label>Paso del engorde, en por ciento<input id="beru-paso-engorde" type="number" value="0.1" step="any" /></label>
@@ -516,7 +516,7 @@
             <div class="fila">
               <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.5" step="any" /></label>
             </div>
-            <p class="nota-escudo">En el largo, la roja queda debajo de la Oz y al tocarla compra más. La sangre queda arriba: al tocarla apaga la roja y cierra el largo; no abre un corto. El estirón aleja la sangre por cada paso de frente desde la primera Oz de la campaña. La roja expansiva nace apagada. La primera roja del largo sigue en 0,7. La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque.</p>
+            <p class="nota-escudo">En el largo, la Red queda debajo de la Oz y al tocarla compra más. La sangre queda arriba: al tocarla apaga la Red y cierra el largo; no abre un corto. El estirón aleja la sangre por cada paso de frente desde la primera Oz de la campaña. La Red expansiva nace apagada. La primera Red del largo sigue en 0,7. La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque.</p>
 
             <h3>Iron</h3>
             <div class="modos" role="group" aria-label="Iron">
@@ -592,7 +592,7 @@
         <button type="button" id="paso-atras" title="Vela anterior">‹</button>
         <button type="button" id="paso-adelante" title="Siguiente vela">›</button>
         <button type="button" id="paso-fin" title="Última vela del tramo">»</button>
-        <button type="button" id="encajar-niveles" aria-pressed="false" title="Mete Oz, red, hacha y borde en la escala">Ver líneas</button>
+        <button type="button" id="encajar-niveles" aria-pressed="false" title="Mete Oz, Red, hacha y borde en la escala">Ver líneas</button>
         <span class="paso-etiqueta" id="paso-etiqueta">Vela 0</span>
       </div>
       <div class="doble-lienzo" id="doble-lienzo">
@@ -603,7 +603,7 @@
             <p class="leyenda-graf" id="grafica-aviso" style="padding:12px;margin:0">Cargando gráfica…</p>
           </div>
           <p class="leyenda-graf" id="leyenda-graf">
-            <span><i style="background:#f0b90b"></i>Oz / compra</span>
+            <span><i style="background:#f0b90b"></i>Oz</span>
             <span><i style="background:#0ecb81"></i>Red</span>
             <span><i style="background:#60a5fa"></i>Iron</span>
             <span><i style="background:#c084fc"></i>Hacha</span>
@@ -1212,11 +1212,11 @@
           const valor = document.createElement("b");
           valor.textContent = linea.valor;
           const nombre = document.createElement("span");
-          nombre.textContent = linea.nombre.replaceAll("Aire", "Margen").replaceAll("aire", "margen");
+          nombre.textContent = decirRed(linea.nombre.replaceAll("Aire", "Margen").replaceAll("aire", "margen"));
           caja.append(valor, nombre);
           cifras.append(caja);
         }
-        resultado.textContent = dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen");
+        resultado.textContent = decirRed(dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen"));
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
         if (dato.dibujo) pintar(dato.dibujo);
       } catch (error) {
@@ -1248,9 +1248,24 @@
       return { ctx, ancho, alto };
     }
 
+    function decirRed(texto) {
+      return String(texto)
+        .replaceAll("Rojas", "Red")
+        .replaceAll("rojas", "Red")
+        .replaceAll("Roja", "Red")
+        .replaceAll("roja", "Red");
+    }
+
+    function nombreQue(que) {
+      const q = String(que || "");
+      if (q === "red") return "Red";
+      if (q === "toma" || q === "compra") return "Oz";
+      return q;
+    }
+
     function textoHecho(h) {
       const quien = h.quien || "?";
-      const que = h.que || "";
+      const que = nombreQue(h.que);
       const partes = [];
       if (h.precio != null) partes.push("precio " + coma(h.precio));
       if (h.dolares != null) partes.push("$" + coma(h.dolares));
@@ -1315,25 +1330,25 @@
         let estado = "busca suelo";
         if (caza.rastro === "cierre") estado = "rastro de cierre";
         else if (caza.rastro === "largo" && caza.lleno) estado = "rastro de engorde";
-        else if (caza.lleno) estado = caza.red_viva ? "largo · roja viva abajo" : "largo · sin roja";
+        else if (caza.lleno) estado = caza.red_viva ? "largo · Red viva abajo" : "largo · sin Red";
         else if (caza.armado) estado = "armado · espera Oz";
         fila(dl, "estado", estado);
         fila(dl, "extremo", caza.extremo);
         fila(dl, "Oz", caza.oz);
         fila(dl, "compra", caza.compra);
-        fila(dl, "roja (abajo)", caza.red);
+        fila(dl, "Red (abajo)", caza.red);
         fila(dl, "sangre (arriba)", caza.sangre_px);
         fila(dl, "sangre %", caza.sangre_pct);
-        fila(dl, "roja %", caza.red_gap_pct);
+        fila(dl, "Red %", caza.red_gap_pct);
         fila(dl, "peldaño", caza.peldaño);
         fila(dl, "sala", caza.sala);
-        fila(dl, "compras / rojas / sangre", (caza.compras || 0) + " / " + (caza.redes || 0) + " / " + (caza.ventas || 0));
+        fila(dl, "compras / Red / sangre", (caza.compras || 0) + " / " + (caza.redes || 0) + " / " + (caza.ventas || 0));
         const cuerpo = document.createElement("div");
         cuerpo.appendChild(dl);
         if (caza.nota) {
           const nota = document.createElement("p");
           nota.className = "nota-caza";
-          nota.textContent = caza.nota;
+          nota.textContent = decirRed(caza.nota);
           cuerpo.appendChild(nota);
         }
         caja.appendChild(tarjeta("Caza", cuerpo, caza.armado || caza.lleno ? "vivo" : ""));
@@ -1509,7 +1524,7 @@
         ultimoDibujo.paso_nombre = dato.paso_nombre;
         ultimoDibujo.modo = dato.modo;
         if (dato.calendario) calendarioVista = dato.calendario;
-        document.getElementById("lienzo-nota").textContent = ultimoDibujo.nota || "";
+        document.getElementById("lienzo-nota").textContent = decirRed(ultimoDibujo.nota || "");
         mostrarDias(ultimoDibujo);
       } catch (error) {
         document.getElementById("lectura").textContent = "La puerta no contestó.";
@@ -1593,7 +1608,7 @@
       const caja = document.getElementById("lienzo");
       caja.classList.remove("oculto");
       document.getElementById("lienzo-titulo").textContent = dibujo.titulo;
-      document.getElementById("lienzo-nota").textContent = dibujo.nota;
+      document.getElementById("lienzo-nota").textContent = decirRed(dibujo.nota || "");
       const barra = document.getElementById("paso-barra");
       const panelBtc = document.getElementById("panel-btc");
       const panelLtc = document.getElementById("panel-ltc");
