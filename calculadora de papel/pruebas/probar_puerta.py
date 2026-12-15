@@ -162,7 +162,7 @@ def el_dibujo_cuenta_el_camino() -> None:
     # La sangre, cuando suena, es la que cierra; la marca «red» es la compra de engorde.
     if "por debajo" not in racha["texto"] or "por encima" not in racha["texto"]:
         _falla("el relato no dijo el lado de la roja y de la sangre")
-    if "10,17" not in racha["texto"]:
+    if "13,01" not in racha["texto"]:
         _falla(f"el dibujo no debía mover el cierre: {racha['texto'][:180]}")
     print(f"OK  dibujo: {len(puntos)} peldaños y {len(dias)} días")
 

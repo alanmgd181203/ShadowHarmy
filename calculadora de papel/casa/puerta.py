@@ -314,6 +314,7 @@ def _foto_caza(caza) -> dict | None:
     if caza is None:
         return None
     compra = float(caza.fill_px or 0)
+    espera = bool(getattr(caza, "espera_campanas", False))
     return {
         "armado": bool(caza.armado),
         "lleno": bool(caza.lleno),
@@ -321,7 +322,13 @@ def _foto_caza(caza) -> dict | None:
         "extremo": _r(caza.extremo, 4),
         "oz": _r(caza.oz, 4),
         "red": _r(caza.red, 4),
+        "wake": _r(getattr(caza, "wake", 0), 4),
+        "vacio_px": _r(getattr(caza, "vacio_px", 0), 4),
         "campana": _r(getattr(caza, "campana", 0), 4),
+        "campana_abajo": _r(getattr(caza, "campana_abajo", 0), 4),
+        "campana_arriba": _r(getattr(caza, "campana_arriba", 0), 4),
+        "espera_campanas": espera,
+        "lado": str(getattr(caza, "lado", "") or ""),
         "origen": str(getattr(caza, "origen", "") or ""),
         "compra": _r(compra, 4) if compra > 0 and (caza.lleno or caza.red_viva) else None,
         "sangre_px": _r(getattr(caza, "sangre_px", 0), 4),
@@ -402,11 +409,10 @@ def _foto_margen(aire, herida, monedas: float, vacio: bool, borde=None) -> dict:
 
 
 def _vacio_armado_en_vela(caza, antes_armado: bool, antes_lleno: bool, hechos: list) -> bool:
-    """La campana del vacío se tocó en esta vela. No mueve la caza: solo lo dice.
-
-    Vale la primera arma y cada vuelta que vuelve a armar. No vale la roja
-    ni la sangre: esas ya venían con el largo lleno.
-    """
+    """La campana del vacío se tocó en esta vela. No mueve la caza: solo lo dice."""
+    for h in hechos or []:
+        if str(h.get("tipo") or "") == "vacio" and str(h.get("fase") or "") == "campana":
+            return True
     if caza is None or antes_armado or antes_lleno:
         return False
     if str(getattr(caza, "origen", "") or "") != "vacio":
@@ -1448,10 +1454,10 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
 def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False, con_fantasma: bool = False) -> dict:
     """La cinta con la caza de verdad. El cero es el quiebre del viaje, no el promedio.
 
-    Doctrina del Monarca: en el largo la roja queda debajo y compra más;
-    la sangre queda arriba, apaga la roja y cierra el largo. No abre corto.
-    La sangre se mira antes que la roja. La compra de la Oz se confirma
-    con el cierre, porque la vela no dice el camino de dentro.
+    Doctrina del Monarca: dos campanas desde el vacío. Abajo → largo;
+    arriba → corto. En el largo la roja queda debajo y compra más; la sangre
+    queda arriba, apaga la roja y cierra. En el corto, espejo. La sangre se
+    mira antes que la roja. La Oz se confirma con el cierre.
     """
     from casa.beru import soltar_en_recta, suelo_de_lo_abierto
     from casa.caza import Cazador
@@ -1495,6 +1501,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     modo = str(pedido.get("modo", "cross"))
     bolsa = e["aire"]
     lotes: list[list[float]] = []
+    lotes_corto: list[list[float]] = []
     peor_aire = None
     peor_herida = 0.0
     peor_precio = None
@@ -1567,7 +1574,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if mecha is None or low < mecha:
             mecha = low
             mecha_t = t
-            mecha_abierta = _monedas(lotes) > 1e-8
+            mecha_abierta = _monedas(lotes) > 1e-8 or _monedas(lotes_corto) > 1e-8
         vela_btc = btc.get(t) if con_igris else None
         if con_igris and vela_btc is None:
             raise ValueError("La cinta de BTC no cubre un día de LTC.")
@@ -1617,10 +1624,19 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if fantasma is None:
             antes_armado = bool(caza.armado)
             antes_lleno = bool(caza.lleno)
-            campana = float(getattr(caza, "campana", 0) or 0)
             hechos = caza.ver(low, high, close, factor_de_ahora(close))
-            if _vacio_armado_en_vela(caza, antes_armado, antes_lleno, hechos) and campana > 0:
-                registro.append(_hecho("caza", "vacio", precio=campana, fase="arma"))
+            if _vacio_armado_en_vela(caza, antes_armado, antes_lleno, hechos):
+                if not any(str(h.get("tipo") or "") == "vacio" for h in hechos):
+                    lado_c = str(getattr(caza, "lado", "") or "LONG")
+                    campana = (
+                        float(getattr(caza, "campana_arriba", 0) or 0)
+                        if lado_c == "SHORT"
+                        else float(getattr(caza, "campana_abajo", 0) or getattr(caza, "campana", 0) or 0)
+                    )
+                    if campana > 0:
+                        registro.append(
+                            _hecho("caza", "vacio", precio=campana, fase="campana", lado=lado_c)
+                        )
         else:
             hechos = []
         if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
@@ -1639,22 +1655,33 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 registro.append(_hecho("aire", "vaciado", precio=low, herida=herida))
         for hecho in hechos:
             if hecho["tipo"] in ("toma", "red"):
-                # La Oz y la roja compran el largo. La roja no vacía.
                 if hecho["tipo"] == "red":
                     engordo = True
                 else:
                     compro = True
                 dolares = float(hecho["dolares"])
                 precio = float(hecho["precio"])
+                lado_h = str(hecho.get("lado") or "LONG").upper()
                 if dolares <= 1e-8 or precio <= 0:
                     continue
                 lote = [dolares / precio, precio]
-                lotes.append(lote)
-                viaje.abrir_largo(lote[0], precio)
+                if lado_h == "SHORT":
+                    lotes_corto.append(lote)
+                    viaje.abrir_corto(lote[0], precio)
+                else:
+                    lotes.append(lote)
+                    viaje.abrir_largo(lote[0], precio)
                 registro.append(
-                    _hecho("caza", hecho["tipo"], precio=precio, dolares=dolares, monedas=lote[0])
+                    _hecho(
+                        "caza",
+                        hecho["tipo"],
+                        precio=precio,
+                        dolares=dolares,
+                        monedas=lote[0],
+                        lado=lado_h,
+                    )
                 )
-                if legion is not None:
+                if lado_h != "SHORT" and legion is not None:
                     if legion.cero is None:
                         q0 = viaje.largo.quiebre()
                         if q0 is not None and _monedas(lotes) > 1e-8:
@@ -1663,17 +1690,25 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         else:
                             legion.fijar_cero(precio)
                     legion.registrar_compra(lote[0], precio, t)
-                if igris is not None:
+                if igris is not None and lado_h != "SHORT":
                     igris.tomo(dolares)
                     registro.append(_hecho("igris", "tomo", dolares=dolares))
             elif hecho["tipo"] == "sangre" and hecho.get("cierra"):
                 cerro = True
                 precio = float(hecho["precio"])
-                pnl, tomado = _vaciar_lotes(lotes, precio)
-                if tomado > 1e-12:
-                    bolsa += pnl
-                    realizado_caza += pnl
-                    viaje.reducir_largo(tomado, precio)
+                lado_h = str(hecho.get("lado") or "LONG").upper()
+                if lado_h == "SHORT":
+                    pnl, tomado = _vaciar_lotes_corto(lotes_corto, precio)
+                    if tomado > 1e-12:
+                        bolsa += pnl
+                        realizado_caza += pnl
+                        viaje.reducir_corto(tomado, precio)
+                else:
+                    pnl, tomado = _vaciar_lotes(lotes, precio)
+                    if tomado > 1e-12:
+                        bolsa += pnl
+                        realizado_caza += pnl
+                        viaje.reducir_largo(tomado, precio)
                 registro.append(
                     _hecho(
                         "caza",
@@ -1683,9 +1718,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         pnl=pnl,
                         cierra=True,
                         distancia=hecho.get("distancia"),
+                        lado=lado_h,
                     )
                 )
-                if igris is not None and tomado > 1e-12:
+                if igris is not None and tomado > 1e-12 and lado_h != "SHORT":
                     igris.solto(tomado * precio)
                     registro.append(_hecho("igris", "solto", dolares=tomado * precio))
             elif hecho["tipo"] == "sangre":
@@ -1696,6 +1732,29 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         fase="arma",
                         precio=hecho.get("precio"),
                         distancia=hecho.get("distancia"),
+                        lado=hecho.get("lado"),
+                    )
+                )
+            elif hecho["tipo"] == "red_arma":
+                registro.append(
+                    _hecho(
+                        "caza",
+                        "red_arma",
+                        precio=hecho.get("precio"),
+                        distancia=hecho.get("distancia"),
+                        lado=hecho.get("lado"),
+                    )
+                )
+            elif hecho["tipo"] == "vacio":
+                registro.append(
+                    _hecho(
+                        "caza",
+                        "vacio",
+                        precio=hecho.get("precio"),
+                        fase=hecho.get("fase") or "arma",
+                        lado=hecho.get("lado"),
+                        campana_abajo=hecho.get("campana_abajo"),
+                        campana_arriba=hecho.get("campana_arriba"),
                     )
                 )
         if con_fantasma and fantasma is not None:
@@ -1879,7 +1938,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
 
 
 def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float]:
-    """Cierra lo que queda, a un solo precio. La otra bolsa no se abre."""
+    """Cierra lo que queda del largo, a un solo precio."""
     if precio <= 0:
         return 0.0, 0.0
     pnl = 0.0
@@ -1888,6 +1947,23 @@ def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float
         if lote[0] <= 1e-12:
             continue
         pnl += (precio - lote[1]) * lote[0]
+        tomado += lote[0]
+        lote[0] = 0.0
+        if len(lote) > 2:
+            lote[2] = 0.0
+    return pnl, tomado
+
+
+def _vaciar_lotes_corto(lotes: list[list[float]], precio: float) -> tuple[float, float]:
+    """Cierra lo que queda del corto. Gana si el precio baja."""
+    if precio <= 0:
+        return 0.0, 0.0
+    pnl = 0.0
+    tomado = 0.0
+    for lote in lotes:
+        if lote[0] <= 1e-12:
+            continue
+        pnl += (lote[1] - precio) * lote[0]
         tomado += lote[0]
         lote[0] = 0.0
         if len(lote) > 2:
@@ -2403,15 +2479,18 @@ def _texto_caza(
     texto = (
         f"Racha real de {santo}, del {de} al {a}. {de_quien} "
         f"Esta vez no camina la escalera de un dólar: camina la caza. "
-        f"El vacío es {_num(caza.vacio * 100)} % bajo la apertura, y ese cero no se mueve. "
+        f"El wake (apertura) es cero absoluto y no se mueve. "
+        f"El vacío planta dos campanas a {_num(caza.vacio * 100)} %: abajo abre el largo; arriba abre la otra bolsa (corto). "
         f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo. "
-        f"La roja nace a {_num(caza.red_base * 100)} % por debajo de esa Oz, del mismo lado, y al tocarla compra más"
-        f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}. "
-        f"La sangre nace a {_num(caza.sangre_base * 100)} % por encima, del lado contrario: apaga la roja y, al volver el callback, cierra el largo. "
-        f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz; la escalera sigue contando {_num(caza.sangre_base * 100)} %. "
+        f"En el largo la roja nace a {_num(caza.red_base * 100)} % por debajo de esa Oz y al tocarla compra más"
+        f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}; "
+        f"la sangre nace a {_num(caza.sangre_base * 100)} % por encima y cierra el largo. "
+        f"En el corto, espejo: roja {_num(0.8)} % arriba (engorde como {_num(caza.red_base * 100)} %) y sangre {_num(caza.sangre_base * 100)} % abajo. "
+        f"El cobro planta un vacío nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
+        f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz. "
         f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
-        f"Un solo lado: la subida no abre la otra bolsa. "
+        f"Los peldaños se cuentan desde la activación (campana o roja), no desde el vacío. "
         f"En la misma vela la sangre va primero. La oreja recién plantada solo mira el cierre; la que ya esperaba, la mecha. "
         f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
         f"La roja compró más {caza.redes} veces. La sangre cerró {caza.ventas} veces y {red_dejo}. Apagó {caza.matadas} rojas. "

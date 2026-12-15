@@ -1,42 +1,25 @@
-"""Caza de papel. Sala del semáforo, un santo largo. El campamento no se enciende.
+"""Caza de papel. Dos campanas desde el vacío. El campamento no se enciende.
 
-Doctrina del Monarca (sellada 2026-08-20/22, el vivo en el rango):
-todo es rastro de activación. El cero absoluto es la apertura de la
-primera vela y no se mueve con la Oz ni con el llenado.
+Doctrina del Monarca (rango · 2026-08-20/22 · papel con permiso 2026-12-14):
 
-Vacío: 1,2 % por debajo del cero. Al tocarlo arma un rastro cuyo
-callback (Oz) queda 0,2 % detrás del extremo. Cuando el precio vuelve
-a la Oz, compra largo.
+Wake = cero absoluto. No se mueve nunca. Solo referencia de la gráfica.
 
-Roja, en el largo: activación 0,7 % del MISMO lado, o sea por debajo
-de la Oz. Al tocarla arma otro rastro (callback 0,2 %) que COMPRA MÁS.
-Se puede repetir. No es una venta.
+Vacío = centro de DOS campanas (±1,2 %). La primera que toca el precio
+elige el lado; la otra se apaga.
+  · Abajo → LONG: rastrea el mínimo; Oz compra al rebote 0,2 %.
+  · Arriba → SHORT: rastrea el máximo; Oz vende al retroceso 0,2 %.
 
-Sangre, en el largo: activación 1,2 % del lado CONTRARIO, o sea por
-encima de la Oz. Al tocarla apaga la roja que esperaba, pone a cero
-la memoria del engorde y los escalones de la roja, y arma el rastro
-contrario. En modo neto ese rastro CIERRA el largo. No abre un corto.
+Tras la Oz:
+  · LONG: Red 0,7 % abajo (compra más) · Sangre 1,2 % arriba.
+  · SHORT: Red 0,8 % arriba (vende más; engorde como 0,7) · Sangre 1,2 % abajo.
+Estirón de sangre: +0,1 % por cada 0,5 % de frente desde la primera Oz.
 
-Misma vela: la sangre va primero. La oreja recién plantada en esa vela
-solo mira el cierre; la que ya esperaba, la mecha.
+Sangre → cancela Red, cierra con callback 0,2 %. El cobro es el NUEVO vacío
+(±1,2 % otra vez) y borra la memoria de campaña. No rearma hasta tocar
+una campana nueva.
 
-Estirón de la sangre: +0,1 % por cada 0,5 % que el frente camina desde
-la primera Oz de la campaña. La escalera de dólares sigue contando la
-sangre base (sorda al estirón). Al sonar la sangre, el estirón vuelve
-a cero.
-
-La roja expansiva nace apagada, como en el vivo. La primera roja del
-largo sigue en 0,7. El 0,8 del corto (engorda como 0,7) no se abre:
-este papel es un solo largo. Ese 0,8 de la primera roja larga queda
-en espera.
-
-El engorde es la escalera vieja del semáforo (antes de Soldado/Mariscal):
-paso de 0,1 %, +0,01 $ por peldaño, con arranque y tope por color.
-En paz: rojo 0,20→tope 0,50; amarillo 0,30→0,80; verde 0,50→1,00.
-No hay «arma» aparte: el primer peldaño ya es el arranque.
-El registro no se reinicia al tocar Oz ni roja: si iba en 0,29, el
-siguiente peldaño es 0,30. Solo la sangre lo resetea. Si ya tocó el
-tope, cada 0,1 % más engorda solo con el máximo.
+Engorde (sala rojo/amarillo/verde): peldaños de 0,1 % desde el precio de
+ACTIVACIÓN (campana o Red tocada), no desde el wake.
 """
 
 from __future__ import annotations
@@ -45,17 +28,13 @@ VACIO = 0.012
 SANGRE = 0.012
 OZ_GAP = 0.002
 RED = 0.007
-# El vivo planta la roja corta a 0,8 y la engorda como 0,7.
-# El papel no abre esa bolsa. La primera roja larga no pasa a 0,8.
 RED_CORTO = 0.008
 PASO = 0.001
 PASO_SANGRE_FRENTE = 0.005
 PASO_SANGRE_ALEJA = 0.001
-# Expansiva apagada: el vivo solo la enciende con orden explícita.
 PASO_RED_ALEJA = 0.0
 INCREMENTO_ENGORDE = 0.01
 
-# Sala en paz (pierna < 100 $). Fuente: doctrina semáforo del Monarca (2026-08-31).
 SALAS_ENGORDE = {
     "rojo": {"inicio": 0.20, "incremento": 0.01, "tope": 0.50},
     "amarillo": {"inicio": 0.30, "incremento": 0.01, "tope": 0.80},
@@ -71,7 +50,6 @@ def tabla_sala(sala: str) -> dict:
 
 
 def mordida(inicio: float, incremento: float, tope: float, indice: int) -> float:
-    """Índice 1 = primer peldaño. No pasa del tope del color."""
     if indice < 1:
         return 0.0
     crudo = float(inicio) + float(incremento) * (indice - 1)
@@ -106,7 +84,6 @@ class Cazador:
         paso_sangre_aleja: float | None = None,
         paso_sangre_frente: float | None = None,
         paso_red_aleja: float | None = None,
-        # Compat: diales viejos ignorados (ya no hay arma fija).
         masa: float | None = None,
         engorde: float | None = None,
     ) -> None:
@@ -160,8 +137,13 @@ class Cazador:
             raise ValueError("El paso del frente de la sangre no sirve.")
         if self.paso_red_aleja < 0 or self.paso_red_aleja >= 1:
             raise ValueError("El paso de la red que se aleja no sirve.")
-        self.campana = self.wake * (1.0 - self.vacio)
-        self.lado = "LONG"
+
+        # Wake fijo. Vacío móvil (centro de las dos campanas).
+        self.vacio_px = self.wake
+        self.campana_abajo = 0.0
+        self.campana_arriba = 0.0
+        self._plantar_vacío(self.wake, nacer_marca=False)
+        self.lado = ""
         self.armado = False
         self.lleno = False
         self.rastro = ""
@@ -185,14 +167,19 @@ class Cazador:
         self.red_engorde = self.red_engorde_base
         self.escalones_red = 0
         self.campana_oz0 = 0.0
-        # Índice del próximo peldaño de engorde (1 = arranque). Sigue tras Oz/roja.
+        self.activacion_px = 0.0
         self.siguiente_peldaño = 1
         self._orejas_frescas = False
         self._quieto = False
+        self.espera_campanas = True
+
+    @property
+    def campana(self) -> float:
+        """Compat: campana del lado largo (abajo)."""
+        return self.campana_abajo
 
     @property
     def sangre_para_engorde(self) -> float:
-        """La escalera no oye el estirón: sigue en la sangre base."""
         return self.sangre_base
 
     @property
@@ -216,12 +203,33 @@ class Cazador:
             "paso_red_aleja": self.paso_red_aleja,
         }
 
-    def _reset_engorde(self) -> None:
-        """La sangre del lado contrario reinicia la escalera y la campaña."""
+    def _plantar_vacío(self, centro: float, *, nacer_marca: bool) -> list[dict]:
+        self.vacio_px = float(centro)
+        self.campana_abajo = self.vacio_px * (1.0 - self.vacio)
+        self.campana_arriba = self.vacio_px * (1.0 + self.vacio)
+        self.espera_campanas = True
+        self.lado = ""
+        if not nacer_marca:
+            return []
+        return [
+            {
+                "tipo": "vacio",
+                "fase": "nace",
+                "precio": self.vacio_px,
+                "campana_abajo": self.campana_abajo,
+                "campana_arriba": self.campana_arriba,
+            }
+        ]
+
+    def _reset_campaña(self) -> None:
         self.siguiente_peldaño = 1
         self.escalones_red = 0
         self.campana_oz0 = 0.0
         self.sangre = self.sangre_base
+        self.activacion_px = 0.0
+        self.masa_puesta = 0.0
+        self.masa = 0.0
+        self.fill_px = 0.0
 
     def _mordida_en(self, indice: int) -> float:
         return mordida(self.engorde_inicio, self.engorde_incremento, self.engorde_tope, indice)
@@ -237,7 +245,6 @@ class Cazador:
             self.siguiente_peldaño = int(self.siguiente_peldaño) + n
 
     def ver(self, low: float, high: float, close: float, factor: float = 1.0) -> list[dict]:
-        """Hechos de esta vela. La sangre va antes que la roja."""
         try:
             return self._ver_vela(low, high, close, factor)
         finally:
@@ -260,43 +267,117 @@ class Cazador:
                 self._sentar_largo(bajo, f)
             if cierre >= self.oz * (1.0 - 1e-12):
                 hechos.extend(self._llenar(f))
-        elif self.armado and self.rastro == "cierre" and self.extremo > 0:
+        elif self.armado and self.rastro == "corto" and self.extremo > 0:
             if alto > self.extremo * (1.0 + 1e-12):
-                self._sentar_cierre(alto)
+                self._sentar_corto(alto, f)
             if cierre <= self.oz * (1.0 + 1e-12):
-                hechos.extend(self._cerrar())
+                hechos.extend(self._llenar(f))
+        elif self.armado and self.rastro == "cierre_long" and self.extremo > 0:
+            if alto > self.extremo * (1.0 + 1e-12):
+                self._sentar_cierre_long(alto)
+            if cierre <= self.oz * (1.0 + 1e-12):
+                hechos.extend(self._cobrar())
+                return hechos
+        elif self.armado and self.rastro == "cierre_short" and self.extremo > 0:
+            if bajo < self.extremo * (1.0 - 1e-12):
+                self._sentar_cierre_short(bajo)
+            if cierre >= self.oz * (1.0 - 1e-12):
+                hechos.extend(self._cobrar())
                 return hechos
 
         if self.lleno and self.red_viva and not self.armado:
             hechos.extend(self._mirar_orejas(bajo, alto, cierre, f))
 
-        if not self._quieto and not self.armado and not self.lleno and bajo <= self.campana * (1.0 + 1e-12):
-            self._sentar_largo(bajo, f)
+        if (
+            not self._quieto
+            and self.espera_campanas
+            and not self.armado
+            and not self.lleno
+        ):
+            hechos.extend(self._oir_campanas(bajo, alto, cierre, f))
+        return hechos
+
+    def _oir_campanas(self, bajo: float, alto: float, cierre: float, factor: float) -> list[dict]:
+        toca_abajo = bajo <= self.campana_abajo * (1.0 + 1e-12)
+        toca_arriba = alto >= self.campana_arriba * (1.0 - 1e-12)
+        if not toca_abajo and not toca_arriba:
+            return []
+        # Misma vela: si toca las dos, gana la que esté más cerca del cierre
+        # por distancia relativa; empate → abajo (largo) como desempate estable.
+        if toca_abajo and toca_arriba:
+            d_abajo = abs(cierre - self.campana_abajo) / self.campana_abajo
+            d_arriba = abs(cierre - self.campana_arriba) / self.campana_arriba
+            toca_abajo = d_abajo <= d_arriba
+            toca_arriba = not toca_abajo
+        hechos: list[dict] = []
+        if toca_abajo:
+            hechos.append(
+                {
+                    "tipo": "vacio",
+                    "fase": "campana",
+                    "lado": "LONG",
+                    "precio": self.campana_abajo,
+                }
+            )
+            self.espera_campanas = False
+            self.lado = "LONG"
+            self.origen = "vacio"
+            self.activacion_px = self.campana_abajo
+            self._sentar_largo(min(bajo, self.campana_abajo), factor)
             self.armado = True
             self.rastro = "largo"
-            self.origen = "vacio"
             if cierre >= self.oz * (1.0 - 1e-12):
-                hechos.extend(self._llenar(f))
+                hechos.extend(self._llenar(factor))
                 if self.lleno and self.red_viva and not self.armado:
-                    hechos.extend(self._mirar_orejas(bajo, alto, cierre, f))
+                    hechos.extend(self._mirar_orejas(bajo, alto, cierre, factor))
+            return hechos
+        hechos.append(
+            {
+                "tipo": "vacio",
+                "fase": "campana",
+                "lado": "SHORT",
+                "precio": self.campana_arriba,
+            }
+        )
+        self.espera_campanas = False
+        self.lado = "SHORT"
+        self.origen = "vacio"
+        self.activacion_px = self.campana_arriba
+        self._sentar_corto(max(alto, self.campana_arriba), factor)
+        self.armado = True
+        self.rastro = "corto"
+        if cierre <= self.oz * (1.0 + 1e-12):
+            hechos.extend(self._llenar(factor))
+            if self.lleno and self.red_viva and not self.armado:
+                hechos.extend(self._mirar_orejas(bajo, alto, cierre, factor))
         return hechos
 
     def _mirar_orejas(self, bajo: float, alto: float, cierre: float, factor: float) -> list[dict]:
-        """Oreja recién plantada: solo el cierre. La que ya esperaba: la mecha."""
         if not (self.lleno and self.red_viva and not self.armado):
             return []
         frescas = self._orejas_frescas
         self._orejas_frescas = False
+        long = self.lado == "LONG"
         if frescas:
-            toca_sangre = cierre >= self.sangre_px * (1.0 - 1e-12)
-            toca_roja = self.red > 0 and cierre <= self.red * (1.0 + 1e-12)
+            if long:
+                toca_sangre = cierre >= self.sangre_px * (1.0 - 1e-12)
+                toca_roja = self.red > 0 and cierre <= self.red * (1.0 + 1e-12)
+            else:
+                toca_sangre = self.sangre_px > 0 and cierre <= self.sangre_px * (1.0 + 1e-12)
+                toca_roja = self.red > 0 and cierre >= self.red * (1.0 - 1e-12)
             px_sangre = cierre
             px_roja = cierre
         else:
-            toca_sangre = self.sangre_px > 0 and alto >= self.sangre_px * (1.0 - 1e-12)
-            toca_roja = self.red > 0 and bajo <= self.red * (1.0 + 1e-12)
-            px_sangre = alto
-            px_roja = bajo
+            if long:
+                toca_sangre = self.sangre_px > 0 and alto >= self.sangre_px * (1.0 - 1e-12)
+                toca_roja = self.red > 0 and bajo <= self.red * (1.0 + 1e-12)
+                px_sangre = alto
+                px_roja = bajo
+            else:
+                toca_sangre = self.sangre_px > 0 and bajo <= self.sangre_px * (1.0 + 1e-12)
+                toca_roja = self.red > 0 and alto >= self.red * (1.0 - 1e-12)
+                px_sangre = bajo
+                px_roja = alto
         if toca_sangre:
             return self._disparar_sangre(px_sangre, cierre)
         if toca_roja:
@@ -304,68 +385,105 @@ class Cazador:
         return []
 
     def _disparar_sangre(self, activacion: float, cierre: float) -> list[dict]:
-        """Sangre gana: apaga la roja, olvida la campaña y arma el cierre."""
         if self.red_viva:
             self.matadas += 1
         self.red_viva = False
         self.red = 0.0
-        self._reset_engorde()
-        self._sentar_cierre(activacion)
-        self.armado = True
-        self.rastro = "cierre"
-        self.origen = "sangre"
         self.sangre_px = 0.0
+        self.origen = "sangre"
+        self.armado = True
+        if self.lado == "LONG":
+            self._sentar_cierre_long(activacion)
+            self.rastro = "cierre_long"
+            hechos = [
+                {
+                    "tipo": "sangre",
+                    "fase": "arma",
+                    "cierra": False,
+                    "lado": "LONG",
+                    "distancia": self.sangre_base,
+                    "precio": activacion,
+                    "engorde": self.sangre_para_engorde,
+                }
+            ]
+            if cierre <= self.oz * (1.0 + 1e-12):
+                hechos.extend(self._cobrar())
+            return hechos
+        self._sentar_cierre_short(activacion)
+        self.rastro = "cierre_short"
         hechos = [
             {
                 "tipo": "sangre",
                 "fase": "arma",
                 "cierra": False,
+                "lado": "SHORT",
                 "distancia": self.sangre_base,
                 "precio": activacion,
                 "engorde": self.sangre_para_engorde,
             }
         ]
-        if cierre <= self.oz * (1.0 + 1e-12):
-            hechos.extend(self._cerrar())
+        if cierre >= self.oz * (1.0 - 1e-12):
+            hechos.extend(self._cobrar())
         return hechos
 
     def _disparar_roja(self, activacion: float, factor: float, cierre: float) -> list[dict]:
-        """La roja se tocó: otro rastro del mismo lado, para comprar más."""
         self.escalones_red += 1
         self.red_viva = False
         self.red = 0.0
         self.origen = "red"
-        self._sentar_largo(activacion, factor)
+        self.activacion_px = float(activacion)
         self.armado = True
-        self.rastro = "largo"
+        if self.lado == "LONG":
+            self._sentar_largo(activacion, factor)
+            self.rastro = "largo"
+            hechos = [
+                {
+                    "tipo": "red_arma",
+                    "lado": "LONG",
+                    "precio": activacion,
+                    "distancia": self.red_gap,
+                    "engorde": self.red_para_engorde,
+                }
+            ]
+            if cierre >= self.oz * (1.0 - 1e-12):
+                hechos.extend(self._llenar(factor))
+            return hechos
+        self._sentar_corto(activacion, factor)
+        self.rastro = "corto"
         hechos = [
             {
                 "tipo": "red_arma",
+                "lado": "SHORT",
                 "precio": activacion,
                 "distancia": self.red_gap,
                 "engorde": self.red_para_engorde,
             }
         ]
-        if cierre >= self.oz * (1.0 - 1e-12):
+        if cierre <= self.oz * (1.0 + 1e-12):
             hechos.extend(self._llenar(factor))
         return hechos
 
     def _plantar_orejas(self, ancla: float) -> None:
-        """Tras la Oz larga: sangre arriba (1,2 % + estirón) y roja abajo."""
         extra_roja = 0.0
         if self.paso_red_aleja > 0 and self.escalones_red > 0:
             extra_roja = self.escalones_red * self.paso_red_aleja
-        self.red_gap = min(0.99, self.red_base + extra_roja)
-        self.red_engorde = self.red_engorde_base
-        self.red = ancla * (1.0 - self.red_gap)
         extra = self._estiron(ancla)
         self.sangre = min(0.99, self.sangre_base + extra)
-        self.sangre_px = ancla * (1.0 + self.sangre)
+        if self.lado == "LONG":
+            self.red_gap = min(0.99, self.red_base + extra_roja)
+            self.red_engorde = self.red_engorde_base
+            self.red = ancla * (1.0 - self.red_gap)
+            self.sangre_px = ancla * (1.0 + self.sangre)
+        else:
+            # Short: oreja Red 0,8 %; engorde como 0,7.
+            self.red_gap = min(0.99, RED_CORTO + extra_roja)
+            self.red_engorde = self.red_base
+            self.red = ancla * (1.0 + self.red_gap)
+            self.sangre_px = ancla * (1.0 - self.sangre)
         self.red_viva = self.red > 0
         self._orejas_frescas = True
 
     def _estiron(self, ancla: float) -> float:
-        """+tick por cada paso de frente desde la primera Oz de la campaña."""
         if self.paso_sangre_aleja <= 0 or self.paso_sangre_frente <= 0:
             return 0.0
         cero = self.campana_oz0
@@ -378,7 +496,6 @@ class Cazador:
         return float(n) * self.paso_sangre_aleja
 
     def _llenar(self, factor: float) -> list[dict]:
-        """El callback compró. El largo sigue; se plantan sangre y roja."""
         pasos = self._pasos_de_esta_compra(self.extremo)
         if pasos < 1:
             return []
@@ -404,9 +521,11 @@ class Cazador:
         if origen == "red":
             self.redes += 1
         self._plantar_orejas(precio)
+        tipo = "red" if origen == "red" else "toma"
         return [
             {
-                "tipo": "red" if origen == "red" else "toma",
+                "tipo": tipo,
+                "lado": self.lado or "LONG",
                 "dolares": falta,
                 "precio": precio,
                 "distancia": self.red_gap if origen == "red" else self.vacio,
@@ -414,53 +533,69 @@ class Cazador:
             }
         ]
 
-    def _cerrar(self) -> list[dict]:
-        """El rastro contrario llenó: se cobra el largo. No nace un corto."""
+    def _cobrar(self) -> list[dict]:
+        """Cierra la pierna. El cobro es el nuevo vacío."""
         precio = self.oz
+        lado = self.lado or "LONG"
         self.lleno = False
         self.armado = False
         self.rastro = ""
         self.red_viva = False
         self.red = 0.0
         self.sangre_px = 0.0
-        self.masa_puesta = 0.0
-        self.masa = 0.0
+        self.oz = 0.0
+        self.extremo = 0.0
         self.ventas += 1
-        self.lado = "LONG"
         self._quieto = True
-        return [
+        self._reset_campaña()
+        hechos = [
             {
                 "tipo": "sangre",
                 "fase": "cierra",
                 "cierra": True,
+                "lado": lado,
                 "precio": precio,
                 "distancia": self.sangre_base,
                 "engorde": self.sangre_para_engorde,
             }
         ]
+        hechos.extend(self._plantar_vacío(precio, nacer_marca=True))
+        return hechos
 
     def _sentar_largo(self, bajo: float, factor: float) -> None:
         self.extremo = bajo
         self.oz = bajo * (1.0 + self.oz_gap)
         self.masa = self._vista_masa(bajo, factor)
 
-    def _sentar_cierre(self, alto: float) -> None:
+    def _sentar_corto(self, alto: float, factor: float) -> None:
+        self.extremo = alto
+        if self.oz_gap >= 1:
+            self.oz = alto
+        else:
+            self.oz = alto * (1.0 - self.oz_gap)
+        self.masa = self._vista_masa(alto, factor)
+
+    def _sentar_cierre_long(self, alto: float) -> None:
         self.extremo = alto
         if self.oz_gap >= 1:
             self.oz = alto
         else:
             self.oz = alto * (1.0 - self.oz_gap)
 
+    def _sentar_cierre_short(self, bajo: float) -> None:
+        self.extremo = bajo
+        self.oz = bajo * (1.0 + self.oz_gap)
+
     def _pasos(self, extremo: float) -> int:
-        if self.campana <= 0 or extremo <= 0:
+        act = float(self.activacion_px or 0)
+        if act <= 0 or extremo <= 0:
             return 0
-        extra = (self.campana - extremo) / self.campana
+        extra = abs(act - extremo) / act
         if extra <= 1e-12:
             return 0
         return int(extra / self.paso_engorde + 1e-9)
 
     def _pasos_de_esta_compra(self, extremo: float) -> int:
-        """Solo los peldaños nuevos. La roja, si no hay profundidad nueva, compra uno."""
         objetivo = self._pasos(extremo)
         if objetivo < 1:
             objetivo = 1
@@ -476,7 +611,7 @@ class Cazador:
         base = self.red_base
         if base <= 1e-12:
             return 1.0
-        return self.red_engorde_base / base
+        return self.red_engorde / base
 
     def _vista_masa(self, extremo: float, factor: float) -> float:
         pasos = self._pasos_de_esta_compra(extremo)
@@ -486,5 +621,4 @@ class Cazador:
         return self.masa_puesta + self._saco_desde_cursor(pasos) * f * self._factor_red_engorde()
 
     def _masa(self, extremo: float, factor: float) -> float:
-        """Compat: lo que esta compra añadiría, sin la masa ya puesta."""
         return max(0.0, self._vista_masa(extremo, factor) - self.masa_puesta)

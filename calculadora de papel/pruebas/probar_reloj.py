@@ -162,29 +162,29 @@ def en_la_cinta_el_cierre_sella_limpia() -> None:
     })
     if pleno["vacia"]:
         raise SystemExit(pleno["texto"])
-    if cifra(pleno, "Al cierre") != "366,08" or cifra(pleno, "Peor aire") != "80,14":
+    if cifra(pleno, "Al cierre") != "141,40" or cifra(pleno, "Peor aire") != "82,91":
         raise SystemExit(pleno["texto"])
-    if cifra(pleno, "Reloj") != "limpia" or cifra(pleno, "Cara") != "244,68":
+    if cifra(pleno, "Reloj") != "limpia" or cifra(pleno, "Cara") != "9,65":
         raise SystemExit(pleno["texto"])
     if "En la limpia Beru calla" not in pleno["texto"] or "manda el camino" not in pleno["texto"]:
         raise SystemExit(pleno["texto"])
-    if "ganancia de 28,89" not in pleno["texto"] or "liberó 7,64" not in pleno["texto"]:
+    if "liberó 0,50" not in pleno["texto"] or "ganancia de 0,54" not in pleno["texto"]:
         raise SystemExit(pleno["texto"])
     diez = medir({
         "casa": "bybit", "camino": "racha", "aire": 10,
         "caza": True, "beru": "normal", "iron": True, "igris": True, "reloj": True,
     })
-    if diez["vacia"] or cifra(diez, "Al cierre") != "296,08" or cifra(diez, "Peor aire") != "10,14":
+    if diez["vacia"] or cifra(diez, "Al cierre") != "71,40" or cifra(diez, "Peor aire") != "12,91":
         raise SystemExit(diez["texto"])
     apagado = medir({
         "casa": "bybit", "camino": "racha", "aire": 80,
         "caza": True, "beru": "normal", "iron": True, "igris": True,
     })
-    if cifra(apagado, "Al cierre") != "83,21" or cifra(apagado, "Peor aire") != "80,06":
+    if cifra(apagado, "Al cierre") != "132,09" or cifra(apagado, "Peor aire") != "82,87":
         raise SystemExit(apagado["texto"])
     if "Reloj" in {linea["nombre"] for linea in apagado["lineas"]}:
         raise SystemExit("el reloj hablo estando apagado")
-    print("OK  con reloj cierra en 366,08  sin reloj sigue en 83,21  diez sigue en pie")
+    print("OK  con reloj cierra en 141,40  sin reloj sigue en 132,09  diez sigue en pie")
 
 def main() -> None:
     la_recta_no_suelta_al_llegar()

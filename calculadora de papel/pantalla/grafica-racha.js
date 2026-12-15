@@ -212,14 +212,24 @@
     return null;
   }
 
+  function ladoDe(h) {
+    const lado = String((h && h.lado) || "").toUpperCase();
+    if (lado === "SHORT" || lado === "S") return "S";
+    if (lado === "LONG" || lado === "L") return "L";
+    return "";
+  }
+
   function tipoMarca(h) {
     const quien = String(h.quien || "").toLowerCase();
     const que = String(h.que || "").toLowerCase();
+    const fase = String(h.fase || "").toLowerCase();
     // La Oz se prende cuando la caza compra: el hecho dice «toma» o «compra».
     if (que === "toma" || que === "compra") return "oz";
-    // El Vacío se prende cuando el precio toca la campana y la caza arma.
-    if ((que === "vacio" || que === "vacío") && quien === "caza") return "vacio";
-    if (que === "sangre" && (h.cierra === true || h.fase === "cierra")) return "sangre";
+    // Vacío nuevo (tras cobro) o campana tocada: ambos llevan marca Vacío.
+    if ((que === "vacio" || que === "vacío") && quien === "caza") {
+      if (fase === "nace" || fase === "campana" || fase === "arma" || !fase) return "vacio";
+    }
+    if (que === "sangre" && (h.cierra === true || fase === "cierra")) return "sangre";
     if (que === "red" || (quien === "caza" && que === "red")) return "red";
     if (quien === "iron" || que === "toque" || que === "mega" || que === "tramo") return "iron";
     if (que === "vaciado" || quien === "aire") return "vaciado";
@@ -236,15 +246,38 @@
     return cierre > 0 ? cierre : null;
   }
 
-  /* La Oz de la vela. En el año y el mes la barra junta minutos: el hecho
-     viaja con esa barra y el punto queda en su precio. Si el hecho no trae
-     precio, se usa la compra ya guardada en la foto. Una sola Oz por barra:
-     la primera que sí tiene precio. */
+  /* Marca Vacío: preferimos el vacío que nace (precio del cobro).
+     Si solo hay campana tocada, marcamos esa campana. */
+  function puntosVacio(dias) {
+    const puntos = [];
+    for (const dia of dias || []) {
+      const t = tiempoDe(dia);
+      let nace = null;
+      let campana = null;
+      for (const h of dia.hechos || []) {
+        if (tipoMarca(h) !== "vacio") continue;
+        const px = precioGatillo(h);
+        if (px == null) continue;
+        const fase = String(h.fase || "").toLowerCase();
+        if (fase === "nace") {
+          nace = px;
+          break;
+        }
+        if (campana == null) campana = px;
+      }
+      const elegido = nace != null ? nace : campana;
+      if (elegido != null) puntos.push({ time: t, value: elegido });
+    }
+    return primeroPorTiempo(puntos);
+  }
+
+  /* Oz con lado L/S. Una sola por barra: la primera con precio. */
   function puntosOz(dias) {
     const puntos = [];
     for (const dia of dias || []) {
       const t = tiempoDe(dia);
       let elegido = null;
+      let lado = "";
       let vio = false;
       for (const h of dia.hechos || []) {
         if (tipoMarca(h) !== "oz") continue;
@@ -252,72 +285,52 @@
         const px = precioGatillo(h);
         if (px != null) {
           elegido = px;
+          lado = ladoDe(h);
           break;
         }
       }
       if (!vio) continue;
-      if (elegido == null) elegido = precioOzRespaldo(dia);
-      if (elegido != null) puntos.push({ time: t, value: elegido });
-    }
-    return primeroPorTiempo(puntos);
-  }
-
-  /* El Vacío de la vela: el precio es la campana (donde se armó), no la mecha.
-     En el año y el mes la barra junta minutos y el hecho viaja con ella.
-     Una sola marca por barra: la primera vuelta que sí trae precio.
-     Cada vuelta nueva, en otra barra, lleva la suya. */
-  function puntosVacio(dias) {
-    const puntos = [];
-    for (const dia of dias || []) {
-      const t = tiempoDe(dia);
-      let elegido = null;
-      for (const h of dia.hechos || []) {
-        if (tipoMarca(h) !== "vacio") continue;
-        const px = precioGatillo(h);
-        if (px != null) {
-          elegido = px;
-          break;
-        }
+      if (elegido == null) {
+        elegido = precioOzRespaldo(dia);
+        const caza = (dia && dia.foto && dia.foto.caza) || {};
+        if (!lado) lado = ladoDe(caza);
       }
-      if (elegido != null) puntos.push({ time: t, value: elegido });
+      if (elegido != null) puntos.push({ time: t, value: elegido, lado: lado });
     }
     return primeroPorTiempo(puntos);
   }
 
-  function esEsperaVacio(caza) {
-    if (!caza || !caza.armado || caza.lleno) return false;
-    if (caza.origen && caza.origen !== "vacio") return false;
-    return true;
+  function esperaCampanas(caza) {
+    if (!caza) return false;
+    if (caza.espera_campanas) return true;
+    if (caza.lleno || caza.armado) return false;
+    const abajo = Number(caza.campana_abajo || caza.campana || 0);
+    const arriba = Number(caza.campana_arriba || 0);
+    return abajo > 0 && arriba > 0;
   }
 
-  function precioVacioEnBarra(dia) {
-    let px = null;
-    for (const h of (dia && dia.hechos) || []) {
-      if (tipoMarca(h) !== "vacio") continue;
-      const v = precioGatillo(h);
-      if (v != null) px = v;
+  /* Mientras espera campanas: línea del vacío + las dos campanas.
+     Si ya armó y espera Oz del vacío, también se muestra la campana tocada. */
+  function nivelesCazaEspera(caza) {
+    const lista = [];
+    if (!caza) return lista;
+    if (esperaCampanas(caza)) {
+      const vacioPx = Number(caza.vacio_px || 0);
+      const abajo = Number(caza.campana_abajo || 0);
+      const arriba = Number(caza.campana_arriba || 0);
+      if (vacioPx > 0) lista.push({ id: "vacio", titulo: "Vacío", precio: vacioPx, color: COLORES.vacio });
+      if (abajo > 0) lista.push({ id: "campana_abajo", titulo: "Campana −", precio: abajo, color: COLORES.vacio });
+      if (arriba > 0) lista.push({ id: "campana_arriba", titulo: "Campana +", precio: arriba, color: COLORES.vacio });
+      return lista;
     }
-    return px;
-  }
-
-  /* Mientras la caza espera la Oz de esa vuelta, la raya queda en la campana.
-     Si la foto ya trae la campana, se usa. Si no, el hecho de esta barra
-     o el de la vuelta anterior que sigue armada. */
-  function precioLineaVacio(dia, dias) {
-    const caza = dia && dia.foto && dia.foto.caza;
-    if (!esEsperaVacio(caza)) return null;
-    const directa = Number(caza.campana);
-    if (directa > 0) return directa;
-    const propio = precioVacioEnBarra(dia);
-    if (propio != null) return propio;
-    const t = tiempoDe(dia);
-    let px = null;
-    for (const otro of dias || []) {
-      if (tiempoDe(otro) > t) break;
-      const v = precioVacioEnBarra(otro);
-      if (v != null) px = v;
+    if (caza.armado && !caza.lleno && String(caza.origen || "") === "vacio") {
+      const lado = String(caza.lado || "").toUpperCase();
+      const campana = lado === "SHORT"
+        ? Number(caza.campana_arriba || 0)
+        : Number(caza.campana_abajo || caza.campana || 0);
+      if (campana > 0) lista.push({ id: "vacio", titulo: "Vacío", precio: campana, color: COLORES.vacio });
     }
-    return px;
+    return lista;
   }
 
   function recolectarMarcas(dias) {
@@ -358,9 +371,16 @@
     const f = (dia && dia.foto) || {};
     const lista = [];
     const caza = f.caza;
-    const campana = precioLineaVacio(dia, dias);
-    if (campana != null) lista.push({ id: "vacio", titulo: "Vacío", precio: campana, color: COLORES.vacio });
-    if (caza && caza.oz != null) lista.push({ id: "oz", titulo: "Oz", precio: Number(caza.oz), color: COLORES.oz });
+    for (const n of nivelesCazaEspera(caza)) lista.push(n);
+    if (caza && caza.oz != null) {
+      const letra = ladoDe(caza);
+      lista.push({
+        id: "oz",
+        titulo: letra ? ("Oz " + letra) : "Oz",
+        precio: Number(caza.oz),
+        color: COLORES.oz
+      });
+    }
     if (caza && caza.red != null) lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
     if (caza && caza.sangre_px != null) lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
     const fant = f.fantasma || {};
@@ -507,7 +527,17 @@
   }
 
   function markersOz(puntos) {
-    return markersConTexto(puntos, "oz");
+    return puntos.map(function (p) {
+      const letra = p.lado === "S" || p.lado === "L" ? p.lado : "";
+      return {
+        time: p.time,
+        position: letra === "S" ? "belowBar" : "aboveBar",
+        color: COLORES.oz,
+        shape: "circle",
+        size: 2,
+        text: letra ? ("Oz " + letra) : "Oz"
+      };
+    });
   }
 
   function markersVacio(puntos) {
@@ -547,7 +577,13 @@
           vistos.add(tipo);
         }
         const letra = letraDe[tipo] || "·";
-        const abajo = tipo === "red";
+        const lado = ladoDe(h);
+        // Largo: Red abajo. Corto en espejo: Red arriba, Sangre abajo.
+        let abajo = tipo === "red";
+        if (lado === "S") {
+          if (tipo === "red") abajo = false;
+          if (tipo === "sangre") abajo = true;
+        }
         const cierra = tipo === "sangre" || tipo === "vaciado";
         markers.push({
           time: t,
