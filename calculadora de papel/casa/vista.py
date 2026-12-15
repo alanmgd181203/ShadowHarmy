@@ -290,7 +290,7 @@ class Corrida:
             paso = "Vela"
             nota = (
                 f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto, tal cual. "
-                "Solo cambia la vista: el wake y la caza ya caminaron desde la primera vela de la cinta."
+                "Solo cambia la vista: el wake y la caza ya caminaron desde la primera vela del periodo medido."
             )
         else:
             raise ValueError("El tramo tiene que ser el año, un mes, una semana o un día.")

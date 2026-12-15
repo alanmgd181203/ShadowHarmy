@@ -544,11 +544,11 @@ def _cerrar_racha(salida: dict, cinta: dict, e: dict) -> dict:
     if e.get("flaco"):
         n = int(cinta.get("n") or len(cinta.get("velas") or []))
         fuente = cinta.get("fuente") or "velas de un minuto"
+        periodo = e.get("periodo") or "periodo"
         salida["texto"] += (
-            f" Se caminaron {n} velas de un minuto, el archivo entero ({fuente}). "
-            "El wake es la apertura de la primera vela de toda la cinta y no se reinicia al filtrar. "
-            "La gráfica del año junta cada hora; el mes junta 15 minutos; "
-            "la semana y el día solo cambian lo que se ve; la caza ya caminó seguida."
+            f" Se caminaron {n} velas de un minuto del periodo «{periodo}» ({fuente}). "
+            "El wake es la apertura de la primera vela de ese tramo: Beru y la caza nacen ahí. "
+            "«Mirar» solo acerca dentro de lo ya medido (si el periodo trae más de un día)."
         )
     return salida
 
@@ -557,9 +557,10 @@ def _btc_de(e: dict, con_igris: bool) -> dict:
     if not con_igris:
         return {}
     if e.get("cinta") == "1m":
-        from casa.racha import cargar_minutos
+        from casa.racha import cargar_minutos, recortar_minutos
 
         data = cargar_minutos("BTC")
+        data = recortar_minutos(data, int(e["desde"]), int(e["hasta"]))
         return {int(v["t"]): v for v in data["velas"]}
     from casa.racha import cargar_btc
 
@@ -577,8 +578,8 @@ def _dibujo_racha(dias: list[dict]) -> dict:
             "al poner el cursor el margen muestra el mapa vivo (Oz, Red, Sangre, Extremo, orejas en espera). "
             "Si un precio no cabe en la escala, su etiqueta queda en el borde; "
             "«Ver líneas» mete esos precios en la escala. "
-            "El tramo (desde / hasta, hora de Ciudad de México) elige qué velas se ven; "
-            "« ‹ › » camina dentro de ese tramo. "
+            "El periodo elige qué se mide; «Mirar» acerca dentro de ese tramo si hay más de un día. "
+            "« ‹ › » camina vela a vela. "
             "Abajo, el estado vivo y los hechos de la vela. "
             "BTC aparece debajo si Igris caminó."
         ),
@@ -1059,14 +1060,27 @@ def _racha(casa: str, pedido: dict) -> dict:
     if "BTC" not in e["apalancamientos"]:
         e["apalancamientos"]["BTC"] = max_apalancamiento(casa if casa != "mexc" else "okx", "BTC")
     if str(pedido.get("cinta") or "").strip().lower() in ("1m", "minuto", "minutos"):
-        from casa.racha import cargar_minutos
+        from casa.racha import anclar_periodo_al_archivo, cargar_minutos, recortar_minutos
 
-        cinta = cargar_minutos(e["santo"])
+        clave_periodo = str(pedido.get("periodo") or "").strip().lower().replace(" ", "")
+        # Sin periodo en el pedido: último mes (mismo default del menú).
+        if clave_periodo in ("", "legado", "legacy", "minuto"):
+            desde, hasta, etiqueta_periodo = resolver_periodo({**pedido, "periodo": "mes"})
+            e["desde"] = desde
+            e["hasta"] = hasta
+            e["periodo"] = etiqueta_periodo
+            clave_periodo = "mes"
+        cinta_full = cargar_minutos(e["santo"])
+        # Menús relativos (día/semana/mes…): anclar al final del archivo 1m.
+        # Personalizado: fechas exactas del calendario (error claro si no hay velas).
+        if clave_periodo != "personalizado":
+            desde, hasta = anclar_periodo_al_archivo(int(e["desde"]), int(e["hasta"]), cinta_full)
+            e["desde"] = desde
+            e["hasta"] = hasta
+        cinta = recortar_minutos(cinta_full, int(e["desde"]), int(e["hasta"]))
         e["cinta"] = "1m"
         e["flaco"] = True
-        e["desde"] = int(cinta["velas"][0]["t"])
-        e["hasta"] = int(cinta["velas"][-1]["t"])
-        e["periodo"] = "minuto"
+        # desde/hasta del periodo se conservan para BTC y compañeras (mismo recorte).
     else:
         cinta = cargar(casa, e["santo"], desde, hasta)
     otras_armadas = _armar_otras_racha(casa, pedido, e)
@@ -2492,7 +2506,7 @@ def _texto_caza(
         f"(solo distancia; el engorde asume {_num(caza.red_base * 100)} %); desde la segunda, {_num(caza.red_base * 100)} %; "
         f"la sangre {_num(caza.sangre_base * 100)} % abajo. "
         f"El cobro planta un vacío nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
-        f"El wake es eterno: la apertura de la primera vela de toda la cinta. "
+        f"El wake es la apertura de la primera vela del periodo medido. "
         f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz. "
         f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
@@ -2553,9 +2567,9 @@ def _armar_otras_racha(casa: str, pedido: dict, e: dict) -> list[dict]:
         if otra["santo"] == e["santo"]:
             raise ValueError(f"{e['santo']} ya es la primera moneda. La segunda es otra.")
         if e.get("cinta") == "1m":
-            from casa.racha import cargar_minutos
+            from casa.racha import cargar_minutos, recortar_minutos
 
-            cinta = cargar_minutos(otra["santo"])
+            cinta = recortar_minutos(cargar_minutos(otra["santo"]), int(desde), int(hasta))
         else:
             cinta = cargar(casa, otra["santo"], desde, hasta)
         velas = cinta["velas"]

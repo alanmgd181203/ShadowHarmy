@@ -605,7 +605,7 @@ def el_wake_del_dia_es_el_de_toda_la_cinta() -> None:
         if wake_dia is None:
             _falla("el día no trajo wake en la foto")
         _cerca(wake_dia, wake_cinta, "wake del día filtrado")
-        print("OK  filtrar un día conserva el wake de toda la cinta")
+        print("OK  filtrar un día conserva el wake del periodo medido")
     finally:
         path.unlink(missing_ok=True)
 

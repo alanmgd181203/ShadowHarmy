@@ -399,7 +399,7 @@
       <button type="button" id="camino-racha" aria-pressed="false">Racha real</button>
     </div>
     <p class="ley" id="ley">Bybit, cruzado. El cien por ciento es la cuenta ya llena de margen.</p>
-    <p class="bajada oculto" id="nota-racha">La racha camina el año entero de velas de un minuto, una por una. Abajo eliges qué mirar: el año, un mes, una semana o un día.</p>
+    <p class="bajada oculto" id="nota-racha">Elige el periodo: solo ese tramo se mide. Beru y la caza nacen en la primera vela del periodo. Si el tramo tiene más de un día, «Mirar» acerca dentro de lo ya medido.</p>
 
     <div class="tablero">
       <form id="formulario">
@@ -576,9 +576,9 @@
       <h2 id="lienzo-titulo">El camino</h2>
       <p class="bajada" id="lienzo-nota"></p>
       <div class="paso-barra oculto" id="paso-barra">
-        <label class="vista-campo">Mirar
+        <label class="vista-campo" id="caja-mirar">Mirar
           <select id="vista-modo">
-            <option value="anio" selected>Todo el año</option>
+            <option value="anio" selected>Todo el tramo</option>
             <option value="mes">Mes</option>
             <option value="semana">Semana</option>
             <option value="dia">Día</option>
@@ -745,8 +745,71 @@
     }
 
     function pintarPeriodo() {
-      document.getElementById("fila-periodo").classList.add("oculto");
-      document.getElementById("caja-calendario").classList.add("oculto");
+      const enRacha = camino === "racha";
+      document.getElementById("fila-periodo").classList.toggle("oculto", !enRacha);
+      const clave = document.getElementById("periodo").value;
+      const caja = document.getElementById("caja-calendario");
+      caja.classList.toggle("oculto", !enRacha || clave !== "personalizado");
+      if (enRacha && clave === "personalizado") pintarCalendario();
+    }
+
+    function diasDelPeriodoElegido() {
+      const clave = document.getElementById("periodo").value;
+      if (clave === "dia") return 1;
+      if (clave === "3dias") return 3;
+      if (clave === "semana") return 7;
+      if (clave === "mes") return 30;
+      if (clave === "anio") return 365;
+      if (clave === "personalizado" && calDesde && calHasta) {
+        return Math.round((calHasta - calDesde) / 86400000) + 1;
+      }
+      return 30;
+    }
+
+    /* Mirar depende del periodo medido: 1 día → no aplica; más días → acercar dentro del tramo. */
+    function pintarMirarPorPeriodo(nDias) {
+      const cajaMirar = document.getElementById("caja-mirar");
+      const cajaAncla = document.getElementById("caja-ancla");
+      const sel = document.getElementById("vista-modo");
+      const dias = Math.max(1, Number(nDias) || 1);
+      let opciones;
+      if (dias <= 1) {
+        cajaMirar.classList.add("oculto");
+        cajaAncla.classList.add("oculto");
+        sel.value = "anio";
+        return;
+      }
+      if (dias <= 7) {
+        opciones = [
+          { value: "anio", label: "Todo el tramo" },
+          { value: "dia", label: "Día" }
+        ];
+      } else if (dias <= 40) {
+        opciones = [
+          { value: "anio", label: "Todo el tramo" },
+          { value: "semana", label: "Semana" },
+          { value: "dia", label: "Día" }
+        ];
+      } else {
+        opciones = [
+          { value: "anio", label: "Todo el tramo" },
+          { value: "mes", label: "Mes" },
+          { value: "semana", label: "Semana" },
+          { value: "dia", label: "Día" }
+        ];
+      }
+      const previo = sel.value;
+      sel.replaceChildren();
+      for (const op of opciones) {
+        const el = document.createElement("option");
+        el.value = op.value;
+        el.textContent = op.label;
+        sel.appendChild(el);
+      }
+      if (opciones.some((o) => o.value === previo)) sel.value = previo;
+      else sel.value = "anio";
+      cajaMirar.classList.remove("oculto");
+      llenarAncla();
     }
 
     function maxDe(santo) {
@@ -1188,9 +1251,20 @@
         pedido.beru = beru;
         pedido.escudo = false;
         pedido.cinta = "1m";
+        pedido.periodo = document.getElementById("periodo").value;
         pedido.beru_vars = leerBeruVars();
         Object.assign(pedido, oficioRachaParaPedido());
+        if (pedido.periodo === "personalizado") {
+          if (!calDesde || !calHasta) {
+            resultado.textContent = "";
+            aviso.textContent = "En personalizado elige el primer día y el último en el calendario.";
+            return;
+          }
+          pedido.desde = ymd(calDesde);
+          pedido.hasta = ymd(calHasta);
+        }
       }
+      const diasPeriodo = camino === "racha" ? diasDelPeriodoElegido() : 0;
       try {
         const respuesta = await fetch("/medir", {
           method: "POST",
@@ -1219,7 +1293,10 @@
         }
         resultado.textContent = decirRed(dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen"));
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
-        if (dato.dibujo) pintar(dato.dibujo);
+        if (dato.dibujo) {
+          if (camino === "racha") pintarMirarPorPeriodo(diasPeriodo);
+          pintar(dato.dibujo);
+        }
       } catch (error) {
         resultado.textContent = "";
         aviso.textContent = "La puerta no contestó.";
