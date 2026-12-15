@@ -2,8 +2,8 @@
 
 La cuenta camina cada vela. Aquí no se vuelve a calcular: solo se guarda
 el estado, flaco, y se arma el tramo que ella pide.
-El año y el mes se juntan para que la gráfica no se ahogue.
-El día y la semana salen al minuto.
+Doctrina del Monarca: la gráfica siempre muestra velas de un minuto.
+«Mirar» solo filtra qué tramo se ve; nunca junta horas ni cuartos.
 """
 
 from __future__ import annotations
@@ -16,8 +16,6 @@ from datetime import datetime, timedelta, timezone
 _MX = timezone(timedelta(hours=-6))
 _MX_MS = 6 * 3600 * 1000
 _DIA_MS = 86_400_000
-_HORA_MS = 3_600_000
-_QUINCE_MS = 15 * 60 * 1000
 
 _MESES = (
     "ene", "feb", "mar", "abr", "may", "jun",
@@ -132,7 +130,6 @@ class Corrida:
         self.perfil: list[str] = []
         self.hechos: dict[int, list] = {}
         self._cal: dict | None = None
-        self._anio: list | None = None
 
     def __len__(self) -> int:
         return len(self.t)
@@ -254,46 +251,37 @@ class Corrida:
         return self._cal
 
     def vista(self, modo: str, ancla: str = "") -> dict:
+        """Siempre velas de 1 minuto. El modo solo elige qué minutos se muestran."""
         clave = str(modo or "anio").strip().lower()
         if clave in ("anio", "año", "todo", "year"):
-            if self._anio is None:
-                self._anio = self._barras(range(len(self)), _HORA_MS)
-            dias = self._anio
-            paso = "Hora"
+            idxs = list(range(len(self)))
             nota = (
-                f"Año completo: {len(self)} velas de un minuto, caminadas una por una. "
-                "En esta vista cada vela de la gráfica es una hora: el estado es el del último minuto de esa hora. "
-                "El día y la semana se ven al minuto."
+                f"Todo el tramo medido: {len(idxs)} velas de un minuto. "
+                "La gráfica no junta horas ni cuartos: cada barra es un minuto."
             )
         elif clave == "mes":
             cual = ancla or self._ultima("mes")
             idxs = self._donde_mes(cual)
-            dias = self._barras(idxs, _QUINCE_MS)
-            paso = "Bloque"
             nota = (
                 f"Mes {self._etiqueta_ancla('mes', cual)}: {len(idxs)} velas de un minuto. "
-                "Aquí cada vela junta 15 minutos. El día muestra el minuto."
+                "Solo filtra el tramo; cada barra sigue siendo un minuto."
             )
         elif clave == "semana":
             cual = ancla or self._ultima("semana")
             idxs = self._donde_semana(cual)
-            dias = self._barras(idxs, 0)
-            paso = "Vela"
             nota = (
-                f"Semana {self._etiqueta_ancla('semana', cual)}: {len(idxs)} velas de un minuto, "
-                "tal cual."
+                f"Semana {self._etiqueta_ancla('semana', cual)}: {len(idxs)} velas de un minuto."
             )
         elif clave == "dia":
             cual = ancla or self._ultima("dia")
             idxs = self._donde_dia(cual)
-            dias = self._barras(idxs, 0)
-            paso = "Vela"
             nota = (
-                f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto, tal cual. "
-                "Solo cambia la vista: el wake y la caza ya caminaron desde la primera vela del periodo medido."
+                f"Día {self._etiqueta_ancla('dia', cual)}: {len(idxs)} velas de un minuto. "
+                "Solo filtra la vista: el wake y la caza ya caminaron desde la primera vela del periodo."
             )
         else:
             raise ValueError("El tramo tiene que ser el año, un mes, una semana o un día.")
+        dias = self._barras(idxs, 0)
         if not dias:
             raise ValueError("Ese tramo no tiene velas.")
         return {
@@ -303,7 +291,7 @@ class Corrida:
             "dias": dias,
             "calendario": self.calendario(),
             "modo": "anio" if clave in ("anio", "año", "todo", "year") else clave,
-            "paso_nombre": paso,
+            "paso_nombre": "Vela",
             "n_minutos": len(self),
             "revision": True,
         }

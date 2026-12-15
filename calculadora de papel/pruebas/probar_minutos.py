@@ -1,4 +1,4 @@
-"""La racha de un minuto camina cada vela y la gráfica junta el año."""
+"""La racha de un minuto: la gráfica siempre dibuja un minuto por barra."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def _falla(texto: str) -> None:
     raise SystemExit(f"FALLA {texto}")
 
 
-def el_anio_junta_horas_y_el_dia_es_el_minuto() -> None:
+def todo_el_tramo_y_el_dia_son_minuto() -> None:
     base = datetime(2025, 11, 27, 22, 0, tzinfo=_MX)
     velas = []
     for i in range(180):
@@ -50,10 +50,12 @@ def el_anio_junta_horas_y_el_dia_es_el_minuto() -> None:
         dibujo = salida["dibujo"]
         if dibujo.get("modo") != "anio" or dibujo.get("n_minutos") != 180:
             _falla(f"no caminó el archivo: {dibujo.get('modo')} {dibujo.get('n_minutos')}")
-        if sum(d.get("n") or 1 for d in dibujo["dias"]) != 180:
-            _falla("una hora se comió minutos")
-        if len(dibujo["dias"]) >= 180:
-            _falla("el año dibujó cada minuto")
+        if dibujo.get("paso_nombre") != "Vela":
+            _falla(f"el tramo no salió al minuto: {dibujo.get('paso_nombre')}")
+        if len(dibujo["dias"]) != 180:
+            _falla(f"juntó minutos en el tramo: {len(dibujo['dias'])} barras")
+        if any(d.get("n", 1) != 1 for d in dibujo["dias"]):
+            _falla("alguna barra juntó minutos")
         if "180 velas de un minuto" not in salida["texto"]:
             _falla(salida["texto"][-240:])
         dia = tramo({"modo": "dia", "ancla": "2025-11-28"})
@@ -65,7 +67,7 @@ def el_anio_junta_horas_y_el_dia_es_el_minuto() -> None:
         semanas = dibujo["calendario"]["semanas"]
         if not any(s["id"] == "2025-11-24" for s in semanas):
             _falla(str(semanas))
-        print("OK  180 minutos, el año en horas, el 28 nov al minuto")
+        print("OK  180 minutos: todo el tramo y el día al minuto")
     finally:
         path.unlink(missing_ok=True)
 
@@ -91,7 +93,7 @@ def sin_archivo_lo_dice() -> None:
 
 
 def main() -> None:
-    el_anio_junta_horas_y_el_dia_es_el_minuto()
+    todo_el_tramo_y_el_dia_son_minuto()
     sin_archivo_lo_dice()
     print("MINUTOS EN PIE")
 
