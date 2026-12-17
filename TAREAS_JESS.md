@@ -67,7 +67,7 @@ Son 35 puntos, en orden de prioridad.
 
 **Estado:** Candado activo — abierto solo para los cortes autorizados por el Monarca
 
-**Qué pide:** Dejar quietas esas piezas salvo orden explícita del Monarca. Ya se cerraron y subieron los cortes autorizados (roja/sangre y la cirugía de caza `2026-12-17`: Oz por peldaños `0,1 %`, Sangre contraria neta y ficha cronológica). Cualquier cambio nuevo en Caza o Sala Roja vuelve a requerir permiso del Monarca.
+**Qué pide:** Dejar quietas esas piezas salvo orden explícita del Monarca. Ya se cerraron cortes autorizados (roja/sangre; cirugía de caza `2026-12-17`: Oz por peldaños `0,1 %`, Sangre contraria neta y ficha cronológica; y Red expansiva `0,1 %` por defecto: largo `0,7 → 0,8 → 0,9`, corto `0,8 → 0,9 → 1,0` descontando 1 peldaño colchón por Red corta para mantener engorde `0,5 / 0,6 / 0,7`). Cualquier cambio nuevo en Caza o Sala Roja vuelve a requerir permiso del Monarca.
 
 **Qué hay hoy:**
 

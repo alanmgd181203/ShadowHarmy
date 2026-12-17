@@ -167,7 +167,12 @@ def calculateLiquidationPrice(position: MexcPosition, marginMode: Modo | None = 
     return findLiquidationThreshold(account, position.symbol, _lado_busca(position)).price
 
 
-def calculateAccountRisk(positions: list[MexcPosition] | tuple[MexcPosition, ...], walletBalance: float | dict[str, float], mode: Modo | None = None) -> MexcRisk:
+def calculateAccountRisk(
+    positions: list[MexcPosition] | tuple[MexcPosition, ...],
+    walletBalance: float | dict[str, float],
+    mode: Modo | None = None,
+    liquidation_fee_rate: float = 0.0,
+) -> MexcRisk:
     """Riesgo de la cuenta. ``walletBalance`` es un número (USDT) o un mapa por moneda."""
     if isinstance(walletBalance, dict):
         wallets = {k.upper(): float(v) for k, v in walletBalance.items()}
@@ -178,7 +183,7 @@ def calculateAccountRisk(positions: list[MexcPosition] | tuple[MexcPosition, ...
         if mode is not None and pos.mode != mode:
             pos = replace(pos, mode=mode)
         patas.append(pos)
-    return _riesgo(MexcAccount(wallets=wallets, positions=tuple(patas)))
+    return _riesgo(MexcAccount(wallets=wallets, positions=tuple(patas), liquidation_fee_rate=float(liquidation_fee_rate or 0.0)))
 
 
 def simulatePriceShock(prices: dict[str, float], positions: list[MexcPosition] | tuple[MexcPosition, ...], walletBalance: float | dict[str, float] = 0.0, account: MexcAccount | None = None) -> MexcRisk:

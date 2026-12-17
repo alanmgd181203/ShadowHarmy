@@ -41,7 +41,7 @@ RED_CORTO = 0.008
 PASO = 0.001
 PASO_SANGRE_FRENTE = 0.005
 PASO_SANGRE_ALEJA = 0.001
-PASO_RED_ALEJA = 0.0
+PASO_RED_ALEJA = 0.001
 INCREMENTO_ENGORDE = 0.01
 
 SALAS_ENGORDE = {
@@ -602,9 +602,10 @@ class Cazador:
             self.red = ancla * (1.0 - self.red_gap)
             self.sangre_px = ancla * (1.0 + self.sangre)
         else:
-            # Short: 1ª Red de la vuelta a 0,8 % (solo distancia); desde la 2ª, 0,7 %.
+            # Short: 1ª Red a 0,8 % (colchón por asimetría geométrica); con expansiva
+            # sigue 0,8 → 0,9 → 1,0… Si el dial está en 0 %, vuelve a 0,7 % desde la 2ª.
             # El engorde siempre asume 0,7: la décima extra no es dinero.
-            base_oreja = RED_CORTO if int(self.escalones_red) <= 0 else self.red_base
+            base_oreja = RED_CORTO if (int(self.escalones_red) <= 0 or self.paso_red_aleja > 0) else self.red_base
             self.red_gap = min(0.99, base_oreja + extra_roja)
             self.red_engorde = self.red_base
             self.red = ancla * (1.0 + self.red_gap)
@@ -772,6 +773,12 @@ class Cazador:
         if self.oz_gap >= 1 or self.paso_engorde <= 1e-12:
             return pasos_ext
         gap = int(round(self.oz_gap / self.paso_engorde))
+        # En corto, cada Red nace 0,1 % (1 peldaño) más lejos que su espejo largo
+        # (0,8/0,9/1,0 vs 0,7/0,8/0,9). Se descuenta ese peldaño colchón por Red
+        # para que el engorde quede 0,5/0,6/0,7 igual que en largo (la 1ª Oz no cambia).
+        if self.lado == "SHORT" and int(self.escalones_red) > 0:
+            colchon = int(self.escalones_red) if self.paso_red_aleja > 0 else 1
+            gap += colchon
         return max(0, pasos_ext - gap)
 
     def _pasos_de_esta_compra(self, extremo: float) -> int:

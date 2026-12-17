@@ -222,8 +222,8 @@ def la_roja_de_abajo_compra_mas() -> None:
         _falla(f"el engorde no siguio cursor={c.siguiente_peldaño} escalones={c.escalones_red}")
     if abs(c.wake - 100) > 1e-12:
         _falla("comprar movio el wake")
-    if abs(c.red_gap - RED) > 1e-12:
-        _falla(f"la expansiva se encendio sola: {c.red_gap}")
+    if abs(c.red_gap - (RED + 0.001)) > 1e-12:
+        _falla(f"la expansiva no subio a 0,8: {c.red_gap}")
     if abs(c.sangre - (SANGRE + 0.001)) > 1e-9 or abs(c.sangre_para_engorde - SANGRE) > 1e-12:
         _falla(f"el estiron no se portó: sangre={c.sangre}")
     if not (c.sangre_px > c.fill_px):
@@ -232,22 +232,26 @@ def la_roja_de_abajo_compra_mas() -> None:
 
 
 def la_roja_expansiva_sigue_apagada_y_el_dial_aleja_abajo() -> None:
-    quieta = Cazador(100)
+    quieta = Cazador(100, paso_red_aleja=0)
     _comprar_long(quieta)
     bajo = quieta.red * 0.999
     quieta.ver(bajo, quieta.red, bajo)
     quieta.ver(bajo, quieta.oz * 1.001, quieta.oz)
     if abs(quieta.red_gap - RED) > 1e-12:
-        _falla("sin dial la siguiente roja se alejo")
-    c = Cazador(100, paso_red_aleja=0.001)
+        _falla("con dial en 0 la siguiente roja se alejo")
+    c = Cazador(100)
     _comprar_long(c)
     bajo = c.red * 0.999
     c.ver(bajo, c.red, bajo)
     c.ver(bajo, c.oz * 1.001, c.oz)
     if abs(c.red_gap - 0.008) > 1e-9 or not (c.red < c.fill_px):
         _falla(f"la expansiva no alejo hacia abajo gap={c.red_gap} red={c.red}")
-    _cerca(c.red, c.fill_px * (1 - 0.008), "la segunda roja nace mas abajo")
-    print("OK  expansiva apagada; si se prende, la roja se aleja por debajo")
+    _cerca(c.red, c.fill_px * (1 - 0.008), "la segunda roja nace a 0,8")
+    bajo2 = c.red * 0.999
+    c.ver(bajo2, c.red, bajo2)
+    c.ver(bajo2, c.oz * 1.001, c.oz)
+    _cerca(c.red_gap, 0.009, "la tercera roja nace a 0,9")
+    print("OK  expansiva 0,1 por defecto (0,7 → 0,8 → 0,9); en 0 queda fija en 0,7")
 
 
 def el_dial_largo_0_8_solo_achica_masa() -> None:
@@ -465,7 +469,7 @@ def en_la_cinta() -> None:
 
 
 def short_primera_roja_0_8_segunda_0_7() -> None:
-    """(a) Misma vuelta: 1ª Red short a 0,8; 2ª a 0,7. Engorde siempre 0,7."""
+    """(a) Misma vuelta: short arranca en 0,8 y con expansiva 0,1 sigue 0,9 → 1,0."""
     c = Cazador(100)
     _vender_short(c)
     _cerca(c.red, c.fill_px * (1 + RED_CORTO), "primera roja short 0,8")
@@ -476,12 +480,15 @@ def short_primera_roja_0_8_segunda_0_7() -> None:
     hechos = c.ver(c.oz * 0.999, alto, c.oz)
     if not any(h["tipo"] == "red" for h in hechos) or c.redes != 1:
         _falla(f"la primera roja short no compro {hechos}")
-    _cerca(c.red, c.fill_px * (1 + RED), "segunda roja short 0,7")
-    if abs(c.red_gap - RED) > 1e-12:
-        _falla(f"la segunda oreja short no es 0,7: {c.red_gap}")
+    _cerca(c.red_gap, 0.009, "segunda roja short 0,9")
+    _cerca(c.red, c.fill_px * (1 + 0.009), "segunda roja short precio 0,9")
+    alto2 = c.red * 1.001
+    c.ver(c.red, alto2, alto2)
+    c.ver(c.oz * 0.999, alto2, c.oz)
+    _cerca(c.red_gap, 0.010, "tercera roja short 1,0")
     if abs(c.red_para_engorde - RED) > 1e-12:
         _falla("la segunda no engorda como 0,7")
-    print("OK  short misma vuelta: 1ª Red 0,8 · 2ª Red 0,7")
+    print("OK  short misma vuelta: 0,8 → 0,9 → 1,0")
 
 
 def short_tras_cobro_primera_roja_vuelve_a_0_8() -> None:
@@ -491,8 +498,8 @@ def short_tras_cobro_primera_roja_vuelve_a_0_8() -> None:
     alto = c.red * 1.001
     c.ver(c.red, alto, alto)
     c.ver(c.oz * 0.999, alto, c.oz)
-    if abs(c.red_gap - RED) > 1e-12:
-        _falla("no bajo a 0,7 tras la primera roja")
+    if abs(c.red_gap - 0.009) > 1e-12:
+        _falla(f"no subio a 0,9 tras la primera roja: {c.red_gap}")
     bajo = c.sangre_px * 0.99
     hechos = c.ver(bajo, bajo * 1.004, bajo * 1.004)
     if not any(h.get("cierra") for h in hechos if h["tipo"] == "sangre"):
@@ -518,10 +525,10 @@ def long_roja_siempre_0_7() -> None:
     c.ver(bajo, c.oz * 1.001, c.oz)
     if c.redes != 1:
         _falla("la segunda compra long no fue roja")
-    _cerca(c.red, c.fill_px * (1 - RED), "segunda roja long sigue 0,7")
-    if abs(c.red_gap - RED) > 1e-12:
-        _falla(f"el long movio la oreja: {c.red_gap}")
-    print("OK  long: Red siempre 0,7")
+    _cerca(c.red, c.fill_px * (1 - 0.008), "segunda roja long 0,8")
+    if abs(c.red_gap - 0.008) > 1e-12:
+        _falla(f"el long no movio la oreja a 0,8: {c.red_gap}")
+    print("OK  long: Red 0,7 → 0,8")
 
 
 def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
@@ -558,7 +565,9 @@ def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
     if abs(corto.red_gap - RED_CORTO) > 1e-12:
         _falla("la oreja short de prueba no nacio en 0,8")
     act_c = float(corto.red)
-    extremo_c = 100.0 * (1.0 + profundo_cero)
+    # Con el peldaño colchón de la 1ª Red short (0,8 vs 0,7), +2,1 % en corto
+    # equivale en engorde a -2,0 % en largo (mismo monto exacto).
+    extremo_c = 100.0 * (1.0 + profundo_cero + 0.001)
     if not (extremo_c > act_c):
         _falla("el extremo short no paso la Red")
     corto.ver(act_c, extremo_c, extremo_c)
@@ -569,7 +578,7 @@ def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
 
     if abs(monto_l - monto_c) > 1e-9:
         _falla(f"montos distintos long={monto_l} short={monto_c}")
-    print(f"OK  misma profundidad desde Cero → mismo monto {monto_l}")
+    print(f"OK  colchon 0,1 en short: -2,0 % long = +2,1 % short → mismo monto {monto_l}")
 
 
 def el_wake_del_dia_es_el_de_toda_la_cinta() -> None:

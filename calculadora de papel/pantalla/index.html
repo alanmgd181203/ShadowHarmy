@@ -550,6 +550,10 @@
           <label>Margen<input id="aire" type="number" value="10" step="any" /></label>
           <label id="caja-santos">Santos<input id="santos" type="search" value="" placeholder="Escribe B, BTC…" autocomplete="off" /></label>
         </div>
+        <div class="fila">
+          <label>Comisión % (taker)<input id="comision" type="number" value="0.055" step="0.005" min="0" /></label>
+          <div></div>
+        </div>
         <div id="elegidas" class="elegidas"></div>
         <div id="fila-periodo" class="oculto">
           <label>Periodo
@@ -639,7 +643,7 @@
             </div>
             <div class="fila">
               <label>Paso del frente, en por ciento<input id="beru-sangre-frente" type="number" value="0.5" step="any" /></label>
-              <label>Red expansiva, en por ciento<input id="beru-red-aleja" type="number" value="0" step="any" /></label>
+              <label>Red expansiva, en por ciento<input id="beru-red-aleja" type="number" value="0.1" step="any" /></label>
             </div>
             <div class="fila">
               <label>Paso del engorde, en por ciento<input id="beru-paso-engorde" type="number" value="0.1" step="any" /></label>
@@ -1371,6 +1375,7 @@
         camino,
         modo,
         aire: Number(document.getElementById("aire").value),
+        comision: Math.max(0, Number(document.getElementById("comision").value || 0)) / 100,
         santos: 1,
         orden: Number(document.getElementById("orden").value),
         paso: paso / 100,
@@ -1781,6 +1786,9 @@
               } else if (cer > 1e-8) {
                 fila("Resultado", fmtPnl(pnl));
               }
+              if (h.comision != null && Number(h.comision) > 1e-9) {
+                fila("Comisión", "−" + coma(Number(h.comision), 4) + " $", "taker");
+              }
               if (nl) {
                 const promTxt = pD != null ? (" · prom. " + coma(pD)) : "";
                 const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
@@ -1843,6 +1851,9 @@
                 );
               } else if (cer > 1e-8) {
                 fila("Resultado", fmtPnl(pnl));
+              }
+              if (h.comision != null && Number(h.comision) > 1e-9) {
+                fila("Comisión", "−" + coma(Number(h.comision), 4) + " $", "taker");
               }
               if (nl) {
                 const promTxt = pD != null ? (" · prom. " + coma(pD)) : "";
@@ -2104,31 +2115,41 @@
 
     let _cierresCacheRef = null;
     let _cierresEventos = [];
+    let _feesEventos = [];
     function cierresHasta(tMs) {
       if (!Array.isArray(vistaCache) || !vistaCache.length || tMs == null) {
-        return { gan: 0, per: 0, sumGan: 0, sumPer: 0 };
+        return { gan: 0, per: 0, sumGan: 0, sumPer: 0, sumFee: 0 };
       }
       if (_cierresCacheRef !== vistaCache) {
         _cierresCacheRef = vistaCache;
         _cierresEventos = [];
+        _feesEventos = [];
         for (const d of vistaCache) {
           const hs = d && d.hechos;
           if (!hs || !hs.length) continue;
           const dt = epochMs(d);
           for (const h of hs) {
-            if (!h || h.pnl == null || !Number.isFinite(Number(h.pnl))) continue;
+            if (!h) continue;
+            if (h.comision != null && Number(h.comision) > 1e-9) {
+              _feesEventos.push({ t: dt, fee: Number(h.comision) });
+            }
+            if (h.pnl == null || !Number.isFinite(Number(h.pnl))) continue;
             if (h.cerrado != null && Number(h.cerrado) <= 1e-8) continue;
             _cierresEventos.push({ t: dt, pnl: Number(h.pnl) });
           }
         }
       }
-      let gan = 0, per = 0, sumGan = 0, sumPer = 0;
+      let gan = 0, per = 0, sumGan = 0, sumPer = 0, sumFee = 0;
       for (const ev of _cierresEventos) {
         if (ev.t > tMs) break;
         if (ev.pnl > 1e-9) { gan++; sumGan += ev.pnl; }
         else if (ev.pnl < -1e-9) { per++; sumPer += ev.pnl; }
       }
-      return { gan, per, sumGan, sumPer };
+      for (const ev of _feesEventos) {
+        if (ev.t > tMs) break;
+        sumFee += ev.fee;
+      }
+      return { gan, per, sumGan, sumPer, sumFee };
     }
 
     function pintarFotos(foto, dia) {
@@ -2199,6 +2220,8 @@
         fila(dlM, "entrada prom.", promNum);
       }
       const cStats = cierresHasta(dia ? epochMs(dia) : null);
+      const feeAcum = margen.comisiones != null ? Number(margen.comisiones) : cStats.sumFee;
+      if (feeAcum > 1e-9) fila(dlM, "comisiones", "−" + coma(feeAcum, 4) + " $");
       const totalC = cStats.gan + cStats.per;
       const cTxt = totalC === 0
         ? "0 todavía"

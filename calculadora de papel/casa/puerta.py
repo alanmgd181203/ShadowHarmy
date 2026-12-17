@@ -410,13 +410,14 @@ def _foto_beru(
 
 
 def _foto_margen(
-    aire, herida, monedas: float, vacio: bool, borde=None, caja=None, realizado=None
+    aire, herida, monedas: float, vacio: bool, borde=None, caja=None, realizado=None, comisiones=None
 ) -> dict:
     flotante = None if herida is None else _r(-float(herida), 4)
     return {
         "aire": _r(aire, 4),
         "caja": _r(caja, 4) if caja is not None else None,
         "realizado": _r(realizado, 4) if realizado is not None else None,
+        "comisiones": _r(comisiones, 4) if comisiones is not None else None,
         "flotante": flotante,
         "herida": _r(herida, 4) if herida is not None else None,
         "monedas": _r(monedas, 6),
@@ -501,6 +502,7 @@ def _armar_foto(
     cuenta_vacia: bool = False,
     caja=None,
     realizado=None,
+    comisiones=None,
 ) -> dict:
     caza_foto = _foto_caza(caza)
     if caza_foto is not None and caza is not None:
@@ -508,7 +510,9 @@ def _armar_foto(
         caza_foto["oye"] = bool(oye_caza)
         caza_foto["cuenta_vacia"] = bool(cuenta_vacia)
     return {
-        "margen": _foto_margen(aire, herida, monedas, vacio, borde, caja=caja, realizado=realizado),
+        "margen": _foto_margen(
+            aire, herida, monedas, vacio, borde, caja=caja, realizado=realizado, comisiones=comisiones
+        ),
         "caza": caza_foto,
         "beru": _foto_beru(
             perfil, con_reloj, monedas, quiebre, suelo, promedio, reloj_sello, reloj_ahora
@@ -986,8 +990,8 @@ def _vars_beru(pedido: dict) -> dict:
         "paso": _pct("paso", 0.001),
         "paso_sangre_aleja": _pct("paso_sangre_aleja", 0.001),
         "paso_sangre_frente": _pct("paso_sangre_frente", 0.005),
-        # Expansiva apagada, como el vivo. El dial la enciende si el Monarca lo pide.
-        "paso_red_aleja": _pct("paso_red_aleja", 0.0),
+        # Expansiva prendida por defecto (+0,1 % por Red tocada). Se puede poner en 0.
+        "paso_red_aleja": _pct("paso_red_aleja", 0.001),
         "iron_limpia": _pct("iron_limpia", 0.01),
         "iron_normal": _pct("iron_normal", 0.007),
         "iron_dificil": _pct("iron_dificil", 0.005),
@@ -1062,6 +1066,19 @@ def _quiere_igris(pedido: dict) -> bool:
         elif valor:
             return True
     return False
+
+
+def _peaje_de(pedido: dict, defecto: float = 0.00055) -> float:
+    """Comisión por lado (decimal). Por defecto 0,055 % taker en todas las casas."""
+    raw = pedido.get("comision")
+    if raw is None or raw == "":
+        raw = pedido.get("peaje")
+    if raw is None or raw == "":
+        return float(defecto)
+    try:
+        return max(0.0, float(raw))
+    except (TypeError, ValueError):
+        return float(defecto)
 
 
 def _racha(casa: str, pedido: dict) -> dict:
@@ -1527,7 +1544,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         paso_sangre_frente=diales["paso_sangre_frente"],
         paso_red_aleja=diales["paso_red_aleja"],
     )
-    viaje = Libro()
+    peaje = _peaje_de(pedido, 0.00055)
+    viaje = Libro(peaje=peaje)
+    comisiones_total = 0.0
     btc = _btc_de(e, con_igris)
     igris = None
     btc_visto = 0.0
@@ -1581,6 +1600,15 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         bolsa += igris.ver(float(vela_btc["c"]))
         btc_visto = float(vela_btc["c"])
 
+    def _cobrar_fee(notional: float) -> float:
+        nonlocal bolsa, comisiones_total
+        if peaje <= 1e-12 or notional <= 1e-12:
+            return 0.0
+        fee = float(notional) * peaje
+        bolsa -= fee
+        comisiones_total += fee
+        return fee
+
     def _actualizar_clase_iron_caza() -> None:
         nonlocal clase_iron
         if legion is None:
@@ -1623,9 +1651,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 precio_oz = float(hecho_i["precio"])
                 cuanto = float(hecho_i["monedas"])
                 pnl, tomado = cerrar_lotes_por_monedas(lotes, cuanto, precio_oz)
+                fee_i = _cobrar_fee(tomado * precio_oz)
                 bolsa += pnl
-                ganado_iron += pnl
-                realizado_vida += pnl
+                ganado_iron += pnl - fee_i
+                realizado_vida += pnl - fee_i
                 cerrado += tomado
                 toque_t = t
                 registro.append(
@@ -1635,6 +1664,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         precio=precio_oz,
                         monedas=tomado,
                         pnl=pnl,
+                        **({"comision": fee_i} if fee_i > 1e-12 else {}),
                     )
                 )
                 if tomado > 1e-12:
@@ -1657,7 +1687,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         ):
             _aire, _herida, pre_muerto, _razon = _libro(
                 casa, e, [], marca_contra, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-                t=int(t), lotes_corto=lotes_corto,
+                t=int(t), lotes_corto=lotes_corto, peaje=peaje,
             )
             if pre_muerto:
                 fantasma = _sentar_fantasma(marca_contra, puerta_f)
@@ -1685,7 +1715,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if hay_pata_pre or _pata_igris(igris) is not None or e.get("otras_armadas"):
             aire, herida, muerto, _razon = _libro(
                 casa, e, [], marca_contra, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-                t=int(t), lotes_corto=lotes_corto,
+                t=int(t), lotes_corto=lotes_corto, peaje=peaje,
             )
             if peor_aire is None or aire < peor_aire:
                 peor_aire = aire
@@ -1715,6 +1745,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     lambda ls, q, px: _cerrar_lotes_promedio(ls, q, px, lado="LONG"),
                 )
                 lado_desp, _mon_d, prom_desp = _estado_posicion_neta(lotes, lotes_corto)
+                fee_h = _cobrar_fee(dolares)
                 if abs(pnl) > 1e-12 or cerrado > 1e-12:
                     bolsa += pnl
                     realizado_caza += pnl
@@ -1724,6 +1755,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     "neto_usd": neto_usd,
                     **_meta_accion_neta(lado_antes, prom_antes, lado_h, lado_desp, prom_desp),
                 }
+                if fee_h > 1e-12:
+                    extra_neto["comision"] = fee_h
                 if cerrado > 1e-12:
                     extra_neto["pnl"] = pnl
                     extra_neto["cerrado"] = cerrado
@@ -1772,10 +1805,13 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         lambda ls, q, px: _cerrar_lotes_promedio(ls, q, px, lado="LONG"),
                     )
                     lado_desp, _mon_d, prom_desp = _estado_posicion_neta(lotes, lotes_corto)
+                    fee_s = _cobrar_fee(dolares)
                     if abs(pnl) > 1e-12 or cerrado > 1e-12:
                         bolsa += pnl
                         realizado_caza += pnl
                     meta_s = _meta_accion_neta(lado_antes, prom_antes, lado_h, lado_desp, prom_desp)
+                    if fee_s > 1e-12:
+                        meta_s["comision"] = fee_s
                     registro.append(
                         _hecho(
                             "caza",
@@ -1808,12 +1844,14 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     if lado_h == "SHORT":
                         pnl, tomado = _vaciar_lotes_corto(lotes_corto, precio)
                         if tomado > 1e-12:
+                            _cobrar_fee(tomado * precio)
                             bolsa += pnl
                             realizado_caza += pnl
                             viaje.reducir_corto(tomado, precio)
                     else:
                         pnl, tomado = _vaciar_lotes(lotes, precio)
                         if tomado > 1e-12:
+                            _cobrar_fee(tomado * precio)
                             bolsa += pnl
                             realizado_caza += pnl
                             viaje.reducir_largo(tomado, precio)
@@ -1910,9 +1948,10 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     reloj, reloj_sello, reloj_ahora, visto_sello, visto_ahora
                 )
                 _actualizar_clase_iron_caza()
+                fee_rl = _cobrar_fee(float(hecho.get("dolares") or 0))
                 bolsa += hecho["pnl"]
                 realizado_beru += hecho["pnl"]
-                realizado_vida += hecho["pnl"]
+                realizado_vida += hecho["pnl"] - fee_rl
                 sueltas += hecho["monedas"]
                 if hecho["monedas"] > 1e-12:
                     registro.append(
@@ -1922,6 +1961,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             monedas=hecho["monedas"],
                             pnl=hecho["pnl"],
                             clase=reloj_sello or reloj_ahora,
+                            **({"comision": fee_rl} if fee_rl > 1e-12 else {}),
                         )
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
@@ -1932,13 +1972,21 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     reloj = None
             elif perfil in ("normal", "dificil") and close > q and suelo is not None:
                 hecho = soltar_en_recta(perfil, q, suelo, lotes, close)
+                fee_b = _cobrar_fee(float(hecho.get("dolares") or 0))
                 bolsa += hecho["pnl"]
                 realizado_beru += hecho["pnl"]
-                realizado_vida += hecho["pnl"]
+                realizado_vida += hecho["pnl"] - fee_b
                 sueltas += hecho["monedas"]
                 if hecho["monedas"] > 1e-12:
                     registro.append(
-                        _hecho("beru", "suelta", monedas=hecho["monedas"], pnl=hecho["pnl"], clase=perfil)
+                        _hecho(
+                            "beru",
+                            "suelta",
+                            monedas=hecho["monedas"],
+                            pnl=hecho["pnl"],
+                            clase=perfil,
+                            **({"comision": fee_b} if fee_b > 1e-12 else {}),
+                        )
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
@@ -1959,6 +2007,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     reloj, reloj_sello, reloj_ahora, visto_sello, visto_ahora
                 )
                 _actualizar_clase_iron_caza()
+                fee_rs = _cobrar_fee(float(hecho.get("dolares") or 0))
                 bolsa += hecho["pnl"]
                 realizado_beru += hecho["pnl"]
                 sueltas += hecho["monedas"]
@@ -1971,6 +2020,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             monedas=hecho["monedas"],
                             pnl=hecho["pnl"],
                             clase=reloj_sello or reloj_ahora,
+                            **({"comision": fee_rs} if fee_rs > 1e-12 else {}),
                         )
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
@@ -2012,7 +2062,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if monedas_ahora > 1e-8 or monedas_corto > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
             aire_dia, herida_dia, muerto_dia, _ = _libro(
                 casa, e, [], close, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-                t=int(t), otras_campo="cierre", lotes_corto=lotes_corto,
+                t=int(t), otras_campo="cierre", lotes_corto=lotes_corto, peaje=peaje,
             )
             if peor_aire is None or aire_dia < peor_aire:
                 peor_aire = aire_dia
@@ -2071,6 +2121,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             cuenta_vacia=bool(vacio),
             caja=bolsa,
             realizado=bolsa - float(e["aire"]),
+            comisiones=comisiones_total,
         )
         if corrida is not None:
             corrida.anotar(vela, foto, registro, vela_btc)
@@ -2084,7 +2135,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     queda = queda_l - queda_s
     aire_cierre, herida_cierre, muerto_cierre, razon_cierre = _libro(
         casa, e, [], float(ultimo["c"]), modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-        t=int(ultimo["t"]), otras_campo="cierre", lotes_corto=lotes_corto,
+        t=int(ultimo["t"]), otras_campo="cierre", lotes_corto=lotes_corto, peaje=peaje,
     )
     if peor_aire is None:
         peor_aire = aire_cierre
@@ -2131,6 +2182,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         otras_armadas=e.get("otras_armadas") or [],
         herida_cierre=herida_cierre,
         realizado_total=bolsa - float(e["aire"]),
+        comisiones_total=comisiones_total,
     )
 
 
@@ -2704,6 +2756,7 @@ def _texto_caza(
     otras_armadas: list[dict] | None = None,
     herida_cierre: float | None = None,
     realizado_total: float | None = None,
+    comisiones_total: float | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -2798,7 +2851,7 @@ def _texto_caza(
         f"{'' if abs(caza.red_engorde_base - caza.red_base) < 1e-12 else f' (el engorde asume {_num(caza.red_engorde_base * 100)} %)'}; "
         f"la sangre nace a {_num(caza.sangre_base * 100)} % por encima y cierra el largo. "
         f"En el corto, espejo: la primera roja de la vuelta nace {_num(0.8)} % arriba "
-        f"(solo distancia; el engorde asume {_num(caza.red_base * 100)} %); desde la segunda, {_num(caza.red_base * 100)} %; "
+        f"(y suma {_num(caza.paso_red_aleja * 100)} % por escalón, descontando ese 0,1 % colchón del engorde); "
         f"la sangre {_num(caza.sangre_base * 100)} % abajo. "
         f"El cobro planta un vacío nuevo y un Cero nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
         f"El wake es la apertura de la primera vela del periodo medido. "
@@ -2844,6 +2897,8 @@ def _texto_caza(
         lineas.append({"nombre": "Realizado", "valor": _num_signo(realizado_total, 3)})
     if herida_cierre is not None:
         lineas.append({"nombre": "Flotante", "valor": _num_signo(-float(herida_cierre), 3)})
+    if comisiones_total is not None and float(comisiones_total) > 1e-9:
+        lineas.append({"nombre": "Comisiones", "valor": _num_signo(-float(comisiones_total), 3)})
     return {
         "casa": casa,
         "sentada": True,
@@ -2911,6 +2966,7 @@ def _libro(
     t: int | None = None,
     otras_campo: str = "por_t",
     lotes_corto=None,
+    peaje: float | None = None,
 ):
     aire_caja = float(e["aire"] if bolsa is None else bolsa)
     santo = str(e.get("santo") or "LTC").upper()
@@ -2957,6 +3013,7 @@ def _libro(
             prices=precios,
             mmr=e["tasa"],
             leverage=e["apalancamiento"],
+            taker_fee=0.00055 if peaje is None else float(peaje),
         )
         visto = calculate_account_risk(estado)
         return visto.equity, -visto.unrealized_pnl, visto.liquidated, None
@@ -2976,7 +3033,11 @@ def _libro(
             lado, cara, entrada = inverso
             patas.append(Pata("BTC", "BTC", "inverse", lado, cara, entrada, precio_btc, e["tasa"]))
             monedas.append(Moneda("BTC", 0.0, precio_btc))
-        cuenta = Cuenta(monedas=tuple(monedas), patas=tuple(patas))
+        cuenta = Cuenta(
+            monedas=tuple(monedas),
+            patas=tuple(patas),
+            taker=0.0 if peaje is None else float(peaje),
+        )
         visto = riesgo(cuenta)
         return visto.adjusted, -visto.upl_usd, visto.liquidated, visto.ratio
     from casa.mexc import MexcPosition, calculateAccountRisk
@@ -3028,7 +3089,10 @@ def _libro(
                 mmr=e["tasa"],
             )
         )
-    visto = calculateAccountRisk(tuple(patas), {"USDT": aire_caja}, como)
+    visto = calculateAccountRisk(
+        tuple(patas), {"USDT": aire_caja}, como,
+        liquidation_fee_rate=0.0 if peaje is None else float(peaje),
+    )
     bolsa_vista = next(b for b in visto.purses if b.settle == "USDT")
     herida = -sum(p.unrealized_pnl for p in visto.positions)
     return bolsa_vista.equity, herida, visto.liquidated, None

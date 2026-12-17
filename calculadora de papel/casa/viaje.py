@@ -116,9 +116,10 @@ class Viaje:
 class Libro:
     """Dos viajes. Uno no apaga al otro. En el ejército tres se sienta uno solo."""
 
-    def __init__(self) -> None:
-        self.largo = Viaje("LONG")
-        self.corto = Viaje("SHORT")
+    def __init__(self, peaje: float = 0.0) -> None:
+        self.peaje = float(peaje or 0.0)
+        self.largo = Viaje("LONG", peaje=self.peaje)
+        self.corto = Viaje("SHORT", peaje=self.peaje)
 
     def abrir_largo(self, cantidad: float, precio: float) -> None:
         self.largo.abrir(cantidad, precio)

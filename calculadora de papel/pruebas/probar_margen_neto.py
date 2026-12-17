@@ -154,10 +154,40 @@ def cierre_parcial_usa_precio_promedio() -> None:
     print("OK  cierre parcial usa promedio ponderado y conserva entrada del resto (L y S)")
 
 
+def comisiones_taker_por_defecto() -> None:
+    from casa.puerta import _escala, _racha_caza
+
+    t0 = 1_765_000_000_000
+    velas = [
+        {"t": t0, "o": 100.0, "h": 100.1, "l": 99.9, "c": 100.0},
+        {"t": t0 + 60_000, "o": 100.0, "h": 101.5, "l": 100.0, "c": 101.5},
+        {"t": t0 + 120_000, "o": 101.5, "h": 101.5, "l": 101.0, "c": 101.1},
+    ]
+    cinta = {"velas": velas, "fuente": "sintetica", "n": len(velas)}
+    for casa in ("bybit", "okx", "mexc"):
+        base = {"casa": casa, "camino": "racha", "aire": 100.0, "caza": True, "beru": "normal"}
+        s_fee = _racha_caza(casa, base, _escala(base), cinta, "normal")
+        p0 = dict(base, comision=0.0)
+        s_sin = _racha_caza(casa, p0, _escala(p0), cinta, "normal")
+        m_fee = s_fee["dibujo"]["dias"][2]["foto"]["margen"]
+        m_sin = s_sin["dibujo"]["dias"][2]["foto"]["margen"]
+        # Buscar monto de la orden llenada en vela 2
+        fills = [h for h in s_fee["dibujo"]["dias"][2]["hechos"] if h.get("dolares")]
+        if not fills:
+            raise SystemExit(f"FALLA {casa} no lleno orden en vela 2")
+        esperado_fee = sum(float(h["dolares"]) * 0.00055 for h in fills)
+        _cerca(m_fee["comisiones"], esperado_fee, 1e-4, f"{casa} comision 0,055 % exacta")
+        _cerca(m_sin["caja"] - m_fee["caja"], esperado_fee, 1e-4, f"{casa} caja descuento exacto")
+        _cerca(m_fee["aire"], 100.0 + m_fee["realizado"] + m_fee["flotante"], 1e-3, f"{casa} identidad con fee")
+        _cifra(s_fee, "Comisiones")
+    print("OK  comision taker 0,055 % se descuenta en bybit, okx y mexc (y 0 la apaga)")
+
+
 def main() -> None:
     libro_corto_en_las_tres_casas()
     cierre_parcial_usa_precio_promedio()
     racha_caza_corto_vigila_high_y_foto()
+    comisiones_taker_por_defecto()
     print("MARGEN NETO EN PIE")
 
 
