@@ -104,6 +104,10 @@ class Corrida:
         self.oz = array("d")
         self.campana = array("d")
         self.wake = array("d")
+        self.cero_abs = array("d")
+        self.red_mental_px = array("d")
+        self.red_mental_sig = array("d")
+        self.red_mental_n = array("i")
         self.vacio_px = array("d")
         self.sangre_px = array("d")
         self.campana_abajo = array("d")
@@ -190,6 +194,10 @@ class Corrida:
         self.oz.append(_nan(caza.get("oz")))
         self.campana.append(_nan(caza.get("campana")))
         self.wake.append(_nan(caza.get("wake")))
+        self.cero_abs.append(_nan(caza.get("cero_abs")))
+        self.red_mental_px.append(_nan(caza.get("red_mental_px")))
+        self.red_mental_sig.append(_nan(caza.get("red_mental_sig")))
+        self.red_mental_n.append(int(caza.get("red_mental_n") or 0))
         self.vacio_px.append(_nan(caza.get("vacio_px")))
         self.sangre_px.append(_nan(caza.get("sangre_px")))
         self.campana_abajo.append(_nan(caza.get("campana_abajo")))
@@ -415,6 +423,10 @@ class Corrida:
                 "campana_abajo": _r4(self.campana_abajo[i]),
                 "campana_arriba": _r4(self.campana_arriba[i]),
                 "wake": _r4(self.wake[i]),
+                "cero_abs": _r4(self.cero_abs[i]),
+                "red_mental_px": _r4(self.red_mental_px[i]),
+                "red_mental_sig": _r4(self.red_mental_sig[i]),
+                "red_mental_n": int(self.red_mental_n[i]),
                 "vacio_px": _r4(self.vacio_px[i]),
                 "red": _r4(self.red[i]),
                 "compra": (_r4(self.compra[i]) or None),

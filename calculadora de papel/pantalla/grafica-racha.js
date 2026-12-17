@@ -13,8 +13,10 @@
     oz: "#f0b90b",
     vacio: "#2dd4bf",
     campana: "#5eead4",
+    cero: "#e8e6df",
     red: "#0ecb81",
     red_tocada: "#34d399",
+    red_mental: "#86efac",
     sangre: "#fb7185",
     sangre_tocada: "#f9a8d4",
     sangre_cierra: "#fb7185",
@@ -237,6 +239,8 @@
     }
     // Toque del nivel Red → marca «Red». El llenado al regresar es Oz (mismo 0,2 %).
     if (que === "red_arma") return "red_tocada";
+    // Red mental: peldaño 0,1 % desde el Cero absoluto.
+    if (que === "red_mental") return "red_mental";
     // Sangre que cierra el lote = «Sangre» (nunca «Cobro» en la gráfica).
     if (que === "sangre" && (h.cierra === true || fase === "cierra")) return "sangre_cierra";
     if (que === "sangre" && (fase === "arma" || h.cierra === false)) return "sangre_tocada";
@@ -424,6 +428,13 @@
     const f = (dia && dia.foto) || {};
     const lista = [];
     const caza = f.caza;
+    // Cero absoluto: metro 0,1 % de Red/Sangre (cambia solo con cobro de sangre).
+    if (caza) {
+      const cero = Number(caza.cero_abs || 0);
+      if (cero > 0) {
+        lista.push({ id: "cero", titulo: "Cero", precio: cero, color: COLORES.cero });
+      }
+    }
     for (const n of nivelesCazaEspera(caza)) lista.push(n);
     const ext = nivelExtremo(caza);
     if (ext) lista.push(ext);
@@ -438,6 +449,22 @@
     }
     if (caza && caza.red != null && Number(caza.red) > 0) {
       lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
+    }
+    // Siguiente peldaño 0,1 % desde Cero (Red mental).
+    if (caza && caza.red_mental_sig != null && Number(caza.red_mental_sig) > 0) {
+      lista.push({
+        id: "red_mental",
+        titulo: "Red 0,1",
+        precio: Number(caza.red_mental_sig),
+        color: COLORES.red_mental
+      });
+    } else if (caza && caza.red_mental_px != null && Number(caza.red_mental_px) > 0) {
+      lista.push({
+        id: "red_mental",
+        titulo: "Red 0,1",
+        precio: Number(caza.red_mental_px),
+        color: COLORES.red_mental
+      });
     }
     if (caza && caza.sangre_px != null && Number(caza.sangre_px) > 0) {
       lista.push({ id: "sangre", titulo: "Sangre", precio: Number(caza.sangre_px), color: COLORES.sangre });
@@ -545,6 +572,7 @@
     vacio: true,
     campana: true,
     red_tocada: true,
+    red_mental: true,
     sangre_tocada: true,
     sangre_cierra: true
   };
@@ -579,8 +607,9 @@
     if (tipo === "vacio") return "Vacío";
     if (tipo === "campana") return letra ? ("Campana " + letra) : "Campana";
     if (tipo === "red_tocada") return "Red";
+    if (tipo === "red_mental") return "0,1";
     if (tipo === "sangre_tocada") return "Sangre tocada";
-    if (tipo === "sangre_cierra") return "Sangre";
+    if (tipo === "sangre_cierra") return "Sangre · Cero";
     return tipo;
   }
 
@@ -594,6 +623,10 @@
       } else if (tipo === "red_tocada") {
         position = short ? "aboveBar" : "belowBar";
         shape = short ? "arrowDown" : "arrowUp";
+      } else if (tipo === "red_mental") {
+        // Icono chico: peldaño 0,1 % desde Cero.
+        position = short ? "aboveBar" : "belowBar";
+        shape = "circle";
       } else if (tipo === "sangre_tocada") {
         position = short ? "belowBar" : "aboveBar";
         shape = short ? "arrowUp" : "arrowDown";
@@ -605,12 +638,13 @@
       } else if (tipo === "vacio") {
         position = "aboveBar";
       }
+      const size = tipo === "red_mental" ? 1 : 2;
       return {
         time: p.time,
         position: position,
         color: COLORES[tipo] || "#fff",
         shape: shape,
-        size: 2,
+        size: size,
         text: textoMarca(tipo, p)
       };
     });
@@ -642,6 +676,7 @@
     porTipo.vacio = puntosVacio(dias);
     porTipo.campana = puntosCampanaConLado(dias);
     porTipo.red_tocada = puntosPorTipo(dias, "red_tocada");
+    porTipo.red_mental = puntosPorTipo(dias, "red_mental");
     porTipo.sangre_tocada = puntosPorTipo(dias, "sangre_tocada");
     porTipo.sangre_cierra = puntosPorTipo(dias, "sangre_cierra");
     asegurarMarcas(pack, porTipo);

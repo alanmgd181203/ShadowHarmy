@@ -323,6 +323,10 @@ def _foto_caza(caza) -> dict | None:
         "oz": _r(caza.oz, 4),
         "red": _r(caza.red, 4),
         "wake": _r(getattr(caza, "wake", 0), 4),
+        "cero_abs": _r(getattr(caza, "cero_abs", getattr(caza, "wake", 0)), 4),
+        "red_mental_px": _r(getattr(caza, "red_mental_px", 0), 4),
+        "red_mental_sig": _r(getattr(caza, "red_mental_sig", 0), 4),
+        "red_mental_n": int(getattr(caza, "red_mental_n", 0) or 0),
         "vacio_px": _r(getattr(caza, "vacio_px", 0), 4),
         "campana": _r(getattr(caza, "campana", 0), 4),
         "campana_abajo": _r(getattr(caza, "campana_abajo", 0), 4),
@@ -1770,6 +1774,18 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         lado=hecho.get("lado"),
                     )
                 )
+            elif hecho["tipo"] == "red_mental":
+                registro.append(
+                    _hecho(
+                        "caza",
+                        "red_mental",
+                        precio=hecho.get("precio"),
+                        peldaño=hecho.get("peldaño"),
+                        cero_abs=hecho.get("cero_abs"),
+                        paso_pct=hecho.get("paso_pct"),
+                        lado=hecho.get("lado"),
+                    )
+                )
             elif hecho["tipo"] == "vacio":
                 registro.append(
                     _hecho(
@@ -2504,7 +2520,7 @@ def _texto_caza(
     texto = (
         f"Racha real de {santo}, del {de} al {a}. {de_quien} "
         f"Esta vez no camina la escalera de un dólar: camina la caza. "
-        f"El wake (apertura) es cero absoluto y no se mueve. "
+        f"El wake (apertura) siembra el Cero absoluto; ese Cero solo salta con el cobro de sangre (última orden contraria). "
         f"El vacío planta dos campanas a {_num(caza.vacio * 100)} %: abajo abre el largo; arriba abre la otra bolsa (corto). "
         f"La Oz queda {_num(caza.oz_gap * 100)} % detrás del extremo. "
         f"En el largo la roja nace a {_num(caza.red_base * 100)} % por debajo de esa Oz y al tocarla compra más"
@@ -2513,12 +2529,12 @@ def _texto_caza(
         f"En el corto, espejo: la primera roja de la vuelta nace {_num(0.8)} % arriba "
         f"(solo distancia; el engorde asume {_num(caza.red_base * 100)} %); desde la segunda, {_num(caza.red_base * 100)} %; "
         f"la sangre {_num(caza.sangre_base * 100)} % abajo. "
-        f"El cobro planta un vacío nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
+        f"El cobro planta un vacío nuevo y un Cero nuevo; no rearma hasta tocar ±{_num(caza.vacio * 100)} % desde ahí. "
         f"El wake es la apertura de la primera vela del periodo medido. "
-        f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz. "
+        f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz, midiendo ese % con el Cero absoluto. "
         f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
         f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
-        f"Los peldaños se cuentan desde la activación (campana o roja), no desde el vacío. "
+        f"Los peldaños de 0,1 % se cuentan desde el Cero absoluto, no desde la última Red ni desde el spot. "
         f"En la misma vela la sangre va primero. La oreja recién plantada solo mira el cierre; la que ya esperaba, la mecha. "
         f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
         f"La roja compró más {caza.redes} veces. La sangre cerró {caza.ventas} veces y {red_dejo}. Apagó {caza.matadas} rojas. "

@@ -712,9 +712,11 @@
             <p class="leyenda-graf" id="grafica-aviso" style="padding:12px;margin:0">Cargando gráfica…</p>
           </div>
           <p class="leyenda-graf" id="leyenda-graf">
+            <span><i style="background:#e8e6df"></i>Cero</span>
             <span><i style="background:#2dd4bf"></i>Vacío</span>
             <span><i style="background:#f0b90b"></i>Oz</span>
             <span><i style="background:#0ecb81"></i>Red</span>
+            <span><i style="background:#86efac"></i>Red 0,1</span>
             <span><i style="background:#60a5fa"></i>Iron</span>
             <span><i style="background:#c084fc"></i>Hacha</span>
             <span><i style="background:#f6465d"></i>Borde / vaciado</span>
@@ -1537,6 +1539,7 @@
       let hOzEntrada = null;
       let hRed = null;
       let hOzTrasRed = null;
+      let hMental = null;
       let hSangreToca = null;
       let hSangreCierra = null;
       for (const h of hechos) {
@@ -1547,6 +1550,7 @@
         else if ((que === "vacio" || que === "vacío") && (fase === "campana" || fase === "arma" || !fase)) hCampana = h;
         else if (que === "toma" || que === "compra") hOzEntrada = h;
         else if (que === "red_arma") hRed = h;
+        else if (que === "red_mental") hMental = h;
         else if (que === "red") hOzTrasRed = h;
         else if (que === "sangre" && (h.cierra === true || fase === "cierra")) hSangreCierra = h;
         else if (que === "sangre") hSangreToca = h;
@@ -1569,6 +1573,16 @@
       };
       const pctRed = Number.isFinite(redPct) && redPct > 0 ? redPct : 0.7;
       const pctSangre = Number.isFinite(sangrePct) && sangrePct > 0 ? sangrePct : 1.2;
+      const ceroAbs = Number(caza.cero_abs) > 0
+        ? Number(caza.cero_abs)
+        : (Number(caza.wake) > 0 ? Number(caza.wake) : null);
+
+      // 0) Cero absoluto — metro 0,1 % de Red/Sangre (cambia solo con cobro de sangre)
+      if (ceroAbs != null) {
+        fila("Cero", coma(ceroAbs), "(última orden contraria · solo sangre lo mueve)");
+      } else {
+        fila("Cero", "—");
+      }
 
       // 1) Vacío
       if (hVacio && hVacio.precio != null) fila("Vacío", coma(hVacio.precio));
@@ -1643,6 +1657,36 @@
       if (redPx != null) fila("Red", coma(redPx), "(mecha tocó)");
       else fila("Red", "—");
 
+      // Red mental: peldaño 0,1 % desde Cero (siempre visible)
+      const mentalN = Number(caza.red_mental_n) || 0;
+      const mentalPx = Number(caza.red_mental_px) > 0
+        ? Number(caza.red_mental_px)
+        : null;
+      const mentalSig = Number(caza.red_mental_sig) > 0
+        ? Number(caza.red_mental_sig)
+        : null;
+      if (hMental && hMental.precio != null) {
+        fila(
+          "Red mental",
+          coma(hMental.precio),
+          "(peldaño " + (hMental.peldaño != null ? hMental.peldaño : mentalN || "—")
+            + " · 0,1 % desde Cero)"
+        );
+      } else if (mentalPx != null) {
+        fila(
+          "Red mental",
+          coma(mentalPx),
+          "(peldaño " + (mentalN || "—") + " · 0,1 % desde Cero)"
+        );
+      } else {
+        fila("Red mental", "—");
+      }
+      if (mentalSig != null) {
+        fila("Red 0,1 (sig)", coma(mentalSig), "(siguiente peldaño desde Cero)");
+      } else {
+        fila("Red 0,1 (sig)", "—");
+      }
+
       // 5) Oz tras Red + Orden Oz + engorde (siempre las filas)
       if (hOzTrasRed && hOzTrasRed.precio != null) {
         const sentidoOz = short
@@ -1666,7 +1710,7 @@
           }
           const esta = mordidaSala(inicio, inc, tope, hechas);
           notaSola("sumó " + coma(esta) + " $ · acumulado " + partes.join("+") + " = " + coma(suma) + " $");
-          notaSola("Franja: " + pctTxt(pasoEng) + " … " + pctTxt(pasoEng * hechas) + " desde activación");
+          notaSola("Franja: " + pctTxt(pasoEng) + " … " + pctTxt(pasoEng * hechas) + " desde Cero");
           notaSola("mordidas: " + partes.join(" + "));
           if (caza.sala) {
             notaSola(
@@ -1782,6 +1826,7 @@
     function nombreQue(que) {
       const q = String(que || "");
       if (q === "red_arma") return "Red";
+      if (q === "red_mental") return "Red mental";
       if (q === "red") return "Oz";
       if (q === "toma" || q === "compra") return "Oz";
       if (q === "vacio" || q === "vacío") return "Vacío";
