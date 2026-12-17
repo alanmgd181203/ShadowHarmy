@@ -454,10 +454,12 @@ def _nota_caza(caza, oye: bool, lado: str, cuenta_vacia: bool) -> str:
             )
     compra = float(getattr(caza, "fill_px", 0) or 0)
     if (
-        caza.lleno
+        caza.armado
+        and caza.lleno
         and caza.red_viva
         and compra > 0
         and float(caza.red or 0) > 0
+        and float(caza.oz or 0) > 0
         and abs(float(caza.oz) - compra) > max(1e-4, compra * 1e-4)
     ):
         partes.append(
@@ -1693,24 +1695,36 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 lado_h = str(hecho.get("lado") or "LONG").upper()
                 if dolares <= 1e-8 or precio <= 0:
                     continue
-                lote = [dolares / precio, precio]
-                if lado_h == "SHORT":
-                    lotes_corto.append(lote)
-                    viaje.abrir_corto(lote[0], precio)
-                else:
-                    lotes.append(lote)
-                    viaje.abrir_largo(lote[0], precio)
+                qty = dolares / precio
+                pnl, cerrado, resto, neto_lado, neto_mon, neto_usd = _aplicar_orden_neta(
+                    lotes, lotes_corto, viaje, lado_h, dolares, precio, cerrar_lotes_por_monedas
+                )
+                if abs(pnl) > 1e-12 or cerrado > 1e-12:
+                    bolsa += pnl
+                    realizado_caza += pnl
+                extra_neto = {
+                    "neto_lado": neto_lado,
+                    "neto_monedas": neto_mon,
+                    "neto_usd": neto_usd,
+                }
+                if cerrado > 1e-12:
+                    extra_neto["pnl"] = pnl
+                    extra_neto["cerrado"] = cerrado
+                    extra_neto["abierto"] = resto
                 registro.append(
                     _hecho(
                         "caza",
                         hecho["tipo"],
                         precio=precio,
                         dolares=dolares,
-                        monedas=lote[0],
+                        monedas=qty,
                         lado=lado_h,
+                        peldaño_desde=hecho.get("peldaño_desde"),
+                        peldaño_hasta=hecho.get("peldaño_hasta"),
+                        **extra_neto,
                     )
                 )
-                if lado_h != "SHORT" and legion is not None:
+                if lado_h != "SHORT" and resto > 1e-12 and legion is not None:
                     if legion.cero is None:
                         q0 = viaje.largo.quiebre()
                         if q0 is not None and _monedas(lotes) > 1e-8:
@@ -1718,41 +1732,84 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             legion.fijar_cero(s0 if s0 else precio)
                         else:
                             legion.fijar_cero(precio)
-                    legion.registrar_compra(lote[0], precio, t)
-                if igris is not None and lado_h != "SHORT":
-                    igris.tomo(dolares)
-                    registro.append(_hecho("igris", "tomo", dolares=dolares))
+                    legion.registrar_compra(resto, precio, t)
+                if igris is not None:
+                    if lado_h != "SHORT" and resto > 1e-12:
+                        igris.tomo(resto * precio)
+                        registro.append(_hecho("igris", "tomo", dolares=resto * precio))
+                    elif lado_h == "SHORT" and cerrado > 1e-12:
+                        igris.solto(cerrado * precio)
+                        registro.append(_hecho("igris", "solto", dolares=cerrado * precio))
             elif hecho["tipo"] == "sangre" and hecho.get("cierra"):
                 cerro = True
                 precio = float(hecho["precio"])
                 lado_h = str(hecho.get("lado") or "LONG").upper()
-                if lado_h == "SHORT":
-                    pnl, tomado = _vaciar_lotes_corto(lotes_corto, precio)
-                    if tomado > 1e-12:
-                        bolsa += pnl
-                        realizado_caza += pnl
-                        viaje.reducir_corto(tomado, precio)
-                else:
-                    pnl, tomado = _vaciar_lotes(lotes, precio)
-                    if tomado > 1e-12:
-                        bolsa += pnl
-                        realizado_caza += pnl
-                        viaje.reducir_largo(tomado, precio)
-                registro.append(
-                    _hecho(
-                        "caza",
-                        "sangre",
-                        precio=precio,
-                        monedas=tomado,
-                        pnl=pnl,
-                        cierra=True,
-                        distancia=hecho.get("distancia"),
-                        lado=lado_h,
+                if hecho.get("dolares") is not None:
+                    dolares = float(hecho["dolares"])
+                    if dolares <= 1e-8 or precio <= 0:
+                        continue
+                    qty = dolares / precio
+                    pnl, cerrado, resto, neto_lado, neto_mon, neto_usd = _aplicar_orden_neta(
+                        lotes, lotes_corto, viaje, lado_h, dolares, precio, cerrar_lotes_por_monedas
                     )
-                )
-                if igris is not None and tomado > 1e-12 and lado_h != "SHORT":
-                    igris.solto(tomado * precio)
-                    registro.append(_hecho("igris", "solto", dolares=tomado * precio))
+                    if abs(pnl) > 1e-12 or cerrado > 1e-12:
+                        bolsa += pnl
+                        realizado_caza += pnl
+                    registro.append(
+                        _hecho(
+                            "caza",
+                            "sangre",
+                            precio=precio,
+                            dolares=dolares,
+                            monedas=qty,
+                            pnl=pnl,
+                            cerrado=cerrado,
+                            abierto=resto,
+                            cierra=True,
+                            distancia=hecho.get("distancia"),
+                            lado=lado_h,
+                            peldaño_desde=hecho.get("peldaño_desde"),
+                            peldaño_hasta=hecho.get("peldaño_hasta"),
+                            neto_lado=neto_lado,
+                            neto_monedas=neto_mon,
+                            neto_usd=neto_usd,
+                        )
+                    )
+                    if igris is not None:
+                        if lado_h == "SHORT" and cerrado > 1e-12:
+                            igris.solto(cerrado * precio)
+                            registro.append(_hecho("igris", "solto", dolares=cerrado * precio))
+                        elif lado_h != "SHORT" and resto > 1e-12:
+                            igris.tomo(resto * precio)
+                            registro.append(_hecho("igris", "tomo", dolares=resto * precio))
+                else:
+                    if lado_h == "SHORT":
+                        pnl, tomado = _vaciar_lotes_corto(lotes_corto, precio)
+                        if tomado > 1e-12:
+                            bolsa += pnl
+                            realizado_caza += pnl
+                            viaje.reducir_corto(tomado, precio)
+                    else:
+                        pnl, tomado = _vaciar_lotes(lotes, precio)
+                        if tomado > 1e-12:
+                            bolsa += pnl
+                            realizado_caza += pnl
+                            viaje.reducir_largo(tomado, precio)
+                    registro.append(
+                        _hecho(
+                            "caza",
+                            "sangre",
+                            precio=precio,
+                            monedas=tomado,
+                            pnl=pnl,
+                            cierra=True,
+                            distancia=hecho.get("distancia"),
+                            lado=lado_h,
+                        )
+                    )
+                    if igris is not None and tomado > 1e-12 and lado_h != "SHORT":
+                        igris.solto(tomado * precio)
+                        registro.append(_hecho("igris", "solto", dolares=tomado * precio))
             elif hecho["tipo"] == "sangre":
                 registro.append(
                     _hecho(
@@ -1772,6 +1829,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         precio=hecho.get("precio"),
                         distancia=hecho.get("distancia"),
                         lado=hecho.get("lado"),
+                        numero=hecho.get("numero"),
+                        peldaño_desde=hecho.get("peldaño_desde"),
+                        peldaño_hasta=hecho.get("peldaño_hasta"),
                     )
                 )
             elif hecho["tipo"] == "red_mental":
@@ -1781,6 +1841,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         "red_mental",
                         precio=hecho.get("precio"),
                         peldaño=hecho.get("peldaño"),
+                        peldaño_desde=hecho.get("peldaño_desde"),
+                        pasos=hecho.get("pasos"),
                         cero_abs=hecho.get("cero_abs"),
                         paso_pct=hecho.get("paso_pct"),
                         lado=hecho.get("lado"),
@@ -1898,6 +1960,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         else:
             aire_dia = bolsa
         monedas_ahora = _monedas(lotes)
+        monedas_netas = monedas_ahora - _monedas(lotes_corto)
         q_ahora = viaje.largo.quiebre()
         prom_ahora = (_costo(lotes) / monedas_ahora) if monedas_ahora > 1e-8 else None
         suelo_ahora = None
@@ -1906,7 +1969,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         foto = _armar_foto(
             aire=aire_dia,
             herida=herida_dia,
-            monedas=monedas_ahora,
+            monedas=monedas_netas,
             vacio=bool(vacio and vacio_t == t),
             caza=caza,
             perfil=perfil,
@@ -1993,6 +2056,67 @@ def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float
         if len(lote) > 2:
             lote[2] = 0.0
     return pnl, tomado
+
+
+def _cerrar_lotes_corto_por_monedas(
+    lotes: list[list[float]], cuanto: float, precio: float
+) -> tuple[float, float]:
+    """Cierra monedas del corto en orden FIFO. Gana si el precio baja."""
+    queda = float(cuanto or 0)
+    px = float(precio or 0)
+    if queda <= 1e-12 or px <= 0:
+        return 0.0, 0.0
+    pnl = 0.0
+    tomado = 0.0
+    for lote in lotes:
+        if queda <= 1e-12:
+            break
+        if lote[0] <= 1e-12:
+            continue
+        puedo = min(lote[0], queda)
+        pnl += (lote[1] - px) * puedo
+        lote[0] -= puedo
+        if len(lote) > 2:
+            lote[2] = max(0.0, float(lote[2]) - puedo * lote[1])
+        queda -= puedo
+        tomado += puedo
+    return pnl, tomado
+
+
+def _aplicar_orden_neta(
+    lotes: list[list[float]],
+    lotes_corto: list[list[float]],
+    viaje,
+    lado_orden: str,
+    dolares: float,
+    precio: float,
+    cerrar_largo_fn,
+) -> tuple[float, float, float, str, float, float]:
+    """Aplica una orden en modo neto (una sola pata): primero descuenta lo contrario."""
+    qty = float(dolares) / float(precio)
+    if lado_orden == "LONG":
+        pnl, cerrado = _cerrar_lotes_corto_por_monedas(lotes_corto, qty, precio)
+        if cerrado > 1e-12:
+            viaje.reducir_corto(cerrado, precio)
+        resto = max(0.0, qty - cerrado)
+        if resto > 1e-12:
+            lotes.append([resto, precio])
+            viaje.abrir_largo(resto, precio)
+    else:
+        pnl, cerrado = cerrar_largo_fn(lotes, qty, precio)
+        if cerrado > 1e-12:
+            viaje.reducir_largo(cerrado, precio)
+        resto = max(0.0, qty - cerrado)
+        if resto > 1e-12:
+            lotes_corto.append([resto, precio])
+            viaje.abrir_corto(resto, precio)
+    ml = _monedas(lotes)
+    ms = _monedas(lotes_corto)
+    if ml > 1e-8:
+        return pnl, cerrado, resto, "LONG", ml, ml * precio
+    if ms > 1e-8:
+        return pnl, cerrado, resto, "SHORT", ms, ms * precio
+    return pnl, cerrado, resto, "PLANO", 0.0, 0.0
 
 
 def _vaciar_lotes_corto(lotes: list[list[float]], precio: float) -> tuple[float, float]:

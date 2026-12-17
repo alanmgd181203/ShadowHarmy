@@ -276,16 +276,25 @@
       const t = tiempoDe(dia);
       let elegido = null;
       let lado = "";
+      let pasos = 0;
+      let pasoPct = 0;
       for (const h of dia.hechos || []) {
         if (tipoMarca(h) !== tipoBuscado) continue;
         const px = precioGatillo(h);
         if (px != null) {
           elegido = px;
           lado = ladoDe(h);
+          if (h.pasos != null && Number(h.pasos) > 0) pasos = Number(h.pasos);
+          if (h.paso_pct != null && Number(h.paso_pct) > 0) pasoPct = Number(h.paso_pct);
           break;
         }
       }
-      if (elegido != null) puntos.push({ time: t, value: elegido, lado: lado });
+      if (elegido != null) {
+        const pt = { time: t, value: elegido, lado: lado };
+        if (pasos > 0) pt.pasos = pasos;
+        if (pasoPct > 0) pt.pasoPct = pasoPct;
+        puntos.push(pt);
+      }
     }
     return primeroPorTiempo(puntos);
   }
@@ -438,7 +447,7 @@
     for (const n of nivelesCazaEspera(caza)) lista.push(n);
     const ext = nivelExtremo(caza);
     if (ext) lista.push(ext);
-    if (caza && caza.oz != null && Number(caza.oz) > 0) {
+    if (caza && caza.armado && caza.oz != null && Number(caza.oz) > 0) {
       const letra = ladoDe(caza);
       lista.push({
         id: "oz",
@@ -450,19 +459,12 @@
     if (caza && caza.red != null && Number(caza.red) > 0) {
       lista.push({ id: "red", titulo: "Red", precio: Number(caza.red), color: COLORES.red });
     }
-    // Siguiente peldaño 0,1 % desde Cero (Red mental).
-    if (caza && caza.red_mental_sig != null && Number(caza.red_mental_sig) > 0) {
+    // Siguiente peldaño 0,1 % desde Cero (solo mientras hay una Oz armada).
+    if (caza && caza.armado && caza.red_mental_sig != null && Number(caza.red_mental_sig) > 0) {
       lista.push({
         id: "red_mental",
         titulo: "Red 0,1",
         precio: Number(caza.red_mental_sig),
-        color: COLORES.red_mental
-      });
-    } else if (caza && caza.red_mental_px != null && Number(caza.red_mental_px) > 0) {
-      lista.push({
-        id: "red_mental",
-        titulo: "Red 0,1",
-        precio: Number(caza.red_mental_px),
         color: COLORES.red_mental
       });
     }
@@ -607,9 +609,14 @@
     if (tipo === "vacio") return "Vacío";
     if (tipo === "campana") return letra ? ("Campana " + letra) : "Campana";
     if (tipo === "red_tocada") return "Red";
-    if (tipo === "red_mental") return "0,1";
+    if (tipo === "red_mental") {
+      const pasos = (p && Number(p.pasos) > 0) ? Number(p.pasos) : 1;
+      const pct = (p && Number(p.pasoPct) > 0) ? Number(p.pasoPct) : 0.1;
+      const total = Math.round(pasos * pct * 100) / 100;
+      return total.toFixed(1).replace(".", ",");
+    }
     if (tipo === "sangre_tocada") return "Sangre tocada";
-    if (tipo === "sangre_cierra") return "Sangre · Cero";
+    if (tipo === "sangre_cierra") return letra ? ("Sangre " + letra) : "Sangre";
     return tipo;
   }
 

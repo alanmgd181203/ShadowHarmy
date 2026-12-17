@@ -426,6 +426,21 @@
       border-top: 1px solid #2c2a20;
       margin: 4px 0;
     }
+    .ficha-vela .ficha-seccion {
+      grid-column: 1 / -1;
+      margin: 6px 0 2px;
+      padding-top: 6px;
+      border-top: 1px solid #2c2a20;
+      font: 10px/1.2 system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9e9680;
+    }
+    .ficha-vela .ficha-seccion.primera {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
     .ficha-vela .ficha-extra {
       grid-column: 1 / -1;
       margin: 0;
@@ -1517,255 +1532,343 @@
       }
     }
 
-    /* Recuadro del clic: lista fija de parámetros; vacío = — */
-    function armarFilasFicha(dia) {
+    function estimarMasaPuesta(lista, indice, caza, inicio, inc, tope, hechas) {
+      if (!caza.lleno) return 0;
+      if (Array.isArray(lista) && Number.isInteger(indice)) {
+        for (let i = indice - 1; i >= 0; i -= 1) {
+          const c = lista[i] && lista[i].foto && lista[i].foto.caza;
+          if (!c) continue;
+          if (!c.lleno) return 0;
+          if (!c.armado && Number(c.masa) > 0) return Number(c.masa);
+        }
+      }
+      if (inicio > 0 && hechas >= 1) {
+        let s = 0;
+        for (let k = 1; k <= hechas; k += 1) s += mordidaSala(inicio, inc, tope, k);
+        return s;
+      }
+      return 0;
+    }
+
+    function textoMordidas(inicio, inc, tope, pDesde, pHasta, total) {
+      if (!(inicio > 0)) return "";
+      const cant = Math.max(1, pHasta - pDesde + 1);
+      if (cant <= 8) {
+        const partes = [];
+        for (let i = pDesde; i <= pHasta; i += 1) {
+          partes.push(coma(mordidaSala(inicio, inc, tope, i)));
+        }
+        return partes.join(" + ") + " = " + coma(total) + " $";
+      }
+      return coma(mordidaSala(inicio, inc, tope, pDesde))
+        + " + … + " + coma(mordidaSala(inicio, inc, tope, pHasta))
+        + " (" + cant + " peldaños = " + coma(total) + " $)";
+    }
+
+    function pctDesde(fraccion, respaldo) {
+      const v = (fraccion != null && Number.isFinite(Number(fraccion)) && Number(fraccion) > 0)
+        ? Number(fraccion) * 100
+        : respaldo;
+      return String(Math.round(v * 100) / 100).replace(".", ",") + " %";
+    }
+
+    function letraLado(valor) {
+      const s = String(valor || "").toUpperCase();
+      if (s === "SHORT" || s === "S") return "S";
+      if (s === "LONG" || s === "L") return "L";
+      return "";
+    }
+
+    /* Recuadro del clic: solo lo que pasó (en orden) + lo que quedó armado */
+    function armarFilasFicha(dia, prevDia, lista, indice) {
+      const hechos = (dia && Array.isArray(dia.hechos)) ? dia.hechos : [];
+      if (!hechos.length) return [];
+
       const caza = (dia.foto && dia.foto.caza) || {};
-      const hechos = dia.hechos || [];
-      const short = String(caza.lado || "").toUpperCase() === "SHORT";
-      const letra = short ? "S" : (String(caza.lado || "").toUpperCase() === "LONG" ? "L" : "");
+      const prevCaza = (prevDia && prevDia.foto && prevDia.foto.caza) || null;
+      const ladoFoto = letraLado(caza.lado);
+      const shortFoto = ladoFoto === "S";
       const vacioPct = 1.2;
       const ozGapPct = 0.2;
-      const redPct = Number(caza.red_gap_pct);
-      const sangrePct = Number(caza.sangre_pct);
-      const pasoEng = Number(caza.paso_engorde_pct) > 0 ? Number(caza.paso_engorde_pct) : 0.1;
+      const redPct = Number.isFinite(Number(caza.red_gap_pct)) && Number(caza.red_gap_pct) > 0
+        ? Number(caza.red_gap_pct)
+        : 0.7;
+      const sangrePct = Number.isFinite(Number(caza.sangre_pct)) && Number(caza.sangre_pct) > 0
+        ? Number(caza.sangre_pct)
+        : 1.2;
       const inicio = Number(caza.engorde_inicio) || 0;
       const inc = Number(caza.engorde_incremento) || 0;
       const tope = Number(caza.engorde_tope) || 0;
       const peldañoSig = Number(caza.peldaño) || 0;
       const hechas = Math.max(0, peldañoSig - 1);
-
-      let hVacio = null;
-      let hCampana = null;
-      let hOzEntrada = null;
-      let hRed = null;
-      let hOzTrasRed = null;
-      let hMental = null;
-      let hSangreToca = null;
-      let hSangreCierra = null;
-      for (const h of hechos) {
-        if (String(h.quien || "").toLowerCase() !== "caza") continue;
-        const que = String(h.que || "").toLowerCase();
-        const fase = String(h.fase || "").toLowerCase();
-        if ((que === "vacio" || que === "vacío") && fase === "nace") hVacio = h;
-        else if ((que === "vacio" || que === "vacío") && (fase === "campana" || fase === "arma" || !fase)) hCampana = h;
-        else if (que === "toma" || que === "compra") hOzEntrada = h;
-        else if (que === "red_arma") hRed = h;
-        else if (que === "red_mental") hMental = h;
-        else if (que === "red") hOzTrasRed = h;
-        else if (que === "sangre" && (h.cierra === true || fase === "cierra")) hSangreCierra = h;
-        else if (que === "sangre") hSangreToca = h;
-      }
+      const mentalN = Number(caza.red_mental_n) || 0;
+      const mentalSig = Number(caza.red_mental_sig) > 0 ? Number(caza.red_mental_sig) : null;
 
       const filas = [];
+      const seccion = (texto, primera) => {
+        filas.push({ tipo: "seccion", texto: String(texto || ""), primera: Boolean(primera) });
+      };
       const fila = (etiqueta, valor, nota) => {
+        if (valor == null || valor === "") return;
         filas.push({
           tipo: "fila",
           etiqueta: String(etiqueta || ""),
-          valor: (valor == null || valor === "") ? "—" : String(valor),
+          valor: String(valor),
           nota: nota ? String(nota) : "",
         });
       };
       const notaSola = (texto) => {
-        filas.push({ tipo: "extra", texto: String(texto || "") });
+        if (texto) filas.push({ tipo: "extra", texto: String(texto) });
       };
       const sep = () => {
         filas.push({ tipo: "sep" });
       };
-      const pctRed = Number.isFinite(redPct) && redPct > 0 ? redPct : 0.7;
-      const pctSangre = Number.isFinite(sangrePct) && sangrePct > 0 ? sangrePct : 1.2;
-      const ceroAbs = Number(caza.cero_abs) > 0
-        ? Number(caza.cero_abs)
-        : (Number(caza.wake) > 0 ? Number(caza.wake) : null);
 
-      // 0) Cero absoluto — metro 0,1 % de Red/Sangre (cambia solo con cobro de sangre)
-      if (ceroAbs != null) {
-        fila("Cero", coma(ceroAbs), "(última orden contraria · solo sangre lo mueve)");
-      } else {
-        fila("Cero", "—");
-      }
+      const prevMasa = (prevCaza && Number(prevCaza.masa) > 0) ? Number(prevCaza.masa) : null;
+      const masaActual = Number(caza.masa) > 0 ? Number(caza.masa) : 0;
+      const origenSangre = String(caza.origen || "").toLowerCase() === "sangre";
+      const esRastroSangre = Boolean(caza.armado && caza.lleno && !(Number(caza.sangre_px) > 0) && !origenSangre);
+      let engordeMostrado = false;
 
-      // 1) Vacío
-      if (hVacio && hVacio.precio != null) fila("Vacío", coma(hVacio.precio));
-      else if (caza.vacio_px > 0) fila("Vacío", coma(caza.vacio_px));
-      else fila("Vacío", "—");
+      // 1) Qué pasó en esta vela, en orden exacto de activación
+      seccion("Qué pasó", true);
+      let eventosPintados = 0;
+      for (const h of hechos) {
+        if (eventosPintados > 0) sep();
+        eventosPintados += 1;
 
-      // 2) Campana
-      if (hCampana && hCampana.precio != null) {
-        const ld = String(hCampana.lado || caza.lado || "").toUpperCase();
-        const letC = ld === "SHORT" || ld === "S" ? "S" : "L";
-        const signo = letC === "S" ? "+" : "−";
-        fila(
-          "Campana " + letC,
-          coma(hCampana.precio),
-          "(" + signo + String(vacioPct).replace(".", ",") + " %)"
-        );
-      } else if (caza.campana_abajo > 0 || caza.campana_arriba > 0) {
-        if (caza.campana_abajo > 0) {
-          fila("Campana L", coma(caza.campana_abajo), "(−" + String(vacioPct).replace(".", ",") + " %)");
-        }
-        if (caza.campana_arriba > 0) {
-          fila("Campana S", coma(caza.campana_arriba), "(+" + String(vacioPct).replace(".", ",") + " %)");
-        }
-      } else {
-        fila("Campana", "—");
-      }
+        const quien = String(h.quien || "").toLowerCase();
+        const que = String(h.que || "").toLowerCase();
+        const fase = String(h.fase || "").toLowerCase();
+        const letH = letraLado(h.lado) || ladoFoto;
+        const esShort = letH === "S";
 
-      // 3) Oz entrada + Orden Oz (siempre)
-      const letO = letra || "L";
-      if (hOzEntrada && hOzEntrada.precio != null) {
-        fila(
-          "Oz " + letO,
-          coma(hOzEntrada.precio),
-          "(rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo)"
-        );
-        const ord = hOzEntrada.dolares != null ? Number(hOzEntrada.dolares) : null;
-        if (ord != null) {
-          fila("Orden Oz", coma(ord) + " $", "peldaño 1");
-          if (inicio > 0) notaSola("mordida: " + coma(mordidaSala(inicio, inc, tope, 1)));
-        } else {
-          fila("Orden Oz", "—");
-        }
-      } else if (Number(caza.oz) > 0 && !hOzTrasRed) {
-        // Nivel Oz vivo en la foto (esta vela no fue la entrada).
-        fila(
-          "Oz " + letO,
-          coma(caza.oz),
-          "(rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo)"
-        );
-        const ordFoto = Number(caza.ultima_orden) || null;
-        if (ordFoto != null && ordFoto > 0) fila("Orden Oz", coma(ordFoto) + " $", "peldaño " + Math.max(1, hechas || 1));
-        else fila("Orden Oz", "—");
-      } else {
-        fila("Oz " + letO, "—");
-        fila("Orden Oz", "—");
-      }
-
-      sep();
-
-      // 4) Red (nivel) + Red toque (siempre)
-      if (caza.red > 0) {
-        const sentido = short
-          ? ("+" + String(pctRed).replace(".", ",") + " % desde Oz")
-          : ("−" + String(pctRed).replace(".", ",") + " % desde Oz");
-        fila("Red (nivel)", coma(caza.red), "(" + sentido + ")");
-      } else {
-        fila("Red (nivel)", "—");
-      }
-      const redPx = (hRed && hRed.precio != null)
-        ? Number(hRed.precio)
-        : ((hOzTrasRed && caza.activacion_px > 0) ? Number(caza.activacion_px) : null);
-      if (redPx != null) fila("Red", coma(redPx), "(mecha tocó)");
-      else fila("Red", "—");
-
-      // Red mental: peldaño 0,1 % desde Cero (siempre visible)
-      const mentalN = Number(caza.red_mental_n) || 0;
-      const mentalPx = Number(caza.red_mental_px) > 0
-        ? Number(caza.red_mental_px)
-        : null;
-      const mentalSig = Number(caza.red_mental_sig) > 0
-        ? Number(caza.red_mental_sig)
-        : null;
-      if (hMental && hMental.precio != null) {
-        fila(
-          "Red mental",
-          coma(hMental.precio),
-          "(peldaño " + (hMental.peldaño != null ? hMental.peldaño : mentalN || "—")
-            + " · 0,1 % desde Cero)"
-        );
-      } else if (mentalPx != null) {
-        fila(
-          "Red mental",
-          coma(mentalPx),
-          "(peldaño " + (mentalN || "—") + " · 0,1 % desde Cero)"
-        );
-      } else {
-        fila("Red mental", "—");
-      }
-      if (mentalSig != null) {
-        fila("Red 0,1 (sig)", coma(mentalSig), "(siguiente peldaño desde Cero)");
-      } else {
-        fila("Red 0,1 (sig)", "—");
-      }
-
-      // 5) Oz tras Red + Orden Oz + engorde (siempre las filas)
-      if (hOzTrasRed && hOzTrasRed.precio != null) {
-        const sentidoOz = short
-          ? ("−" + String(ozGapPct).replace(".", ",") + " % desde extremo tras Red")
-          : ("+" + String(ozGapPct).replace(".", ",") + " % desde extremo tras Red");
-        fila("Oz", coma(hOzTrasRed.precio), "(" + sentidoOz + ")");
-        const ord = hOzTrasRed.dolares != null ? Number(hOzTrasRed.dolares) : Number(caza.ultima_orden) || null;
-        const pel = hechas >= 1 ? hechas : Math.max(1, peldañoSig);
-        if (ord != null) {
-          fila("Orden Oz", coma(ord) + " $", "peldaño " + pel + " · sumó esta vela");
-        } else {
-          fila("Orden Oz", "—");
-        }
-        if (inicio > 0 && hechas >= 1) {
-          const partes = [];
-          let suma = 0;
-          for (let i = 1; i <= hechas; i += 1) {
-            const m = mordidaSala(inicio, inc, tope, i);
-            partes.push(coma(m));
-            suma += m;
-          }
-          const esta = mordidaSala(inicio, inc, tope, hechas);
-          notaSola("sumó " + coma(esta) + " $ · acumulado " + partes.join("+") + " = " + coma(suma) + " $");
-          notaSola("Franja: " + pctTxt(pasoEng) + " … " + pctTxt(pasoEng * hechas) + " desde Cero");
-          notaSola("mordidas: " + partes.join(" + "));
-          if (caza.sala) {
-            notaSola(
-              "Sala " + caza.sala + ": arranca " + coma(inicio)
-                + " + " + coma(inc) + " → tope " + coma(tope)
+        if (quien === "caza") {
+          if ((que === "vacio" || que === "vacío") && fase === "nace") {
+            fila("Nuevo Vacío", h.precio != null ? coma(h.precio) : "—", "Cero reiniciado");
+          } else if (que === "vacio" || que === "vacío") {
+            const signo = esShort ? "+" : "−";
+            fila(
+              "Campana" + (letH ? " " + letH : ""),
+              h.precio != null ? coma(h.precio) : "—",
+              signo + String(vacioPct).replace(".", ",") + " % desde Cero"
             );
+          } else if (que === "red_mental") {
+            const pel = h.peldaño != null ? Number(h.peldaño) : (mentalN || null);
+            const pasosM = (h.pasos != null && Number(h.pasos) > 0) ? Number(h.pasos) : 1;
+            const pasoPctM = (h.paso_pct != null && Number(h.paso_pct) > 0) ? Number(h.paso_pct) : 0.1;
+            const saltoTxt = (Math.round(pasosM * pasoPctM * 100) / 100).toFixed(1).replace(".", ",");
+            const pDesdeM = (h.peldaño_desde != null && Number(h.peldaño_desde) > 0)
+              ? Number(h.peldaño_desde)
+              : (pel != null ? Math.max(1, pel - pasosM + 1) : null);
+            const notaPel = (pasosM > 1 && pel != null && pDesdeM != null)
+              ? "peldaños " + pDesdeM + "…" + pel + " desde Cero"
+              : "peldaño " + (pel != null ? pel : "—") + " desde Cero";
+            fila(
+              "Red " + saltoTxt,
+              h.precio != null ? coma(h.precio) : "—",
+              notaPel
+            );
+            if (!engordeMostrado && caza.armado && !esRastroSangre && prevMasa != null && prevCaza.armado) {
+              const delta = masaActual - prevMasa;
+              if (delta > 0.005) {
+                fila("Engordó", "+" + coma(delta) + " $", "en esta vela");
+                engordeMostrado = true;
+              }
+            }
+          } else if (que === "red_arma") {
+            const signo = esShort ? "+" : "−";
+            const num = (h.numero != null && Number(h.numero) > 0) ? (" #" + Number(h.numero)) : "";
+            const pD = h.peldaño_desde != null ? Number(h.peldaño_desde) : null;
+            const pH = h.peldaño_hasta != null ? Number(h.peldaño_hasta) : null;
+            const rangoTxt = (pD != null && pH != null)
+              ? (" · peldaños " + (pD === pH ? pD : (pD + "…" + pH)))
+              : "";
+            fila(
+              "Red" + num + " activada",
+              h.precio != null ? coma(h.precio) : "—",
+              signo + pctDesde(h.distancia, redPct) + " desde Oz" + rangoTxt
+            );
+          } else if (que === "toma" || que === "compra" || que === "red") {
+            const trasRed = que === "red";
+            fila(
+              "Oz" + (letH ? " " + letH : ""),
+              h.precio != null ? coma(h.precio) : "—",
+              trasRed
+                ? "llenó tras Red · rebote " + String(ozGapPct).replace(".", ",") + " %"
+                : "llenó · rebote " + String(ozGapPct).replace(".", ",") + " %"
+            );
+            const ord = h.dolares != null ? Number(h.dolares) : null;
+            if (ord != null) {
+              const pDesde = Number(h.peldaño_desde) || 1;
+              const pHasta = Number(h.peldaño_hasta) || Math.max(pDesde, hechas || 1);
+              const cant = Math.max(1, pHasta - pDesde + 1);
+              const etiqPel = cant > 1
+                ? "peldaños " + pDesde + "…" + pHasta + " (" + cant + ")"
+                : "peldaño " + pDesde;
+              fila("Orden Oz", coma(ord) + " $", etiqPel);
+              notaSola(textoMordidas(inicio, inc, tope, pDesde, pHasta, ord));
+              if (trasRed && masaActual > 0 && Math.abs(masaActual - ord) > 0.005) {
+                fila("Acumulado", coma(masaActual) + " $");
+              }
+            }
+            if (h.pnl != null && Number.isFinite(Number(h.pnl)) && Number(h.cerrado) > 1e-8) {
+              const pnlT = Number(h.pnl);
+              fila("Resultado", (pnlT >= 0 ? "+" : "") + coma(pnlT) + " $");
+            }
+            if (h.neto_lado) {
+              const nl = String(h.neto_lado).toUpperCase();
+              const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
+              fila("Posición neta", txtN);
+            }
+          } else if (que === "sangre" && (h.cierra === true || fase === "cierra")) {
+            const signo = esShort ? "+" : "−";
+            fila(
+              "Sangre · Oz" + (letH ? " " + letH : ""),
+              h.precio != null ? coma(h.precio) : "—",
+              signo + pctDesde(h.distancia, sangrePct) + " · rebote " + String(ozGapPct).replace(".", ",") + " %"
+            );
+            const ordS = h.dolares != null ? Number(h.dolares) : null;
+            if (ordS != null) {
+              const pDesde = Number(h.peldaño_desde) || 1;
+              const pHasta = Number(h.peldaño_hasta) || Math.max(pDesde, hechas || 1);
+              const cant = Math.max(1, pHasta - pDesde + 1);
+              const etiqPel = cant > 1
+                ? "peldaños " + pDesde + "…" + pHasta + " (" + cant + ")"
+                : "peldaño " + pDesde;
+              fila("Orden Oz", coma(ordS) + " $", etiqPel);
+              notaSola(textoMordidas(inicio, inc, tope, pDesde, pHasta, ordS));
+            }
+            if (
+              h.pnl != null
+              && Number.isFinite(Number(h.pnl))
+              && (h.cerrado == null || Number(h.cerrado) > 1e-8)
+            ) {
+              const pnl = Number(h.pnl);
+              fila("Resultado", (pnl >= 0 ? "+" : "") + coma(pnl) + " $");
+            }
+            if (h.neto_lado) {
+              const nl = String(h.neto_lado).toUpperCase();
+              const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
+              fila("Posición neta", txtN);
+            }
+          } else if (que === "sangre") {
+            const signo = esShort ? "+" : "−";
+            fila(
+              "Sangre tocada",
+              h.precio != null ? coma(h.precio) : "—",
+              signo + pctDesde(h.distancia, sangrePct) + " · arma " + (letH === "S" ? "SHORT" : "LONG")
+            );
+          } else {
+            fila(nombreQue(h.que), h.precio != null ? coma(h.precio) : textoHecho(h));
           }
         } else {
-          notaSola("sumó — · acumulado —");
-          notaSola("Franja: —");
-          notaSola("mordidas: —");
+          const cap = quien ? (quien.charAt(0).toUpperCase() + quien.slice(1)) : "Evento";
+          const val = h.precio != null
+            ? coma(h.precio)
+            : (h.dolares != null ? coma(h.dolares) + " $" : (h.cero != null ? coma(h.cero) : "—"));
+          const extra = [];
+          if (h.precio != null && h.dolares != null) extra.push(coma(h.dolares) + " $");
+          if (h.pnl != null) extra.push("pnl " + coma(h.pnl) + " $");
+          if (h.lado) extra.push(String(h.lado));
+          if (h.clase) extra.push(String(h.clase));
+          fila(cap + " · " + nombreQue(h.que), val, extra.join(" · "));
+        }
+      }
+
+      // 2) Qué quedó armado al cierre de esta vela (solo lo que está vivo)
+      const armadoFilas = [];
+      const addArm = (etiqueta, valor, nota) => {
+        if (valor == null || valor === "") return;
+        armadoFilas.push({
+          tipo: "fila",
+          etiqueta: String(etiqueta),
+          valor: String(valor),
+          nota: nota ? String(nota) : "",
+        });
+      };
+
+      const ozVivo = caza.armado && Number(caza.oz) > 0;
+      const extVivo = Number(caza.extremo) > 0 ? Number(caza.extremo) : null;
+      const redViva = Number(caza.red) > 0 ? Number(caza.red) : null;
+      const sangViva = Number(caza.sangre_px) > 0 ? Number(caza.sangre_px) : null;
+      const signoRed = shortFoto ? "+" : "−";
+      const signoSang = shortFoto ? "−" : "+";
+
+      if (ozVivo && esRastroSangre) {
+        addArm(
+          "Oz cierre",
+          coma(caza.oz),
+          extVivo != null
+            ? "rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo " + coma(extVivo)
+            : "rebote " + String(ozGapPct).replace(".", ",") + " %"
+        );
+      } else if (ozVivo) {
+        addArm(
+          "Oz" + (ladoFoto ? " " + ladoFoto : ""),
+          coma(caza.oz),
+          extVivo != null
+            ? "rebote " + String(ozGapPct).replace(".", ",") + " % desde extremo " + coma(extVivo)
+            : "rebote " + String(ozGapPct).replace(".", ",") + " %"
+        );
+        if (!caza.lleno || origenSangre) {
+          if (masaActual > 0) {
+            addArm("Orden Oz", coma(masaActual) + " $", "estimada si llena aquí");
+          }
+        } else {
+          const puesta = estimarMasaPuesta(lista, indice, caza, inicio, inc, tope, hechas);
+          const nueva = masaActual - puesta;
+          if (puesta > 0.005 && nueva > 0.005) {
+            addArm("Orden Oz", coma(nueva) + " $", "estimada · total " + coma(masaActual) + " $");
+          } else if (masaActual > 0) {
+            addArm("Total Oz", coma(masaActual) + " $", "estimado si llena aquí");
+          }
+        }
+        if (sangViva != null) {
+          addArm("Sangre", coma(sangViva), signoSang + String(sangrePct).replace(".", ",") + " % desde Oz");
+        }
+        if (mentalSig != null) {
+          addArm(
+            "Siguiente 0,1",
+            coma(mentalSig),
+            mentalN > 0 ? "peldaño " + (mentalN + 1) + " desde Cero" : "desde Cero"
+          );
+        }
+      } else if (caza.lleno) {
+        if (sangViva != null) {
+          addArm("Sangre", coma(sangViva), signoSang + String(sangrePct).replace(".", ",") + " % desde Oz");
+        }
+        if (redViva != null) {
+          addArm("Siguiente Red", coma(redViva), signoRed + String(redPct).replace(".", ",") + " % desde Oz");
         }
       } else {
-        fila("Oz", "—");
-        fila("Orden Oz", "—");
-        notaSola("sumó — · acumulado —");
-        notaSola("Franja: —");
-        notaSola("mordidas: —");
+        if (Number(caza.campana_abajo) > 0) {
+          addArm("Campana L", coma(caza.campana_abajo), "−" + String(vacioPct).replace(".", ",") + " %");
+        }
+        if (Number(caza.campana_arriba) > 0) {
+          addArm("Campana S", coma(caza.campana_arriba), "+" + String(vacioPct).replace(".", ",") + " %");
+        }
       }
 
-      sep();
-
-      // 6) Sangre (siempre)
-      if (caza.sangre_px > 0) {
-        const sentido = short
-          ? ("−" + String(pctSangre).replace(".", ",") + " % desde Oz")
-          : ("+" + String(pctSangre).replace(".", ",") + " % desde Oz");
-        fila("Sangre (nivel)", coma(caza.sangre_px), "(" + sentido + ")");
-      } else {
-        fila("Sangre (nivel)", "—");
+      if (armadoFilas.length) {
+        seccion("Quedó armado", false);
+        for (const f of armadoFilas) filas.push(f);
       }
-      if (hSangreCierra && hSangreCierra.precio != null) {
-        fila("Sangre", coma(hSangreCierra.precio));
-      } else if (hSangreToca && hSangreToca.precio != null) {
-        fila("Sangre", coma(hSangreToca.precio), "(tocada, aún no cierra)");
-      } else {
-        fila("Sangre", "—");
-      }
-
-      sep();
-
-      // 7) Extremo + Sala (siempre)
-      if (caza.extremo > 0) {
-        fila(short ? "Extremo máx" : "Extremo mín", coma(caza.extremo), "(mientras rastrea)");
-      } else {
-        fila("Extremo", "—");
-      }
-      fila("Sala", caza.sala || "—");
 
       return filas;
     }
 
-    function pintarFichaVela(dia, punto) {
+    function pintarFichaVela(dia, punto, prevDia, lista, indice) {
       const caja = document.getElementById("ficha-vela");
-      if (!caja || !dia) return;
+      if (!caja || !dia) {
+        cerrarFichaVela();
+        return;
+      }
+      const filas = armarFilasFicha(dia, prevDia, lista, indice);
+      if (!filas.length) {
+        cerrarFichaVela();
+        return;
+      }
       const cerrar = document.createElement("button");
       cerrar.type = "button";
       cerrar.className = "ficha-cerrar";
@@ -1781,7 +1884,14 @@
 
       const dl = document.createElement("dl");
       dl.className = "ficha-grid";
-      for (const item of armarFilasFicha(dia)) {
+      for (const item of filas) {
+        if (item.tipo === "seccion") {
+          const sec = document.createElement("div");
+          sec.className = "ficha-seccion" + (item.primera ? " primera" : "");
+          sec.textContent = item.texto;
+          dl.appendChild(sec);
+          continue;
+        }
         if (item.tipo === "sep") {
           const hr = document.createElement("div");
           hr.className = "ficha-sep";
@@ -1897,14 +2007,20 @@
         caja.appendChild(tarjeta("Caza", textoApagado("Caza apagada")));
       } else {
         const dl = document.createElement("dl");
-        let estado = "busca suelo";
-        if (caza.rastro === "cierre") estado = "rastro de cierre";
-        else if (caza.rastro === "largo" && caza.lleno) estado = "rastro de engorde";
-        else if (caza.lleno) estado = caza.red_viva ? "largo · Red viva abajo" : "largo · sin Red";
-        else if (caza.armado) estado = "armado · espera Oz";
+        const ladoTxt = String(caza.lado || "").toUpperCase() === "SHORT" ? "corto" : "largo";
+        const origTxt = String(caza.origen || "").toLowerCase();
+        let estado = "espera campana";
+        if (caza.armado) {
+          if (origTxt === "sangre") estado = "rastro de Sangre (" + ladoTxt + ")";
+          else if (origTxt === "red") estado = "rastro de engorde (" + ladoTxt + ")";
+          else estado = "armado · espera Oz (" + ladoTxt + ")";
+        } else if (caza.lleno) {
+          const dirRed = ladoTxt === "corto" ? "arriba" : "abajo";
+          estado = caza.red_viva ? (ladoTxt + " · Red viva " + dirRed) : (ladoTxt + " · sin Red");
+        }
         fila(dl, "estado", estado);
-        fila(dl, "extremo", caza.extremo);
-        fila(dl, "Oz", caza.oz);
+        fila(dl, "extremo", caza.armado && caza.extremo > 0 ? caza.extremo : null);
+        fila(dl, "Oz", caza.armado && caza.oz > 0 ? caza.oz : null);
         fila(dl, "compra", caza.compra);
         fila(dl, "Red (abajo)", caza.red);
         fila(dl, "sangre (arriba)", caza.sangre_px);
@@ -2178,7 +2294,8 @@
           if (!dia) return;
           irPaso(vistaDesde + indice, { desdeCruz: true });
           const punto = (param && param.point) || {};
-          pintarFichaVela(dia, punto);
+          const prevDia = indice > 0 ? vistaCache[indice - 1] : null;
+          pintarFichaVela(dia, punto, prevDia, vistaCache, indice);
         },
         onMedidor: (dato) => {
           pintarMedidorPct(dato);

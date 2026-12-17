@@ -270,8 +270,6 @@ class Cazador:
         """Si el precio sigue a favor, cada 0,1 % desde Cero = Red mental."""
         if not (self.armado or self.lleno):
             return []
-        if self.rastro in ("cierre_long", "cierre_short"):
-            return []
         cero = float(self.cero_abs or 0)
         if cero <= 0 or extremo <= 0:
             return []
@@ -296,6 +294,8 @@ class Cazador:
                 "lado": self.lado or "LONG",
                 "precio": px,
                 "peldaño": n,
+                "peldaño_desde": ya + 1,
+                "pasos": n - ya,
                 "cero_abs": cero,
                 "paso_pct": float(self.paso_engorde) * 100.0,
             }
@@ -321,6 +321,27 @@ class Cazador:
             self._orejas_frescas = False
             self._quieto = False
 
+    def _ancla_peldaño(self, precio_extremo: float, piso: float) -> float:
+        """Asienta el extremo al peldaño 0,1 % exacto (nunca más atrás que el activador)."""
+        n = self._pasos(precio_extremo)
+        px_n = self._precio_peldaño_cero(n) if n >= 1 else 0.0
+        if px_n <= 0:
+            return float(piso)
+        if self.lado == "SHORT":
+            return max(float(piso), px_n)
+        return min(float(piso), px_n)
+
+    def _anclar_mental_activacion(self, nivel_activador: float) -> list[dict]:
+        """Ancla Red mental en el activador; si la vela brincó peldaños extra, los avisa."""
+        n_base = self._pasos(nivel_activador)
+        n_fin = self._pasos(self.extremo)
+        if n_fin > n_base and n_base >= 1:
+            self.red_mental_n = n_base
+            return self._avisar_red_mental(self.extremo)
+        self.red_mental_n = n_fin
+        self._sincronizar_red_mental(self.extremo)
+        return []
+
     def _ver_vela(self, low: float, high: float, close: float, factor: float) -> list[dict]:
         bajo = float(low or 0)
         alto = float(high or 0)
@@ -333,35 +354,25 @@ class Cazador:
         hechos: list[dict] = []
 
         if self.armado and self.rastro == "largo" and self.extremo > 0:
-            if bajo < self.extremo * (1.0 - 1e-12):
-                self._sentar_largo(bajo, f)
-                hechos.extend(self._avisar_red_mental(self.extremo))
+            n_nuevo = self._pasos(bajo)
+            if bajo < self.extremo * (1.0 - 1e-12) and n_nuevo > int(self.red_mental_n or 0):
+                ancla = self._precio_peldaño_cero(n_nuevo)
+                if ancla > 0 and ancla < self.extremo * (1.0 - 1e-12):
+                    self._sentar_largo(ancla, f)
+                    hechos.extend(self._avisar_red_mental(ancla))
             if cierre >= self.oz * (1.0 - 1e-12):
                 hechos.extend(self._llenar(f))
         elif self.armado and self.rastro == "corto" and self.extremo > 0:
-            if alto > self.extremo * (1.0 + 1e-12):
-                self._sentar_corto(alto, f)
-                hechos.extend(self._avisar_red_mental(self.extremo))
+            n_nuevo = self._pasos(alto)
+            if alto > self.extremo * (1.0 + 1e-12) and n_nuevo > int(self.red_mental_n or 0):
+                ancla = self._precio_peldaño_cero(n_nuevo)
+                if ancla > 0 and ancla > self.extremo * (1.0 + 1e-12):
+                    self._sentar_corto(ancla, f)
+                    hechos.extend(self._avisar_red_mental(ancla))
             if cierre <= self.oz * (1.0 + 1e-12):
                 hechos.extend(self._llenar(f))
-        elif self.armado and self.rastro == "cierre_long" and self.extremo > 0:
-            if alto > self.extremo * (1.0 + 1e-12):
-                self._sentar_cierre_long(alto)
-            if cierre <= self.oz * (1.0 + 1e-12):
-                hechos.extend(self._cobrar())
-                return hechos
-        elif self.armado and self.rastro == "cierre_short" and self.extremo > 0:
-            if bajo < self.extremo * (1.0 - 1e-12):
-                self._sentar_cierre_short(bajo)
-            if cierre >= self.oz * (1.0 - 1e-12):
-                hechos.extend(self._cobrar())
-                return hechos
 
         if self.lleno and self.red_viva and not self.armado:
-            if self.lado == "LONG" and bajo > 0:
-                hechos.extend(self._avisar_red_mental(bajo))
-            elif self.lado == "SHORT" and alto > 0:
-                hechos.extend(self._avisar_red_mental(alto))
             hechos.extend(self._mirar_orejas(bajo, alto, cierre, f))
 
         if (
@@ -399,9 +410,11 @@ class Cazador:
             self.lado = "LONG"
             self.origen = "vacio"
             self.activacion_px = self.campana_abajo
-            self._sentar_largo(min(bajo, self.campana_abajo), factor)
+            ancla_l = self._ancla_peldaño(min(bajo, self.campana_abajo), self.campana_abajo)
+            self._sentar_largo(ancla_l, factor)
             self.armado = True
             self.rastro = "largo"
+            hechos.extend(self._anclar_mental_activacion(self.campana_abajo))
             if cierre >= self.oz * (1.0 - 1e-12):
                 hechos.extend(self._llenar(factor))
                 if self.lleno and self.red_viva and not self.armado:
@@ -419,9 +432,11 @@ class Cazador:
         self.lado = "SHORT"
         self.origen = "vacio"
         self.activacion_px = self.campana_arriba
-        self._sentar_corto(max(alto, self.campana_arriba), factor)
+        ancla_s = self._ancla_peldaño(max(alto, self.campana_arriba), self.campana_arriba)
+        self._sentar_corto(ancla_s, factor)
         self.armado = True
         self.rastro = "corto"
+        hechos.extend(self._anclar_mental_activacion(self.campana_arriba))
         if cierre <= self.oz * (1.0 + 1e-12):
             hechos.extend(self._llenar(factor))
             if self.lleno and self.red_viva and not self.armado:
@@ -455,87 +470,122 @@ class Cazador:
                 px_sangre = bajo
                 px_roja = alto
         if toca_sangre:
-            return self._disparar_sangre(px_sangre, cierre)
+            return self._disparar_sangre(px_sangre, factor, cierre, permitir_cadena=True)
         if toca_roja:
             return self._disparar_roja(px_roja, factor, cierre)
         return []
 
-    def _disparar_sangre(self, activacion: float, cierre: float) -> list[dict]:
+    def _disparar_sangre(
+        self, activacion: float, factor: float, cierre: float, *, permitir_cadena: bool = False
+    ) -> list[dict]:
+        """Sangre: cancela Red, reinicia engorde y arma orden contraria con rastro y engorde."""
         if self.red_viva:
             self.matadas += 1
         self.red_viva = False
         self.red = 0.0
+        sangre_nivel = float(self.sangre_px or activacion)
         self.sangre_px = 0.0
+        lado_prev = self.lado or "LONG"
+        lado_nuevo = "SHORT" if lado_prev == "LONG" else "LONG"
+        ancla_prev = float(self.fill_px or 0.0)
+        # Cero doctrinal de engorde: última Oz (o sangre_base atrás si el estirón la alejó).
+        if self.sangre_base < 0.99:
+            oz0_doc = (
+                sangre_nivel / (1.0 + self.sangre_base)
+                if lado_nuevo == "SHORT"
+                else sangre_nivel / (1.0 - self.sangre_base)
+            )
+        else:
+            oz0_doc = ancla_prev
+        if oz0_doc <= 0:
+            oz0_doc = ancla_prev or sangre_nivel
+        self._reset_campaña()
+        self.cero_abs = float(oz0_doc)
+        self.espera_campanas = False
+        self.lado = lado_nuevo
         self.origen = "sangre"
+        self.activacion_px = sangre_nivel
         self.armado = True
-        if self.lado == "LONG":
-            self._sentar_cierre_long(activacion)
-            self.rastro = "cierre_long"
-            hechos = [
-                {
-                    "tipo": "sangre",
-                    "fase": "arma",
-                    "cierra": False,
-                    "lado": "LONG",
-                    "distancia": self.sangre_base,
-                    "precio": activacion,
-                    "engorde": self.sangre_para_engorde,
-                }
-            ]
-            if cierre <= self.oz * (1.0 + 1e-12):
-                hechos.extend(self._cobrar())
-            return hechos
-        self._sentar_cierre_short(activacion)
-        self.rastro = "cierre_short"
-        hechos = [
+        ancla = self._ancla_peldaño(activacion, sangre_nivel)
+        if lado_nuevo == "LONG":
+            self._sentar_largo(ancla, factor)
+            self.rastro = "largo"
+            rebote = cierre >= self.oz * (1.0 - 1e-12)
+        else:
+            self._sentar_corto(ancla, factor)
+            self.rastro = "corto"
+            rebote = cierre <= self.oz * (1.0 + 1e-12)
+        hechos: list[dict] = [
             {
                 "tipo": "sangre",
                 "fase": "arma",
                 "cierra": False,
-                "lado": "SHORT",
+                "lado": lado_nuevo,
                 "distancia": self.sangre_base,
-                "precio": activacion,
+                "precio": sangre_nivel,
                 "engorde": self.sangre_para_engorde,
+                "cero_abs": self.cero_abs,
             }
         ]
-        if cierre >= self.oz * (1.0 - 1e-12):
-            hechos.extend(self._cobrar())
+        hechos.extend(self._anclar_mental_activacion(sangre_nivel))
+        if rebote:
+            hechos.extend(self._llenar(factor))
+            if permitir_cadena and self.lleno and self.red_viva and not self.armado:
+                hechos.extend(self._mirar_orejas_cierre(cierre, factor))
         return hechos
 
+    def _mirar_orejas_cierre(self, cierre: float, factor: float) -> list[dict]:
+        """Revisa solo el cierre contra la Sangre/Red recién plantada (sin encadenar más)."""
+        if not (self.lleno and self.red_viva and not self.armado):
+            return []
+        self._orejas_frescas = False
+        long = self.lado == "LONG"
+        if long:
+            toca_sangre = self.sangre_px > 0 and cierre >= self.sangre_px * (1.0 - 1e-12)
+            toca_roja = self.red > 0 and cierre <= self.red * (1.0 + 1e-12)
+        else:
+            toca_sangre = self.sangre_px > 0 and cierre <= self.sangre_px * (1.0 + 1e-12)
+            toca_roja = self.red > 0 and cierre >= self.red * (1.0 - 1e-12)
+        if toca_sangre:
+            return self._disparar_sangre(cierre, factor, cierre, permitir_cadena=False)
+        if toca_roja:
+            return self._disparar_roja(cierre, factor, cierre)
+        return []
+
     def _disparar_roja(self, activacion: float, factor: float, cierre: float) -> list[dict]:
+        red_nivel = float(self.red or activacion)
         self.escalones_red += 1
         self.red_viva = False
         self.red = 0.0
         self.origen = "red"
-        self.activacion_px = float(activacion)
+        self.activacion_px = red_nivel
         self.armado = True
+        ancla = self._ancla_peldaño(activacion, red_nivel)
         if self.lado == "LONG":
-            self._sentar_largo(activacion, factor)
+            self._sentar_largo(ancla, factor)
             self.rastro = "largo"
-            hechos = [
-                {
-                    "tipo": "red_arma",
-                    "lado": "LONG",
-                    "precio": activacion,
-                    "distancia": self.red_gap,
-                    "engorde": self.red_para_engorde,
-                }
-            ]
-            if cierre >= self.oz * (1.0 - 1e-12):
-                hechos.extend(self._llenar(factor))
-            return hechos
-        self._sentar_corto(activacion, factor)
-        self.rastro = "corto"
-        hechos = [
+            rebote = cierre >= self.oz * (1.0 - 1e-12)
+        else:
+            self._sentar_corto(ancla, factor)
+            self.rastro = "corto"
+            rebote = cierre <= self.oz * (1.0 + 1e-12)
+        pasos_est = self._pasos_de_esta_compra(self.extremo)
+        p_desde = int(self.siguiente_peldaño)
+        p_hasta = p_desde + max(0, pasos_est - 1) if pasos_est > 0 else p_desde
+        hechos: list[dict] = [
             {
                 "tipo": "red_arma",
-                "lado": "SHORT",
-                "precio": activacion,
+                "lado": self.lado or "LONG",
+                "precio": red_nivel,
                 "distancia": self.red_gap,
                 "engorde": self.red_para_engorde,
+                "numero": int(self.escalones_red),
+                "peldaño_desde": p_desde,
+                "peldaño_hasta": p_hasta,
             }
         ]
-        if cierre <= self.oz * (1.0 + 1e-12):
+        hechos.extend(self._anclar_mental_activacion(red_nivel))
+        if rebote:
             hechos.extend(self._llenar(factor))
         return hechos
 
@@ -578,15 +628,18 @@ class Cazador:
         return float(n) * self.paso_sangre_aleja
 
     def _llenar(self, factor: float) -> list[dict]:
-        pasos = self._pasos_de_esta_compra(self.extremo)
+        precio = self.oz
+        extremo_lleno = self.extremo
+        pasos = self._pasos_de_esta_compra(extremo_lleno)
         if pasos < 1:
             return []
-        f = factor if self._pasos(self.extremo) > 0 else 1.0
+        f = factor if self._pasos_engorde(extremo_lleno) > 0 else 1.0
         falta = self._saco_desde_cursor(pasos) * f * self._factor_red_engorde()
         if falta <= 1e-8:
             return []
-        precio = self.oz
         origen = self.origen or "vacio"
+        peldaño_desde = int(self.siguiente_peldaño)
+        peldaño_hasta = peldaño_desde + pasos - 1
         self.masa_puesta += falta
         self.masa = self.masa_puesta
         self.ultima = falta
@@ -595,34 +648,50 @@ class Cazador:
         self.fill_px = precio
         self.armado = False
         self.rastro = ""
+        self.oz = 0.0
+        self.extremo = 0.0
         if self.campana_oz0 <= 0:
             self.campana_oz0 = precio
         self._avanzar_engorde(pasos)
-        # Tras la primera Oz, el cursor del engorde queda en el metro 0,1 % desde Cero.
-        if origen == "vacio":
-            obj = self._pasos(self.extremo if self.extremo > 0 else precio)
-            if obj < 1:
-                obj = 1
-            if int(self.siguiente_peldaño) < obj + 1:
-                self.siguiente_peldaño = obj + 1
-        if f > 1.0 + 1e-12 and self._pasos(self.extremo) > 0:
+        if f > 1.0 + 1e-12 and self._pasos_engorde(extremo_lleno) > 0:
             self.uso_campo = True
         if origen == "red":
             self.redes += 1
+        elif origen == "sangre":
+            self.ventas += 1
         self._plantar_orejas(precio)
-        tipo = "red" if origen == "red" else "toma"
-        hechos = [
-            {
-                "tipo": tipo,
-                "lado": self.lado or "LONG",
-                "dolares": falta,
-                "precio": precio,
-                "distancia": self.red_gap if origen == "red" else self.vacio,
-                "engorde": self.red_para_engorde,
-            }
-        ]
+        if origen == "sangre":
+            hechos = [
+                {
+                    "tipo": "sangre",
+                    "fase": "cierra",
+                    "cierra": True,
+                    "lado": self.lado or "LONG",
+                    "dolares": falta,
+                    "precio": precio,
+                    "distancia": self.sangre_base,
+                    "engorde": self.sangre_para_engorde,
+                    "peldaño_desde": peldaño_desde,
+                    "peldaño_hasta": peldaño_hasta,
+                    "cero_abs": self.cero_abs,
+                }
+            ]
+        else:
+            tipo = "red" if origen == "red" else "toma"
+            hechos = [
+                {
+                    "tipo": tipo,
+                    "lado": self.lado or "LONG",
+                    "dolares": falta,
+                    "precio": precio,
+                    "distancia": self.red_gap if origen == "red" else self.vacio,
+                    "engorde": self.red_para_engorde,
+                    "peldaño_desde": peldaño_desde,
+                    "peldaño_hasta": peldaño_hasta,
+                }
+            ]
         # Ancla el metro mental al Cero tras la Oz (y avisa si subió de peldaño).
-        hechos.extend(self._avisar_red_mental(self.extremo if self.extremo > 0 else precio))
+        hechos.extend(self._avisar_red_mental(extremo_lleno if extremo_lleno > 0 else precio))
         return hechos
 
     def _cobrar(self) -> list[dict]:
@@ -682,7 +751,7 @@ class Cazador:
         self.oz = bajo * (1.0 + self.oz_gap)
 
     def _pasos(self, extremo: float) -> int:
-        # Peldaños 0,1 % desde el Cero absoluto (Redes / engorde mental).
+        # Peldaños 0,1 % desde el Cero absoluto (Red mental: solo al cruzar).
         # No desde la última Red ni desde el spot.
         ref = float(self.cero_abs or 0)
         if ref <= 0:
@@ -694,14 +763,22 @@ class Cazador:
             return 0
         return int(extra / self.paso_engorde + 1e-9)
 
+    def _pasos_engorde(self, extremo: float) -> int:
+        # Mismo cruce exacto (sin redondear) que Red 0,1, descontando los
+        # peldaños del rebote Oz (0,2 % = 2 peldaños). Así largo y corto
+        # cuentan parejo (±1,2 % → 10; ±2,2 % → 20) y cada salto de engorde
+        # ocurre exactamente en la vela que cruza un nuevo peldaño Red 0,1.
+        pasos_ext = self._pasos(extremo)
+        if self.oz_gap >= 1 or self.paso_engorde <= 1e-12:
+            return pasos_ext
+        gap = int(round(self.oz_gap / self.paso_engorde))
+        return max(0, pasos_ext - gap)
+
     def _pasos_de_esta_compra(self, extremo: float) -> int:
-        objetivo = self._pasos(extremo)
+        objetivo = self._pasos_engorde(extremo)
         if objetivo < 1:
             objetivo = 1
         ya = int(self.siguiente_peldaño) - 1
-        # Primera Oz (desde vacío): una mordida; el cursor luego se ancla al metro del Cero.
-        if ya == 0 and str(self.origen or "") == "vacio":
-            return 1
         delta = objetivo - ya
         if delta < 1 and self.origen == "red":
             return 1
@@ -719,7 +796,7 @@ class Cazador:
         pasos = self._pasos_de_esta_compra(extremo)
         if pasos < 1:
             return self.masa_puesta
-        f = factor if self._pasos(extremo) > 0 else 1.0
+        f = factor if self._pasos_engorde(extremo) > 0 else 1.0
         return self.masa_puesta + self._saco_desde_cursor(pasos) * f * self._factor_red_engorde()
 
     def _masa(self, extremo: float, factor: float) -> float:

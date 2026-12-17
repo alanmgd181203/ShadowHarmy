@@ -140,61 +140,65 @@ def short_roja_arriba_sangre_abajo() -> None:
 
 
 def la_sangre_arriba_cierra_el_largo() -> None:
-    c = Cazador(100)
+    """Sangre arriba: apaga la roja, arma SHORT contrario con engorde y deja Sangre+Red."""
+    c = Cazador(100, sala="rojo")
     _comprar_long(c)
+    oz_prev = float(c.fill_px)
     if abs(c.sangre_para_engorde - SANGRE) > 1e-12:
         _falla("el engorde de sangre dejo de mirar la base")
-    medio = (c.red + c.fill_px) / 2
-    hechos_viejos = c.ver(medio, c.fill_px, c.fill_px)
+    medio = (c.red + oz_prev) / 2
+    hechos_viejos = c.ver(medio, oz_prev, oz_prev)
     if any(h["tipo"] == "sangre" for h in hechos_viejos) or not c.red_viva or not c.lleno:
         _falla(f"el bajo cerro o mato la roja {hechos_viejos}")
-    alto = c.sangre_px * 1.01
-    hechos = c.ver(c.fill_px, alto, c.fill_px)
+    alto = c.sangre_px * 1.0001
+    hechos = c.ver(oz_prev, alto, oz_prev)
     if any(h["tipo"] == "red" for h in hechos):
         _falla("la sangre no fue primera: compro la roja")
     cobro = [h for h in hechos if h["tipo"] == "sangre" and h.get("cierra")]
     if not cobro:
-        _falla(f"la sangre no cerro el largo {hechos}")
-    precio_cobro = float(cobro[0]["precio"])
-    if c.lleno or c.red_viva or c.ventas != 1 or c.matadas != 1:
-        _falla(f"el largo siguio vivo {hechos} ventas={c.ventas}")
-    if c.siguiente_peldaño != 1 or c.escalones_red != 0 or c.campana_oz0 != 0:
-        _falla(f"la sangre no olvido la campaña peldaño={c.siguiente_peldaño}")
+        _falla(f"la sangre no lleno la orden contraria {hechos}")
+    if c.lado != "SHORT" or not c.lleno or not c.red_viva or c.espera_campanas:
+        _falla(f"tras sangre no quedo SHORT con Sangre+Red: lado={c.lado} red_viva={c.red_viva} esp={c.espera_campanas}")
+    if c.ventas != 1 or c.matadas != 1 or c.escalones_red != 0:
+        _falla(f"contadores mal: ventas={c.ventas} matadas={c.matadas} esc={c.escalones_red}")
+    _cerca(float(cobro[0]["dolares"]), masa_de_peldaños(10, 0.20, 0.01, 0.50), "sangre al 1,2 % = 10 peldaños")
     if abs(c.wake - 100) > 1e-12:
-        _falla("el wake se movio tras el cobro")
-    if abs(c.vacio_px - precio_cobro) > 1e-9:
-        _falla(f"el vacío nuevo no es el cobro: {c.vacio_px} vs {precio_cobro}")
-    if abs(c.cero_abs - precio_cobro) > 1e-9:
-        _falla(f"el Cero absoluto no salto al cobro: {c.cero_abs} vs {precio_cobro}")
-    nace = [h for h in hechos if h.get("tipo") == "vacio" and h.get("fase") == "nace"]
-    if not nace or abs(float(nace[0]["precio"]) - precio_cobro) > 1e-9:
-        _falla(f"no nacio el vacío nuevo {hechos}")
-    if c.lado == "SHORT":
-        _falla("abro un corto en la subida del cobro")
-    print("OK  la sangre de arriba apaga la roja, cierra y planta vacío + Cero nuevos")
+        _falla("el wake se movio tras la sangre")
+    if abs(c.cero_abs - oz_prev) > 1e-9:
+        _falla(f"el Cero absoluto no quedo en la Oz contraria: {c.cero_abs} vs {oz_prev}")
+    if any(h.get("tipo") == "vacio" and h.get("fase") == "nace" for h in hechos):
+        _falla("no debia plantar vacío dual tras sangre")
+    print("OK  la sangre apaga la roja, arma orden contraria con engorde y deja Sangre+Red")
 
 
 def tras_cobro_no_rearma_hasta_campana_y_primera_es_cero_veinte() -> None:
+    """Tras sangre: Oz congelada entre peldaños; solo avanza al cruzar Red 0,1."""
     c = Cazador(100, sala="rojo")
     _comprar_long(c)
-    alto = c.sangre_px * 1.01
-    hechos = c.ver(c.fill_px, alto, c.fill_px)
-    cobro = next(h for h in hechos if h.get("cierra"))
-    centro = float(cobro["precio"])
-    if abs(c.vacio_px - centro) > 1e-9 or not c.espera_campanas:
-        _falla("tras cobro no quedo esperando campanas del vacío nuevo")
-    # Sin tocar ±1,2 % no rearma.
-    quieto = c.ver(centro * 0.995, centro * 1.005, centro)
-    if quieto or c.armado or c.lleno or c.compras != 1:
-        _falla(f"rearmo sin tocar campana {quieto}")
-    # Toca la de abajo del vacío nuevo → primera mordida 0,20 $.
-    bajo = centro * (1 - VACIO)
-    c.ver(bajo, bajo * 1.001, bajo)
-    c.ver(bajo, c.oz * 1.001, c.oz)
-    if c.compras != 2 or c.lado != "LONG":
-        _falla(f"no rearmo long tras campana nueva compras={c.compras}")
-    _cerca(c.ultima, 0.20, "primera compra tras cobro = 0,20")
-    print("OK  tras cobro: vacío nuevo, no rearma hasta ±1,2 %, primera = 0,20")
+    sang = float(c.sangre_px)
+    c.ver(c.fill_px, sang, sang)
+    if not c.armado or c.lado != "SHORT" or c.origen != "sangre":
+        _falla(f"no armo SHORT desde sangre: armado={c.armado} lado={c.lado} orig={c.origen}")
+    oz_inicial = float(c.oz)
+    _cerca(c.masa, 2.45, "sangre al 1,2 % arma 10 peldaños (2,45)")
+    # Sube +0,04 % sin cruzar peldaño 13 → Oz y masa se quedan congeladas.
+    c.ver(oz_inicial * 1.001, sang * 1.0004, sang * 1.0004)
+    if abs(c.oz - oz_inicial) > 1e-12 or abs(c.masa - 2.45) > 1e-9:
+        _falla(f"Oz se movio por centavos sin cruzar peldaño: {oz_inicial} -> {c.oz} masa={c.masa}")
+    # Cruza peldaño 13 (+0,1 %) → Oz sube y masa suma 0,30 a 2,75.
+    h13 = c.ver(oz_inicial * 1.001, c.red_mental_sig * 1.0001, c.red_mental_sig * 1.0001)
+    if not any(h["tipo"] == "red_mental" and h.get("peldaño") == 13 for h in h13):
+        _falla(f"no disparo Red 0,1 #13 en sangre: {h13}")
+    if c.oz <= oz_inicial:
+        _falla("Oz no avanzo al cruzar peldaño 13")
+    _cerca(c.masa, 2.75, "sangre peldaño 13 = 2,75")
+    # Rebote cierra la Oz de sangre y la limpia.
+    h_fill = c.ver(c.oz * 0.999, c.extremo, c.oz)
+    if not any(h["tipo"] == "sangre" and h.get("cierra") for h in h_fill):
+        _falla(f"no lleno la Oz de sangre: {h_fill}")
+    if c.armado or c.oz != 0.0 or c.extremo != 0.0:
+        _falla(f"la Oz no se limpio tras llenar: armado={c.armado} oz={c.oz}")
+    print("OK  sangre: Oz congelada entre peldaños, engorda en Red 0,1 y limpia al llenar")
 
 
 def la_roja_de_abajo_compra_mas() -> None:
@@ -274,17 +278,18 @@ def la_misma_vela_la_sangre_va_primero() -> None:
         _falla("con cierre cerca de abajo debia ganar el largo")
     if not (espera.red < espera.fill_px < espera.sangre_px):
         _falla("las orejas quedaron del lado viejo")
-    # Cierre por encima de la sangre pero aún más cerca de la campana de abajo.
+    # Cierre por encima de la sangre pero aún más cerca de la campana de abajo:
+    # entra LONG y en esa misma vela la sangre arma el rastro contrario (SHORT).
     sangre = Cazador(100)
     hechos = sangre.ver(98, 120, 99.5)
-    if sangre.lado != "LONG":
-        _falla("el desempate no eligio el largo")
+    if not any(h.get("tipo") == "toma" and h.get("lado") == "LONG" for h in hechos):
+        _falla(f"el desempate no eligio el largo: {hechos}")
     if any(h["tipo"] == "red" for h in hechos):
         _falla("con el cierre arriba compro la roja")
     if not any(h["tipo"] == "sangre" for h in hechos) or sangre.red_viva:
         _falla(f"el cierre no armo la sangre {hechos}")
-    if not sangre.lleno or sangre.rastro != "cierre_long":
-        _falla(f"cerro sin que el precio volviera el 0,2 rastro={sangre.rastro}")
+    if not sangre.lleno or sangre.lado != "SHORT" or sangre.rastro != "corto":
+        _falla(f"no armo el rastro contrario SHORT: lado={sangre.lado} rastro={sangre.rastro}")
     print("OK  misma vela: la mecha no dispara; el cierre arriba arma la sangre")
 
 
@@ -296,12 +301,12 @@ def la_sala_roja_suma_dos_coma_cuarenta_y_cinco() -> None:
 
 def el_engorde_sigue_tras_la_roja_y_la_sangre_resetea() -> None:
     c = Cazador(100, sala="rojo", paso_red_aleja=0)
-    profundo = 100 * (1 - VACIO) * (1 - 0.010)
+    profundo = 100 * (1 - 0.022)
     c.ver(profundo, profundo, profundo)
     c.ver(profundo, c.oz * 1.01, c.oz)
-    # Primera Oz = 1 mordida; el cursor salta al metro 0,1 % desde Cero (~2,2 %).
-    _cerca(c.ultima, 0.20, "primera Oz = una mordida")
-    if c.siguiente_peldaño != 22 or not c.red_viva or c.ventas:
+    # Extremo a −2,2 % (Oz a −2,0 % doctrinal) = 20 peldaños sumados (0,20..0,39 = 5,90 $).
+    _cerca(c.ultima, masa_de_peldaños(20, 0.20, 0.01, 0.50), "primera Oz a 2 % = 20 peldaños")
+    if c.siguiente_peldaño != 21 or not c.red_viva or c.ventas:
         _falla(f"la primera compra no anclo el cursor al Cero: {c.siguiente_peldaño}")
     cursor = c.siguiente_peldaño
     bajo = c.red * 0.999
@@ -309,14 +314,15 @@ def el_engorde_sigue_tras_la_roja_y_la_sangre_resetea() -> None:
     c.ver(bajo, c.oz * 1.001, c.oz)
     if c.siguiente_peldaño <= cursor or not c.lleno or c.redes != 1:
         _falla(f"la roja no siguio el engorde: {c.siguiente_peldaño}")
-    alto = c.sangre_px * 1.01
-    hechos = c.ver(c.fill_px, alto, c.fill_px * 0.99)
-    if not any(h.get("cierra") for h in hechos if h["tipo"] == "sangre"):
-        _falla("la sangre no cerro")
-    if c.siguiente_peldaño != 1 or c.escalones_red != 0 or c.lleno:
-        _falla(f"la sangre no reseteo el engorde: {c.siguiente_peldaño}")
-    if abs(c.cero_abs - float(next(h for h in hechos if h.get("cierra"))["precio"])) > 1e-9:
-        _falla("la sangre no replanto el Cero")
+    sang = float(c.sangre_px)
+    hechos = c.ver(sang * 0.996, sang, sang * 0.996)
+    cobro = next((h for h in hechos if h["tipo"] == "sangre" and h.get("cierra")), None)
+    if not cobro:
+        _falla("la sangre no lleno la orden contraria")
+    if cobro.get("peldaño_desde") != 1 or cobro.get("peldaño_hasta") != 10 or c.escalones_red != 0:
+        _falla(f"la sangre no reseteo el engorde: {cobro} esc={c.escalones_red}")
+    if c.siguiente_peldaño != 11 or not c.lleno or c.lado != "SHORT":
+        _falla(f"estado tras sangre mal: pel={c.siguiente_peldaño} lado={c.lado}")
     print("OK  engorde sigue tras la roja y la sangre lo resetea")
 
 
@@ -325,9 +331,10 @@ def el_tope_congela_el_peldaño() -> None:
     profundo = 100 * (1 - VACIO) * (1 - 0.003)
     c.ver(profundo, profundo, profundo)
     c.ver(profundo, c.oz * 1.01, c.oz)
-    # Primera Oz: una mordida; el cursor ya mira el Cero.
-    _cerca(c.ultima, 0.48, "primera Oz = arranque de sala")
-    if c.siguiente_peldaño < 2:
+    # Primera Oz: suma los peldaños hasta el precio de la Oz (13 peldaños: 0,48, 0,49, 0,50×11).
+    n0 = c.siguiente_peldaño - 1
+    _cerca(c.ultima, masa_de_peldaños(n0, 0.48, 0.01, 0.50), "primera Oz = serie con tope")
+    if n0 < 10:
         _falla(f"cursor tras primera Oz: {c.siguiente_peldaño}")
     antes = c.siguiente_peldaño
     bajo = c.red * 0.999
@@ -337,26 +344,22 @@ def el_tope_congela_el_peldaño() -> None:
     if nuevos < 1:
         _falla("la roja no sumo peldaños en el tope")
     _cerca(c.ultima, 0.50 * nuevos, "pasado el tope cada peldaño vale el máximo")
-    alto = c.sangre_px * 1.01
-    hechos = c.ver(c.fill_px, alto, c.fill_px * 0.99)
+    sang = float(c.sangre_px)
+    hechos = c.ver(sang * 0.996, sang, sang * 0.996)
     cobro = next(h for h in hechos if h.get("cierra"))
-    centro = float(cobro["precio"])
-    if c.siguiente_peldaño != 1:
-        _falla("la sangre no devolvio el arranque")
-    if abs(c.cero_abs - centro) > 1e-9:
-        _falla("el Cero no salto al cobro")
-    mas = centro * (1 - VACIO) * (1 - 0.002)
-    c.ver(mas, mas, mas)
-    c.ver(mas, c.oz * 1.01, c.oz)
-    _cerca(c.ultima, 0.48, "tras la sangre la primera Oz vuelve al arranque")
+    if cobro.get("peldaño_desde") != 1:
+        _falla(f"la sangre no devolvio el arranque: {cobro}")
+    n1 = c.siguiente_peldaño - 1
+    _cerca(c.ultima, masa_de_peldaños(n1, 0.48, 0.01, 0.50), "tras la sangre reinicia serie desde 0,48")
     print("OK  al tope cada 0,1 engorda solo con el máximo")
 
 
 def el_campo_multiplica_la_escalera() -> None:
     justo = Cazador(100, sala="rojo")
     justo.ver(100 * (1 - VACIO), 100, 90, factor=3)
-    # Vista armada: una mordida × campo; aún no compra.
-    _cerca(justo.masa, 0.20 * 3, "en el vacío el arranque × campo")
+    # Vista armada: 10 peldaños (Oz a 1 %) × campo; aún no compra.
+    diez = masa_de_peldaños(10, 0.20, 0.01, 0.50)
+    _cerca(justo.masa, diez * 3, "en el vacío 10 peldaños × campo")
     if justo.uso_campo or justo.lleno:
         _falla("marco campo sin comprar")
     extremo = 100 * (1 - VACIO) * (1 - 0.002)
@@ -364,12 +367,13 @@ def el_campo_multiplica_la_escalera() -> None:
     c.ver(extremo, extremo, extremo, factor=3)
     if c.lleno:
         _falla("lleno sin volver a la Oz")
-    if not (c.masa >= 0.20 * 3 - 1e-9):
+    if not (c.masa > diez * 3 - 1e-9):
         _falla(f"el campo no hincho la vista: {c.masa}")
     c.ver(extremo, c.oz * 1.01, c.oz, factor=3)
     if not c.uso_campo or not c.lleno:
         _falla("no compro el engorde con campo")
-    _cerca(c.ultima, 0.20 * 3, "la primera Oz con campo multiplica el arranque")
+    n = c.siguiente_peldaño - 1
+    _cerca(c.ultima, masa_de_peldaños(n, 0.20, 0.01, 0.50) * 3, "la primera Oz con campo multiplica la serie")
     print("OK  el campo multiplica la escalera de la sala")
 
 
@@ -442,7 +446,7 @@ def en_la_cinta() -> None:
     pleno = medir({"casa": "bybit", "camino": "racha", "aire": 80, "caza": True, "beru": "normal", "iron": True, "igris": True})
     if pleno["vacia"]:
         _falla(pleno["texto"])
-    _sello_cinta(pleno, ("quiebre del viaje, no desde el promedio", "1 % de la masa"))
+    _sello_cinta(pleno, ("quiebre del viaje, no desde el promedio", "suelo del uno por ciento"))
     if "legión por tramos" not in pleno["texto"] and "tramos de 10" not in pleno["texto"]:
         _falla(pleno["texto"])
     mexc = medir({"casa": "mexc", "camino": "racha", "aire": 80, "caza": True, "beru": "apagado", "iron": False, "modo": "cruzado"})
@@ -490,19 +494,17 @@ def short_tras_cobro_primera_roja_vuelve_a_0_8() -> None:
     if abs(c.red_gap - RED) > 1e-12:
         _falla("no bajo a 0,7 tras la primera roja")
     bajo = c.sangre_px * 0.99
-    hechos = c.ver(bajo, c.fill_px, c.fill_px)
+    hechos = c.ver(bajo, bajo * 1.004, bajo * 1.004)
     if not any(h.get("cierra") for h in hechos if h["tipo"] == "sangre"):
         _falla(f"no cobro el short {hechos}")
-    if c.escalones_red != 0 or not c.espera_campanas:
-        _falla("tras cobro no limpio la vuelta")
-    # Nueva vuelta short desde el vacío nuevo.
-    centro = float(c.vacio_px)
-    alto = centro * (1 + VACIO)
-    c.ver(centro * 1.001, alto * 1.001, alto)
-    c.ver(c.oz * 0.999, alto * 1.001, c.oz)
-    if c.lado != "SHORT" or not c.lleno:
-        _falla("no rearmo short en la vuelta nueva")
-    _cerca(c.red, c.fill_px * (1 + RED_CORTO), "tras cobro la primera roja short vuelve a 0,8")
+    if c.escalones_red != 0 or c.lado != "LONG" or not c.lleno:
+        _falla(f"tras sangre no volteo a LONG limpio: esc={c.escalones_red} lado={c.lado}")
+    # Otra sangre arriba vuelve a voltear a SHORT con primera Red a 0,8.
+    alto = c.sangre_px * 1.0001
+    h_s = c.ver(alto * 0.996, alto, alto * 0.996)
+    if not any(h.get("cierra") for h in h_s if h["tipo"] == "sangre") or c.lado != "SHORT":
+        _falla(f"no rearmo short en la sangre contraria: {h_s}")
+    _cerca(c.red, c.fill_px * (1 + RED_CORTO), "tras sangre la primera roja short vuelve a 0,8")
     print("OK  tras cobro la primera Red short vuelve a 0,8")
 
 
@@ -528,12 +530,13 @@ def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
     # solo cambia dónde se toca la Red; el metro del engorde es el Cero.
     profundo_cero = 0.020
 
+    diez = masa_de_peldaños(10, 0.20, 0.01, 0.50)
     largo = Cazador(100, sala="rojo")
     camp_l = 100 * (1 - VACIO)
     largo.ver(camp_l, camp_l * 1.001, camp_l)
     largo.ver(camp_l, largo.oz * 1.001, largo.oz)
-    if largo.compras != 1 or abs(largo.ultima - 0.20) > 1e-9:
-        _falla(f"long no arranco en 0,20: {largo.ultima}")
+    if largo.compras != 1 or abs(largo.ultima - diez) > 1e-9:
+        _falla(f"long no arranco en 2,45: {largo.ultima}")
     if abs(largo.cero_abs - 100) > 1e-12:
         _falla("el Cero absoluto no nacio en el wake")
     act_l = float(largo.red)
@@ -550,8 +553,8 @@ def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
     camp_c = 100 * (1 + VACIO)
     corto.ver(camp_c * 0.999, camp_c, camp_c)
     corto.ver(corto.oz * 0.999, camp_c, corto.oz)
-    if corto.compras != 1 or abs(corto.ultima - 0.20) > 1e-9:
-        _falla(f"short no arranco en 0,20: {corto.ultima}")
+    if corto.compras != 1 or abs(corto.ultima - diez) > 1e-9:
+        _falla(f"short no arranco en 2,45: {corto.ultima}")
     if abs(corto.red_gap - RED_CORTO) > 1e-12:
         _falla("la oreja short de prueba no nacio en 0,8")
     act_c = float(corto.red)
@@ -717,7 +720,78 @@ def la_red_mental_avanza_desde_el_cero() -> None:
         )
     if c.red_mental_sig <= 0:
         _falla("falta el siguiente peldaño mental")
+    # Tras la campana (1,2 %), un toque mínimo (1,23 %) NO debe disparar un 0,1 repetido del peldaño 12.
+    cs = Cazador(100, sala="rojo")
+    cs.ver(100.5, 101.21, 101.15)
+    falso = cs.ver(101.18, 101.24, 101.22)
+    if any(h.get("tipo") == "red_mental" for h in falso):
+        _falla(f"disparo red_mental fantasma tras campana: {falso}")
+    real = cs.ver(101.20, 101.32, 101.30)
+    if not any(h.get("tipo") == "red_mental" and h.get("peldaño") == 13 for h in real):
+        _falla(f"no disparo peldaño 13 real: {real}")
     print(f"OK  Red mental desde Cero: peldaño {c.red_mental_n} px={c.red_mental_px}")
+
+
+def primera_oz_suma_peldanos_y_se_apaga_al_llenar() -> None:
+    """±1 % → 10 peldaños (2,45 $); ±2 % → 20 (5,90 $); tras llenar la Oz se limpia."""
+    for signo, nombre in ((-1.0, "long"), (1.0, "short")):
+        # 1) Campana ±1,2 % → Oz ±1,0 % = 10 peldaños (2,45 $).
+        c = Cazador(100, sala="rojo")
+        camp = 100.0 * (1.0 + signo * VACIO)
+        if signo < 0:
+            c.ver(camp, camp, camp)
+            hechos = c.ver(camp, c.oz * 1.001, c.oz)
+        else:
+            c.ver(camp, camp, camp)
+            hechos = c.ver(c.oz * 0.999, camp, c.oz)
+        toma = next(h for h in hechos if h["tipo"] == "toma")
+        _cerca(toma["dolares"], 2.45, f"{nombre} Oz ±1 % = 2,45")
+        if toma["peldaño_desde"] != 1 or toma["peldaño_hasta"] != 10 or c.siguiente_peldaño != 11:
+            _falla(f"{nombre} peldaños mal: {toma} sig={c.siguiente_peldaño}")
+        if c.armado or c.oz != 0.0 or c.extremo != 0.0:
+            _falla(f"{nombre} dejo Oz fantasma tras llenar: armado={c.armado} oz={c.oz}")
+
+        # 2) Extremo a ±2,2 % (Oz a ±2,0 % doctrinal) = 20 peldaños (5,90 $).
+        c2 = Cazador(100, sala="rojo")
+        ext2 = 100.0 * (1.0 + signo * 0.022)
+        c2.ver(ext2, ext2, ext2)
+        if signo < 0:
+            h2 = c2.ver(ext2, c2.oz * 1.001, c2.oz)
+        else:
+            h2 = c2.ver(c2.oz * 0.999, ext2, c2.oz)
+        toma2 = next(h for h in h2 if h["tipo"] == "toma")
+        _cerca(toma2["dolares"], 5.90, f"{nombre} Oz ±2 % = 5,90")
+        if toma2["peldaño_desde"] != 1 or toma2["peldaño_hasta"] != 20 or c2.siguiente_peldaño != 21:
+            _falla(f"{nombre} 2 % peldaños mal: {toma2} sig={c2.siguiente_peldaño}")
+        if c2.armado or c2.oz != 0.0:
+            _falla(f"{nombre} 2 % dejo Oz fantasma: oz={c2.oz}")
+    # 3) El engorde no se adelanta antes de cruzar Red 0,1 ni salta en silencio.
+    c3 = Cazador(100, sala="rojo")
+    c3.ver(101.68, 101.68, 101.68)  # peldaño 16 → 14 de engorde (3,71)
+    _cerca(c3.masa, 3.71, "1,68 % = 14 peldaños (no adelanta a 15)")
+    h_cross = c3.ver(101.68, 101.71, 101.71)  # cruza peldaño 17 → 15 (4,05)
+    if not any(h["tipo"] == "red_mental" and h.get("peldaño") == 17 for h in h_cross):
+        _falla(f"1,71 % debia avisar peldaño 17: {h_cross}")
+    _cerca(c3.masa, 4.05, "1,71 % = 15 peldaños junto con Red 0,1 #17")
+    c3.ver(101.71, 101.79, 101.79)  # aún no cruza 1,80 % → sigue 4,05
+    _cerca(c3.masa, 4.05, "1,79 % no adelanta a 16 sin Red 0,1")
+    h_doble = c3.ver(101.79, 101.92, 101.92)  # salta de peldaño 17 a 19 (2 pasos)
+    rm_doble = next((h for h in h_doble if h["tipo"] == "red_mental"), None)
+    if not rm_doble or rm_doble.get("pasos") != 2 or rm_doble.get("peldaño_desde") != 18 or rm_doble.get("peldaño") != 19:
+        _falla(f"salto doble mal reportado: {rm_doble}")
+    # 4) Modo neto: nunca dos patas a la vez (descuenta y voltea).
+    from casa.puerta import _aplicar_orden_neta
+    from casa.iron import cerrar_lotes_por_monedas
+    from casa.viaje import Libro
+    ll, ls, vj = [], [], Libro()
+    _aplicar_orden_neta(ll, ls, vj, "SHORT", 4.0, 100.0, cerrar_lotes_por_monedas)
+    pnl, cerr, resto, nl, nm, nu = _aplicar_orden_neta(ll, ls, vj, "LONG", 2.0, 90.0, cerrar_lotes_por_monedas)
+    if nl != "SHORT" or ll or abs(cerr - 2.0 / 90.0) > 1e-9 or abs(pnl - (10.0 * 2.0 / 90.0)) > 1e-9:
+        _falla(f"neto parcial mal: pnl={pnl} cerr={cerr} resto={resto} nl={nl} ll={ll}")
+    pnl2, cerr2, resto2, nl2, nm2, nu2 = _aplicar_orden_neta(ll, ls, vj, "LONG", 10.0, 90.0, cerrar_lotes_por_monedas)
+    if nl2 != "LONG" or sum(x[0] for x in ls) > 1e-9 or resto2 <= 0:
+        _falla(f"neto volteo mal: nl2={nl2} ls={ls} resto2={resto2}")
+    print("OK  primera Oz: ±1 % = 2,45 (10), ±2 % = 5,90 (20), sin Oz fantasma")
 
 
 def main() -> None:
@@ -733,6 +807,7 @@ def main() -> None:
     el_wake_del_dia_es_el_de_toda_la_cinta()
     la_sangre_arriba_cierra_el_largo()
     tras_cobro_no_rearma_hasta_campana_y_primera_es_cero_veinte()
+    primera_oz_suma_peldanos_y_se_apaga_al_llenar()
     la_roja_de_abajo_compra_mas()
     la_roja_expansiva_sigue_apagada_y_el_dial_aleja_abajo()
     la_red_mental_avanza_desde_el_cero()
