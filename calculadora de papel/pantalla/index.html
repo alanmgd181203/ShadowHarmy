@@ -686,7 +686,7 @@
 
             <h3>Fantasma</h3>
             <div class="modos" role="group" aria-label="Fantasma">
-              <button type="button" id="fantasma" aria-pressed="true">Fantasma puesto</button>
+              <button type="button" id="fantasma" aria-pressed="false">Fantasma apagado</button>
             </div>
             <label>Puerta, en por ciento<input id="beru-puerta" type="number" value="1.2" step="any" /></label>
             <p class="nota-escudo" id="nota-fantasma">Después del hacha no se abre el otro lado en el mismo golpe. El cero nuevo espera una puerta entera desde la punta.</p>
@@ -791,12 +791,12 @@
     let segunda = false;
     let beru = "puesto";
     // Un solo nacimiento del oficio en la racha: se prende a mano lo que falte.
-    // Hoy Beru + caza + reloj + fantasma; Iron e Igris esperan el siguiente corte.
+    // Hoy Beru + caza + reloj; Iron, Igris y Fantasma nacen apagados (se prenden a mano).
     const NACIMIENTO_RACHA = {
       caza: true,
       iron: false,
       igris: false,
-      fantasma: true,
+      fantasma: false,
       reloj: true
     };
     let caza = NACIMIENTO_RACHA.caza;
