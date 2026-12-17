@@ -27,8 +27,8 @@
       font: 18px/1.45 Georgia, "Times New Roman", serif;
     }
     main {
-      width: min(980px, calc(100% - 32px));
-      margin: 28px auto 64px;
+      width: min(1440px, calc(100% - 32px));
+      margin: 24px auto 64px;
     }
     h1 { font-size: 34px; font-weight: normal; margin: 0 0 8px; }
     .bajada, .pie { color: var(--suave); margin: 0; }
@@ -234,13 +234,13 @@
     #grafica-recta.oculto { display: none !important; height: 0; }
     .graf-exchange {
       width: 100%;
-      height: 380px;
+      height: 560px;
       border-radius: 8px;
       overflow: hidden;
       background: #0b0e11;
       border: 1px solid #1e222d;
     }
-    #grafica-btc.graf-exchange { height: 240px; }
+    #grafica-btc.graf-exchange { height: 280px; }
     .panel-graf { margin: 0; }
     .panel-graf h3 { margin: 0 0 4px; }
     .doble-lienzo { display: grid; gap: 8px; margin-top: 4px; }
@@ -373,12 +373,33 @@
     }
     .foto.alerta { border-color: #8a4a3a; }
     .foto.vivo { border-color: #4a5a3a; }
+    .pos-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 7px 10px;
+      margin: 0 0 10px;
+      border-radius: 8px;
+      border: 1px solid #3a382c;
+      background: #14161c;
+      font-size: 13px;
+    }
+    .pos-chip strong { font-weight: bold; letter-spacing: 0.02em; }
+    .pos-chip span { color: var(--suave); font-size: 12px; }
+    .pos-chip .pos-pnl { font-weight: normal; font-size: 12px; margin-left: 4px; }
+    .pos-chip .pos-pnl.gan { color: #6ee7b7; }
+    .pos-chip .pos-pnl.per { color: #fda4af; }
+    .pos-chip.long { border-color: #266b4c; background: rgba(14, 203, 129, 0.12); color: #6ee7b7; }
+    .pos-chip.short { border-color: #7f2f3f; background: rgba(246, 70, 93, 0.13); color: #fda4af; }
+    .pos-chip.plano { border-color: #353328; background: rgba(183, 176, 154, 0.06); color: var(--suave); }
     .ficha-vela {
       position: absolute;
       z-index: 40;
-      min-width: 17em;
-      max-width: 24em;
-      max-height: min(70vh, 440px);
+      min-width: 19.5em;
+      max-width: 28em;
+      max-height: min(76vh, 540px);
       overflow: auto;
       padding: 12px 14px;
       border: 1px solid #3a382c;
@@ -1067,11 +1088,11 @@
       document.getElementById("lienzo").classList.add("oculto");
     }
 
-    function coma(n) {
+    function coma(n, dec = 3) {
       if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
       const v = Number(n);
-      const texto = Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : v.toFixed(2);
-      return texto.replace(".", ",");
+      if (dec <= 0) return String(Math.round(v));
+      return v.toFixed(dec).replace(".", ",");
     }
 
     function elegirCasa(nueva) {
@@ -1712,15 +1733,61 @@
                 fila("Acumulado", coma(masaActual) + " $");
               }
             }
-            if (h.pnl != null && Number.isFinite(Number(h.pnl)) && Number(h.cerrado) > 1e-8) {
-              const pnlT = Number(h.pnl);
-              fila("Resultado", (pnlT >= 0 ? "+" : "") + coma(pnlT) + " $");
-            }
-            if (h.neto_lado) {
-              const nl = String(h.neto_lado).toUpperCase();
-              const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
-              fila("Posición neta", txtN);
-            }
+            const agregarMargenOrden = (h) => {
+              const acc = String(h.accion || "").toLowerCase();
+              const nl = String(h.neto_lado || "").toUpperCase();
+              const ladoTxt = (x) => String(x || "").toUpperCase() === "SHORT" ? "corto" : "largo";
+              const fmtPnl = (v) => (v > 1e-9 ? ("+" + coma(v)) : (v < -1e-9 ? ("−" + coma(Math.abs(v))) : "0")) + " $";
+              const pA = h.prom_antes != null ? Number(h.prom_antes) : null;
+              const pD = h.prom_despues != null ? Number(h.prom_despues) : null;
+              const px = h.precio != null ? Number(h.precio) : null;
+              const pnl = h.pnl != null && Number.isFinite(Number(h.pnl)) ? Number(h.pnl) : 0;
+              const cer = h.cerrado != null ? Number(h.cerrado) : 0;
+              if (acc === "abre") {
+                fila("Margen", "Abre " + ladoTxt(h.lado), "sin ganancia/pérdida realizada · entrada " + coma(pD != null ? pD : px));
+              } else if (acc === "suma") {
+                let cal = "mantiene entrada";
+                if (pA != null && pD != null && Math.abs(pD - pA) > 1e-6) {
+                  const mejoro = String(h.lado || "").toUpperCase() === "SHORT" ? (pD > pA) : (pD < pA);
+                  cal = mejoro ? "mejora entrada" : "empeora entrada";
+                }
+                fila(
+                  "Margen",
+                  "Suma a " + ladoTxt(h.lado),
+                  (pA != null && pD != null ? ("prom. " + coma(pA) + " → " + coma(pD) + " · ") : "") + cal + " (sin PnL realizado)"
+                );
+              } else if (acc === "reduce") {
+                const verbo = pnl >= 0 ? "ganó " : "perdió ";
+                const cerUsd = px != null ? cer * px : 0;
+                fila(
+                  "Margen",
+                  verbo + fmtPnl(pnl),
+                  "cierre parcial (" + coma(cerUsd) + " $) vs prom. " + coma(pA) + " · resto sigue en " + coma(pD)
+                );
+              } else if (acc === "cierra") {
+                const verbo = pnl >= 0 ? "ganó " : "perdió ";
+                fila(
+                  "Margen",
+                  verbo + fmtPnl(pnl),
+                  "cerró todo el " + ladoTxt(h.lado_antes) + " vs prom. " + coma(pA)
+                );
+              } else if (acc === "voltea") {
+                const verbo = pnl >= 0 ? "ganó " : "perdió ";
+                fila(
+                  "Margen",
+                  verbo + fmtPnl(pnl),
+                  "cerró " + ladoTxt(h.lado_antes) + " vs prom. " + coma(pA) + " · voltea a " + ladoTxt(nl) + " en " + coma(pD != null ? pD : px)
+                );
+              } else if (cer > 1e-8) {
+                fila("Resultado", fmtPnl(pnl));
+              }
+              if (nl) {
+                const promTxt = pD != null ? (" · prom. " + coma(pD)) : "";
+                const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
+                fila("Posición neta", txtN, nl === "PLANO" ? "" : (coma(Number(h.neto_monedas) || 0, 4) + " mon." + promTxt));
+              }
+            };
+            agregarMargenOrden(h);
           } else if (que === "sangre" && (h.cierra === true || fase === "cierra")) {
             const signo = esShort ? "+" : "−";
             fila(
@@ -1739,18 +1806,49 @@
               fila("Orden Oz", coma(ordS) + " $", etiqPel);
               notaSola(textoMordidas(inicio, inc, tope, pDesde, pHasta, ordS));
             }
-            if (
-              h.pnl != null
-              && Number.isFinite(Number(h.pnl))
-              && (h.cerrado == null || Number(h.cerrado) > 1e-8)
-            ) {
-              const pnl = Number(h.pnl);
-              fila("Resultado", (pnl >= 0 ? "+" : "") + coma(pnl) + " $");
-            }
-            if (h.neto_lado) {
-              const nl = String(h.neto_lado).toUpperCase();
-              const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
-              fila("Posición neta", txtN);
+            {
+              const acc = String(h.accion || "").toLowerCase();
+              const nl = String(h.neto_lado || "").toUpperCase();
+              const ladoTxt = (x) => String(x || "").toUpperCase() === "SHORT" ? "corto" : "largo";
+              const fmtPnl = (v) => (v > 1e-9 ? ("+" + coma(v)) : (v < -1e-9 ? ("−" + coma(Math.abs(v))) : "0")) + " $";
+              const pA = h.prom_antes != null ? Number(h.prom_antes) : null;
+              const pD = h.prom_despues != null ? Number(h.prom_despues) : null;
+              const px = h.precio != null ? Number(h.precio) : null;
+              const pnl = h.pnl != null && Number.isFinite(Number(h.pnl)) ? Number(h.pnl) : 0;
+              const cer = h.cerrado != null ? Number(h.cerrado) : 0;
+              if (acc === "reduce" || acc === "cierra" || acc === "voltea") {
+                const verbo = pnl >= 0 ? "ganó " : "perdió ";
+                let nota = "";
+                if (acc === "reduce") {
+                  const cerUsd = px != null ? cer * px : 0;
+                  nota = "cierre parcial (" + coma(cerUsd) + " $) vs prom. " + coma(pA) + " · resto sigue en " + coma(pD);
+                } else if (acc === "cierra") {
+                  nota = "cerró todo el " + ladoTxt(h.lado_antes) + " vs prom. " + coma(pA);
+                } else {
+                  nota = "cerró " + ladoTxt(h.lado_antes) + " vs prom. " + coma(pA) + " · voltea a " + ladoTxt(nl) + " en " + coma(pD != null ? pD : px);
+                }
+                fila("Margen", verbo + fmtPnl(pnl), nota);
+              } else if (acc === "abre") {
+                fila("Margen", "Abre " + ladoTxt(h.lado), "sin ganancia/pérdida realizada · entrada " + coma(pD != null ? pD : px));
+              } else if (acc === "suma") {
+                let cal = "mantiene entrada";
+                if (pA != null && pD != null && Math.abs(pD - pA) > 1e-6) {
+                  const mejoro = String(h.lado || "").toUpperCase() === "SHORT" ? (pD > pA) : (pD < pA);
+                  cal = mejoro ? "mejora entrada" : "empeora entrada";
+                }
+                fila(
+                  "Margen",
+                  "Suma a " + ladoTxt(h.lado),
+                  (pA != null && pD != null ? ("prom. " + coma(pA) + " → " + coma(pD) + " · ") : "") + cal + " (sin PnL realizado)"
+                );
+              } else if (cer > 1e-8) {
+                fila("Resultado", fmtPnl(pnl));
+              }
+              if (nl) {
+                const promTxt = pD != null ? (" · prom. " + coma(pD)) : "";
+                const txtN = nl === "PLANO" ? "Plano (0 $)" : (nl + " " + coma(Number(h.neto_usd) || 0) + " $");
+                fila("Posición neta", txtN, nl === "PLANO" ? "" : (coma(Number(h.neto_monedas) || 0, 4) + " mon." + promTxt));
+              }
             }
           } else if (que === "sangre") {
             const signo = esShort ? "+" : "−";
@@ -1853,6 +1951,25 @@
       if (armadoFilas.length) {
         seccion("Quedó armado", false);
         for (const f of armadoFilas) filas.push(f);
+      }
+
+      const mf = (dia.foto && dia.foto.margen) ? dia.foto.margen : null;
+      if (mf && mf.aire != null) {
+        const flotF = mf.flotante != null ? Number(mf.flotante) : (mf.herida != null ? -Number(mf.herida) : 0);
+        const fmtS = (v) => (v > 1e-9 ? ("+" + coma(v)) : (v < -1e-9 ? ("−" + coma(Math.abs(v))) : "0")) + " $";
+        const partes = ["flot. " + fmtS(flotF)];
+        if (mf.realizado != null) partes.unshift("real. " + fmtS(Number(mf.realizado)));
+        seccion("Margen al cierre", false);
+        const mF = Number(mf.monedas || 0);
+        const pxF = Number(dia.c) > 0 ? Number(dia.c) : null;
+        if (Math.abs(mF) <= 1e-8) {
+          fila("Posición", "PLANO (0 $)", "sin posición abierta");
+        } else {
+          const tagF = mF > 0 ? "LONG" : "SHORT";
+          const usdF = pxF != null ? (coma(Math.abs(mF) * pxF) + " $") : "—";
+          fila("Posición", tagF + " · " + usdF, coma(Math.abs(mF), 4) + " mon.");
+        }
+        fila("Aire (equity)", coma(mf.aire) + " $", partes.join(" · "));
       }
 
       return filas;
@@ -1985,38 +2102,114 @@
       return p;
     }
 
-    function pintarFotos(foto) {
+    let _cierresCacheRef = null;
+    let _cierresEventos = [];
+    function cierresHasta(tMs) {
+      if (!Array.isArray(vistaCache) || !vistaCache.length || tMs == null) {
+        return { gan: 0, per: 0, sumGan: 0, sumPer: 0 };
+      }
+      if (_cierresCacheRef !== vistaCache) {
+        _cierresCacheRef = vistaCache;
+        _cierresEventos = [];
+        for (const d of vistaCache) {
+          const hs = d && d.hechos;
+          if (!hs || !hs.length) continue;
+          const dt = epochMs(d);
+          for (const h of hs) {
+            if (!h || h.pnl == null || !Number.isFinite(Number(h.pnl))) continue;
+            if (h.cerrado != null && Number(h.cerrado) <= 1e-8) continue;
+            _cierresEventos.push({ t: dt, pnl: Number(h.pnl) });
+          }
+        }
+      }
+      let gan = 0, per = 0, sumGan = 0, sumPer = 0;
+      for (const ev of _cierresEventos) {
+        if (ev.t > tMs) break;
+        if (ev.pnl > 1e-9) { gan++; sumGan += ev.pnl; }
+        else if (ev.pnl < -1e-9) { per++; sumPer += ev.pnl; }
+      }
+      return { gan, per, sumGan, sumPer };
+    }
+
+    function pintarFotos(foto, dia) {
       const caja = document.getElementById("registro-fotos");
       caja.replaceChildren();
       const f = foto || {};
 
       const margen = f.margen || {};
-      const dlM = document.createElement("dl");
+      const beru = f.beru || {};
       const monNum = Number(margen.monedas || 0);
+      const monAbs = Math.abs(monNum);
+      const simEl = document.querySelector(".panel-graf h3");
+      const sim = (simEl && simEl.textContent.trim().split(/\s+/)[0]) || "mon.";
+      const promNum = Number(beru.promedio) > 0 ? Number(beru.promedio) : null;
+      const pxMark = (dia && Number(dia.c) > 0) ? Number(dia.c) : promNum;
+      const valorUsd = (monAbs > 1e-8 && pxMark != null) ? monAbs * pxMark : 0;
+      const ladoPos = monAbs <= 1e-8 ? "plano" : (monNum > 0 ? "long" : "short");
+
       const flotNum = margen.flotante != null
         ? Number(margen.flotante)
         : (margen.herida != null ? -Number(margen.herida) : null);
-      const cajaNum = margen.caja != null
-        ? Number(margen.caja)
-        : (margen.aire != null && flotNum != null ? Number(margen.aire) - flotNum : null);
+      const flotPos = (monAbs > 1e-8 && pxMark != null && promNum != null)
+        ? (ladoPos === "short" ? (promNum - pxMark) * monAbs : (pxMark - promNum) * monAbs)
+        : flotNum;
       const fmtSigno = (v) => {
         if (v == null || !Number.isFinite(v)) return null;
         if (Math.abs(v) < 1e-9) return "0";
         return (v > 0 ? "+" : "−") + coma(Math.abs(v));
       };
-      const monTxt = Math.abs(monNum) > 1e-8
-        ? coma(Math.abs(monNum)) + " (" + (monNum > 0 ? "largo" : "corto") + ")"
-        : "0";
+
+      const wrapM = document.createElement("div");
+      const chip = document.createElement("div");
+      chip.className = "pos-chip " + ladoPos;
+      const chipLbl = document.createElement("strong");
+      const chipSub = document.createElement("span");
+      if (ladoPos === "plano") {
+        chipLbl.textContent = "PLANO · 0 $";
+        chipSub.textContent = "sin posición abierta";
+      } else {
+        const tag = ladoPos === "long" ? "LONG" : "SHORT";
+        chipLbl.textContent = tag + " · " + coma(valorUsd) + " $";
+        if (flotPos != null && Number.isFinite(flotPos)) {
+          const pnlSpan = document.createElement("span");
+          pnlSpan.className = "pos-pnl " + (flotPos >= -1e-9 ? "gan" : "per");
+          pnlSpan.textContent = " (" + fmtSigno(flotPos) + " $)";
+          chipLbl.appendChild(pnlSpan);
+        }
+        chipSub.textContent = coma(monAbs, 4) + " " + sim;
+      }
+      chip.appendChild(chipLbl);
+      chip.appendChild(chipSub);
+      wrapM.appendChild(chip);
+
+      const dlM = document.createElement("dl");
+      const cajaNum = margen.caja != null
+        ? Number(margen.caja)
+        : (margen.aire != null && flotNum != null ? Number(margen.aire) - flotNum : null);
+      const aireIniEl = document.getElementById("aire");
+      const aireIni = aireIniEl ? Number(aireIniEl.value) : NaN;
+      const realNum = margen.realizado != null
+        ? Number(margen.realizado)
+        : (cajaNum != null && Number.isFinite(aireIni) ? cajaNum - aireIni : null);
       fila(dlM, "aire (equity)", margen.aire);
       if (cajaNum != null) fila(dlM, "caja (cerrado)", Math.round(cajaNum * 10000) / 10000);
-      if (margen.realizado != null) fila(dlM, "realizado", fmtSigno(Number(margen.realizado)));
-      if (flotNum != null) fila(dlM, "flotante", fmtSigno(flotNum));
-      fila(dlM, "monedas", monTxt);
+      if (realNum != null) fila(dlM, "realizado", fmtSigno(realNum) + " $");
+      if (flotNum != null) fila(dlM, "flotante", fmtSigno(flotNum) + " $");
+      if (ladoPos !== "plano" && promNum != null) {
+        fila(dlM, "entrada prom.", promNum);
+      }
+      const cStats = cierresHasta(dia ? epochMs(dia) : null);
+      const totalC = cStats.gan + cStats.per;
+      const cTxt = totalC === 0
+        ? "0 todavía"
+        : (cStats.gan + " gan. (" + fmtSigno(cStats.sumGan) + " $) · " + cStats.per + " perd. (" + fmtSigno(cStats.sumPer) + " $)");
+      fila(dlM, "cierres", cTxt);
       fila(dlM, "vacío", margen.vacio ? "sí" : "no");
+      wrapM.appendChild(dlM);
       caja.appendChild(tarjeta(
         "Margen",
-        dlM,
-        margen.vacio ? "alerta" : (Math.abs(monNum) > 1e-8 ? "vivo" : "")
+        wrapM,
+        margen.vacio ? "alerta" : (ladoPos !== "plano" ? "vivo" : "")
       ));
 
       const caza = f.caza;
@@ -2039,11 +2232,13 @@
         fila(dl, "extremo", caza.armado && caza.extremo > 0 ? caza.extremo : null);
         fila(dl, "Oz", caza.armado && caza.oz > 0 ? caza.oz : null);
         fila(dl, "compra", caza.compra);
-        fila(dl, "Red (abajo)", caza.red);
-        fila(dl, "sangre (arriba)", caza.sangre_px);
+        const dirRedLbl = ladoTxt === "corto" ? "arriba" : "abajo";
+        const dirSangLbl = ladoTxt === "corto" ? "abajo" : "arriba";
+        fila(dl, "Red (" + dirRedLbl + ")", caza.red);
+        fila(dl, "sangre (" + dirSangLbl + ")", caza.sangre_px);
         fila(dl, "sangre %", caza.sangre_pct);
         fila(dl, "Red %", caza.red_gap_pct);
-        fila(dl, "peldaño", caza.peldaño);
+        fila(dl, "peldaño", caza.peldaño != null ? String(caza.peldaño) : null);
         fila(dl, "sala", caza.sala);
         fila(dl, "compras / Red / sangre", (caza.compras || 0) + " / " + (caza.redes || 0) + " / " + (caza.ventas || 0));
         const cuerpo = document.createElement("div");
@@ -2057,13 +2252,16 @@
         caja.appendChild(tarjeta("Caza", cuerpo, caza.armado || caza.lleno ? "vivo" : ""));
       }
 
-      const beru = f.beru || {};
       if (!beru.vivo) {
         caja.appendChild(tarjeta("Beru", textoApagado(beru.texto || "Beru apagado")));
       } else {
         const dl = document.createElement("dl");
         fila(dl, "perfil", beru.perfil);
-        fila(dl, "monedas", beru.monedas);
+        const bm = Number(beru.monedas || 0);
+        const bTxt = Math.abs(bm) <= 1e-8
+          ? "plano (0)"
+          : (coma(Math.abs(bm), 4) + " " + sim + " (" + (bm > 0 ? "LONG" : "SHORT") + (pxMark != null ? (" · " + coma(Math.abs(bm) * pxMark) + " $") : "") + ")");
+        fila(dl, "posición", bTxt);
         fila(dl, "quiebre", beru.quiebre);
         fila(dl, "suelo", beru.suelo);
         fila(dl, "promedio", beru.promedio);
@@ -2141,7 +2339,7 @@
       const caja = document.getElementById("registro");
       const lista = document.getElementById("registro-lista");
       lista.replaceChildren();
-      pintarFotos((dia && dia.foto) || {});
+      pintarFotos((dia && dia.foto) || {}, dia);
       const hechos = (dia && dia.hechos) || [];
       if (!hechos.length) {
         const li = document.createElement("li");
@@ -2296,8 +2494,8 @@
         elLtc: document.getElementById("grafica"),
         elBtc: document.getElementById("grafica-btc"),
         conBtc: hayBtc,
-        altoLtc: 380,
-        altoBtc: 240,
+        altoLtc: 560,
+        altoBtc: 280,
         diasRef: () => vistaCache,
         onPaso: (indice) => {
           irPaso(vistaDesde + indice, { desdeCruz: true });

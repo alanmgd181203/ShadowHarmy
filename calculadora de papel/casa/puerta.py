@@ -1709,9 +1709,12 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 if dolares <= 1e-8 or precio <= 0:
                     continue
                 qty = dolares / precio
+                lado_antes, _mon_a, prom_antes = _estado_posicion_neta(lotes, lotes_corto)
                 pnl, cerrado, resto, neto_lado, neto_mon, neto_usd = _aplicar_orden_neta(
-                    lotes, lotes_corto, viaje, lado_h, dolares, precio, cerrar_lotes_por_monedas
+                    lotes, lotes_corto, viaje, lado_h, dolares, precio,
+                    lambda ls, q, px: _cerrar_lotes_promedio(ls, q, px, lado="LONG"),
                 )
+                lado_desp, _mon_d, prom_desp = _estado_posicion_neta(lotes, lotes_corto)
                 if abs(pnl) > 1e-12 or cerrado > 1e-12:
                     bolsa += pnl
                     realizado_caza += pnl
@@ -1719,6 +1722,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     "neto_lado": neto_lado,
                     "neto_monedas": neto_mon,
                     "neto_usd": neto_usd,
+                    **_meta_accion_neta(lado_antes, prom_antes, lado_h, lado_desp, prom_desp),
                 }
                 if cerrado > 1e-12:
                     extra_neto["pnl"] = pnl
@@ -1762,12 +1766,16 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     if dolares <= 1e-8 or precio <= 0:
                         continue
                     qty = dolares / precio
+                    lado_antes, _mon_a, prom_antes = _estado_posicion_neta(lotes, lotes_corto)
                     pnl, cerrado, resto, neto_lado, neto_mon, neto_usd = _aplicar_orden_neta(
-                        lotes, lotes_corto, viaje, lado_h, dolares, precio, cerrar_lotes_por_monedas
+                        lotes, lotes_corto, viaje, lado_h, dolares, precio,
+                        lambda ls, q, px: _cerrar_lotes_promedio(ls, q, px, lado="LONG"),
                     )
+                    lado_desp, _mon_d, prom_desp = _estado_posicion_neta(lotes, lotes_corto)
                     if abs(pnl) > 1e-12 or cerrado > 1e-12:
                         bolsa += pnl
                         realizado_caza += pnl
+                    meta_s = _meta_accion_neta(lado_antes, prom_antes, lado_h, lado_desp, prom_desp)
                     registro.append(
                         _hecho(
                             "caza",
@@ -1786,6 +1794,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             neto_lado=neto_lado,
                             neto_monedas=neto_mon,
                             neto_usd=neto_usd,
+                            **meta_s,
                         )
                     )
                     if igris is not None:
@@ -2142,29 +2151,79 @@ def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float
     return pnl, tomado
 
 
+def _cerrar_lotes_promedio(
+    lotes: list[list[float]], cuanto: float, precio: float, lado: str = "LONG"
+) -> tuple[float, float]:
+    """Cierra monedas al precio promedio ponderado (como Bybit/OKX/MEXC en modo neto).
+
+    El PnL realizado se calcula contra el promedio de entrada de la posición abierta,
+    y las monedas que quedan abiertas conservan exactamente ese mismo promedio.
+    """
+    total = _monedas(lotes)
+    px = float(precio or 0)
+    tomar = min(float(cuanto or 0), total)
+    if tomar <= 1e-12 or px <= 0:
+        return 0.0, 0.0
+    prom = _costo(lotes) / total
+    short = str(lado or "").upper() == "SHORT"
+    pnl = ((prom - px) if short else (px - prom)) * tomar
+    queda_frac = max(0.0, (total - tomar) / total)
+    for lote in lotes:
+        if lote[0] <= 1e-12:
+            continue
+        if queda_frac <= 1e-12:
+            lote[0] = 0.0
+            if len(lote) > 2:
+                lote[2] = 0.0
+        else:
+            lote[0] *= queda_frac
+            if len(lote) > 2:
+                lote[2] *= queda_frac
+    return pnl, tomar
+
+
+def _estado_posicion_neta(
+    lotes: list[list[float]], lotes_corto: list[list[float]]
+) -> tuple[str, float, float | None]:
+    ml = _monedas(lotes)
+    ms = _monedas(lotes_corto)
+    if ml > 1e-8:
+        return "LONG", ml, _costo(lotes) / ml
+    if ms > 1e-8:
+        return "SHORT", ms, _costo(lotes_corto) / ms
+    return "PLANO", 0.0, None
+
+
+def _meta_accion_neta(
+    lado_antes: str,
+    prom_antes: float | None,
+    lado_orden: str,
+    lado_despues: str,
+    prom_despues: float | None,
+) -> dict:
+    if lado_antes == "PLANO":
+        accion = "abre"
+    elif lado_antes == lado_orden:
+        accion = "suma"
+    elif lado_despues == "PLANO":
+        accion = "cierra"
+    elif lado_despues == lado_antes:
+        accion = "reduce"
+    else:
+        accion = "voltea"
+    return {
+        "accion": accion,
+        "lado_antes": lado_antes,
+        "prom_antes": prom_antes,
+        "prom_despues": prom_despues,
+    }
+
+
 def _cerrar_lotes_corto_por_monedas(
     lotes: list[list[float]], cuanto: float, precio: float
 ) -> tuple[float, float]:
-    """Cierra monedas del corto en orden FIFO. Gana si el precio baja."""
-    queda = float(cuanto or 0)
-    px = float(precio or 0)
-    if queda <= 1e-12 or px <= 0:
-        return 0.0, 0.0
-    pnl = 0.0
-    tomado = 0.0
-    for lote in lotes:
-        if queda <= 1e-12:
-            break
-        if lote[0] <= 1e-12:
-            continue
-        puedo = min(lote[0], queda)
-        pnl += (lote[1] - px) * puedo
-        lote[0] -= puedo
-        if len(lote) > 2:
-            lote[2] = max(0.0, float(lote[2]) - puedo * lote[1])
-        queda -= puedo
-        tomado += puedo
-    return pnl, tomado
+    """Cierra monedas del corto al precio promedio ponderado. Gana si el precio baja."""
+    return _cerrar_lotes_promedio(lotes, cuanto, precio, lado="SHORT")
 
 
 def _aplicar_orden_neta(
@@ -2765,11 +2824,11 @@ def _texto_caza(
     }[casa]
     lineas = [
         {"nombre": "Compras", "valor": str(caza.compras)},
-        {"nombre": "Peor aire", "valor": _num(peor_aire)},
+        {"nombre": "Peor aire", "valor": _num(peor_aire, 3)},
         {"nombre": "Se vació", "valor": "sí" if vacio else "no"},
-        {"nombre": "Al cierre", "valor": _num(aire_cierre)},
-        {"nombre": "Peor precio", "valor": _num(peor_precio)},
-        {"nombre": "Quiebre", "valor": _num(quiebre) if quiebre is not None else "duerme"},
+        {"nombre": "Al cierre", "valor": _num(aire_cierre, 3)},
+        {"nombre": "Peor precio", "valor": _num(peor_precio, 3)},
+        {"nombre": "Quiebre", "valor": _num(quiebre, 3) if quiebre is not None else "duerme"},
         {"nombre": "Beru", "valor": nombres[perfil]},
         {"nombre": "Soltó", "valor": solto},
         {"nombre": "Rojas", "valor": str(caza.redes)},
@@ -2779,12 +2838,12 @@ def _texto_caza(
         lineas.append({"nombre": "Reloj", "valor": reloj_valor})
     if fantasma_valor:
         lineas.append({"nombre": "Fantasma", "valor": fantasma_valor})
-    if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
-        lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio)})
+    if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.0005:
+        lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio, 3)})
     if realizado_total is not None:
-        lineas.append({"nombre": "Realizado", "valor": _num_signo(realizado_total)})
+        lineas.append({"nombre": "Realizado", "valor": _num_signo(realizado_total, 3)})
     if herida_cierre is not None:
-        lineas.append({"nombre": "Flotante", "valor": _num_signo(-float(herida_cierre))})
+        lineas.append({"nombre": "Flotante", "valor": _num_signo(-float(herida_cierre), 3)})
     return {
         "casa": casa,
         "sentada": True,
@@ -2975,21 +3034,22 @@ def _libro(
     return bolsa_vista.equity, herida, visto.liquidated, None
 
 
-def _num(n: float | None) -> str:
+def _num(n: float | None, dec: int = 2) -> str:
     if n is None:
         return "—"
-    if abs(n - round(n)) < 1e-6:
-        crudo = f"{n:,.0f}"
+    v = float(n)
+    if dec <= 0 or (dec == 2 and abs(v - round(v)) < 1e-6):
+        crudo = f"{v:,.0f}"
     else:
-        crudo = f"{n:,.2f}"
+        crudo = f"{v:,.{dec}f}"
     return crudo.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def _num_signo(n: float | None) -> str:
+def _num_signo(n: float | None, dec: int = 2) -> str:
     if n is None:
         return "—"
     v = float(n)
     if abs(v) < 1e-9:
         return "0"
     pref = "+" if v > 0 else "−"
-    return f"{pref}{_num(abs(v))}"
+    return f"{pref}{_num(abs(v), dec)}"

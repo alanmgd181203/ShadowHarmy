@@ -137,7 +137,8 @@
       priceLineVisible: true,
       priceLineColor: "#848e9c",
       priceLineWidth: 1,
-      priceLineStyle: 2
+      priceLineStyle: 2,
+      priceFormat: { type: "price", precision: 3, minMove: 0.001 }
     });
     const volumen = chart.addHistogramSeries({
       priceFormat: { type: "volume" },
@@ -616,7 +617,7 @@
       return total.toFixed(1).replace(".", ",");
     }
     if (tipo === "sangre_tocada") return "Sangre tocada";
-    if (tipo === "sangre_cierra") return letra ? ("Sangre " + letra) : "Sangre";
+    if (tipo === "sangre_cierra") return letra ? ("Oz " + letra + " · Sangre") : "Oz · Sangre";
     return tipo;
   }
 
@@ -638,8 +639,8 @@
         position = short ? "belowBar" : "aboveBar";
         shape = short ? "arrowUp" : "arrowDown";
       } else if (tipo === "sangre_cierra") {
-        position = "aboveBar";
-        shape = "arrowDown";
+        position = short ? "belowBar" : "aboveBar";
+        shape = "circle";
       } else if (tipo === "campana") {
         position = short ? "belowBar" : "aboveBar";
       } else if (tipo === "vacio") {
@@ -803,8 +804,8 @@
     destruir();
     const elLtc = opts.elLtc;
     const elBtc = opts.elBtc;
-    const altoLtc = opts.altoLtc || 380;
-    const altoBtc = opts.altoBtc || 240;
+    const altoLtc = opts.altoLtc || 560;
+    const altoBtc = opts.altoBtc || 280;
     elLtc.replaceChildren();
     if (elBtc) elBtc.replaceChildren();
 

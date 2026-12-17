@@ -135,8 +135,28 @@ def racha_caza_corto_vigila_high_y_foto() -> None:
     print("OK  racha caza corto vigila high, liquida y mantiene aire = inicio + realizado + flotante")
 
 
+def cierre_parcial_usa_precio_promedio() -> None:
+    from casa.puerta import _cerrar_lotes_promedio, _costo, _monedas
+
+    # LONG: compra 1 @ 100 y 1 @ 90 -> promedio = 95. Cierra 1 @ 96 -> +1 $ (NO -4 $ de FIFO)
+    lotes_l = [[1.0, 100.0], [1.0, 90.0]]
+    pnl, tomado = _cerrar_lotes_promedio(lotes_l, 1.0, 96.0, lado="LONG")
+    _cerca(tomado, 1.0, 1e-9, "long partial tomado")
+    _cerca(pnl, 1.0, 1e-9, "long partial pnl vs promedio 95")
+    _cerca(_costo(lotes_l) / _monedas(lotes_l), 95.0, 1e-9, "long resto conserva promedio 95")
+
+    # SHORT: vende 1 @ 100 y 1 @ 110 -> promedio = 105. Cierra 1 @ 104 -> +1 $ (NO -4 $ de FIFO)
+    lotes_s = [[1.0, 100.0], [1.0, 110.0]]
+    pnl_s, tomado_s = _cerrar_lotes_promedio(lotes_s, 1.0, 104.0, lado="SHORT")
+    _cerca(tomado_s, 1.0, 1e-9, "short partial tomado")
+    _cerca(pnl_s, 1.0, 1e-9, "short partial pnl vs promedio 105")
+    _cerca(_costo(lotes_s) / _monedas(lotes_s), 105.0, 1e-9, "short resto conserva promedio 105")
+    print("OK  cierre parcial usa promedio ponderado y conserva entrada del resto (L y S)")
+
+
 def main() -> None:
     libro_corto_en_las_tres_casas()
+    cierre_parcial_usa_precio_promedio()
     racha_caza_corto_vigila_high_y_foto()
     print("MARGEN NETO EN PIE")
 
