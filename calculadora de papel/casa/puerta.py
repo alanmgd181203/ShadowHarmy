@@ -409,9 +409,15 @@ def _foto_beru(
     }
 
 
-def _foto_margen(aire, herida, monedas: float, vacio: bool, borde=None) -> dict:
+def _foto_margen(
+    aire, herida, monedas: float, vacio: bool, borde=None, caja=None, realizado=None
+) -> dict:
+    flotante = None if herida is None else _r(-float(herida), 4)
     return {
         "aire": _r(aire, 4),
+        "caja": _r(caja, 4) if caja is not None else None,
+        "realizado": _r(realizado, 4) if realizado is not None else None,
+        "flotante": flotante,
         "herida": _r(herida, 4) if herida is not None else None,
         "monedas": _r(monedas, 6),
         "vacio": bool(vacio),
@@ -493,6 +499,8 @@ def _armar_foto(
     oye_caza: bool = True,
     borde=None,
     cuenta_vacia: bool = False,
+    caja=None,
+    realizado=None,
 ) -> dict:
     caza_foto = _foto_caza(caza)
     if caza_foto is not None and caza is not None:
@@ -500,7 +508,7 @@ def _armar_foto(
         caza_foto["oye"] = bool(oye_caza)
         caza_foto["cuenta_vacia"] = bool(cuenta_vacia)
     return {
-        "margen": _foto_margen(aire, herida, monedas, vacio, borde),
+        "margen": _foto_margen(aire, herida, monedas, vacio, borde, caja=caja, realizado=realizado),
         "caza": caza_foto,
         "beru": _foto_beru(
             perfil, con_reloj, monedas, quiebre, suelo, promedio, reloj_sello, reloj_ahora
@@ -1638,20 +1646,24 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     corte_fantasma = precio_oz
                     sellado_ahora = True
                     registro.append(_hecho("fantasma", "hacha", precio=precio_oz))
+        hay_pata_pre = _monedas(lotes) > 1e-8 or _monedas(lotes_corto) > 1e-8
+        solo_corto_pre = _monedas(lotes_corto) > 1e-8 and _monedas(lotes) <= 1e-8
+        marca_contra = high if solo_corto_pre else low
         if (
             con_fantasma
             and fantasma is None
             and not vacio
-            and (_monedas(lotes) > 1e-8 or _pata_igris(igris) is not None)
+            and (hay_pata_pre or _pata_igris(igris) is not None)
         ):
             _aire, _herida, pre_muerto, _razon = _libro(
-                casa, e, [], low, modo, bolsa, lotes, _pata_igris(igris), btc_visto, t=int(t)
+                casa, e, [], marca_contra, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
+                t=int(t), lotes_corto=lotes_corto,
             )
             if pre_muerto:
-                fantasma = _sentar_fantasma(low, puerta_f)
-                corte_fantasma = low
+                fantasma = _sentar_fantasma(marca_contra, puerta_f)
+                corte_fantasma = marca_contra
                 sellado_ahora = True
-                registro.append(_hecho("fantasma", "hacha", precio=low))
+                registro.append(_hecho("fantasma", "hacha", precio=marca_contra))
         if fantasma is None:
             antes_armado = bool(caza.armado)
             antes_lleno = bool(caza.lleno)
@@ -1670,20 +1682,21 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         )
         else:
             hechos = []
-        if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
+        if hay_pata_pre or _pata_igris(igris) is not None or e.get("otras_armadas"):
             aire, herida, muerto, _razon = _libro(
-                casa, e, [], low, modo, bolsa, lotes, _pata_igris(igris), btc_visto, t=int(t)
+                casa, e, [], marca_contra, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
+                t=int(t), lotes_corto=lotes_corto,
             )
             if peor_aire is None or aire < peor_aire:
                 peor_aire = aire
                 peor_herida = herida
-                peor_precio = low
+                peor_precio = marca_contra
                 peor_t = t
             if muerto and not vacio:
                 vacio = True
                 vacio_t = t
-                borde_px = float(low)
-                registro.append(_hecho("aire", "vaciado", precio=low, herida=herida))
+                borde_px = float(marca_contra)
+                registro.append(_hecho("aire", "vaciado", precio=marca_contra, herida=herida))
         for hecho in hechos:
             if hecho["tipo"] in ("toma", "red"):
                 if hecho["tipo"] == "red":
@@ -1877,7 +1890,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if q is not None and _monedas(lotes) > 1e-8:
             suelo = suelo_de_lo_abierto(q, _monedas(lotes))
             if con_reloj:
-                if any(h["tipo"] == "toma" for h in hechos):
+                if any(h["tipo"] == "toma" for h in hechos) or (
+                    reloj is not None and reloj.lado != "LONG"
+                ):
                     reloj = None
                     reloj_sello = None
                     reloj_ahora = None
@@ -1920,8 +1935,39 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
                 if igris is not None:
                     igris.solto(float(hecho.get("dolares") or 0))
+        if con_reloj and _monedas(lotes) <= 1e-8 and _monedas(lotes_corto) > 1e-8:
+            qc = viaje.corto.quiebre()
+            if qc is not None:
+                suelo_c = suelo_de_lo_abierto(qc, _monedas(lotes_corto), lado="SHORT")
+                if any(h["tipo"] in ("toma", "red", "sangre") and h.get("dolares") for h in hechos) or (
+                    reloj is not None and reloj.lado != "SHORT"
+                ):
+                    reloj = None
+                    reloj_sello = None
+                    reloj_ahora = None
+                reloj, hecho = _paso_reloj(reloj, lotes_corto, high, close, qc, suelo_c, sala, lado="SHORT")
+                reloj_sello, reloj_ahora, visto_sello, visto_ahora = _mirar_reloj(
+                    reloj, reloj_sello, reloj_ahora, visto_sello, visto_ahora
+                )
+                _actualizar_clase_iron_caza()
+                bolsa += hecho["pnl"]
+                realizado_beru += hecho["pnl"]
+                sueltas += hecho["monedas"]
+                if hecho["monedas"] > 1e-12:
+                    registro.append(
+                        _hecho(
+                            "reloj",
+                            "suelta",
+                            lado="SHORT",
+                            monedas=hecho["monedas"],
+                            pnl=hecho["pnl"],
+                            clase=reloj_sello or reloj_ahora,
+                        )
+                    )
+                if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
+                    viaje.reducir_corto(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
         _actualizar_clase_iron_caza()
-        if _monedas(lotes) <= 1e-8:
+        if _monedas(lotes) <= 1e-8 and _monedas(lotes_corto) <= 1e-8:
             realizado_vida = 0.0
             reloj = None
             reloj_sello = None
@@ -1951,21 +1997,46 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         if any(h["quien"] == "beru" or h["quien"] == "reloj" for h in registro):
             if "suelta" not in marcas:
                 marcas.append("suelta")
-        herida_dia = None
-        if _monedas(lotes) > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
-            aire_dia, herida_dia, _, _ = _libro(
+        monedas_ahora = _monedas(lotes)
+        monedas_corto = _monedas(lotes_corto)
+        herida_dia = 0.0
+        if monedas_ahora > 1e-8 or monedas_corto > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
+            aire_dia, herida_dia, muerto_dia, _ = _libro(
                 casa, e, [], close, modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-                t=int(t), otras_campo="cierre",
+                t=int(t), otras_campo="cierre", lotes_corto=lotes_corto,
             )
+            if peor_aire is None or aire_dia < peor_aire:
+                peor_aire = aire_dia
+                peor_herida = herida_dia
+                peor_precio = close
+                peor_t = t
+            if muerto_dia and not vacio:
+                vacio = True
+                vacio_t = t
+                borde_px = float(close)
+                registro.append(_hecho("aire", "vaciado", precio=close, herida=herida_dia))
+                if "vacio" not in marcas:
+                    marcas.append("vacio")
         else:
             aire_dia = bolsa
-        monedas_ahora = _monedas(lotes)
-        monedas_netas = monedas_ahora - _monedas(lotes_corto)
-        q_ahora = viaje.largo.quiebre()
-        prom_ahora = (_costo(lotes) / monedas_ahora) if monedas_ahora > 1e-8 else None
-        suelo_ahora = None
-        if q_ahora is not None and monedas_ahora > 1e-8:
-            suelo_ahora = suelo_de_lo_abierto(q_ahora, monedas_ahora)
+            if peor_aire is not None and aire_dia < peor_aire:
+                peor_aire = aire_dia
+                peor_herida = 0.0
+                peor_precio = close
+                peor_t = t
+        monedas_netas = monedas_ahora - monedas_corto
+        if monedas_ahora > 1e-8:
+            q_ahora = viaje.largo.quiebre()
+            prom_ahora = _costo(lotes) / monedas_ahora
+            suelo_ahora = suelo_de_lo_abierto(q_ahora, monedas_ahora, lado="LONG") if q_ahora is not None else None
+        elif monedas_corto > 1e-8:
+            q_ahora = viaje.corto.quiebre()
+            prom_ahora = _costo(lotes_corto) / monedas_corto
+            suelo_ahora = suelo_de_lo_abierto(q_ahora, monedas_corto, lado="SHORT") if q_ahora is not None else None
+        else:
+            q_ahora = None
+            prom_ahora = None
+            suelo_ahora = None
         foto = _armar_foto(
             aire=aire_dia,
             herida=herida_dia,
@@ -1989,18 +2060,22 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             oye_caza=fantasma is None,
             borde=borde_px,
             cuenta_vacia=bool(vacio),
+            caja=bolsa,
+            realizado=bolsa - float(e["aire"]),
         )
         if corrida is not None:
             corrida.anotar(vela, foto, registro, vela_btc)
         else:
             dias.append(_dia_dibujo(vela, aire_dia, marcas, hechos=registro, btc=vela_btc, foto=foto))
-        if abs(viaje.largo.cantidad - _monedas(lotes)) > 1e-4:
+        if abs(viaje.largo.cantidad - monedas_ahora) > 1e-4 or abs(viaje.corto.cantidad - monedas_corto) > 1e-4:
             raise ValueError("El viaje y la bolsa de monedas no coinciden.")
     ultimo = velas[-1]
-    queda = _monedas(lotes)
+    queda_l = _monedas(lotes)
+    queda_s = _monedas(lotes_corto)
+    queda = queda_l - queda_s
     aire_cierre, herida_cierre, muerto_cierre, razon_cierre = _libro(
         casa, e, [], float(ultimo["c"]), modo, bolsa, lotes, _pata_igris(igris), btc_visto,
-        t=int(ultimo["t"]), otras_campo="cierre",
+        t=int(ultimo["t"]), otras_campo="cierre", lotes_corto=lotes_corto,
     )
     if peor_aire is None:
         peor_aire = aire_cierre
@@ -2010,12 +2085,19 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     if muerto_cierre and not vacio:
         vacio = True
         vacio_t = int(ultimo["t"])
-    q_fin = viaje.largo.quiebre()
-    promedio = (_costo(lotes) / queda) if queda > 1e-8 else None
+    if queda_l > 1e-8:
+        q_fin = viaje.largo.quiebre()
+        promedio = _costo(lotes) / queda_l
+    elif queda_s > 1e-8:
+        q_fin = viaje.corto.quiebre()
+        promedio = _costo(lotes_corto) / queda_s
+    else:
+        q_fin = None
+        promedio = None
     nota_iron = ""
     if con_iron:
         nota_iron = _nota_iron_legion(
-            legion, diales, perfil, toque_t, cerrado, ganado_iron, queda,
+            legion, diales, perfil, toque_t, cerrado, ganado_iron, queda_l,
             realizado_beru + realizado_caza, float(ultimo["c"]), lotes, cuando, caza=True,
         )
     frase, valor = ("", "")
@@ -2038,6 +2120,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         _dibujo_final(dias, corrida),
         santo=e["santo"],
         otras_armadas=e.get("otras_armadas") or [],
+        herida_cierre=herida_cierre,
+        realizado_total=bolsa - float(e["aire"]),
     )
 
 
@@ -2370,25 +2454,27 @@ def _frase_fantasma(corte, lado: str, cero) -> tuple[str, str]:
     )
 
 
-def _paso_reloj(reloj, lotes, low, close, oz, meta, sala: str = "verde"):
-    """El reloj nace en el cero de ahora. Después mira el mínimo y luego el cierre.
-
-    Una compra nueva lo tira antes de llamar. La mecha de arriba no entra.
-    """
+def _paso_reloj(
+    reloj, lotes, extremo_contra, close, oz, meta, sala: str = "verde", lado: str = "LONG"
+):
+    """El reloj nace en el cero de ahora. Mira el extremo contrario (low en L, high en S) y el cierre."""
     from casa.reloj import Reloj, caminar
 
     vacio = {"pnl": 0.0, "monedas": 0.0, "dolares": 0.0}
     if _monedas(lotes) <= 1e-8:
         return None, vacio
-    if oz is None or meta is None or meta <= oz or close <= 0:
+    short = str(lado or "").upper() == "SHORT"
+    if oz is None or meta is None or close <= 0:
         return reloj, vacio
-    nacio = reloj is None
+    if (meta >= oz) if short else (meta <= oz):
+        return reloj, vacio
+    nacio = reloj is None or reloj.lado != ("SHORT" if short else "LONG")
     if nacio:
-        if close <= oz:
+        if (close >= oz) if short else (close <= oz):
             return None, vacio
         color = str(sala or "verde").strip().lower() or "verde"
-        reloj = Reloj(color, "LONG", float(oz), float(meta))
-    precios = [close] if nacio else [low, close]
+        reloj = Reloj(color, "SHORT" if short else "LONG", float(oz), float(meta))
+    precios = [close] if nacio else [extremo_contra, close]
     return reloj, caminar(reloj, lotes, precios)
 
 
@@ -2557,6 +2643,8 @@ def _texto_caza(
     dibujo: dict | None = None,
     santo: str = "LTC",
     otras_armadas: list[dict] | None = None,
+    herida_cierre: float | None = None,
+    realizado_total: float | None = None,
 ) -> dict:
     de = cuando(int(cinta["velas"][0]["t"]))
     a = cuando(int(cinta["velas"][-1]["t"]))
@@ -2584,7 +2672,7 @@ def _texto_caza(
         oficio = "Beru está apagado: no suelta por tramos. La caza igual compra en la Oz, la roja compra más y la sangre cierra el largo."
         solto = "apagado"
     else:
-        if queda <= 1e-6:
+        if abs(queda) <= 1e-6:
             resto = "Al cierre el libro quedó vacío."
         else:
             resto = "Al cierre el libro todavía tiene moneda."
@@ -2663,7 +2751,7 @@ def _texto_caza(
         f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
         f"La roja compró más {caza.redes} veces. La sangre cerró {caza.ventas} veces y {red_dejo}. Apagó {caza.matadas} rojas. "
         f"La masa negociada queda en {_num(masa)}. {campo} "
-        f"En el peor mínimo, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
+        f"En el peor momento, {cuando(peor_t)}, el precio tocó {_num(peor_precio)}, "
         f"la herida fue {_num(peor_herida)} y el aire quedó en {_num(peor_aire)}. "
         f"{mecha_txt}{cierre} {oficio} {cero} "
         f"Después de eso el aire queda en {_num(aire_cierre)}.{razon_txt}{nota}{nota_otras} "
@@ -2693,6 +2781,10 @@ def _texto_caza(
         lineas.append({"nombre": "Fantasma", "valor": fantasma_valor})
     if quiebre is not None and promedio is not None and abs(quiebre - promedio) > 0.01:
         lineas.insert(6, {"nombre": "Promedio", "valor": _num(promedio)})
+    if realizado_total is not None:
+        lineas.append({"nombre": "Realizado", "valor": _num_signo(realizado_total)})
+    if herida_cierre is not None:
+        lineas.append({"nombre": "Flotante", "valor": _num_signo(-float(herida_cierre))})
     return {
         "casa": casa,
         "sentada": True,
@@ -2759,6 +2851,7 @@ def _libro(
     otras=None,
     t: int | None = None,
     otras_campo: str = "por_t",
+    lotes_corto=None,
 ):
     aire_caja = float(e["aire"] if bolsa is None else bolsa)
     santo = str(e.get("santo") or "LTC").upper()
@@ -2767,10 +2860,13 @@ def _libro(
         pares = [(orden / entrada, entrada) for entrada in entradas]
     else:
         pares = [(float(lote[0]), float(lote[1])) for lote in lotes if float(lote[0]) > 1e-8]
+    pares_corto = [
+        (float(lote[0]), float(lote[1])) for lote in (lotes_corto or ()) if float(lote[0]) > 1e-8
+    ]
     if otras is None and t is not None:
         otras = _otras_marks(e.get("otras_armadas") or [], int(t), otras_campo)
     extras = list(otras or [])
-    if not pares and inverso is None and not extras:
+    if not pares and not pares_corto and inverso is None and not extras:
         return aire_caja, 0.0, False, None
     if casa == "bybit":
         from casa.bybit import calculate_account_risk
@@ -2780,6 +2876,10 @@ def _libro(
             Position(santo, "linear", "long", qty, entrada, _apal_de(e, santo))
             for qty, entrada in pares
         ]
+        for qty, entrada in pares_corto:
+            posiciones.append(
+                Position(santo, "linear", "short", qty, entrada, _apal_de(e, santo))
+            )
         precios = {"USDT": 1.0, santo: mark}
         for nombre, qty, entrada, mark_otra in extras:
             posiciones.append(
@@ -2808,6 +2908,8 @@ def _libro(
             Pata(santo, "USDT", "linear", "long", qty, entrada, mark, e["tasa"])
             for qty, entrada in pares
         ]
+        for qty, entrada in pares_corto:
+            patas.append(Pata(santo, "USDT", "linear", "short", qty, entrada, mark, e["tasa"]))
         monedas = [Moneda("USDT", aire_caja, 1.0, (Tramo(float("inf"), 1.0),))]
         for nombre, qty, entrada, mark_otra in extras:
             patas.append(Pata(nombre, "USDT", "linear", "long", qty, entrada, mark_otra, e["tasa"]))
@@ -2837,6 +2939,21 @@ def _libro(
         )
         for qty, entrada in pares
     ]
+    for qty, entrada in pares_corto:
+        patas.append(
+            MexcPosition(
+                symbol=santo,
+                kind="linear",
+                side="short",
+                contracts=qty,
+                contract_size=1.0,
+                entry=entrada,
+                fair=mark,
+                leverage=_apal_de(e, santo),
+                mode=como,  # type: ignore[arg-type]
+                mmr=e["tasa"],
+            )
+        )
     for nombre, qty, entrada, mark_otra in extras:
         patas.append(
             MexcPosition(
@@ -2866,3 +2983,13 @@ def _num(n: float | None) -> str:
     else:
         crudo = f"{n:,.2f}"
     return crudo.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _num_signo(n: float | None) -> str:
+    if n is None:
+        return "—"
+    v = float(n)
+    if abs(v) < 1e-9:
+        return "0"
+    pref = "+" if v > 0 else "−"
+    return f"{pref}{_num(abs(v))}"

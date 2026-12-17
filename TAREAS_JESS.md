@@ -3,8 +3,11 @@
 **Contexto**
 
 - Repositorio: `alanmgd181203/ShadowHarmy`, rama `cursor/casa-papel-plano-14ad`, carpeta `calculadora de papel/`.
-- Candado: NO MOVER Caza, Resto, Sala Roja y lo de abajo, salvo permiso del Monarca.
-- El Monarca abrió ese candado solo para enderezar la roja y la sangre (roja abajo compra; sangre arriba cierra). No es permiso para el resto.
+- Candado: NO MOVER Caza, Resto, Sala Roja ni lo de abajo sin permiso explícito del Monarca.
+- Cortes ya autorizados por el Monarca:
+  1. Enderezar la roja y la sangre (roja abajo compra; sangre arriba cierra).
+  2. Auditoría `2026-12-17`: primera Oz suma peldaños (sin Oz fantasma), Oz congelada entre peldaños `0,1 %`, engorde alineado al cruce exacto (sin redondear), Sangre como orden contraria con engorde en modo neto (una sola pata), y ficha cronológica.
+- Fuera de eso, el candado sigue activo.
 - Cursor no hace cálculos a mano: los hace la calculadora.
 - Trabajar solo en la casa de papel; nunca en el ejército real ni correr `arise.py`.
 
@@ -60,11 +63,11 @@ Son 35 puntos, en orden de prioridad.
 
 ## 3. Candado: NO MOVER Caza, Resto, Sala Roja ni lo de abajo
 
-- [ ] Pendiente
+- [x] Acomodado *(candado activo)*
 
-**Estado:** Candado, abierto solo para la roja y la sangre
+**Estado:** Candado activo — abierto solo para los cortes autorizados por el Monarca
 
-**Qué pide:** Dejar quietas esas piezas mientras se trabaja en lo demás. El Monarca autorizó moverlas para este enderezado y nada más.
+**Qué pide:** Dejar quietas esas piezas salvo orden explícita del Monarca. Ya se cerraron y subieron los cortes autorizados (roja/sangre y la cirugía de caza `2026-12-17`: Oz por peldaños `0,1 %`, Sangre contraria neta y ficha cronológica). Cualquier cambio nuevo en Caza o Sala Roja vuelve a requerir permiso del Monarca.
 
 **Qué hay hoy:**
 

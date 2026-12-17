@@ -38,8 +38,10 @@ _COLORES = {
 
 def paso_del_tonto(color: str, lado: str) -> float:
     nombre = _COLORES.get(str(color or "").strip().lower(), "amarillo")
-    oz, larga, corta = _SALAS[nombre]
-    paso = (corta if str(lado or "").upper() == "SHORT" else larga) - oz
+    oz, larga, _corta = _SALAS[nombre]
+    # Simétrico con el largo (0,5 % en verde): la décima extra del corto (0,8 vs 0,7)
+    # es solo distancia de la 1ª Red, no cambia el umbral de retroceso ni el engorde.
+    paso = larga - oz
     if paso <= 1e-12 or paso >= 1:
         raise ValueError(f"paso inutil {paso}")
     return paso
@@ -356,13 +358,14 @@ def precio_para_ganar(
     return ultimo
 
 
-def suelo_de_lo_abierto(promedio: float, cantidad: float) -> float | None:
+def suelo_de_lo_abierto(promedio: float, cantidad: float, lado: str = "LONG") -> float | None:
     """El uno por ciento de las monedas que todavía están, en mecha recta."""
     q = float(promedio or 0)
     c = float(cantidad or 0)
     if q <= 0 or c <= 1e-12:
         return None
-    return precio_para_ganar("LONG", q, c, q * c * 0.01, paso_del_tonto("verde", "LONG"))
+    lado_u = "SHORT" if str(lado or "").upper() == "SHORT" else "LONG"
+    return precio_para_ganar(lado_u, q, c, q * c * 0.01, paso_del_tonto("verde", lado_u))
 
 
 def soltar_en_recta(clase: str, oz: float, meta: float, lotes: list[list[float]], hasta: float) -> dict:

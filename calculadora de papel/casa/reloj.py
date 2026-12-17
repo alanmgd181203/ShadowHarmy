@@ -101,29 +101,41 @@ class Reloj:
         return (self.oz - px) / self.oz
 
 
-def cobrar_tramo(lotes: list[list[float]], monedas: float, desde: float, hasta: float) -> dict:
+def cobrar_tramo(
+    lotes: list[list[float]], monedas: float, desde: float, hasta: float, lado: str = "LONG"
+) -> dict:
     """Reparte esas monedas entre el precio de salida y el de llegada.
 
-    Cada décima se cobra a su precio. No se inventa una mecha más alta.
+    Cada décima se cobra a su precio. No se inventa una mecha más alta (ni más baja en corto).
     """
     vacio = {"pnl": 0.0, "monedas": 0.0, "dolares": 0.0}
     total = _monedas(lotes)
     tomar = min(float(monedas or 0), total)
     if tomar <= 1e-12 or hasta <= 0:
         return vacio
-    if desde <= 0 or hasta <= desde * (1.0 + 1e-9):
-        pnl, tomado, dolares = _vender_en(lotes, tomar, hasta)
+    short = str(lado or "").upper() == "SHORT"
+    avanza = (hasta < desde * (1.0 - 1e-9)) if short else (hasta > desde * (1.0 + 1e-9))
+    if desde <= 0 or not avanza:
+        pnl, tomado, dolares = _vender_en(lotes, tomar, hasta, lado=lado)
         return {"pnl": pnl, "monedas": tomado, "dolares": dolares}
     paso = desde * 0.001
     precios: list[float] = []
     p = desde
     for _ in range(100000):
-        if p >= hasta - paso * 1e-6:
-            break
-        p = min(p + paso, hasta)
-        precios.append(p)
-        if p >= hasta - 1e-12:
-            break
+        if short:
+            if p <= hasta + paso * 1e-6:
+                break
+            p = max(p - paso, hasta)
+            precios.append(p)
+            if p <= hasta + 1e-12:
+                break
+        else:
+            if p >= hasta - paso * 1e-6:
+                break
+            p = min(p + paso, hasta)
+            precios.append(p)
+            if p >= hasta - 1e-12:
+                break
     if not precios:
         precios = [hasta]
     pnl = 0.0
@@ -134,7 +146,7 @@ def cobrar_tramo(lotes: list[list[float]], monedas: float, desde: float, hasta: 
         pedazo = queda if i == len(precios) - 1 else min(queda, tomar / len(precios))
         if pedazo <= 1e-12:
             continue
-        hecho, fue, cobro = _vender_en(lotes, pedazo, precio)
+        hecho, fue, cobro = _vender_en(lotes, pedazo, precio, lado=lado)
         pnl += hecho
         tomado += fue
         dolares += cobro
@@ -143,7 +155,7 @@ def cobrar_tramo(lotes: list[list[float]], monedas: float, desde: float, hasta: 
 
 
 def caminar(reloj: Reloj, lotes: list[list[float]], precios: list[float]) -> dict:
-    """Un precio de verdad detrás de otro. El mínimo va antes que el cierre."""
+    """Un precio de verdad detrás de otro. El extremo contrario va antes que el cierre."""
     pnl = 0.0
     monedas = 0.0
     dolares = 0.0
@@ -156,7 +168,7 @@ def caminar(reloj: Reloj, lotes: list[list[float]], precios: list[float]) -> dic
         sol = reloj.ver(px, queda)
         if sol is None or sol <= 1e-12:
             continue
-        hecho = cobrar_tramo(lotes, sol, antes, px)
+        hecho = cobrar_tramo(lotes, sol, antes, px, lado=reloj.lado)
         pnl += hecho["pnl"]
         monedas += hecho["monedas"]
         dolares += hecho["dolares"]
@@ -167,17 +179,20 @@ def _monedas(lotes: list[list[float]]) -> float:
     return sum(lote[0] for lote in lotes if lote[0] > 1e-12)
 
 
-def _vender_en(lotes: list[list[float]], monedas: float, precio: float) -> tuple[float, float, float]:
+def _vender_en(
+    lotes: list[list[float]], monedas: float, precio: float, lado: str = "LONG"
+) -> tuple[float, float, float]:
     total = _monedas(lotes)
     if total <= 1e-12 or monedas <= 0 or precio <= 0:
         return 0.0, 0.0, 0.0
+    short = str(lado or "").upper() == "SHORT"
     tomar = min(total, monedas)
     pnl = 0.0
     for lote in lotes:
         if lote[0] <= 1e-12:
             continue
         parte = tomar * (lote[0] / total)
-        pnl += (precio - lote[1]) * parte
+        pnl += ((lote[1] - precio) if short else (precio - lote[1])) * parte
         lote[0] -= parte
         if len(lote) > 2 and lote[2] > lote[0]:
             lote[2] = lote[0]

@@ -1992,14 +1992,31 @@
 
       const margen = f.margen || {};
       const dlM = document.createElement("dl");
-      fila(dlM, "aire", margen.aire);
-      fila(dlM, "herida", margen.herida);
-      fila(dlM, "monedas", margen.monedas);
+      const monNum = Number(margen.monedas || 0);
+      const flotNum = margen.flotante != null
+        ? Number(margen.flotante)
+        : (margen.herida != null ? -Number(margen.herida) : null);
+      const cajaNum = margen.caja != null
+        ? Number(margen.caja)
+        : (margen.aire != null && flotNum != null ? Number(margen.aire) - flotNum : null);
+      const fmtSigno = (v) => {
+        if (v == null || !Number.isFinite(v)) return null;
+        if (Math.abs(v) < 1e-9) return "0";
+        return (v > 0 ? "+" : "−") + coma(Math.abs(v));
+      };
+      const monTxt = Math.abs(monNum) > 1e-8
+        ? coma(Math.abs(monNum)) + " (" + (monNum > 0 ? "largo" : "corto") + ")"
+        : "0";
+      fila(dlM, "aire (equity)", margen.aire);
+      if (cajaNum != null) fila(dlM, "caja (cerrado)", Math.round(cajaNum * 10000) / 10000);
+      if (margen.realizado != null) fila(dlM, "realizado", fmtSigno(Number(margen.realizado)));
+      if (flotNum != null) fila(dlM, "flotante", fmtSigno(flotNum));
+      fila(dlM, "monedas", monTxt);
       fila(dlM, "vacío", margen.vacio ? "sí" : "no");
       caja.appendChild(tarjeta(
         "Margen",
         dlM,
-        margen.vacio ? "alerta" : (margen.monedas > 0 ? "vivo" : "")
+        margen.vacio ? "alerta" : (Math.abs(monNum) > 1e-8 ? "vivo" : "")
       ));
 
       const caza = f.caza;
