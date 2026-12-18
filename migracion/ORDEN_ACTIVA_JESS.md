@@ -19,61 +19,80 @@ Luego **abre solo este archivo** y ejecuta la misión de abajo.
 
 ---
 
-## 2) Misión actual — Coliseo ligero (correr tu tercio y completar la tabla)
+## 2) Misión actual — Completar el Coliseo ligero (los 3 tercios)
 
-**Qué es:** el Monarca mandó dividir las **1,152 monedas** de 1 minuto en **3 tercios exactos y equilibrados** (`384` monedas y `113,7 M` de velas cada uno, definidos en `calculadora de papel/coliseo_tercios.json`).
-- **USA (Monarca)** está corriendo el **Tercio 1** y el **Tercio 2**.
-- **Jess (México)** corre el **Tercio 3** (`384` monedas: `117` de año completo, `36` de 6–12 meses, `231` menores a 6 meses).
+**Qué es:** el Monarca pausó la corrida en su lap por ruido del ventilador y subió su avance (**30 monedas** ya guardadas en `calculadora de papel/coliseo_resultados/tercio_1.json` y `tercio_1.csv`) para que tú termines todo el procesamiento de las **1,152 monedas** y generes la tabla final.
 
-Cada moneda corre su historia entera **dos veces** (sin Igris y con Igris), con el engorde nuevo de Sala Roja (`0,20 $` arranque, `+0,003 $` por peldaño, tope `0,30 $`), Iron en legión normal, Reloj encendido y margen al **100 %**.
+El reparto exacto está en `calculadora de papel/coliseo_tercios.json` (`384` monedas por tercio):
+- **Tercio 1:** `30` listas, **`354` pendientes** (el script las salta solo).
+- **Tercio 2:** **`384` pendientes**.
+- **Tercio 3:** **`384` pendientes**.
+- **Total restante:** **`1,122` monedas**.
 
-El script **guarda progreso automático cada 10 monedas**. Si se apaga la lap, se duerme o la pausas, solo vuelve a correr el mismo comando y retoma donde se quedó.
+Cada moneda corre su historia completa **dos veces** (sin Igris y con Igris), con Sala Roja en `0,20 $` arranque, `+0,003 $` por peldaño, tope `0,30 $`, Iron en legión normal, Reloj encendido y margen al **100 %**.
+
+El script **guarda progreso automático cada 10 monedas**. Si pausas o se apaga la PC, vuelve a correr el mismo comando y retoma donde se quedó.
 
 ### Requisito previo (velas de 1 minuto)
 
-Verifica que tengas la carpeta `calculadora de papel/velas_1m/datos/` con `BTC.json` y las velas de 1m de las monedas. Si falta alguna moneda suelta, el script la reporta como faltante sin detenerse (pero **`BTC.json` sí es obligatorio**).
+Verifica que tengas la carpeta `calculadora de papel/velas_1m/datos/` con `BTC.json` y las velas de 1m. Si falta alguna moneda suelta, el script la registra como faltante sin detenerse (**`BTC.json` sí es obligatorio**).
 
-### Comandos exactos (PowerShell)
+### Comandos exactos — uno por uno (recomendado, sube avance tras cada tercio)
 
+*(Ajusta `--workers 8` según tu equipo: en lap tranquila usa `4` o `6`; en PC potente puedes usar `12` o `16`.)*
+
+**1. Terminar Tercio 1 (retoma desde las 30 guardadas):**
 ```powershell
 cd "calculadora de papel"
 $env:PYTHONPATH = (Get-Location).Path
-python -u -m casa.coliseo --tercio 3
+python -u -m casa.coliseo --tercio 1 --workers 8
+cd ..
+git add "calculadora de papel/coliseo_resultados/tercio_1.json" "calculadora de papel/coliseo_resultados/tercio_1.csv"
+git commit -m "papel: coliseo tercio 1 completo (384 monedas)"
+git push origin cursor/casa-papel-plano-14ad
 ```
 
-*(Si tu lap tiene poca RAM o se siente lenta, puedes bajar hilos agregando `--workers 4` al final. Si es rápida, puedes dejarlo sin flag o subir a `--workers 8` o `--workers 12`.)*
-
-### Al terminar el Tercio 3 — subir tu resultado
-
+**2. Correr Tercio 2:**
 ```powershell
+cd "calculadora de papel"
+$env:PYTHONPATH = (Get-Location).Path
+python -u -m casa.coliseo --tercio 2 --workers 8
 cd ..
-git pull origin cursor/casa-papel-plano-14ad
+git add "calculadora de papel/coliseo_resultados/tercio_2.json" "calculadora de papel/coliseo_resultados/tercio_2.csv"
+git commit -m "papel: coliseo tercio 2 completo (384 monedas)"
+git push origin cursor/casa-papel-plano-14ad
+```
+
+**3. Correr Tercio 3:**
+```powershell
+cd "calculadora de papel"
+$env:PYTHONPATH = (Get-Location).Path
+python -u -m casa.coliseo --tercio 3 --workers 8
+cd ..
 git add "calculadora de papel/coliseo_resultados/tercio_3.json" "calculadora de papel/coliseo_resultados/tercio_3.csv"
 git commit -m "papel: coliseo tercio 3 completo (384 monedas)"
 git push origin cursor/casa-papel-plano-14ad
 ```
 
-### Cuando ya estén subidos también Tercio 1 y Tercio 2 — completar la tabla
-
+**4. Juntar los 3 tercios y subir la tabla completa:**
 ```powershell
-git pull origin cursor/casa-papel-plano-14ad
 cd "calculadora de papel"
 $env:PYTHONPATH = (Get-Location).Path
 python -u -m casa.coliseo --juntar
 cd ..
 git add "calculadora de papel/coliseo_resultados/ranking_completo.json" "calculadora de papel/coliseo_resultados/ranking_completo.csv"
-git commit -m "papel: coliseo ranking completo (3 tercios)"
+git commit -m "papel: coliseo ranking completo (1152 monedas)"
 git push origin cursor/casa-papel-plano-14ad
 ```
 
-*(Puedes correr `--juntar` también antes para ver la tabla parcial con los tercios que ya estén listos; luego la vuelves a correr cuando llegue el resto.)*
+*(Si prefieres dejarlo todo de corrido en la noche, corre en `calculadora de papel`: `python -u -m casa.coliseo --tercio 1 --workers 8; python -u -m casa.coliseo --tercio 2 --workers 8; python -u -m casa.coliseo --tercio 3 --workers 8; python -u -m casa.coliseo --juntar` y al despertar haz el `git add` de toda la carpeta `calculadora de papel/coliseo_resultados/`, commit y push.)*
 
 ---
 
 ## 3) Qué NO hacer
 
 - **NO** encender el campamento (Beru live, `arise.py`, manos, Bridge, Bybit real).
-- **NO** correr `--tercio 1`, `--tercio 2` ni `--generar-tercios` (esos dos los corre USA y el manifiesto no se cambia).
+- **NO** correr `--generar-tercios` ni usar `--sin-reanudar` (para no borrar las 30 monedas ya guardadas ni mover el reparto).
 - **NO** tocar `.env`, secretos, código de `casa/` ni los archivos del pase o ranking viejo.
 - **NO** subir las velas de `velas_1m/datos/` ni basura de disco.
 - **NO** cambiar de rama (`cursor/casa-papel-plano-14ad` es la rama de trabajo).
@@ -82,8 +101,8 @@ git push origin cursor/casa-papel-plano-14ad
 
 ## 4) Qué mirar al terminar
 
-1. Que la consola diga `Listo en ... (384/384 guardadas, 0 sin datos, 0 errores)` (o avisar cuántas faltaron si alguna vela no estaba en tu disco).
-2. Que existan `calculadora de papel/coliseo_resultados/tercio_3.json` y `tercio_3.csv` (si ya corriste `--juntar`, también `ranking_completo.csv` y `ranking_completo.json`).
+1. Que cada tercio cierre con `384/384 guardadas` (o avisar cuántas faltaron si alguna vela no estaba en tu disco).
+2. Que `--juntar` cree `calculadora de papel/coliseo_resultados/ranking_completo.csv` y `ranking_completo.json` con las `1,152` monedas (o el total disponible).
 3. Que el `git push` suba limpio a `cursor/casa-papel-plano-14ad`.
 4. Marcar **HECHO** abajo y avisar al Monarca: cuántas quedaron guardadas, si faltó alguna y el resumen de colores que imprime `--juntar`.
 
@@ -93,9 +112,10 @@ git push origin cursor/casa-papel-plano-14ad
 
 - [ ] `git pull origin master` y rama `cursor/casa-papel-plano-14ad` bajada
 - [ ] Carpeta `velas_1m/datos/` con `BTC.json` verificada
-- [ ] `python -u -m casa.coliseo --tercio 3` terminado
-- [ ] `tercio_3.json` y `tercio_3.csv` subidos a la rama
-- [ ] `python -u -m casa.coliseo --juntar` ejecutado (cuando estén los 3 tercios) y `ranking_completo` subido
+- [ ] Tercio 1 terminado y subido (`384/384`)
+- [ ] Tercio 2 terminado y subido (`384/384`)
+- [ ] Tercio 3 terminado y subido (`384/384`)
+- [ ] `--juntar` ejecutado y `ranking_completo.{csv,json}` subidos
 - [ ] Monarca avisado
 
 **Fecha / notas Jess:** _(vacío)_
