@@ -361,7 +361,7 @@ def _foto_igris(igris, precio_btc: float | None) -> dict | None:
     if igris is None:
         return {"vivo": False, "texto": "Igris apagado"}
     px = float(precio_btc or 0)
-    return {
+    base = {
         "vivo": True,
         "lado": igris.lado or "plano",
         "cara": _r(igris.cara, 4),
@@ -372,6 +372,28 @@ def _foto_igris(igris, precio_btc: float | None) -> dict | None:
         "realizado": _r(igris.realizado, 4),
         "flotante": _r(igris.marca(px), 4) if px > 0 else 0.0,
     }
+    if getattr(igris, "modo_meta", False):
+        base.update(
+            {
+                "modo_meta": True,
+                "real_neto": _r(igris.real_neto, 4),
+                "masa_mental": _r(igris.masa_mental, 4),
+                "exposicion": _r(igris.exposicion, 4),
+                "margen_base": _r(igris.margen_base, 4),
+                "razon": _r(igris.razon, 4),
+                "escalon": int(igris.escalon),
+                "pct_escalon": _r(igris.pct_escalon * 100.0, 2),
+                "fr": _r(igris.fr, 4),
+                "meta_lado": igris.meta_lado or "plano",
+                "meta_cara": _r(igris.meta_cara, 4),
+                "ola_cortada": bool(igris.ola_cortada),
+                "ola_pico": _r(igris.ola_pico, 4),
+                "ola_desengordes": int(igris.ola_desengordes),
+                "comisiones": _r(igris.comisiones, 4),
+                "base_margen": str(igris.base_margen),
+            }
+        )
+    return base
 
 
 def _foto_fantasma(fantasma, lado: str, cero, corte=None) -> dict | None:
@@ -1001,6 +1023,68 @@ def _vars_beru(pedido: dict) -> dict:
     }
 
 
+def _masa_mental_caza(caza) -> float:
+    """Dólares que Beru lleva engordados rastreando la Oz sin tocarla.
+
+    Positivo si rastrea largo; negativo si rastrea corto; 0 si no está armado.
+    Al llenarse la Oz, ``masa_puesta`` iguala a ``masa`` → cae a 0 (sin doble conteo).
+    """
+    if caza is None or not getattr(caza, "armado", False):
+        return 0.0
+    pendiente = max(
+        0.0,
+        float(getattr(caza, "masa", 0.0) or 0.0) - float(getattr(caza, "masa_puesta", 0.0) or 0.0),
+    )
+    if pendiente <= 1e-12:
+        return 0.0
+    rastro = str(getattr(caza, "rastro", "") or "").strip().lower()
+    if rastro == "corto":
+        return -pendiente
+    if rastro == "largo":
+        return pendiente
+    return 0.0
+
+
+def _vars_igris(pedido: dict) -> dict:
+    """Diales de Igris (escalones + histéresis + ola + masa mental)."""
+    crudo = pedido.get("igris_vars") if isinstance(pedido.get("igris_vars"), dict) else {}
+
+    def _num_v(clave: str, defecto: float) -> float:
+        if clave not in crudo or crudo.get(clave) in ("", None):
+            return defecto
+        return float(crudo[clave])
+
+    def _bool_v(clave: str, defecto: bool) -> bool:
+        if clave not in crudo or crudo.get(clave) in ("", None):
+            return defecto
+        val = crudo.get(clave)
+        if isinstance(val, str):
+            return val.strip().lower() in ("1", "si", "sí", "true", "on", "puesto")
+        return bool(val)
+
+    base = str(crudo.get("base_margen") or "billetera").strip().lower()
+    if base not in ("billetera", "inicial", "vivo"):
+        base = "billetera"
+    return {
+        "paso": max(0.0, min(0.99, _num_v("paso", 0.01))),
+        "fr": max(0.0, _num_v("fr", 1.0)),
+        "usar_mental": _bool_v("usar_mental", True),
+        "usar_ola": _bool_v("usar_ola", True),
+        "ola_caida": max(0.001, min(0.99, _num_v("ola_caida", 0.10))),
+        "sube_1": _num_v("sube_1", 1.00),
+        "baja_1": _num_v("baja_1", 0.80),
+        "pct_1": _num_v("pct_1", 0.50),
+        "sube_2": _num_v("sube_2", 2.00),
+        "baja_2": _num_v("baja_2", 1.50),
+        "pct_2": _num_v("pct_2", 0.80),
+        "sube_3": _num_v("sube_3", 4.00),
+        "baja_3": _num_v("baja_3", 3.00),
+        "pct_3": _num_v("pct_3", 1.00),
+        "min_ajuste_usd": max(0.0, _num_v("min_ajuste_usd", 0.0)),
+        "base_margen": base,
+    }
+
+
 def _gaps_iron(vars_beru: dict) -> dict:
     return {
         "limpia": float(vars_beru["iron_limpia"]),
@@ -1548,14 +1632,40 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     viaje = Libro(peaje=peaje)
     comisiones_total = 0.0
     btc = _btc_de(e, con_igris)
+    ivars = _vars_igris(pedido)
+    e["igris_vars"] = ivars
     igris = None
     btc_visto = 0.0
     if con_igris:
-        primera = btc.get(int(velas[0]["t"]))
+        t_ini = int(velas[0]["t"])
+        primera = btc.get(t_ini)
+        if primera is None and btc:
+            ts_ord = sorted(btc.keys())
+            t_pick = next((tk for tk in ts_ord if tk >= t_ini), ts_ord[0])
+            primera = btc[t_pick]
         if primera is None:
-            raise ValueError("La cinta de BTC no cubre el primer día de LTC.")
-        igris = Igris(float(primera["o"]))
+            raise ValueError(f"La cinta de BTC no cubre el tramo de {e['santo']}.")
         btc_visto = float(primera["o"])
+        igris = Igris(
+            btc_visto,
+            paso=ivars["paso"],
+            fr=ivars["fr"],
+            usar_mental=ivars["usar_mental"],
+            usar_ola=ivars["usar_ola"],
+            ola_caida=ivars["ola_caida"],
+            sube_1=ivars["sube_1"],
+            baja_1=ivars["baja_1"],
+            pct_1=ivars["pct_1"],
+            sube_2=ivars["sube_2"],
+            baja_2=ivars["baja_2"],
+            pct_2=ivars["pct_2"],
+            sube_3=ivars["sube_3"],
+            baja_3=ivars["baja_3"],
+            pct_3=ivars["pct_3"],
+            min_ajuste_usd=ivars["min_ajuste_usd"],
+            peaje=peaje,
+            base_margen=ivars["base_margen"],
+        )
     modo = str(pedido.get("modo", "cross"))
     bolsa = e["aire"]
     lotes: list[list[float]] = []
@@ -1593,12 +1703,40 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     lado_fantasma = ""
     cero_fantasma = None
 
-    def cerrar_dia(vela_btc: dict | None) -> None:
-        nonlocal bolsa, btc_visto
+    def cerrar_dia(vela_btc: dict | None, close_px: float, t_ms: int, registro_vela: list[dict]) -> None:
+        nonlocal bolsa, btc_visto, comisiones_total
         if igris is None or vela_btc is None:
             return
-        bolsa += igris.ver(float(vela_btc["c"]))
         btc_visto = float(vela_btc["c"])
+        if btc_visto <= 0:
+            return
+        real_neto = (_monedas(lotes) - _monedas(lotes_corto)) * float(close_px)
+        mental_neto = _masa_mental_caza(caza)
+        if ivars["base_margen"] == "inicial":
+            m_base = float(e["aire"])
+        elif ivars["base_margen"] == "vivo":
+            if _monedas(lotes) > 1e-8 or _monedas(lotes_corto) > 1e-8 or _pata_igris(igris) is not None or e.get("otras_armadas"):
+                m_base, _, _, _ = _libro(
+                    casa, e, [], float(close_px), modo, bolsa, lotes, _pata_igris(igris), btc_visto,
+                    t=int(t_ms), otras_campo="cierre", lotes_corto=lotes_corto, peaje=peaje,
+                )
+            else:
+                m_base = float(bolsa)
+        else:
+            # "billetera": margen inicial + ganancias/pérdidas realizadas − comisiones (sin flotantes).
+            m_base = float(bolsa)
+        pnl_ig, fee_ig, _vol_ig, info_ig = igris.ver_meta(
+            btc_visto,
+            real_neto_usd=real_neto,
+            mental_neto_usd=mental_neto,
+            margen_base_usd=m_base,
+        )
+        bolsa += pnl_ig
+        if fee_ig > 1e-12:
+            bolsa -= fee_ig
+            comisiones_total += fee_ig
+        if info_ig is not None:
+            registro_vela.append(_hecho("igris", "ajuste", **info_ig))
 
     def _cobrar_fee(notional: float) -> float:
         nonlocal bolsa, comisiones_total
@@ -1643,8 +1781,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             mecha_t = t
             mecha_abierta = _monedas(lotes) > 1e-8 or _monedas(lotes_corto) > 1e-8
         vela_btc = btc.get(t) if con_igris else None
-        if con_igris and vela_btc is None:
-            raise ValueError("La cinta de BTC no cubre un día de LTC.")
+        if con_igris and vela_btc is None and e.get("cinta") != "1m":
+            raise ValueError(f"La cinta de BTC no cubre un día de {e['santo']}.")
         if con_iron and legion is not None and legion.nacio and not legion.toco_mega:
             monedas_antes = _monedas(lotes)
             for hecho_i in legion.ver_caida(low, t):
@@ -1669,8 +1807,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                 )
                 if tomado > 1e-12:
                     viaje.reducir_largo(tomado, precio_oz)
-                if igris is not None and tomado > 0:
-                    igris.solto(tomado * precio_oz)
                 if con_fantasma and fantasma is None and monedas_antes > 1e-8 and _monedas(lotes) <= 1e-8:
                     fantasma = _sentar_fantasma(precio_oz, puerta_f)
                     corte_fantasma = precio_oz
@@ -1783,13 +1919,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         else:
                             legion.fijar_cero(precio)
                     legion.registrar_compra(resto, precio, t)
-                if igris is not None:
-                    if lado_h != "SHORT" and resto > 1e-12:
-                        igris.tomo(resto * precio)
-                        registro.append(_hecho("igris", "tomo", dolares=resto * precio))
-                    elif lado_h == "SHORT" and cerrado > 1e-12:
-                        igris.solto(cerrado * precio)
-                        registro.append(_hecho("igris", "solto", dolares=cerrado * precio))
             elif hecho["tipo"] == "sangre" and hecho.get("cierra"):
                 cerro = True
                 precio = float(hecho["precio"])
@@ -1833,13 +1962,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             **meta_s,
                         )
                     )
-                    if igris is not None:
-                        if lado_h == "SHORT" and cerrado > 1e-12:
-                            igris.solto(cerrado * precio)
-                            registro.append(_hecho("igris", "solto", dolares=cerrado * precio))
-                        elif lado_h != "SHORT" and resto > 1e-12:
-                            igris.tomo(resto * precio)
-                            registro.append(_hecho("igris", "tomo", dolares=resto * precio))
                 else:
                     if lado_h == "SHORT":
                         pnl, tomado = _vaciar_lotes_corto(lotes_corto, precio)
@@ -1867,9 +1989,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             lado=lado_h,
                         )
                     )
-                    if igris is not None and tomado > 1e-12 and lado_h != "SHORT":
-                        igris.solto(tomado * precio)
-                        registro.append(_hecho("igris", "solto", dolares=tomado * precio))
             elif hecho["tipo"] == "sangre":
                 registro.append(
                     _hecho(
@@ -1966,8 +2085,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
-                if igris is not None and hecho["dolares"] > 0:
-                    igris.solto(hecho["dolares"])
                 if _monedas(lotes) <= 1e-8:
                     reloj = None
             elif perfil in ("normal", "dificil") and close > q and suelo is not None:
@@ -1990,8 +2107,6 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
-                if igris is not None:
-                    igris.solto(float(hecho.get("dolares") or 0))
         if con_reloj and _monedas(lotes) <= 1e-8 and _monedas(lotes_corto) > 1e-8:
             qc = viaje.corto.quiebre()
             if qc is not None:
@@ -2031,7 +2146,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             reloj = None
             reloj_sello = None
             reloj_ahora = None
-        if con_igris and vela_btc is not None and igris is not None:
+        if con_igris and vela_btc is not None and igris is not None and corrida is None:
             registro.append(
                 _hecho(
                     "igris",
@@ -2041,7 +2156,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     lado=getattr(igris, "lado", None),
                 )
             )
-        cerrar_dia(vela_btc)
+        cerrar_dia(vela_btc, close, int(t), registro)
         marcas = []
         if compro:
             marcas.append("compra")
@@ -2342,6 +2457,41 @@ def _nota_igris(igris, casa: str, pedido: bool) -> str:
         return "En MEXC el inverso no bebe del mismo aire que el lineal, así que Igris no se mezcla."
     if igris is None:
         return ""
+    if getattr(igris, "modo_meta", False):
+        if igris.lado is None or igris.cara <= 1e-8:
+            puesto = "al cierre no tiene inverso abierto"
+        elif igris.lado == "short":
+            puesto = f"al cierre está corto {_num(igris.cara, 3)} dólares del inverso"
+        else:
+            puesto = f"al cierre está largo {_num(igris.cara, 3)} dólares del inverso"
+        if igris.realizado > 1e-9:
+            dejado = f"Dejó una ganancia de {_num(igris.realizado, 3)}"
+        elif igris.realizado < -1e-9:
+            dejado = f"Dejó una herida de {_num(-igris.realizado, 3)}"
+        else:
+            dejado = "Todavía no ha cerrado inverso"
+        ola_txt = (
+            f"La ola está cortada (pico {_num(igris.ola_pico, 3)} $, {igris.ola_desengordes} desengorde(s))."
+            if igris.ola_cortada
+            else (
+                f"La ola sigue abierta ({igris.ola_desengordes} desengorde(s) en el tramo)."
+                if igris.usar_ola
+                else "La ola está apagada."
+            )
+        )
+        mental_txt = "real + masa mental" if igris.usar_mental else "solo posición real"
+        base_lbl = {
+            "billetera": "billetera (inicial + realizado)",
+            "inicial": "margen inicial",
+            "vivo": "margen vivo (con flotantes)",
+        }.get(igris.base_margen, igris.base_margen)
+        return (
+            f"Igris, inverso de BTC, en modo escalones ({mental_txt}, base {base_lbl}, "
+            f"FR {_num(igris.fr, 2)}, paso {_num(igris.paso * 100, 2)} %). "
+            f"Sonó {igris.pasos} veces y {puesto}. {dejado} (comisiones {_num(igris.comisiones, 4)} $). "
+            f"Escalón al cierre: {igris.escalon} ({_num(igris.pct_escalon * 100, 0)} % del FR, "
+            f"razón {_num(igris.razon * 100, 1)} %). {ola_txt} Beru no se apaga."
+        )
     if igris.pasos <= 0:
         return "Igris esperó el paso de BTC y no sonó. No siguió a LTC. Beru no se apaga."
     if igris.lado is None or igris.cara <= 1e-8:
@@ -2369,11 +2519,14 @@ def _linea_igris(igris) -> list[dict]:
         cara = "cero"
     else:
         lado = "corto" if igris.lado == "short" else "largo"
-        cara = _num(igris.cara)
-    return [
+        cara = _num(igris.cara, 3) if getattr(igris, "modo_meta", False) else _num(igris.cara)
+    out = [
         {"nombre": "Igris", "valor": lado},
         {"nombre": "Cara", "valor": cara},
     ]
+    if getattr(igris, "modo_meta", False):
+        out.append({"nombre": "Escalón", "valor": f"{igris.escalon} ({_num(igris.pct_escalon * 100, 0)} %)"})
+    return out
 
 
 def _linea_iron(hierro, cerrado: float) -> list[dict]:

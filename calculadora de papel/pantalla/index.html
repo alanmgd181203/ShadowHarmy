@@ -701,6 +701,52 @@
             <label>Precio de BTC<input id="precio-btc" type="number" value="100" step="any" /></label>
             <label>Caída de BTC, en por ciento<input id="caida-btc" type="number" value="20" step="any" /></label>
           </div>
+          <div id="panel-igris" class="oculto">
+            <div class="fila">
+              <label>FR base<input id="igris-fr" type="number" value="1" step="any" min="0" /></label>
+              <label>Paso de BTC, %<input id="igris-paso" type="number" value="1" step="any" min="0" max="99" /></label>
+              <label>Ajuste mínimo, $<input id="igris-min-ajuste" type="number" value="0" step="any" min="0" /></label>
+            </div>
+            <div class="fila">
+              <label>Base de margen
+                <select id="igris-base-margen">
+                  <option value="billetera" selected>Billetera (inicial + realizado)</option>
+                  <option value="inicial">Margen inicial fijo</option>
+                  <option value="vivo">Margen vivo (con flotantes)</option>
+                </select>
+              </label>
+              <label>Masa mental
+                <select id="igris-usar-mental">
+                  <option value="1" selected>Sí (real + mental)</option>
+                  <option value="0">No (solo real)</option>
+                </select>
+              </label>
+            </div>
+            <div class="fila">
+              <label>Ola / desengorde
+                <select id="igris-usar-ola">
+                  <option value="1" selected>Prendida (corta al caer)</option>
+                  <option value="0">Apagada</option>
+                </select>
+              </label>
+              <label>Corte de la ola, %<input id="igris-ola-caida" type="number" value="10" step="any" min="0.1" max="99" /></label>
+            </div>
+            <div class="fila">
+              <label>Esc. 1 sube, %<input id="igris-sube-1" type="number" value="100" step="any" min="0" /></label>
+              <label>Esc. 1 baja, %<input id="igris-baja-1" type="number" value="80" step="any" min="0" /></label>
+              <label>Esc. 1 % FR<input id="igris-pct-1" type="number" value="50" step="any" min="0" /></label>
+            </div>
+            <div class="fila">
+              <label>Esc. 2 sube, %<input id="igris-sube-2" type="number" value="200" step="any" min="0" /></label>
+              <label>Esc. 2 baja, %<input id="igris-baja-2" type="number" value="150" step="any" min="0" /></label>
+              <label>Esc. 2 % FR<input id="igris-pct-2" type="number" value="80" step="any" min="0" /></label>
+            </div>
+            <div class="fila">
+              <label>Esc. 3 sube, %<input id="igris-sube-3" type="number" value="400" step="any" min="0" /></label>
+              <label>Esc. 3 baja, %<input id="igris-baja-3" type="number" value="300" step="any" min="0" /></label>
+              <label>Esc. 3 % FR<input id="igris-pct-3" type="number" value="100" step="any" min="0" /></label>
+            </div>
+          </div>
           <p class="nota-escudo" id="nota-escudo">El escudo es un corto del inverso de BTC, del tamaño de lo que ya se compró.</p>
         </div>
         <button class="medir" id="medir" type="submit">Medir</button>
@@ -1074,6 +1120,27 @@
       };
     }
 
+    function leerIgrisVars() {
+      return {
+        fr: Number(document.getElementById("igris-fr").value),
+        paso: pct("igris-paso"),
+        min_ajuste_usd: Number(document.getElementById("igris-min-ajuste").value),
+        base_margen: document.getElementById("igris-base-margen").value,
+        usar_mental: document.getElementById("igris-usar-mental").value === "1",
+        usar_ola: document.getElementById("igris-usar-ola").value === "1",
+        ola_caida: pct("igris-ola-caida"),
+        sube_1: pct("igris-sube-1"),
+        baja_1: pct("igris-baja-1"),
+        pct_1: pct("igris-pct-1"),
+        sube_2: pct("igris-sube-2"),
+        baja_2: pct("igris-baja-2"),
+        pct_2: pct("igris-pct-2"),
+        sube_3: pct("igris-sube-3"),
+        baja_3: pct("igris-baja-3"),
+        pct_3: pct("igris-pct-3")
+      };
+    }
+
     document.getElementById("beru-sala").onchange = cargarSalaEngorde;
 
     function limpiar() {
@@ -1136,11 +1203,15 @@
         : (puesto ? "Escudo inverso puesto" : "Escudo inverso apagado");
       document.getElementById("campos-escudo").classList.toggle("oculto", !puesto);
       document.getElementById("fila-btc").classList.toggle("oculto", enRacha);
+      const panelIgris = document.getElementById("panel-igris");
+      if (panelIgris) {
+        panelIgris.classList.toggle("oculto", !(enRacha && puesto && casa !== "mexc"));
+      }
       const nota = document.getElementById("nota-escudo");
       if (casa === "mexc") {
         nota.textContent = "En MEXC el inverso no bebe del mismo aire que el lineal. No se mezcla.";
       } else if (enRacha) {
-        nota.textContent = "Igris nace apagado; se prende a mano. Es el inverso de BTC: espera el paso de BTC, uno por ciento, y mueve solo lo que cambió de mano. No sigue a LTC vela por vela. La moneda no se vende.";
+        nota.textContent = "Igris inverso de BTC: lee posición real + masa mental, elige escalón con histéresis sobre tu margen base (por defecto billetera = inicial + realizado), corta a 0 si la ola cae desde su pico y reabre al volver a tocarlo. Cobra comisión taker en cada ajuste.";
       } else {
         nota.textContent = "En la caída recta, este escudo es un corto del tamaño de lo ya comprado. Igris, el nuevo, camina en la racha.";
       }
@@ -1407,6 +1478,7 @@
         pedido.cinta = "1m";
         pedido.periodo = document.getElementById("periodo").value;
         pedido.beru_vars = leerBeruVars();
+        pedido.igris_vars = leerIgrisVars();
         Object.assign(pedido, oficioRachaParaPedido());
         if (pedido.periodo === "personalizado") {
           if (!calDesde || !calHasta) {
@@ -2081,6 +2153,9 @@
       if (h.pnl != null) partes.push("pnl " + coma(h.pnl));
       if (h.clase) partes.push("clase " + h.clase);
       if (h.lado) partes.push("lado " + h.lado);
+      if (h.motivo) partes.push(h.motivo === "ola_corte" ? "corte ola" : (h.motivo === "baja_cero" ? "baja a 0" : "paso BTC"));
+      if (h.escalon != null) partes.push("esc. " + h.escalon);
+      if (h.comision != null) partes.push("com. " + coma(h.comision, 4));
       if (h.cero != null) partes.push("cero " + coma(h.cero));
       if (h.distancia != null) partes.push("dist " + coma(h.distancia));
       return quien + " · " + que + (partes.length ? " — " + partes.join(", ") : "");
@@ -2336,10 +2411,24 @@
         const dl = document.createElement("dl");
         fila(dl, "lado", igris.lado);
         fila(dl, "cara $", igris.cara);
+        if (igris.modo_meta) {
+          fila(dl, "meta $", (igris.meta_lado || "plano") + " · " + coma(igris.meta_cara));
+          fila(dl, "real $", igris.real_neto);
+          fila(dl, "masa mental $", igris.masa_mental);
+          fila(dl, "exposición $", igris.exposicion);
+          fila(dl, "margen base $", igris.margen_base);
+          fila(dl, "razón", coma((Number(igris.razon) || 0) * 100, 1) + " %");
+          fila(dl, "escalón", String(igris.escalon) + " (" + coma(igris.pct_escalon, 0) + " % FR)");
+          fila(dl, "ola", igris.ola_cortada ? "cortada (0)" : "abierta");
+          fila(dl, "pico ola $", igris.ola_pico);
+          if (igris.ola_desengordes) fila(dl, "desengordes", String(igris.ola_desengordes));
+          fila(dl, "comisiones", coma(igris.comisiones, 4));
+        } else {
+          fila(dl, "pendiente $", igris.pendiente);
+        }
         fila(dl, "entrada", igris.entrada);
         fila(dl, "ancla", igris.ancla);
-        fila(dl, "pendiente $", igris.pendiente);
-        fila(dl, "pasos", igris.pasos);
+        fila(dl, "pasos", String(igris.pasos ?? 0));
         fila(dl, "realizado", igris.realizado);
         fila(dl, "flotante", igris.flotante);
         const alerta = igris.lado && igris.lado !== "plano" && Number(igris.cara) > 0;

@@ -145,6 +145,7 @@ class Corrida:
         self.origen: list[str] = []
         self.perfil: list[str] = []
         self.hechos: dict[int, list] = {}
+        self._igris: list[tuple | None] | None = None
         self._cal: dict | None = None
 
     def __len__(self) -> int:
@@ -234,6 +235,37 @@ class Corrida:
         self.lado_caza.append(sys_intern(str(caza.get("lado") or "")))
         self.origen.append(sys_intern(str(caza.get("origen") or "")))
         self.perfil.append(sys_intern(str(beru.get("perfil") or "")))
+        igris = f.get("igris") or {}
+        if igris.get("vivo"):
+            if self._igris is None:
+                self._igris = [None] * (len(self.t) - 1)
+            self._igris.append(
+                (
+                    sys_intern(str(igris.get("lado") or "plano")),
+                    igris.get("cara"),
+                    igris.get("entrada"),
+                    igris.get("ancla"),
+                    igris.get("pasos"),
+                    igris.get("realizado"),
+                    igris.get("flotante"),
+                    bool(igris.get("modo_meta")),
+                    igris.get("real_neto"),
+                    igris.get("masa_mental"),
+                    igris.get("exposicion"),
+                    igris.get("margen_base"),
+                    igris.get("razon"),
+                    igris.get("escalon"),
+                    igris.get("pct_escalon"),
+                    sys_intern(str(igris.get("meta_lado") or "plano")),
+                    igris.get("meta_cara"),
+                    bool(igris.get("ola_cortada")),
+                    igris.get("ola_pico"),
+                    igris.get("ola_desengordes"),
+                    igris.get("comisiones"),
+                )
+            )
+        elif self._igris is not None:
+            self._igris.append(None)
         if hechos:
             self.hechos[len(self.t) - 1] = list(hechos)
         if margen.get("aire") is None and "aire" not in margen:
@@ -472,7 +504,7 @@ class Corrida:
                 "texto": "" if beru_vivo else "Beru apagado",
             },
             "iron": {"vivo": False, "texto": "Iron dormido"},
-            "igris": {"vivo": False, "texto": "Igris apagado"},
+            "igris": self._foto_igris(i),
             "fantasma": {
                 "vivo": fant_vivo,
                 "lado": self.lado[i] or None,
@@ -494,6 +526,46 @@ class Corrida:
             "foto": foto,
             "n": 1,
         }
+
+    def _foto_igris(self, i: int) -> dict:
+        if self._igris is None or i >= len(self._igris) or self._igris[i] is None:
+            return {"vivo": False, "texto": "Igris apagado"}
+        (
+            lado, cara, entrada, ancla, pasos, realizado, flotante,
+            modo_meta, real_neto, masa_mental, exposicion, margen_base,
+            razon, escalon, pct_escalon, meta_lado, meta_cara,
+            ola_cortada, ola_pico, ola_desengordes, comisiones,
+        ) = self._igris[i]
+        out = {
+            "vivo": True,
+            "lado": lado,
+            "cara": cara,
+            "entrada": entrada,
+            "ancla": ancla,
+            "pasos": pasos,
+            "realizado": realizado,
+            "flotante": flotante,
+        }
+        if modo_meta:
+            out.update(
+                {
+                    "modo_meta": True,
+                    "real_neto": real_neto,
+                    "masa_mental": masa_mental,
+                    "exposicion": exposicion,
+                    "margen_base": margen_base,
+                    "razon": razon,
+                    "escalon": escalon,
+                    "pct_escalon": pct_escalon,
+                    "meta_lado": meta_lado,
+                    "meta_cara": meta_cara,
+                    "ola_cortada": ola_cortada,
+                    "ola_pico": ola_pico,
+                    "ola_desengordes": ola_desengordes,
+                    "comisiones": comisiones,
+                }
+            )
+        return out
 
 
 def sys_intern(texto: str) -> str:
