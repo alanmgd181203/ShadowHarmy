@@ -1816,17 +1816,9 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         return fee
 
     def _actualizar_clase_iron_caza() -> None:
-        nonlocal clase_iron
-        if legion_largo is None and legion_corto is None:
-            return
-        nueva = _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora)
-        if nueva is None:
-            return
-        clase_iron = nueva
-        if legion_largo is not None:
-            legion_largo.poner_clase(clase_iron)
-        if legion_corto is not None:
-            legion_corto.poner_clase(clase_iron)
+        # Por ahora Iron queda fijo en la clase base (normal, 0,7 %) con multi-Irons;
+        # no se sobreescribe desde el Reloj para evitar que quede clavado en limpia al minuto.
+        return
 
     def _legion_activa():
         if legion_largo is None and legion_corto is None:
