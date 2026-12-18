@@ -294,18 +294,24 @@ def _foto_iron(legion) -> dict | None:
                 "promedio": _r(t.promedio, 4),
                 "masacre": _r(t.masacre_base, 4),
                 "oz": _r(t.oz, 4),
+                "armado": bool(t.armado),
             }
         )
     return {
         "vivo": True,
+        "lado": str(getattr(legion, "lado", "LONG") or "LONG").lower(),
         "clase": legion.clase,
         "gap": _r(legion.gap * 100, 3),
         "tramo_pct": _r(legion.tramo * 100, 2),
         "cero": _r(legion.cero, 4),
+        "mega_base": _r(getattr(legion, "mega_base", None), 4),
         "mega": _r(legion.mega_oz, 4),
+        "mega_armado": bool(getattr(legion, "mega_armado", False)),
+        "solo_mega": bool(getattr(legion, "solo_mega", False)),
         "tramos_vivos": len(vivos),
         "tramos": tramos,
         "cerrado": _r(legion.cerrado_monedas, 6),
+        "toques": int(getattr(legion, "toques", 0)),
         "toco_mega": bool(legion.toco_mega),
     }
 
@@ -1019,6 +1025,11 @@ def _vars_beru(pedido: dict) -> dict:
         "iron_dificil": _pct("iron_dificil", 0.005),
         # Tramo de la legión Iron (0→10 % por defecto). Dial editable.
         "iron_tramo": _pct("iron_tramo", 0.10),
+        "iron_modo": (
+            "unico"
+            if str(crudo.get("iron_modo") or "legion").strip().lower() in ("unico", "único", "solo", "uno", "mega")
+            else "legion"
+        ),
         "puerta": _pct("puerta", 0.012),
     }
 
@@ -1471,9 +1482,9 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         vela_btc = btc.get(paso["t"]) if con_igris else None
         if con_igris and vela_btc is None:
             raise ValueError("La cinta de BTC no cubre un día de la racha.")
-        if con_iron and legion is not None and legion.nacio and not legion.toco_mega:
+        if con_iron and legion is not None and legion.nacio:
             monedas_antes = _monedas(lotes)
-            for hecho_i in legion.ver_caida(paso["low"], paso["t"]):
+            for hecho_i in legion.ver_vela(paso["low"], max(paso["low"], paso["close"]), paso["t"]):
                 precio_oz = float(hecho_i["precio"])
                 cuanto = float(hecho_i["monedas"])
                 pnl, tomado = cerrar_lotes_por_monedas(lotes, cuanto, precio_oz)
@@ -1716,13 +1727,31 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     mecha_t = None
     mecha_abierta = False
     clase_iron = perfil if perfil in ("limpia", "normal", "dificil") else "normal"
-    legion = (
-        LegionIron(_tramo_iron(diales), clase=clase_iron, gaps=_gaps_iron(diales))
+    iron_solo_mega = str(diales.get("iron_modo") or "legion") == "unico"
+    legion_largo = (
+        LegionIron(
+            _tramo_iron(diales),
+            clase=clase_iron,
+            gaps=_gaps_iron(diales),
+            lado="LONG",
+            solo_mega=iron_solo_mega,
+        )
+        if con_iron
+        else None
+    )
+    legion_corto = (
+        LegionIron(
+            _tramo_iron(diales),
+            clase=clase_iron,
+            gaps=_gaps_iron(diales),
+            lado="SHORT",
+            solo_mega=iron_solo_mega,
+        )
         if con_iron
         else None
     )
     toque_t = None
-    cerrado = 0.0
+    cerrado_iron = 0.0
     ganado_iron = 0.0
     reloj = None
     reloj_sello = None
@@ -1788,13 +1817,61 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
 
     def _actualizar_clase_iron_caza() -> None:
         nonlocal clase_iron
-        if legion is None:
+        if legion_largo is None and legion_corto is None:
             return
         nueva = _clase_para_iron(con_reloj, clase_iron, reloj_sello, reloj_ahora)
         if nueva is None:
             return
         clase_iron = nueva
-        legion.poner_clase(clase_iron)
+        if legion_largo is not None:
+            legion_largo.poner_clase(clase_iron)
+        if legion_corto is not None:
+            legion_corto.poner_clase(clase_iron)
+
+    def _legion_activa():
+        if legion_largo is None and legion_corto is None:
+            return None
+        if legion_largo is not None and legion_largo.nacio and legion_largo.vivos():
+            return legion_largo
+        if legion_corto is not None and legion_corto.nacio and legion_corto.vivos():
+            return legion_corto
+        if legion_largo is not None and legion_largo.toco_mega:
+            return legion_largo
+        if legion_corto is not None and legion_corto.toco_mega:
+            return legion_corto
+        return legion_largo
+
+    def _sincronizar_iron_orden(lado_orden: str, qty_cerrada: float, qty_abierta: float, precio: float, t_ms: int) -> None:
+        if not con_iron:
+            return
+        if lado_orden == "LONG":
+            if legion_corto is not None and qty_cerrada > 1e-12:
+                legion_corto.descontar(qty_cerrada)
+            if legion_largo is not None and qty_abierta > 1e-12:
+                if legion_largo.cero is None or legion_largo.toco_mega or not legion_largo.vivos():
+                    q0 = viaje.largo.quiebre()
+                    if q0 is not None and _monedas(lotes) > 1e-8:
+                        s0 = suelo_de_lo_abierto(q0, _monedas(lotes), lado="LONG")
+                        legion_largo.limpiar_si_vacio()
+                        legion_largo.fijar_cero(s0 if s0 else precio)
+                    else:
+                        legion_largo.limpiar_si_vacio()
+                        legion_largo.fijar_cero(precio)
+                legion_largo.registrar_compra(qty_abierta, precio, t_ms)
+        else:
+            if legion_largo is not None and qty_cerrada > 1e-12:
+                legion_largo.descontar(qty_cerrada)
+            if legion_corto is not None and qty_abierta > 1e-12:
+                if legion_corto.cero is None or legion_corto.toco_mega or not legion_corto.vivos():
+                    q0 = viaje.corto.quiebre()
+                    if q0 is not None and _monedas(lotes_corto) > 1e-8:
+                        s0 = suelo_de_lo_abierto(q0, _monedas(lotes_corto), lado="SHORT")
+                        legion_corto.limpiar_si_vacio()
+                        legion_corto.fijar_cero(s0 if s0 else precio)
+                    else:
+                        legion_corto.limpiar_si_vacio()
+                        legion_corto.fijar_cero(precio)
+                legion_corto.registrar_compra(qty_abierta, precio, t_ms)
 
     def factor_de_ahora(precio: float) -> float:
         monedas = _monedas(lotes)
@@ -1812,6 +1889,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         cerro = False
         registro: list[dict] = []
         t = int(vela["t"])
+        open_px = float(vela["o"])
         low = float(vela["l"])
         high = float(vela["h"])
         close = float(vela["c"])
@@ -1822,35 +1900,67 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         vela_btc = btc.get(t) if con_igris else None
         if con_igris and vela_btc is None and e.get("cinta") != "1m":
             raise ValueError(f"La cinta de BTC no cubre un día de {e['santo']}.")
-        if con_iron and legion is not None and legion.nacio and not legion.toco_mega:
-            monedas_antes = _monedas(lotes)
-            for hecho_i in legion.ver_caida(low, t):
-                precio_oz = float(hecho_i["precio"])
-                cuanto = float(hecho_i["monedas"])
-                pnl, tomado = cerrar_lotes_por_monedas(lotes, cuanto, precio_oz)
-                fee_i = _cobrar_fee(tomado * precio_oz)
-                bolsa += pnl
-                ganado_iron += pnl - fee_i
-                realizado_vida += pnl - fee_i
-                cerrado += tomado
-                toque_t = t
-                registro.append(
-                    _hecho(
-                        "iron",
-                        "mega" if hecho_i.get("tipo") == "mega" else "tramo",
-                        precio=precio_oz,
-                        monedas=tomado,
-                        pnl=pnl,
-                        **({"comision": fee_i} if fee_i > 1e-12 else {}),
+        if con_iron:
+            if legion_largo is not None and legion_largo.nacio and not legion_largo.toco_mega:
+                monedas_antes = _monedas(lotes)
+                for hecho_i in legion_largo.ver_vela(low, high, t, open_px=open_px):
+                    precio_oz = float(hecho_i["precio"])
+                    cuanto = float(hecho_i["monedas"])
+                    pnl, tomado = _cerrar_lotes_promedio(lotes, cuanto, precio_oz, lado="LONG")
+                    fee_i = _cobrar_fee(tomado * precio_oz)
+                    bolsa += pnl
+                    ganado_iron += pnl - fee_i
+                    realizado_vida += pnl - fee_i
+                    cerrado_iron += tomado
+                    toque_t = t
+                    registro.append(
+                        _hecho(
+                            "iron",
+                            "mega" if hecho_i.get("tipo") == "mega" else "tramo",
+                            lado="LONG",
+                            precio=precio_oz,
+                            monedas=tomado,
+                            pnl=pnl,
+                            **({"comision": fee_i} if fee_i > 1e-12 else {}),
+                        )
                     )
-                )
-                if tomado > 1e-12:
-                    viaje.reducir_largo(tomado, precio_oz)
-                if con_fantasma and fantasma is None and monedas_antes > 1e-8 and _monedas(lotes) <= 1e-8:
-                    fantasma = _sentar_fantasma(precio_oz, puerta_f)
-                    corte_fantasma = precio_oz
-                    sellado_ahora = True
-                    registro.append(_hecho("fantasma", "hacha", precio=precio_oz))
+                    if tomado > 1e-12:
+                        viaje.reducir_largo(tomado, precio_oz)
+                    if con_fantasma and fantasma is None and monedas_antes > 1e-8 and _monedas(lotes) <= 1e-8:
+                        fantasma = _sentar_fantasma(precio_oz, puerta_f)
+                        corte_fantasma = precio_oz
+                        sellado_ahora = True
+                        registro.append(_hecho("fantasma", "hacha", precio=precio_oz))
+            if legion_corto is not None and legion_corto.nacio and not legion_corto.toco_mega:
+                monedas_antes_s = _monedas(lotes_corto)
+                for hecho_i in legion_corto.ver_vela(low, high, t, open_px=open_px):
+                    precio_oz = float(hecho_i["precio"])
+                    cuanto = float(hecho_i["monedas"])
+                    pnl, tomado = _cerrar_lotes_promedio(lotes_corto, cuanto, precio_oz, lado="SHORT")
+                    fee_i = _cobrar_fee(tomado * precio_oz)
+                    bolsa += pnl
+                    ganado_iron += pnl - fee_i
+                    realizado_vida += pnl - fee_i
+                    cerrado_iron += tomado
+                    toque_t = t
+                    registro.append(
+                        _hecho(
+                            "iron",
+                            "mega" if hecho_i.get("tipo") == "mega" else "tramo",
+                            lado="SHORT",
+                            precio=precio_oz,
+                            monedas=tomado,
+                            pnl=pnl,
+                            **({"comision": fee_i} if fee_i > 1e-12 else {}),
+                        )
+                    )
+                    if tomado > 1e-12:
+                        viaje.reducir_corto(tomado, precio_oz)
+                    if con_fantasma and fantasma is None and monedas_antes_s > 1e-8 and _monedas(lotes_corto) <= 1e-8:
+                        fantasma = _sentar_fantasma(precio_oz, puerta_f)
+                        corte_fantasma = precio_oz
+                        sellado_ahora = True
+                        registro.append(_hecho("fantasma", "hacha", precio=precio_oz))
         hay_pata_pre = _monedas(lotes) > 1e-8 or _monedas(lotes_corto) > 1e-8
         solo_corto_pre = _monedas(lotes_corto) > 1e-8 and _monedas(lotes) <= 1e-8
         marca_contra = high if solo_corto_pre else low
@@ -1949,15 +2059,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                         **extra_neto,
                     )
                 )
-                if lado_h != "SHORT" and resto > 1e-12 and legion is not None:
-                    if legion.cero is None:
-                        q0 = viaje.largo.quiebre()
-                        if q0 is not None and _monedas(lotes) > 1e-8:
-                            s0 = suelo_de_lo_abierto(q0, _monedas(lotes))
-                            legion.fijar_cero(s0 if s0 else precio)
-                        else:
-                            legion.fijar_cero(precio)
-                    legion.registrar_compra(resto, precio, t)
+                _sincronizar_iron_orden(lado_h, cerrado, resto, precio, t)
             elif hecho["tipo"] == "sangre" and hecho.get("cierra"):
                 cerro = True
                 precio = float(hecho["precio"])
@@ -1977,6 +2079,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     if abs(pnl) > 1e-12 or cerrado > 1e-12:
                         bolsa += pnl
                         realizado_caza += pnl
+                    _sincronizar_iron_orden(lado_h, cerrado, resto, precio, t)
                     meta_s = _meta_accion_neta(lado_antes, prom_antes, lado_h, lado_desp, prom_desp)
                     if fee_s > 1e-12:
                         meta_s["comision"] = fee_s
@@ -2009,6 +2112,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             bolsa += pnl
                             realizado_caza += pnl
                             viaje.reducir_corto(tomado, precio)
+                        if legion_corto is not None:
+                            legion_corto.limpiar_si_vacio()
                     else:
                         pnl, tomado = _vaciar_lotes(lotes, precio)
                         if tomado > 1e-12:
@@ -2016,6 +2121,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                             bolsa += pnl
                             realizado_caza += pnl
                             viaje.reducir_largo(tomado, precio)
+                        if legion_largo is not None:
+                            legion_largo.limpiar_si_vacio()
                     registro.append(
                         _hecho(
                             "caza",
@@ -2124,6 +2231,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
+                    if legion_largo is not None:
+                        legion_largo.descontar(hecho["monedas"])
                 if _monedas(lotes) <= 1e-8:
                     reloj = None
             elif perfil in ("normal", "dificil") and close > q and suelo is not None:
@@ -2146,6 +2255,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_largo(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
+                    if legion_largo is not None:
+                        legion_largo.descontar(hecho["monedas"])
         if con_reloj and _monedas(lotes) <= 1e-8 and _monedas(lotes_corto) > 1e-8:
             qc = viaje.corto.quiebre()
             if qc is not None:
@@ -2179,7 +2290,13 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
                     )
                 if hecho["monedas"] > 1e-12 and hecho["dolares"] > 0:
                     viaje.reducir_corto(hecho["monedas"], hecho["dolares"] / hecho["monedas"])
+                    if legion_corto is not None:
+                        legion_corto.descontar(hecho["monedas"])
         _actualizar_clase_iron_caza()
+        if _monedas(lotes) <= 1e-8 and legion_largo is not None and not legion_largo.toco_mega:
+            legion_largo.limpiar_si_vacio()
+        if _monedas(lotes_corto) <= 1e-8 and legion_corto is not None and not legion_corto.toco_mega:
+            legion_corto.limpiar_si_vacio()
         if _monedas(lotes) <= 1e-8 and _monedas(lotes_corto) <= 1e-8:
             realizado_vida = 0.0
             reloj = None
@@ -2263,7 +2380,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             promedio=prom_ahora,
             reloj_sello=reloj_sello,
             reloj_ahora=reloj_ahora,
-            legion=legion,
+            legion=_legion_activa(),
             igris=igris,
             precio_btc=float(vela_btc["c"]) if vela_btc else btc_visto,
             fantasma=fantasma,
@@ -2310,9 +2427,18 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         q_fin = None
         promedio = None
     nota_iron = ""
+    legion_fin = _legion_activa()
+    megas_total = (
+        (legion_largo.megas_tocados if legion_largo is not None else 0)
+        + (legion_corto.megas_tocados if legion_corto is not None else 0)
+    )
+    toques_total = (
+        (legion_largo.toques if legion_largo is not None else 0)
+        + (legion_corto.toques if legion_corto is not None else 0)
+    )
     if con_iron:
         nota_iron = _nota_iron_legion(
-            legion, diales, perfil, toque_t, cerrado, ganado_iron, queda_l,
+            legion_fin, diales, perfil, toque_t, cerrado_iron, ganado_iron, queda_l,
             realizado_beru + realizado_caza, float(ultimo["c"]), lotes, cuando, caza=True,
         )
     frase, valor = ("", "")
@@ -2325,7 +2451,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
         queda, q_fin, promedio, viaje.largo.masa_negociada, mecha, mecha_t, mecha_abierta, cuando, nota_iron,
-        _linea_iron_legion(legion, cerrado) if con_iron else None,
+        _linea_iron_legion(legion_fin, cerrado_iron, toques=toques_total, megas=megas_total) if con_iron else None,
         _nota_igris(igris, casa, _quiere_igris(pedido), meta_fr=meta_fr),
         _linea_igris(igris, meta_fr=meta_fr) if con_igris else None,
         frase,
@@ -2612,19 +2738,29 @@ def _linea_iron(hierro, cerrado: float) -> list[dict]:
     ]
 
 
-def _linea_iron_legion(legion, cerrado: float) -> list[dict]:
-    if legion is None or not legion.nacio:
+def _linea_iron_legion(
+    legion,
+    cerrado: float,
+    *,
+    toques: int | None = None,
+    megas: int | None = None,
+) -> list[dict]:
+    n_megas = int(megas) if megas is not None else (1 if (legion is not None and legion.toco_mega) else 0)
+    n_toques = int(toques) if toques is not None else (int(getattr(legion, "toques", 0)) if legion is not None else 0)
+    if n_megas > 0:
+        estado = f"mega ({n_megas})" if n_megas > 1 else "mega"
+    elif cerrado > 1e-8 or n_toques > 0:
+        estado = f"tocó ({n_toques})" if n_toques > 1 else "tocó"
+    elif legion is None or not legion.nacio:
         estado = "no nació"
-    elif legion.toco_mega:
-        estado = "mega"
-    elif cerrado > 1e-8:
-        estado = "tocó"
     else:
         estado = "nació"
     vivos = len(legion.vivos()) if legion is not None else 0
     mega = "—"
     if legion is not None and legion.mega_oz is not None:
-        mega = _num(legion.mega_oz)
+        base = getattr(legion, "mega_base", None)
+        arm = " · armado" if getattr(legion, "mega_armado", False) else ""
+        mega = f"{_num(base)} (act. {_num(legion.mega_oz)}){arm}" if base is not None else _num(legion.mega_oz)
     return [
         {"nombre": "Iron", "valor": estado},
         {"nombre": "Tramos", "valor": str(vivos)},
@@ -2664,18 +2800,26 @@ def _nota_iron_legion(
     from casa.iron import campo_de_ganancia, ganancia_fraccion
 
     tramo_pct = float(diales.get("iron_tramo") or 0.10) * 100.0
-    if legion is None or not legion.nacio:
+    es_unico = str(diales.get("iron_modo") or "legion") == "unico"
+    modo_txt = "guardián único" if es_unico else f"legión por tramos de {_num(tramo_pct)} %"
+    if (legion is None or not legion.nacio) and cerrado <= 1e-8:
         return (
-            f"Iron caminó por tramos de {_num(tramo_pct)} % y no nació: "
+            f"Iron caminó como {modo_txt} y no nació: "
             f"Beru no metió órdenes bajo la legión. Beru no se apaga."
         )
-    cuando_nacio = cuando(legion.nacio_t) if legion.nacio_t is not None else "la cinta"
-    vivos = legion.vivos()
+    cuando_nacio = cuando(legion.nacio_t) if (legion is not None and legion.nacio_t is not None) else "la cinta"
+    vivos = legion.vivos() if legion is not None else []
     n_vivos = len(vivos)
     mega_txt = "sin Mega"
-    if legion.mega_oz is not None:
-        mega_txt = f"Mega en {_num(legion.mega_oz)} (1 % de la masa viva + activador)"
-    if legion.toco_mega:
+    if legion is not None and legion.mega_oz is not None:
+        base_m = getattr(legion, "mega_base", None)
+        arm_m = " (armado)" if getattr(legion, "mega_armado", False) else ""
+        mega_txt = (
+            f"Mega en {_num(base_m)} (activador {_num(legion.mega_oz)}){arm_m}"
+            if base_m is not None
+            else f"Mega en {_num(legion.mega_oz)}"
+        )
+    if legion is not None and legion.toco_mega:
         cuando_toque = cuando(toque_t) if toque_t is not None else "después"
         if ganado < -1e-9:
             cierre_txt = (
@@ -2726,8 +2870,8 @@ def _nota_iron_legion(
         nombres = {"limpia": "limpia", "normal": "normal", "dificil": "difícil"}
         clase_txt = f" Activador {nombres.get(legion.clase, legion.clase)} (+{_num(legion.gap * 100)} % sobre el 1 % de masa)."
     return (
-        f"Iron, legión por tramos de {_num(tramo_pct)} %, nació el {cuando_nacio}. "
-        f"Cada Oz pide 1 % de la masa del tramo.{clase_txt} "
+        f"Iron, {modo_txt}, nació el {cuando_nacio}. "
+        f"Cada Oz se arma en 1 % + activador y dispara al volver al 1 %.{clase_txt} "
         f"{cierre_txt} Beru no se apaga.{campo_txt}{perfil_txt}"
     )
 

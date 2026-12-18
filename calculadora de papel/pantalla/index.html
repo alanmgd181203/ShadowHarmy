@@ -675,9 +675,15 @@
               <button type="button" id="iron" aria-pressed="false">Iron apagado</button>
             </div>
             <div class="fila">
+              <label>Modo de Iron
+                <select id="beru-iron-modo">
+                  <option value="legion" selected>Varios por tramo (legión)</option>
+                  <option value="unico">Uno solo (guardián total)</option>
+                </select>
+              </label>
               <label>Tramo de la legión, en por ciento<input id="beru-iron-tramo" type="number" value="10" step="any" /></label>
             </div>
-            <p class="nota-escudo">Nace apagado: se prende a mano cuando toque revisar la legión. Cada tramo (p. ej. 0→10, 10→20…) promedia las compras de esa franja. La Oz pide al menos 1 % de ganancia sobre la masa del saco, y encima el activador de la clase (limpia 1 %, normal 0,7 %, difícil 0,5 %). El Mega junta la masa de los vivos y pide también ese 1 % (+ activador): si se toca, descarga todo. Si solo caen tramos y el precio se vuelve a cazar, el Mega se repromedia y el Iron nuevo nace desde la Oz caída.</p>
+            <p class="nota-escudo">Nace apagado: se prende a mano. Cubre largos y cortos (espejo). Cada tramo se <strong>arma</strong> cuando el precio cruza <code>1 % + activador</code> a favor, y <strong>dispara</strong> solo si después vuelve al <code>1 %</code> (nunca cierra sin haberse armado antes). Tras tocar Mega o vaciarse, renace limpio en la siguiente entrada.</p>
             <div class="fila">
               <label>Distancia limpia, en por ciento<input id="beru-iron-limpia" type="number" value="1" step="any" /></label>
               <label>Distancia normal, en por ciento<input id="beru-iron-normal" type="number" value="0.7" step="any" /></label>
@@ -1130,6 +1136,7 @@
         engorde_incremento: Number(document.getElementById("beru-engorde-incremento").value),
         engorde_tope: Number(document.getElementById("beru-engorde-tope").value),
         paso: pct("beru-paso-engorde"),
+        iron_modo: document.getElementById("beru-iron-modo").value,
         iron_tramo: pct("beru-iron-tramo"),
         iron_limpia: pct("beru-iron-limpia"),
         iron_normal: pct("beru-iron-normal"),
@@ -2441,12 +2448,15 @@
       } else {
         const wrap = document.createElement("div");
         const dl = document.createElement("dl");
+        fila(dl, "modo", iron.solo_mega ? "uno solo" : "legión");
+        if (iron.lado) fila(dl, "lado", iron.lado);
         fila(dl, "clase", iron.clase);
         fila(dl, "gap %", iron.gap);
-        fila(dl, "tramo %", iron.tramo_pct);
+        if (!iron.solo_mega) fila(dl, "tramo %", iron.tramo_pct);
         fila(dl, "cero", iron.cero);
-        fila(dl, "Mega Oz", iron.mega);
-        fila(dl, "vivos", iron.tramos_vivos);
+        if (iron.mega_base != null) fila(dl, "Mega 1 %", coma(iron.mega_base) + (iron.mega_armado ? " · armado" : ""));
+        fila(dl, "Mega act.", iron.mega);
+        fila(dl, "vivos", String(iron.tramos_vivos ?? 0));
         fila(dl, "cerrado", iron.cerrado);
         fila(dl, "tocó Mega", iron.toco_mega ? "sí" : "no");
         wrap.appendChild(dl);
@@ -2459,7 +2469,9 @@
               "#" + t.indice
               + " · mon " + coma(t.monedas)
               + " · prom " + coma(t.promedio)
-              + " · Oz " + coma(t.oz);
+              + " · 1% " + coma(t.masacre)
+              + " · act " + coma(t.oz)
+              + (t.armado ? " · ARMADO" : "");
             ul.appendChild(li);
           }
           wrap.appendChild(ul);

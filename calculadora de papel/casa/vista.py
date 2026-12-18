@@ -145,6 +145,7 @@ class Corrida:
         self.origen: list[str] = []
         self.perfil: list[str] = []
         self.hechos: dict[int, list] = {}
+        self._iron: list[tuple | None] | None = None
         self._igris: list[tuple | None] | None = None
         self._cal: dict | None = None
 
@@ -235,6 +236,41 @@ class Corrida:
         self.lado_caza.append(sys_intern(str(caza.get("lado") or "")))
         self.origen.append(sys_intern(str(caza.get("origen") or "")))
         self.perfil.append(sys_intern(str(beru.get("perfil") or "")))
+        iron = f.get("iron") or {}
+        if iron.get("vivo"):
+            if self._iron is None:
+                self._iron = [None] * (len(self.t) - 1)
+            tramos_t = tuple(
+                (
+                    t.get("indice"),
+                    t.get("monedas"),
+                    t.get("promedio"),
+                    t.get("masacre"),
+                    t.get("oz"),
+                    bool(t.get("armado")),
+                )
+                for t in (iron.get("tramos") or ())
+            )
+            self._iron.append(
+                (
+                    sys_intern(str(iron.get("lado") or "long")),
+                    sys_intern(str(iron.get("clase") or "normal")),
+                    iron.get("gap"),
+                    iron.get("tramo_pct"),
+                    iron.get("cero"),
+                    iron.get("mega_base"),
+                    iron.get("mega"),
+                    bool(iron.get("mega_armado")),
+                    bool(iron.get("solo_mega")),
+                    int(iron.get("tramos_vivos") or 0),
+                    iron.get("cerrado"),
+                    int(iron.get("toques") or 0),
+                    bool(iron.get("toco_mega")),
+                    tramos_t,
+                )
+            )
+        elif self._iron is not None:
+            self._iron.append(None)
         igris = f.get("igris") or {}
         if igris.get("vivo"):
             if self._igris is None:
@@ -504,7 +540,7 @@ class Corrida:
                 "clase_camino": self.clase[i] or "—",
                 "texto": "" if beru_vivo else "Beru apagado",
             },
-            "iron": {"vivo": False, "texto": "Iron dormido"},
+            "iron": self._foto_iron(i),
             "igris": self._foto_igris(i),
             "fantasma": {
                 "vivo": fant_vivo,
@@ -526,6 +562,42 @@ class Corrida:
             "hechos": list(self.hechos.get(i) or ()),
             "foto": foto,
             "n": 1,
+        }
+
+    def _foto_iron(self, i: int) -> dict:
+        if self._iron is None or i >= len(self._iron) or self._iron[i] is None:
+            return {"vivo": False, "texto": "Iron dormido"}
+        (
+            lado, clase, gap, tramo_pct, cero, mega_base, mega,
+            mega_armado, solo_mega, tramos_vivos, cerrado, toques,
+            toco_mega, tramos_t,
+        ) = self._iron[i]
+        return {
+            "vivo": True,
+            "lado": lado,
+            "clase": clase,
+            "gap": gap,
+            "tramo_pct": tramo_pct,
+            "cero": cero,
+            "mega_base": mega_base,
+            "mega": mega,
+            "mega_armado": mega_armado,
+            "solo_mega": solo_mega,
+            "tramos_vivos": tramos_vivos,
+            "cerrado": cerrado,
+            "toques": toques,
+            "toco_mega": toco_mega,
+            "tramos": [
+                {
+                    "indice": t[0],
+                    "monedas": t[1],
+                    "promedio": t[2],
+                    "masacre": t[3],
+                    "oz": t[4],
+                    "armado": t[5],
+                }
+                for t in tramos_t
+            ],
         }
 
     def _foto_igris(self, i: int) -> dict:
