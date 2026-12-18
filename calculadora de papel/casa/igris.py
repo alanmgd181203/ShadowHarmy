@@ -251,7 +251,9 @@ class Igris:
         self.margen_base = base
         self.razon = razon
 
+        escalon_antes = self.escalon
         escalon, pct_esc = self._actualizar_escalon(razon)
+        subio_escalon = escalon > escalon_antes
         frac_ola, corto_ahora = self._actualizar_ola(exp)
 
         objetivo_abs = abs(exp) * self.fr * pct_esc * frac_ola
@@ -281,7 +283,8 @@ class Igris:
             and self.cara > _EPS
             and (corto_ahora or escalon == 0 or self.ola_cortada)
         )
-        if not disparo_paso and not cierre_emergencia:
+        disparo_escalon = subio_escalon and meta_firmada != 0.0 and not self.ola_cortada
+        if not disparo_paso and not cierre_emergencia and not disparo_escalon:
             return 0.0, 0.0, 0.0, None
 
         px_exec = float(nivel) if disparo_paso else px
@@ -297,9 +300,14 @@ class Igris:
         pnl, operado = self._ajustar(lado_ord, vol, px_exec)
         fee = operado * self.peaje if self.peaje > 1e-12 else 0.0
         self.comisiones += fee
-        motivo = "ola_corte" if (cierre_emergencia and self.ola_cortada) else (
-            "baja_cero" if cierre_emergencia else "paso_btc"
-        )
+        if cierre_emergencia and self.ola_cortada:
+            motivo = "ola_corte"
+        elif cierre_emergencia:
+            motivo = "baja_cero"
+        elif disparo_paso:
+            motivo = "paso_btc"
+        else:
+            motivo = "sube_escalon"
         info = {
             "motivo": motivo,
             "precio": px_exec,

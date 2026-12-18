@@ -1066,7 +1066,7 @@ def _vars_igris(pedido: dict) -> dict:
     if base not in ("billetera", "inicial", "vivo"):
         base = "billetera"
     return {
-        "paso": max(0.0, min(0.99, _num_v("paso", 0.01))),
+        "paso": max(0.0, min(0.99, _num_v("paso", 0.005))),
         "fr": max(0.0, _num_v("fr", 1.0)),
         "usar_mental": _bool_v("usar_mental", True),
         "usar_ola": _bool_v("usar_ola", True),

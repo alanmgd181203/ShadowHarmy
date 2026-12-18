@@ -709,7 +709,7 @@
           <div id="panel-igris" class="oculto">
             <div class="fila">
               <label>FR base<input id="igris-fr" type="number" value="1" step="any" min="0" /></label>
-              <label>Paso de BTC, %<input id="igris-paso" type="number" value="1" step="any" min="0" max="99" /></label>
+              <label>Paso de BTC, %<input id="igris-paso" type="number" value="0.5" step="any" min="0" max="99" /></label>
               <label>Ajuste mínimo, $<input id="igris-min-ajuste" type="number" value="0" step="any" min="0" /></label>
             </div>
             <div class="fila">
@@ -2161,7 +2161,13 @@
       if (h.pnl != null) partes.push("pnl " + coma(h.pnl));
       if (h.clase) partes.push("clase " + h.clase);
       if (h.lado) partes.push("lado " + h.lado);
-      if (h.motivo) partes.push(h.motivo === "ola_corte" ? "corte ola" : (h.motivo === "baja_cero" ? "baja a 0" : "paso BTC"));
+      if (h.motivo) partes.push(
+        h.motivo === "ola_corte" ? "corte ola" : (
+          h.motivo === "baja_cero" ? "baja a 0" : (
+            h.motivo === "sube_escalon" ? "sube esc." : "paso BTC"
+          )
+        )
+      );
       if (h.escalon != null) partes.push("esc. " + h.escalon);
       if (h.comision != null) partes.push("com. " + coma(h.comision, 4));
       if (h.cero != null) partes.push("cero " + coma(h.cero));

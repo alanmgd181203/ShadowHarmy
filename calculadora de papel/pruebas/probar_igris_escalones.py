@@ -132,6 +132,18 @@ def probar_billetera_vs_flotante() -> None:
     ig.ver_meta(98.0, real_neto_usd=8.0, margen_base_usd=8.0)
     _ok("billetera 8 con 8 abierto activa (100%)", ig.escalon == 1 and _cerca(ig.cara, 4.0))
 
+    # Despertar inmediato al subir de escalón sin esperar paso de BTC
+    ig2 = Igris(100.0, paso=0.005, usar_ola=False, base_margen="billetera")
+    # BTC se mueve solo 0.1 % (no cruza 0.5 %), pero exposición sube a 100 % -> despierta!
+    _, _, _, info = ig2.ver_meta(99.9, real_neto_usd=10.0, margen_base_usd=10.0)
+    _ok("despierta al cruzar esc 1 sin paso BTC", ig2.escalon == 1 and _cerca(ig2.cara, 5.0) and info is not None and info["motivo"] == "sube_escalon", str(info))
+    # Dentro del mismo esc 1 sin paso BTC (10 -> 15) NO ajusta hasta que BTC cruce 0.5 %
+    _, _, _, info_no = ig2.ver_meta(99.8, real_neto_usd=15.0, margen_base_usd=10.0)
+    _ok("dentro del mismo esc no ajusta sin paso BTC", info_no is None and _cerca(ig2.cara, 5.0), str(info_no))
+    # Sube a esc 2 (200 %) sin paso BTC -> despierta de inmediato!
+    _, _, _, info2 = ig2.ver_meta(99.7, real_neto_usd=20.0, margen_base_usd=10.0)
+    _ok("despierta al cruzar esc 2 sin paso BTC", ig2.escalon == 2 and _cerca(ig2.cara, 16.0) and info2 is not None and info2["motivo"] == "sube_escalon", str(info2))
+
 
 def probar_integracion_1m() -> None:
     btc_path = Path(__file__).resolve().parents[1] / "velas_1m" / "datos" / "BTC.json"
