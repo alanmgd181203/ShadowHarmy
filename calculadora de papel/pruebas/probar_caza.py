@@ -161,7 +161,7 @@ def la_sangre_arriba_cierra_el_largo() -> None:
         _falla(f"tras sangre no quedo SHORT con Sangre+Red: lado={c.lado} red_viva={c.red_viva} esp={c.espera_campanas}")
     if c.ventas != 1 or c.matadas != 1 or c.escalones_red != 0:
         _falla(f"contadores mal: ventas={c.ventas} matadas={c.matadas} esc={c.escalones_red}")
-    _cerca(float(cobro[0]["dolares"]), masa_de_peldaños(10, 0.20, 0.005, 0.50), "sangre al 1,2 % = 10 peldaños")
+    _cerca(float(cobro[0]["dolares"]), masa_de_peldaños(10, 0.20, 0.003, 0.30), "sangre al 1,2 % = 10 peldaños")
     if abs(c.wake - 100) > 1e-12:
         _falla("el wake se movio tras la sangre")
     if abs(c.cero_abs - oz_prev) > 1e-9:
@@ -180,18 +180,18 @@ def tras_cobro_no_rearma_hasta_campana_y_primera_es_cero_veinte() -> None:
     if not c.armado or c.lado != "SHORT" or c.origen != "sangre":
         _falla(f"no armo SHORT desde sangre: armado={c.armado} lado={c.lado} orig={c.origen}")
     oz_inicial = float(c.oz)
-    _cerca(c.masa, 2.225, "sangre al 1,2 % arma 10 peldaños (2,225)")
+    _cerca(c.masa, 2.135, "sangre al 1,2 % arma 10 peldaños (2,135)")
     # Sube +0,04 % sin cruzar peldaño 13 → Oz y masa se quedan congeladas.
     c.ver(oz_inicial * 1.001, sang * 1.0004, sang * 1.0004)
-    if abs(c.oz - oz_inicial) > 1e-12 or abs(c.masa - 2.225) > 1e-9:
+    if abs(c.oz - oz_inicial) > 1e-12 or abs(c.masa - 2.135) > 1e-9:
         _falla(f"Oz se movio por centavos sin cruzar peldaño: {oz_inicial} -> {c.oz} masa={c.masa}")
-    # Cruza peldaño 13 (+0,1 %) → Oz sube y masa suma 0,30 a 2,75.
+    # Cruza peldaño 13 (+0,1 %) → Oz sube y masa suma peldaño 11 (0,23) a 2,365.
     h13 = c.ver(oz_inicial * 1.001, c.red_mental_sig * 1.0001, c.red_mental_sig * 1.0001)
     if not any(h["tipo"] == "red_mental" and h.get("peldaño") == 13 for h in h13):
         _falla(f"no disparo Red 0,1 #13 en sangre: {h13}")
     if c.oz <= oz_inicial:
         _falla("Oz no avanzo al cruzar peldaño 13")
-    _cerca(c.masa, 2.475, "sangre peldaño 13 = 2,475")
+    _cerca(c.masa, 2.365, "sangre peldaño 13 = 2,365")
     # Rebote cierra la Oz de sangre y la limpia.
     h_fill = c.ver(c.oz * 0.999, c.extremo, c.oz)
     if not any(h["tipo"] == "sangre" and h.get("cierra") for h in h_fill):
@@ -298,9 +298,9 @@ def la_misma_vela_la_sangre_va_primero() -> None:
 
 
 def la_sala_roja_suma_dos_coma_cuarenta_y_cinco() -> None:
-    saco = masa_de_peldaños(10, 0.20, 0.005, 0.50)
-    _cerca(saco, 2.225, "rojo en 1 %: 0,20+…+0,245")
-    print("OK  sala roja en 1 % suma 2,225")
+    saco = masa_de_peldaños(10, 0.20, 0.003, 0.30)
+    _cerca(saco, 2.135, "rojo en 1 %: 0,20+…+0,227")
+    print("OK  sala roja en 1 % suma 2,135")
 
 
 def el_engorde_sigue_tras_la_roja_y_la_sangre_resetea() -> None:
@@ -308,8 +308,8 @@ def el_engorde_sigue_tras_la_roja_y_la_sangre_resetea() -> None:
     profundo = 100 * (1 - 0.022)
     c.ver(profundo, profundo, profundo)
     c.ver(profundo, c.oz * 1.01, c.oz)
-    # Extremo a −2,2 % (Oz a −2,0 % doctrinal) = 20 peldaños sumados (0,20..0,295 = 4,95 $).
-    _cerca(c.ultima, masa_de_peldaños(20, 0.20, 0.005, 0.50), "primera Oz a 2 % = 20 peldaños")
+    # Extremo a −2,2 % (Oz a −2,0 % doctrinal) = 20 peldaños sumados (0,20..0,257 = 4,57 $).
+    _cerca(c.ultima, masa_de_peldaños(20, 0.20, 0.003, 0.30), "primera Oz a 2 % = 20 peldaños")
     if c.siguiente_peldaño != 21 or not c.red_viva or c.ventas:
         _falla(f"la primera compra no anclo el cursor al Cero: {c.siguiente_peldaño}")
     cursor = c.siguiente_peldaño
@@ -362,7 +362,7 @@ def el_campo_multiplica_la_escalera() -> None:
     justo = Cazador(100, sala="rojo")
     justo.ver(100 * (1 - VACIO), 100, 90, factor=3)
     # Vista armada: 10 peldaños (Oz a 1 %) × campo; aún no compra.
-    diez = masa_de_peldaños(10, 0.20, 0.005, 0.50)
+    diez = masa_de_peldaños(10, 0.20, 0.003, 0.30)
     _cerca(justo.masa, diez * 3, "en el vacío 10 peldaños × campo")
     if justo.uso_campo or justo.lleno:
         _falla("marco campo sin comprar")
@@ -377,7 +377,7 @@ def el_campo_multiplica_la_escalera() -> None:
     if not c.uso_campo or not c.lleno:
         _falla("no compro el engorde con campo")
     n = c.siguiente_peldaño - 1
-    _cerca(c.ultima, masa_de_peldaños(n, 0.20, 0.005, 0.50) * 3, "la primera Oz con campo multiplica la serie")
+    _cerca(c.ultima, masa_de_peldaños(n, 0.20, 0.003, 0.30) * 3, "la primera Oz con campo multiplica la serie")
     print("OK  el campo multiplica la escalera de la sala")
 
 
@@ -537,7 +537,7 @@ def red_short_y_long_mismo_monto_con_misma_profundidad() -> None:
     # solo cambia dónde se toca la Red; el metro del engorde es el Cero.
     profundo_cero = 0.020
 
-    diez = masa_de_peldaños(10, 0.20, 0.005, 0.50)
+    diez = masa_de_peldaños(10, 0.20, 0.003, 0.30)
     largo = Cazador(100, sala="rojo")
     camp_l = 100 * (1 - VACIO)
     largo.ver(camp_l, camp_l * 1.001, camp_l)
@@ -754,13 +754,13 @@ def primera_oz_suma_peldanos_y_se_apaga_al_llenar() -> None:
             c.ver(camp, camp, camp)
             hechos = c.ver(c.oz * 0.999, camp, c.oz)
         toma = next(h for h in hechos if h["tipo"] == "toma")
-        _cerca(toma["dolares"], 2.225, f"{nombre} Oz ±1 % = 2,225")
+        _cerca(toma["dolares"], 2.135, f"{nombre} Oz ±1 % = 2,135")
         if toma["peldaño_desde"] != 1 or toma["peldaño_hasta"] != 10 or c.siguiente_peldaño != 11:
             _falla(f"{nombre} peldaños mal: {toma} sig={c.siguiente_peldaño}")
         if c.armado or c.oz != 0.0 or c.extremo != 0.0:
             _falla(f"{nombre} dejo Oz fantasma tras llenar: armado={c.armado} oz={c.oz}")
 
-        # 2) Extremo a ±2,2 % (Oz a ±2,0 % doctrinal) = 20 peldaños (4,95 $).
+        # 2) Extremo a ±2,2 % (Oz a ±2,0 % doctrinal) = 20 peldaños (4,57 $).
         c2 = Cazador(100, sala="rojo")
         ext2 = 100.0 * (1.0 + signo * 0.022)
         c2.ver(ext2, ext2, ext2)
@@ -769,21 +769,21 @@ def primera_oz_suma_peldanos_y_se_apaga_al_llenar() -> None:
         else:
             h2 = c2.ver(c2.oz * 0.999, ext2, c2.oz)
         toma2 = next(h for h in h2 if h["tipo"] == "toma")
-        _cerca(toma2["dolares"], 4.95, f"{nombre} Oz ±2 % = 4,95")
+        _cerca(toma2["dolares"], 4.57, f"{nombre} Oz ±2 % = 4,57")
         if toma2["peldaño_desde"] != 1 or toma2["peldaño_hasta"] != 20 or c2.siguiente_peldaño != 21:
             _falla(f"{nombre} 2 % peldaños mal: {toma2} sig={c2.siguiente_peldaño}")
         if c2.armado or c2.oz != 0.0:
             _falla(f"{nombre} 2 % dejo Oz fantasma: oz={c2.oz}")
     # 3) El engorde no se adelanta antes de cruzar Red 0,1 ni salta en silencio.
     c3 = Cazador(100, sala="rojo")
-    c3.ver(101.68, 101.68, 101.68)  # peldaño 16 → 14 de engorde (3,255)
-    _cerca(c3.masa, 3.255, "1,68 % = 14 peldaños (no adelanta a 15)")
-    h_cross = c3.ver(101.68, 101.71, 101.71)  # cruza peldaño 17 → 15 (3,525)
+    c3.ver(101.68, 101.68, 101.68)  # peldaño 16 → 14 de engorde (3,073)
+    _cerca(c3.masa, 3.073, "1,68 % = 14 peldaños (no adelanta a 15)")
+    h_cross = c3.ver(101.68, 101.71, 101.71)  # cruza peldaño 17 → 15 (3,315)
     if not any(h["tipo"] == "red_mental" and h.get("peldaño") == 17 for h in h_cross):
         _falla(f"1,71 % debia avisar peldaño 17: {h_cross}")
-    _cerca(c3.masa, 3.525, "1,71 % = 15 peldaños junto con Red 0,1 #17")
-    c3.ver(101.71, 101.79, 101.79)  # aún no cruza 1,80 % → sigue 3,525
-    _cerca(c3.masa, 3.525, "1,79 % no adelanta a 16 sin Red 0,1")
+    _cerca(c3.masa, 3.315, "1,71 % = 15 peldaños junto con Red 0,1 #17")
+    c3.ver(101.71, 101.79, 101.79)  # aún no cruza 1,80 % → sigue 3,315
+    _cerca(c3.masa, 3.315, "1,79 % no adelanta a 16 sin Red 0,1")
     h_doble = c3.ver(101.79, 101.92, 101.92)  # salta de peldaño 17 a 19 (2 pasos)
     rm_doble = next((h for h in h_doble if h["tipo"] == "red_mental"), None)
     if not rm_doble or rm_doble.get("pasos") != 2 or rm_doble.get("peldaño_desde") != 18 or rm_doble.get("peldaño") != 19:
@@ -800,7 +800,7 @@ def primera_oz_suma_peldanos_y_se_apaga_al_llenar() -> None:
     pnl2, cerr2, resto2, nl2, nm2, nu2 = _aplicar_orden_neta(ll, ls, vj, "LONG", 10.0, 90.0, cerrar_lotes_por_monedas)
     if nl2 != "LONG" or sum(x[0] for x in ls) > 1e-9 or resto2 <= 0:
         _falla(f"neto volteo mal: nl2={nl2} ls={ls} resto2={resto2}")
-    print("OK  primera Oz: ±1 % = 2,225 (10), ±2 % = 4,95 (20), sin Oz fantasma")
+    print("OK  primera Oz: ±1 % = 2,135 (10), ±2 % = 4,57 (20), sin Oz fantasma")
 
 
 def main() -> None:

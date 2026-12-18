@@ -671,12 +671,12 @@
             </label>
             <div class="fila">
               <label>Engorde arranca, en dólares<input id="beru-engorde-inicio" type="number" value="0.2" step="any" /></label>
-              <label>Suma por peldaño, en dólares<input id="beru-engorde-incremento" type="number" value="0.005" step="any" /></label>
+              <label>Suma por peldaño, en dólares<input id="beru-engorde-incremento" type="number" value="0.003" step="any" /></label>
             </div>
             <div class="fila">
-              <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.5" step="any" /></label>
+              <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.3" step="any" /></label>
             </div>
-            <p class="nota-escudo">En el largo, la Red queda debajo de la Oz y al tocarla compra más. La sangre queda arriba: al tocarla apaga la Red y cierra el largo; no abre un corto. El estirón aleja la sangre por cada paso de frente desde la primera Oz de la campaña. La Red expansiva nace apagada. La primera Red del largo sigue en 0,7. La sala carga arranque, suma y tope (rojo 0,20→0,50; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque.</p>
+            <p class="nota-escudo">En el largo, la Red queda debajo de la Oz y al tocarla compra más. La sangre queda arriba: al tocarla apaga la Red y cierra el largo; no abre un corto. El estirón aleja la sangre por cada paso de frente desde la primera Oz de la campaña. La Red expansiva nace apagada. La primera Red del largo sigue en 0,7. La sala carga arranque, suma y tope (rojo 0,20→0,30; amarillo 0,30→0,80; verde 0,50→1,00). No hay arma fija: el primer peldaño ya es el arranque.</p>
 
             <h3>Iron</h3>
             <div class="modos" role="group" aria-label="Iron">
@@ -1116,9 +1116,9 @@
     }
 
     const SALAS_ENGORDE = {
-      rojo: { inicio: 0.2, incremento: 0.005, tope: 0.5 },
-      amarillo: { inicio: 0.3, incremento: 0.005, tope: 0.8 },
-      verde: { inicio: 0.5, incremento: 0.005, tope: 1.0 }
+      rojo: { inicio: 0.2, incremento: 0.003, tope: 0.3 },
+      amarillo: { inicio: 0.3, incremento: 0.003, tope: 0.8 },
+      verde: { inicio: 0.5, incremento: 0.003, tope: 1.0 }
     };
 
     function cargarSalaEngorde() {
