@@ -224,14 +224,17 @@ class Igris:
         real_neto_usd: float,
         mental_neto_usd: float = 0.0,
         margen_base_usd: float = 0.0,
+        fr_actual: float | None = None,
     ) -> tuple[float, float, float, dict | None]:
         """Modo meta: escalones + histéresis + ola + masa mental.
 
         Devuelve ``(pnl, comision, volumen_usd, info_ajuste)``.
-        Ajusta cuando BTC cruza un paso (``self.paso``), o de inmediato si
-        la meta cayó a 0 por corte de la ola o por bajar al escalón 0.
+        Ajusta cuando BTC cruza un paso (``self.paso``), al subir de escalón, o de
+        inmediato si la meta cayó a 0 por corte de la ola o por bajar al escalón 0.
         """
         self.modo_meta = True
+        if fr_actual is not None:
+            self.fr = max(0.0, float(fr_actual))
         px = float(precio or 0.0)
         if px <= 0:
             return 0.0, 0.0, 0.0, None
@@ -320,6 +323,7 @@ class Igris:
             "comision": fee,
             "escalon": self.escalon,
             "razon": self.razon,
+            "fr": round(self.fr, 4),
             "ola_cortada": self.ola_cortada,
             "ola_pico": self.ola_pico,
             "masa_mental": self.masa_mental,

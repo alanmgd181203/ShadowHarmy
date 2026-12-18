@@ -708,9 +708,20 @@
           </div>
           <div id="panel-igris" class="oculto">
             <div class="fila">
+              <label>Modo de FR
+                <select id="igris-fr-modo">
+                  <option value="dinamico" selected>Marea / BTC (TOTAL3)</option>
+                  <option value="fijo">Fijo (FR base)</option>
+                </select>
+              </label>
               <label>FR base<input id="igris-fr" type="number" value="1" step="any" min="0" /></label>
-              <label>Paso de BTC, %<input id="igris-paso" type="number" value="0.5" step="any" min="0" max="99" /></label>
-              <label>Ajuste mínimo, $<input id="igris-min-ajuste" type="number" value="0" step="any" min="0" /></label>
+              <label>Paso de BTC, %<input id="igris-paso" type="number" value="1" step="any" min="0" max="99" /></label>
+            </div>
+            <div class="fila">
+              <label>Ventana FR, días<input id="igris-fr-ventana" type="number" value="30" step="1" min="2" /></label>
+              <label>FR mín<input id="igris-fr-min" type="number" value="1" step="0.1" min="0" /></label>
+              <label>FR máx<input id="igris-fr-max" type="number" value="1.8" step="0.1" min="0" /></label>
+              <label>Desc. FR<input id="igris-fr-descuento" type="number" value="0" step="0.1" min="0" max="1" /></label>
             </div>
             <div class="fila">
               <label>Base de margen
@@ -726,6 +737,7 @@
                   <option value="0">No (solo real)</option>
                 </select>
               </label>
+              <label>Ajuste mínimo, $<input id="igris-min-ajuste" type="number" value="0" step="any" min="0" /></label>
             </div>
             <div class="fila">
               <label>Ola / desengorde
@@ -1128,7 +1140,12 @@
 
     function leerIgrisVars() {
       return {
+        fr_modo: document.getElementById("igris-fr-modo").value,
         fr: Number(document.getElementById("igris-fr").value),
+        fr_ventana: Number(document.getElementById("igris-fr-ventana").value),
+        fr_min: Number(document.getElementById("igris-fr-min").value),
+        fr_max: Number(document.getElementById("igris-fr-max").value),
+        fr_descuento: Number(document.getElementById("igris-fr-descuento").value),
         paso: pct("igris-paso"),
         min_ajuste_usd: Number(document.getElementById("igris-min-ajuste").value),
         base_margen: document.getElementById("igris-base-margen").value,
@@ -2169,6 +2186,7 @@
         )
       );
       if (h.escalon != null) partes.push("esc. " + h.escalon);
+      if (h.fr != null) partes.push("FR " + coma(h.fr, 2));
       if (h.comision != null) partes.push("com. " + coma(h.comision, 4));
       if (h.cero != null) partes.push("cero " + coma(h.cero));
       if (h.distancia != null) partes.push("dist " + coma(h.distancia));
@@ -2468,6 +2486,7 @@
           fila(dl, "margen base $", igris.margen_base);
           fila(dl, "razón", coma((Number(igris.razon) || 0) * 100, 1) + " %");
           fila(dl, "escalón", String(igris.escalon) + " (" + coma(igris.pct_escalon, 0) + " % FR)");
+          if (igris.fr != null) fila(dl, "FR", coma(igris.fr, 2));
           fila(dl, "ola", igris.ola_cortada ? "cortada (0)" : "abierta");
           fila(dl, "pico ola $", igris.ola_pico);
           if (igris.ola_desengordes) fila(dl, "desengordes", String(igris.ola_desengordes));

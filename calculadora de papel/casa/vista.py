@@ -256,6 +256,7 @@ class Corrida:
                     igris.get("razon"),
                     igris.get("escalon"),
                     igris.get("pct_escalon"),
+                    igris.get("fr"),
                     sys_intern(str(igris.get("meta_lado") or "plano")),
                     igris.get("meta_cara"),
                     bool(igris.get("ola_cortada")),
@@ -533,7 +534,7 @@ class Corrida:
         (
             lado, cara, entrada, ancla, pasos, realizado, flotante,
             modo_meta, real_neto, masa_mental, exposicion, margen_base,
-            razon, escalon, pct_escalon, meta_lado, meta_cara,
+            razon, escalon, pct_escalon, fr, meta_lado, meta_cara,
             ola_cortada, ola_pico, ola_desengordes, comisiones,
         ) = self._igris[i]
         out = {
@@ -557,6 +558,7 @@ class Corrida:
                     "razon": razon,
                     "escalon": escalon,
                     "pct_escalon": pct_escalon,
+                    "fr": fr,
                     "meta_lado": meta_lado,
                     "meta_cara": meta_cara,
                     "ola_cortada": ola_cortada,

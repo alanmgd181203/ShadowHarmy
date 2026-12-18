@@ -1065,9 +1065,21 @@ def _vars_igris(pedido: dict) -> dict:
     base = str(crudo.get("base_margen") or "billetera").strip().lower()
     if base not in ("billetera", "inicial", "vivo"):
         base = "billetera"
+    fr_modo = str(crudo.get("fr_modo") or "dinamico").strip().lower()
+    if fr_modo in ("auto", "total3", "marea", "dinámico"):
+        fr_modo = "dinamico"
+    elif fr_modo not in ("dinamico", "fijo"):
+        fr_modo = "dinamico"
+    fr_min = max(0.0, _num_v("fr_min", 1.0))
+    fr_max = max(fr_min, _num_v("fr_max", 1.8))
     return {
-        "paso": max(0.0, min(0.99, _num_v("paso", 0.005))),
+        "paso": max(0.0, min(0.99, _num_v("paso", 0.01))),
         "fr": max(0.0, _num_v("fr", 1.0)),
+        "fr_modo": fr_modo,
+        "fr_ventana": max(2, int(round(_num_v("fr_ventana", 30)))),
+        "fr_min": fr_min,
+        "fr_max": fr_max,
+        "fr_descuento": max(0.0, min(1.0, _num_v("fr_descuento", 0.0))),
         "usar_mental": _bool_v("usar_mental", True),
         "usar_ola": _bool_v("usar_ola", True),
         "ola_caida": max(0.001, min(0.99, _num_v("ola_caida", 0.10))),
@@ -1639,8 +1651,24 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     e["igris_vars"] = ivars
     igris = None
     btc_visto = 0.0
+    mapa_fr: dict[int, float] = {}
+    meta_fr: dict | None = None
+    fr_dia_cache = -1
+    fr_val_cache = float(ivars["fr"])
     if con_igris:
+        if ivars.get("fr_modo") == "dinamico":
+            from casa.marea import serie_fr_local
+            mapa_fr, meta_fr = serie_fr_local(
+                ventana_dias=ivars["fr_ventana"],
+                fr_min=ivars["fr_min"],
+                fr_max=ivars["fr_max"],
+                descuento=ivars["fr_descuento"],
+            )
+            e["marea_meta"] = meta_fr
         t_ini = int(velas[0]["t"])
+        if mapa_fr:
+            fr_dia_cache = t_ini // 86_400_000
+            fr_val_cache = float(mapa_fr.get(fr_dia_cache, ivars["fr"]))
         primera = btc.get(t_ini)
         if primera is None and btc:
             ts_ord = sorted(btc.keys())
@@ -1652,7 +1680,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         igris = Igris(
             btc_visto,
             paso=ivars["paso"],
-            fr=ivars["fr"],
+            fr=fr_val_cache,
             usar_mental=ivars["usar_mental"],
             usar_ola=ivars["usar_ola"],
             ola_caida=ivars["ola_caida"],
@@ -1707,12 +1735,19 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     cero_fantasma = None
 
     def cerrar_dia(vela_btc: dict | None, close_px: float, t_ms: int, registro_vela: list[dict]) -> None:
-        nonlocal bolsa, btc_visto, comisiones_total
+        nonlocal bolsa, btc_visto, comisiones_total, fr_dia_cache, fr_val_cache
         if igris is None or vela_btc is None:
             return
         btc_visto = float(vela_btc["c"])
         if btc_visto <= 0:
             return
+        fr_hoy: float | None = None
+        if mapa_fr:
+            dia_act = int(t_ms) // 86_400_000
+            if dia_act != fr_dia_cache:
+                fr_dia_cache = dia_act
+                fr_val_cache = float(mapa_fr.get(dia_act, ivars["fr"]))
+            fr_hoy = fr_val_cache
         real_neto = (_monedas(lotes) - _monedas(lotes_corto)) * float(close_px)
         mental_neto = _masa_mental_caza(caza)
         if ivars["base_margen"] == "inicial":
@@ -1733,6 +1768,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
             real_neto_usd=real_neto,
             mental_neto_usd=mental_neto,
             margen_base_usd=m_base,
+            fr_actual=fr_hoy,
         )
         bolsa += pnl_ig
         if fee_ig > 1e-12:
@@ -2290,8 +2326,8 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
         queda, q_fin, promedio, viaje.largo.masa_negociada, mecha, mecha_t, mecha_abierta, cuando, nota_iron,
         _linea_iron_legion(legion, cerrado) if con_iron else None,
-        _nota_igris(igris, casa, _quiere_igris(pedido)),
-        _linea_igris(igris) if con_igris else None,
+        _nota_igris(igris, casa, _quiere_igris(pedido), meta_fr=meta_fr),
+        _linea_igris(igris, meta_fr=meta_fr) if con_igris else None,
         frase,
         valor,
         frase_fantasma,
@@ -2474,7 +2510,7 @@ def _pata_igris(igris):
     return (igris.lado, igris.cara, igris.entrada)
 
 
-def _nota_igris(igris, casa: str, pedido: bool) -> str:
+def _nota_igris(igris, casa: str, pedido: bool, *, meta_fr: dict | None = None) -> str:
     if casa == "mexc" and pedido:
         return "En MEXC el inverso no bebe del mismo aire que el lineal, así que Igris no se mezcla."
     if igris is None:
@@ -2507,9 +2543,19 @@ def _nota_igris(igris, casa: str, pedido: bool) -> str:
             "inicial": "margen inicial",
             "vivo": "margen vivo (con flotantes)",
         }.get(igris.base_margen, igris.base_margen)
+        if meta_fr and meta_fr.get("ok"):
+            fr_desc = (
+                f"FR dinámico marea/BTC ({meta_fr.get('alts_usadas', 0)} alts, "
+                f"ventana {meta_fr.get('ventana', 30)} d, "
+                f"rango {_num(meta_fr.get('fr_min', 1.0), 2)}–{_num(meta_fr.get('fr_max', 1.8), 2)}"
+                + (f", desc. −{_num(meta_fr.get('descuento', 0.0), 2)}" if float(meta_fr.get("descuento") or 0) > 1e-9 else "")
+                + f", al cierre {_num(igris.fr, 2)})"
+            )
+        else:
+            fr_desc = f"FR {_num(igris.fr, 2)}"
         return (
             f"Igris, inverso de BTC, en modo escalones ({mental_txt}, base {base_lbl}, "
-            f"FR {_num(igris.fr, 2)}, paso {_num(igris.paso * 100, 2)} %). "
+            f"{fr_desc}, paso {_num(igris.paso * 100, 2)} %). "
             f"Sonó {igris.pasos} veces y {puesto}. {dejado} (comisiones {_num(igris.comisiones, 4)} $). "
             f"Escalón al cierre: {igris.escalon} ({_num(igris.pct_escalon * 100, 0)} % del FR, "
             f"razón {_num(igris.razon * 100, 1)} %). {ola_txt} Beru no se apaga."
@@ -2535,7 +2581,7 @@ def _nota_igris(igris, casa: str, pedido: bool) -> str:
     )
 
 
-def _linea_igris(igris) -> list[dict]:
+def _linea_igris(igris, *, meta_fr: dict | None = None) -> list[dict]:
     if igris is None or igris.lado is None or igris.cara <= 1e-8:
         lado = "plano"
         cara = "cero"
@@ -2548,6 +2594,8 @@ def _linea_igris(igris) -> list[dict]:
     ]
     if getattr(igris, "modo_meta", False):
         out.append({"nombre": "Escalón", "valor": f"{igris.escalon} ({_num(igris.pct_escalon * 100, 0)} %)"})
+        etq_fr = f"{_num(igris.fr, 2)} (marea)" if (meta_fr and meta_fr.get("ok")) else _num(igris.fr, 2)
+        out.append({"nombre": "FR", "valor": etq_fr})
     return out
 
 

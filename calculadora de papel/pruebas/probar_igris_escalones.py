@@ -10,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from casa.caza import Cazador  # noqa: E402
 from casa.igris import Igris  # noqa: E402
-from casa.puerta import _masa_mental_caza, medir  # noqa: E402
+from casa.marea import ajustar_fr, fr_para_ts, serie_fr_diaria  # noqa: E402
+from casa.puerta import _masa_mental_caza, _vars_igris, medir  # noqa: E402
 
 
 def _ok(nombre: str, cond: bool, detalle: str = "") -> None:
@@ -191,11 +192,49 @@ def probar_integracion_1m() -> None:
     _ok("bybit 1m 2025-12-10..12 (antes de BTC) funciona sin error", "modo escalones" in res_ini["texto"])
 
 
+def probar_marea_fr_dinamico() -> None:
+    # Defaults de _vars_igris: paso vuelve a 1 % y FR nace dinámico marea/BTC
+    vd = _vars_igris({})
+    _ok("default paso BTC es 1%", _cerca(vd["paso"], 0.01), str(vd["paso"]))
+    _ok("default fr_modo es dinamico", vd["fr_modo"] == "dinamico", str(vd["fr_modo"]))
+
+    # Pipeline: clamp [1.0, 1.8], redondeo a décima y descuento opcional
+    _ok("ajustar_fr 1.63 sin desc -> 1.6", _cerca(ajustar_fr(1.63, fr_min=1.0, fr_max=1.8, descuento=0.0), 1.6))
+    _ok("ajustar_fr 1.63 con desc 0.2 -> 1.4", _cerca(ajustar_fr(1.63, fr_min=1.0, fr_max=1.8, descuento=0.2), 1.4))
+    _ok("ajustar_fr clamp tope 1.8", _cerca(ajustar_fr(2.7, fr_min=1.0, fr_max=1.8, descuento=0.0), 1.8))
+    _ok("ajustar_fr clamp piso 1.0", _cerca(ajustar_fr(0.4, fr_min=1.0, fr_max=1.8, descuento=0.0), 1.0))
+
+    # Serie sintética: alts se mueven ~2x más que BTC -> FR = 1.8 (clamp), sin lookahead
+    btc_px = {100: 100.0}
+    alts = {"A": {100: 100.0}, "B": {100: 100.0}, "C": {100: 100.0}}
+    saltos = [0.01, -0.01, 0.02, -0.02, 0.015, -0.015]
+    for i, s in enumerate(saltos, start=1):
+        d = 100 + i
+        btc_px[d] = btc_px[d - 1] * (1.0 + s)
+        for k in alts:
+            alts[k][d] = alts[k][d - 1] * (1.0 + 2.0 * s)
+    # Con min_obs=5: retornos en días 101..106. El 5º retorno cierra en 105 -> aplica recién al día 106 (no antes).
+    mapa = serie_fr_diaria(btc_px, alts, ventana_dias=30, fr_min=1.0, fr_max=1.8, descuento=0.0, min_obs=5)
+    _ok("sin lookahead: día 105 aún no tiene FR", 105 not in mapa, str(sorted(mapa.keys())))
+    _ok("día 106 toma FR 1.8", _cerca(mapa.get(106, 0.0), 1.8), str(mapa))
+    _ok("fr_para_ts fallback antes de historia", _cerca(fr_para_ts(mapa, 104 * 86_400_000, fallback=1.25), 1.25))
+
+    # Cambiar fr_actual actualiza self.fr pero NO dispara orden por sí solo si BTC no cruza paso
+    ig = Igris(100.0, paso=0.01, fr=1.0, usar_ola=False)
+    ig.ver_meta(99.0, real_neto_usd=10.0, margen_base_usd=10.0, fr_actual=1.0)
+    _ok("abre esc 1 con FR 1.0 -> cara 5", _cerca(ig.cara, 5.0))
+    _, _, _, info_no = ig.ver_meta(99.1, real_neto_usd=10.0, margen_base_usd=10.0, fr_actual=1.6)
+    _ok("cambio de FR sin paso BTC no dispara orden", info_no is None and _cerca(ig.fr, 1.6) and _cerca(ig.cara, 5.0))
+    _, _, _, info_si = ig.ver_meta(97.9, real_neto_usd=10.0, margen_base_usd=10.0, fr_actual=1.6)
+    _ok("al cruzar paso BTC aplica nuevo FR 1.6 -> cara 8", info_si is not None and _cerca(ig.cara, 8.0) and _cerca(info_si["fr"], 1.6))
+
+
 def main() -> None:
     probar_escalones_histeresis()
     probar_ola_desengorde()
     probar_masa_mental_y_sin_doble_conteo()
     probar_billetera_vs_flotante()
+    probar_marea_fr_dinamico()
     probar_integracion_1m()
     print("IGRIS ESCALONES EN PIE")
 
