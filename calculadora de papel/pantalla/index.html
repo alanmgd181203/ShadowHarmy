@@ -663,7 +663,7 @@
             </label>
             <div class="fila">
               <label>Engorde arranca, en dólares<input id="beru-engorde-inicio" type="number" value="0.2" step="any" /></label>
-              <label>Suma por peldaño, en dólares<input id="beru-engorde-incremento" type="number" value="0.01" step="any" /></label>
+              <label>Suma por peldaño, en dólares<input id="beru-engorde-incremento" type="number" value="0.005" step="any" /></label>
             </div>
             <div class="fila">
               <label>Tope por peldaño, en dólares<input id="beru-engorde-tope" type="number" value="0.5" step="any" /></label>
@@ -1089,9 +1089,9 @@
     }
 
     const SALAS_ENGORDE = {
-      rojo: { inicio: 0.2, incremento: 0.01, tope: 0.5 },
-      amarillo: { inicio: 0.3, incremento: 0.01, tope: 0.8 },
-      verde: { inicio: 0.5, incremento: 0.01, tope: 1.0 }
+      rojo: { inicio: 0.2, incremento: 0.005, tope: 0.5 },
+      amarillo: { inicio: 0.3, incremento: 0.005, tope: 0.8 },
+      verde: { inicio: 0.5, incremento: 0.005, tope: 1.0 }
     };
 
     function cargarSalaEngorde() {

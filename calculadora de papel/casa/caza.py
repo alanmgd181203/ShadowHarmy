@@ -42,12 +42,12 @@ PASO = 0.001
 PASO_SANGRE_FRENTE = 0.005
 PASO_SANGRE_ALEJA = 0.001
 PASO_RED_ALEJA = 0.001
-INCREMENTO_ENGORDE = 0.01
+INCREMENTO_ENGORDE = 0.005
 
 SALAS_ENGORDE = {
-    "rojo": {"inicio": 0.20, "incremento": 0.01, "tope": 0.50},
-    "amarillo": {"inicio": 0.30, "incremento": 0.01, "tope": 0.80},
-    "verde": {"inicio": 0.50, "incremento": 0.01, "tope": 1.00},
+    "rojo": {"inicio": 0.20, "incremento": 0.005, "tope": 0.50},
+    "amarillo": {"inicio": 0.30, "incremento": 0.005, "tope": 0.80},
+    "verde": {"inicio": 0.50, "incremento": 0.005, "tope": 1.00},
 }
 
 

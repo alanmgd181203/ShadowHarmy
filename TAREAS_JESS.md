@@ -7,6 +7,7 @@
 - Cortes ya autorizados por el Monarca:
   1. Enderezar la roja y la sangre (roja abajo compra; sangre arriba cierra).
   2. Auditoría `2026-12-17`: primera Oz suma peldaños (sin Oz fantasma), Oz congelada entre peldaños `0,1 %`, engorde alineado al cruce exacto (sin redondear), Sangre como orden contraria con engorde en modo neto (una sola pata), y ficha cronológica.
+  3. Ajuste `2026-12-18`: incremento de engorde por defecto bajado a la mitad (`0,01` → `0,005 $` por peldaño de `0,1 %` en las tres salas; sigue editable en pantalla).
 - Fuera de eso, el candado sigue activo.
 - Cursor no hace cálculos a mano: los hace la calculadora.
 - Trabajar solo en la casa de papel; nunca en el ejército real ni correr `arise.py`.

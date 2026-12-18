@@ -3032,7 +3032,7 @@ def _texto_caza(
         f"El wake es la apertura de la primera vela del periodo medido. "
         f"El estirón aleja la sangre {_num(caza.paso_sangre_aleja * 100)} % por cada {_num(caza.paso_sangre_frente * 100)} % que el frente camina desde la primera Oz, midiendo ese % con el Cero absoluto. "
         f"La roja expansiva suma {_num(caza.paso_red_aleja * 100)} % por escalón ya tocado. "
-        f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
+        f"Sala {caza.sala}: engorde arranca en {_num(caza.engorde_inicio)}, suma {_num(caza.engorde_incremento, 3)} cada {_num(caza.paso_engorde * 100)} %, tope {_num(caza.engorde_tope)}. "
         f"Los peldaños de 0,1 % se cuentan desde el Cero absoluto, no desde la última Red ni desde el spot. "
         f"En la misma vela la sangre va primero. La oreja recién plantada solo mira el cierre; la que ya esperaba, la mecha. "
         f"Compró {caza.compras} veces. La última compra fue de {_num(caza.ultima)} dólares. "
