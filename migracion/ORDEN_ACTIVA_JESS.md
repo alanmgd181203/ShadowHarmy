@@ -8,84 +8,98 @@ Puerta única: este archivo. Sin recetas PEGAR (purgadas).
 
 ## 1) Arranque (obligatorio)
 
-```
+```powershell
 git pull origin master
+git fetch origin
+git checkout cursor/casa-papel-plano-14ad
+git pull origin cursor/casa-papel-plano-14ad
 ```
 
 Luego **abre solo este archivo** y ejecuta la misión de abajo.
 
 ---
 
-## 2) Misión actual — Encender la casa de papel (auditoría visual)
+## 2) Misión actual — Coliseo ligero (correr tu tercio y completar la tabla)
 
-**Qué es:** el Monarca mandó la **casa de papel** (calculadora aparte del campamento)
-con caza engorde continuo, Iron por tramos + Mega, Igris (escudo BTC) y
-**registro visual vela a vela** (margen, caza, Beru, Iron, Igris, fantasma).
-Jess baja la rama, corre los sellos y abre la casa en su lap para auditar.
+**Qué es:** el Monarca mandó dividir las **1,152 monedas** de 1 minuto en **3 tercios exactos y equilibrados** (`384` monedas y `113,7 M` de velas cada uno, definidos en `calculadora de papel/coliseo_tercios.json`).
+- **USA (Monarca)** está corriendo el **Tercio 1** y el **Tercio 2**.
+- **Jess (México)** corre el **Tercio 3** (`384` monedas: `117` de año completo, `36` de 6–12 meses, `231` menores a 6 meses).
 
-**Receta:** ninguna (purgadas 2026-08-20).
+Cada moneda corre su historia entera **dos veces** (sin Igris y con Igris), con el engorde nuevo de Sala Roja (`0,20 $` arranque, `+0,003 $` por peldaño, tope `0,30 $`), Iron en legión normal, Reloj encendido y margen al **100 %**.
 
-### Comandos exactos
+El script **guarda progreso automático cada 10 monedas**. Si se apaga la lap, se duerme o la pausas, solo vuelve a correr el mismo comando y retoma donde se quedó.
 
+### Requisito previo (velas de 1 minuto)
+
+Verifica que tengas la carpeta `calculadora de papel/velas_1m/datos/` con `BTC.json` y las velas de 1m de las monedas. Si falta alguna moneda suelta, el script la reporta como faltante sin detenerse (pero **`BTC.json` sí es obligatorio**).
+
+### Comandos exactos (PowerShell)
+
+```powershell
+cd "calculadora de papel"
+$env:PYTHONPATH = (Get-Location).Path
+python -u -m casa.coliseo --tercio 3
 ```
-git pull origin master
-git fetch origin
-git checkout cursor/casa-papel-plano-14ad
+
+*(Si tu lap tiene poca RAM o se siente lenta, puedes bajar hilos agregando `--workers 4` al final. Si es rápida, puedes dejarlo sin flag o subir a `--workers 8` o `--workers 12`.)*
+
+### Al terminar el Tercio 3 — subir tu resultado
+
+```powershell
+cd ..
+git pull origin cursor/casa-papel-plano-14ad
+git add "calculadora de papel/coliseo_resultados/tercio_3.json" "calculadora de papel/coliseo_resultados/tercio_3.csv"
+git commit -m "papel: coliseo tercio 3 completo (384 monedas)"
+git push origin cursor/casa-papel-plano-14ad
+```
+
+### Cuando ya estén subidos también Tercio 1 y Tercio 2 — completar la tabla
+
+```powershell
 git pull origin cursor/casa-papel-plano-14ad
 cd "calculadora de papel"
-python pruebas/probar_caza.py
-python pruebas/probar_iron.py
-python pruebas/probar_reloj.py
-python pruebas/probar_fantasma.py
-python pantalla/abrir.py
+$env:PYTHONPATH = (Get-Location).Path
+python -u -m casa.coliseo --juntar
+cd ..
+git add "calculadora de papel/coliseo_resultados/ranking_completo.json" "calculadora de papel/coliseo_resultados/ranking_completo.csv"
+git commit -m "papel: coliseo ranking completo (3 tercios)"
+git push origin cursor/casa-papel-plano-14ad
 ```
 
-Si `pantalla/abrir.py` no abre ventana sola, en otra consola:
-
-```
-cd "calculadora de papel"
-python pantalla/servir.py
-```
-
-y abre el navegador en `http://127.0.0.1:8765/`.
-
-En la pantalla: camino **Racha real**, prende Beru + Iron + Igris (y reloj/fantasma si quieres),
-elige LTC (periodo con cinta), mide, y usa la **barra de paso de vela**.
-Debajo deben verse los tableros vivos (margen / caza / Beru / Iron / Igris / fantasma)
-y la lista de hechos de esa vela.
+*(Puedes correr `--juntar` también antes para ver la tabla parcial con los tercios que ya estén listos; luego la vuelves a correr cuando llegue el resto.)*
 
 ---
 
 ## 3) Qué NO hacer
 
-- No encender el campamento (Beru live, arise, manos, Bridge, Bybit real).
-- No tocar `.env`, secretos, pase ni ranking.
-- No mezclar esta casa con el oficio vivo de Beru/Iron/Igris del ejército.
-- No subir basura de disco ni commits ajenos a esta orden.
-- No cambiar de rama a otra cosa salvo la indicada arriba.
+- **NO** encender el campamento (Beru live, `arise.py`, manos, Bridge, Bybit real).
+- **NO** correr `--tercio 1`, `--tercio 2` ni `--generar-tercios` (esos dos los corre USA y el manifiesto no se cambia).
+- **NO** tocar `.env`, secretos, código de `casa/` ni los archivos del pase o ranking viejo.
+- **NO** subir las velas de `velas_1m/datos/` ni basura de disco.
+- **NO** cambiar de rama (`cursor/casa-papel-plano-14ad` es la rama de trabajo).
 
 ---
 
 ## 4) Qué mirar al terminar
 
-1. Los cuatro sellos (`probar_caza`, `probar_iron`, `probar_reloj`, `probar_fantasma`) sin FALLA.
-2. La casa abre en el lap (ventana o `http://127.0.0.1:8765/`).
-3. En una racha con Igris: gráfica LTC + BTC, paso de vela, tableros de estado + hechos.
-4. Marcar **HECHO** y avisar al Monarca: sellos OK/FALLO + si los tableros se entienden al avanzar vela.
+1. Que la consola diga `Listo en ... (384/384 guardadas, 0 sin datos, 0 errores)` (o avisar cuántas faltaron si alguna vela no estaba en tu disco).
+2. Que existan `calculadora de papel/coliseo_resultados/tercio_3.json` y `tercio_3.csv` (si ya corriste `--juntar`, también `ranking_completo.csv` y `ranking_completo.json`).
+3. Que el `git push` suba limpio a `cursor/casa-papel-plano-14ad`.
+4. Marcar **HECHO** abajo y avisar al Monarca: cuántas quedaron guardadas, si faltó alguna y el resumen de colores que imprime `--juntar`.
 
 ---
 
 ## 5) HECHO (Jess / Cursor marca)
 
-- [ ] `git pull origin master` hecho
-- [ ] Rama `cursor/casa-papel-plano-14ad` bajada
-- [ ] Sellos caza / Iron / reloj / fantasma OK
-- [ ] Casa de papel abierta en el lap
-- [ ] Paso de vela + tableros revisados
+- [ ] `git pull origin master` y rama `cursor/casa-papel-plano-14ad` bajada
+- [ ] Carpeta `velas_1m/datos/` con `BTC.json` verificada
+- [ ] `python -u -m casa.coliseo --tercio 3` terminado
+- [ ] `tercio_3.json` y `tercio_3.csv` subidos a la rama
+- [ ] `python -u -m casa.coliseo --juntar` ejecutado (cuando estén los 3 tercios) y `ranking_completo` subido
 - [ ] Monarca avisado
 
 **Fecha / notas Jess:** _(vacío)_
 
 ---
 
-*Shadow Army · puerta única · casa de papel · sin manos*
+*Shadow Army · puerta única · casa de papel · Coliseo · sin manos*
