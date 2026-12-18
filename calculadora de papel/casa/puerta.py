@@ -139,7 +139,8 @@ def _companeras(pedido: dict) -> list[dict]:
         if nombre in vistas:
             raise ValueError(f"{nombre} ya está en la cuenta.")
         vistas.add(nombre)
-        precio = float(item.get("precio", 0))
+        es_racha = str(pedido.get("camino") or "").strip().lower() == "racha"
+        precio = float(item.get("precio", 1.0 if es_racha else 0))
         if precio <= 0:
             raise ValueError(f"El precio de {nombre} tiene que ser positivo.")
         caida = float(item.get("caida", 0))
@@ -1229,10 +1230,18 @@ def _racha(casa: str, pedido: dict) -> dict:
         # desde/hasta del periodo se conservan para BTC y compañeras (mismo recorte).
     else:
         cinta = cargar(casa, e["santo"], desde, hasta)
-    otras_armadas = _armar_otras_racha(casa, pedido, e)
-    e["otras_armadas"] = otras_armadas
     con_reloj = _quiere_reloj(pedido)
     con_fantasma = _quiere_fantasma(pedido)
+    if _quiere_caza(pedido) and _companeras(pedido):
+        from casa.multi import racha_multi
+
+        return _cerrar_racha(
+            racha_multi(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj, con_fantasma),
+            cinta,
+            e,
+        )
+    otras_armadas = _armar_otras_racha(casa, pedido, e)
+    e["otras_armadas"] = otras_armadas
     if _quiere_caza(pedido):
         return _cerrar_racha(_racha_caza(casa, pedido, e, cinta, perfil, con_iron, con_igris, con_reloj, con_fantasma), cinta, e)
     if perfil or con_iron or con_igris or con_reloj or con_fantasma:
@@ -3354,10 +3363,14 @@ def _libro(
             posiciones.append(
                 Position(santo, "linear", "short", qty, entrada, _apal_de(e, santo))
             )
-        precios = {"USDT": 1.0, santo: mark}
-        for nombre, qty, entrada, mark_otra in extras:
+        precios = {"USDT": 1.0}
+        if pares or pares_corto:
+            precios[santo] = mark
+        for item in extras:
+            nombre, qty, entrada, mark_otra = item[0], item[1], item[2], item[3]
+            lado_otra = "short" if (len(item) >= 5 and str(item[4]).lower() == "short") else "long"
             posiciones.append(
-                Position(nombre, "linear", "long", qty, entrada, _apal_de(e, nombre))
+                Position(nombre, "linear", lado_otra, qty, entrada, _apal_de(e, nombre))
             )
             precios[nombre] = mark_otra
         if inverso is not None and precio_btc > 0:
@@ -3386,8 +3399,10 @@ def _libro(
         for qty, entrada in pares_corto:
             patas.append(Pata(santo, "USDT", "linear", "short", qty, entrada, mark, e["tasa"]))
         monedas = [Moneda("USDT", aire_caja, 1.0, (Tramo(float("inf"), 1.0),))]
-        for nombre, qty, entrada, mark_otra in extras:
-            patas.append(Pata(nombre, "USDT", "linear", "long", qty, entrada, mark_otra, e["tasa"]))
+        for item in extras:
+            nombre, qty, entrada, mark_otra = item[0], item[1], item[2], item[3]
+            lado_otra = "short" if (len(item) >= 5 and str(item[4]).lower() == "short") else "long"
+            patas.append(Pata(nombre, "USDT", "linear", lado_otra, qty, entrada, mark_otra, e["tasa"]))
         if inverso is not None and precio_btc > 0:
             lado, cara, entrada = inverso
             patas.append(Pata("BTC", "BTC", "inverse", lado, cara, entrada, precio_btc, e["tasa"]))
@@ -3433,12 +3448,14 @@ def _libro(
                 mmr=e["tasa"],
             )
         )
-    for nombre, qty, entrada, mark_otra in extras:
+    for item in extras:
+        nombre, qty, entrada, mark_otra = item[0], item[1], item[2], item[3]
+        lado_otra = "short" if (len(item) >= 5 and str(item[4]).lower() == "short") else "long"
         patas.append(
             MexcPosition(
                 symbol=nombre,
                 kind="linear",
-                side="long",
+                side=lado_otra,
                 contracts=qty,
                 contract_size=1.0,
                 entry=entrada,

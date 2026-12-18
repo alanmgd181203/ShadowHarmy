@@ -399,6 +399,14 @@
     .liq-box .liq-tit { font-weight: bold; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
     .liq-box.si .liq-tit { color: #fda4af; }
     .liq-box dl { margin: 0; }
+    .multi-box { margin-top: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid #353328; background: rgba(183, 176, 154, 0.05); font-size: 13px; overflow-x: auto; }
+    .multi-box h4 { margin: 0 0 8px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); }
+    .multi-box table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .multi-box th, .multi-box td { text-align: right; padding: 4px 7px; border-bottom: 1px solid rgba(183, 176, 154, 0.14); white-space: nowrap; }
+    .multi-box th:first-child, .multi-box td:first-child { text-align: left; font-weight: bold; }
+    .multi-box tr.igris-row td { border-top: 1px solid #4c4837; color: #d6c89a; }
+    .multi-box .pos { color: #34d399; }
+    .multi-box .neg { color: #fda4af; }
     .ficha-vela {
       position: absolute;
       z-index: 40;
@@ -784,6 +792,7 @@
         <section class="resultado-caja" aria-live="polite">
           <div class="cifras" id="cifras"></div>
           <p class="texto" id="resultado">Todavía no se ha medido.</p>
+          <div id="multi-beru" class="multi-box oculto"></div>
           <p class="aviso" id="aviso"></p>
         </section>
       </div>
@@ -1173,12 +1182,81 @@
 
     document.getElementById("beru-sala").onchange = cargarSalaEngorde;
 
+    function pintarMultiBeru(filas, igrisRes) {
+      const box = document.getElementById("multi-beru");
+      if (!box) return;
+      box.replaceChildren();
+      if (!Array.isArray(filas) || filas.length < 2) {
+        box.classList.add("oculto");
+        return;
+      }
+      const tit = document.createElement("h4");
+      tit.textContent = "Multi-Beru · desglose por santo (" + filas.length + " en bolsa compartida)";
+      box.appendChild(tit);
+      const tbl = document.createElement("table");
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      for (const h of ["Santo", "Precio %", "Lado", "Exp. $", "Iron", "Realizado", "Flotante", "Total $"]) {
+        const th = document.createElement("th");
+        th.textContent = h;
+        hr.appendChild(th);
+      }
+      thead.appendChild(hr);
+      tbl.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      const signo = (v, dec = 2) => {
+        const n = Number(v || 0);
+        if (Math.abs(n) < 1e-9) return "0";
+        return (n > 0 ? "+" : "−") + coma(Math.abs(n), dec);
+      };
+      const cls = (v) => {
+        const n = Number(v || 0);
+        return n > 1e-6 ? "pos" : (n < -1e-6 ? "neg" : "");
+      };
+      const celda = (tr, txt, c = "") => {
+        const td = document.createElement("td");
+        td.textContent = txt;
+        if (c) td.className = c;
+        tr.appendChild(td);
+      };
+      for (const f of filas) {
+        const tr = document.createElement("tr");
+        celda(tr, f.santo);
+        celda(tr, signo(f.pct_precio, 1) + " %", cls(f.pct_precio));
+        celda(tr, f.lado || "plano");
+        celda(tr, coma(f.exposicion_usd, 2));
+        celda(tr, f.iron_toques ? String(f.iron_toques) : "0");
+        celda(tr, signo(f.realizado_neto, 2), cls(f.realizado_neto));
+        celda(tr, signo(f.flotante, 2), cls(f.flotante));
+        celda(tr, signo(f.total, 2), cls(f.total));
+        tbody.appendChild(tr);
+      }
+      if (igrisRes) {
+        const tr = document.createElement("tr");
+        tr.className = "igris-row";
+        celda(tr, "Igris (BTC)");
+        celda(tr, "FR " + coma(igrisRes.fr, 2));
+        celda(tr, igrisRes.lado || "plano");
+        celda(tr, coma(igrisRes.cara, 2));
+        celda(tr, igrisRes.pasos + " p.");
+        celda(tr, signo(igrisRes.realizado_neto, 2), cls(igrisRes.realizado_neto));
+        celda(tr, signo(igrisRes.flotante, 2), cls(igrisRes.flotante));
+        celda(tr, signo(igrisRes.total, 2), cls(igrisRes.total));
+        tbody.appendChild(tr);
+      }
+      tbl.appendChild(tbody);
+      box.appendChild(tbl);
+      box.classList.remove("oculto");
+    }
+
     function limpiar() {
       document.getElementById("cifras").replaceChildren();
       document.getElementById("resultado").textContent = "Todavía no se ha medido.";
       document.getElementById("aviso").textContent = "";
       ultimoDibujo = null;
       ultimaLiquidacion = null;
+      const mbEl = document.getElementById("multi-beru");
+      if (mbEl) { mbEl.replaceChildren(); mbEl.classList.add("oculto"); }
       zona = null;
       cerrarFichaVela();
       cerrarMedidorPct();
@@ -1551,6 +1629,7 @@
         resultado.textContent = decirRed(dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen"));
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
         ultimaLiquidacion = dato.liquidacion || null;
+        pintarMultiBeru(dato.multi_beru, dato.igris_resumen);
         if (dato.dibujo) {
           if (camino === "racha") pintarMirarPorPeriodo(diasPeriodo);
           pintar(dato.dibujo);
