@@ -394,6 +394,11 @@
     .pos-chip.long { border-color: #266b4c; background: rgba(14, 203, 129, 0.12); color: #6ee7b7; }
     .pos-chip.short { border-color: #7f2f3f; background: rgba(246, 70, 93, 0.13); color: #fda4af; }
     .pos-chip.plano { border-color: #353328; background: rgba(183, 176, 154, 0.06); color: var(--suave); }
+    .liq-box { margin-top: 8px; padding: 7px 9px; border-radius: 7px; border: 1px solid #353328; background: rgba(183, 176, 154, 0.05); font-size: 12px; }
+    .liq-box.si { border-color: #7f2f3f; background: rgba(246, 70, 93, 0.12); }
+    .liq-box .liq-tit { font-weight: bold; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
+    .liq-box.si .liq-tit { color: #fda4af; }
+    .liq-box dl { margin: 0; }
     .ficha-vela {
       position: absolute;
       z-index: 40;
@@ -859,6 +864,7 @@
     calMes.setHours(0, 0, 0, 0);
 
     let ultimoDibujo = null;
+    let ultimaLiquidacion = null;
     let pasoIndex = 0;
     let vistaDesde = 0;
     let vistaHasta = 0;
@@ -1148,6 +1154,7 @@
       document.getElementById("resultado").textContent = "Todavía no se ha medido.";
       document.getElementById("aviso").textContent = "";
       ultimoDibujo = null;
+      ultimaLiquidacion = null;
       zona = null;
       cerrarFichaVela();
       cerrarMedidorPct();
@@ -1519,6 +1526,7 @@
         }
         resultado.textContent = decirRed(dato.texto.replaceAll("Aire", "Margen").replaceAll("aire", "margen"));
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
+        ultimaLiquidacion = dato.liquidacion || null;
         if (dato.dibujo) {
           if (camino === "racha") pintarMirarPorPeriodo(diasPeriodo);
           pintar(dato.dibujo);
@@ -2304,6 +2312,41 @@
       fila(dlM, "cierres", cTxt);
       fila(dlM, "vacío", margen.vacio ? "sí" : "no");
       wrapM.appendChild(dlM);
+
+      if (ultimaLiquidacion) {
+        const liqBox = document.createElement("div");
+        liqBox.className = "liq-box" + (ultimaLiquidacion.liquidado ? " si" : "");
+        const liqTit = document.createElement("div");
+        liqTit.className = "liq-tit";
+        liqTit.textContent = "Liquidación";
+        liqBox.appendChild(liqTit);
+        const dlL = document.createElement("dl");
+        if (ultimaLiquidacion.liquidado) {
+          if (ultimaLiquidacion.precio != null) {
+            fila(dlL, "precio", coma(ultimaLiquidacion.precio, 3));
+          }
+          const fechaTxt = ultimaLiquidacion.t != null
+            ? textoMexico(ultimaLiquidacion.t)
+            : (ultimaLiquidacion.fecha || "—");
+          fila(dlL, "fecha", fechaTxt);
+          if (ultimaLiquidacion.pct_desde_inicio != null) {
+            const p = Number(ultimaLiquidacion.pct_desde_inicio);
+            const pref = p > 0 ? "+" : (p < 0 ? "−" : "");
+            const iniTxt = ultimaLiquidacion.precio_inicio != null
+              ? " (inicio " + coma(ultimaLiquidacion.precio_inicio, 3) + ")"
+              : "";
+            fila(dlL, "desde encendido", pref + coma(Math.abs(p), 2) + " %" + iniTxt);
+          }
+        } else {
+          fila(dlL, "estado", "No se liquidó");
+          if (ultimaLiquidacion.precio_inicio != null) {
+            fila(dlL, "precio inicio", coma(ultimaLiquidacion.precio_inicio, 3));
+          }
+        }
+        liqBox.appendChild(dlL);
+        wrapM.appendChild(liqBox);
+      }
+
       caja.appendChild(tarjeta(
         "Margen",
         wrapM,

@@ -1577,7 +1577,7 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     frase_fantasma, valor_fantasma = ("", "")
     if con_fantasma:
         frase_fantasma, valor_fantasma = _frase_fantasma(corte_fantasma, lado_fantasma, cero_fantasma)
-    return _texto_beru(
+    salida = _texto_beru(
         casa, cinta, e, perfil, ordenes, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado, queda, cuando, nota_iron,
         _linea_iron_legion(legion, cerrado) if con_iron else None,
@@ -1589,6 +1589,9 @@ def _racha_beru(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         valor_fantasma,
         _dibujo_final(dias, corrida),
     )
+    wake_b = float((cinta.get("velas") or [{}])[0].get("o") or 0.0)
+    salida["liquidacion"] = _info_liquidacion(vacio, vacio_t, borde_px, wake_b, cuando)
+    return salida
 
 
 def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_iron: bool = False, con_igris: bool = False, con_reloj: bool = False, con_fantasma: bool = False) -> dict:
@@ -2260,6 +2263,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     if muerto_cierre and not vacio:
         vacio = True
         vacio_t = int(ultimo["t"])
+        borde_px = float(ultimo["c"])
     if queda_l > 1e-8:
         q_fin = viaje.largo.quiebre()
         promedio = _costo(lotes) / queda_l
@@ -2281,7 +2285,7 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
     frase_fantasma, valor_fantasma = ("", "")
     if con_fantasma:
         frase_fantasma, valor_fantasma = _frase_fantasma(corte_fantasma, lado_fantasma, cero_fantasma)
-    return _texto_caza(
+    salida = _texto_caza(
         casa, cinta, perfil, caza, peor_aire, peor_herida, peor_precio, peor_t,
         vacio, vacio_t, aire_cierre, razon_cierre, sueltas, realizado_beru, realizado_caza,
         queda, q_fin, promedio, viaje.largo.masa_negociada, mecha, mecha_t, mecha_abierta, cuando, nota_iron,
@@ -2299,6 +2303,24 @@ def _racha_caza(casa: str, pedido: dict, e: dict, cinta: dict, perfil: str, con_
         realizado_total=bolsa - float(e["aire"]),
         comisiones_total=comisiones_total,
     )
+    salida["liquidacion"] = _info_liquidacion(vacio, vacio_t, borde_px, wake, cuando)
+    return salida
+
+
+def _info_liquidacion(vacio: bool, vacio_t, borde_px, wake: float, cuando) -> dict:
+    w = float(wake or 0.0)
+    if not vacio:
+        return {"liquidado": False, "precio_inicio": _r(w, 4) if w > 0 else None}
+    px = float(borde_px) if borde_px is not None else None
+    pct = ((px - w) / w * 100.0) if (px is not None and w > 1e-12) else None
+    return {
+        "liquidado": True,
+        "precio": _r(px, 4) if px is not None else None,
+        "t": int(vacio_t) if vacio_t is not None else None,
+        "fecha": cuando(vacio_t) if vacio_t is not None else "",
+        "precio_inicio": _r(w, 4) if w > 0 else None,
+        "pct_desde_inicio": _r(pct, 2) if pct is not None else None,
+    }
 
 
 def _vaciar_lotes(lotes: list[list[float]], precio: float) -> tuple[float, float]:
