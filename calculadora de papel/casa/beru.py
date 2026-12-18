@@ -132,8 +132,51 @@ class Subida:
         self.oz: float | None = None
         self.meta: float | None = None
         self._precios: list[float] = []
+        self._inicio: float | None = None
+        self._pico: float | None = None
+        self._toco_meta: bool = False
         self._clase: str | None = None
         self.arranque: float | None = None
+
+    def _es_toque(self, px: float) -> bool:
+        if self.meta is None:
+            return False
+        tol = self.meta * 1e-9
+        if self.lado == "LONG":
+            return px >= self.meta - tol
+        return px <= self.meta + tol
+
+    def _avanzar_estado(self, px: float) -> None:
+        if self._inicio is None or self._pico is None:
+            self._inicio = px
+            self._pico = px
+            return
+        pico = self._pico
+        if self.lado == "LONG":
+            if px > pico:
+                pico = px
+            if px <= pico * (1.0 - self.paso) + pico * 1e-12:
+                self._inicio = px
+                pico = px
+        else:
+            if px < pico:
+                pico = px
+            if px >= pico * (1.0 + self.paso) - pico * 1e-12:
+                self._inicio = px
+                pico = px
+        self._pico = pico
+
+    def _clasificar(self, inicio: float | None) -> tuple[str | None, float | None]:
+        if inicio is None:
+            return None, None
+        frac = self._fraccion(inicio)
+        if frac is None:
+            return None, None
+        if frac <= 0.25 + 1e-12:
+            return "limpia", frac
+        if frac <= 0.75 + 1e-12:
+            return "normal", frac
+        return "dificil", frac
 
     def anclar_oz(self, precio: float) -> None:
         if self._clase is not None:
@@ -143,6 +186,9 @@ class Subida:
             return
         self.oz = px
         self._precios = [px]
+        self._inicio = px
+        self._pico = px
+        self._toco_meta = self._es_toque(px)
 
     def anclar_meta(self, precio: float) -> None:
         if self._clase is not None or self.meta is not None:
@@ -151,6 +197,13 @@ class Subida:
         if px <= 0:
             return
         self.meta = px
+        self._toco_meta = any(self._es_toque(p) for p in self._precios)
+        if self._toco_meta:
+            nombre, arranque = self._leer(self._hasta_la_meta())
+            if nombre is not None and self._tramo_valido():
+                self._clase = nombre
+                self.arranque = arranque
+            return
         self._intentar()
 
     def ver(self, precio: float) -> str | None:
@@ -160,6 +213,10 @@ class Subida:
         if px <= 0 or self.oz is None:
             return None
         self._precios.append(px)
+        if not self._toco_meta:
+            self._avanzar_estado(px)
+            if self._es_toque(px):
+                self._toco_meta = True
         return self._intentar()
 
     def clase(self) -> str | None:
@@ -172,7 +229,7 @@ class Subida:
             return None
         if not self._tramo_valido():
             return None
-        nombre, _arranque = self._leer(self._precios)
+        nombre, _arranque = self._clasificar(self._inicio)
         return nombre
 
     def _intentar(self) -> str | None:
@@ -182,9 +239,9 @@ class Subida:
             return None
         if not self._tramo_valido():
             return None
-        if not self._ya_toco():
+        if not self._toco_meta:
             return None
-        nombre, arranque = self._leer(self._hasta_la_meta())
+        nombre, arranque = self._clasificar(self._inicio)
         if nombre is None:
             return None
         self._clase = nombre
