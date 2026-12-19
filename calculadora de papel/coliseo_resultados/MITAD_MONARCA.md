@@ -16,9 +16,11 @@ En esta lap, **14** santos de tu mitad todavía no tenían cinta al partir.
 git pull origin cursor/casa-papel-plano-14ad
 cd "calculadora de papel"
 $env:PYTHONPATH = (Get-Location).Path
-python -u -c "import json; from pathlib import Path; from casa.coliseo import correr_lote, _DIR_RESULTADOS; santos=json.loads(Path('coliseo_resultados/mitad_monarca.json').read_text())['santos']; correr_lote(santos, workers=4, prefijo='mitad_monarca', dir_salida=_DIR_RESULTADOS, reanudar=True)"
+python -u -c "import json; from pathlib import Path; from casa.coliseo import correr_lote, _DIR_RESULTADOS; santos=json.loads(Path('coliseo_resultados/mitad_monarca.json').read_text())['santos']; correr_lote(santos, workers=4, prefijo='mitad_monarca_avance', dir_salida=_DIR_RESULTADOS, reanudar=True)"
 ```
 
-Guarda solo `coliseo_resultados/mitad_monarca.json` y `mitad_monarca.csv` cuando termines. No regeneres los tercios. No enciendas el campamento. No subas las velas.
+No uses el nombre `mitad_monarca` para el resultado: ese archivo es la lista. El avance queda en `mitad_monarca_avance.json` y `mitad_monarca_avance.csv`.
+
+Guarda esos dos archivos de avance cuando termines. No regeneres los tercios. No enciendas el campamento. No subas las velas.
 
 Ajusta `workers=4` si la máquina se calienta: en lap tranquila usa `2`.
