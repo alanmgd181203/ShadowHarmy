@@ -13,6 +13,7 @@ sys.path.insert(0, str(RAIZ))
 from casa.puerta import medir  # noqa: E402
 
 PAGINA_PATH = Path(__file__).with_name("index.html")
+TABLA_PATH = Path(__file__).with_name("tabla.html")
 ICONO_PATH = Path(__file__).with_name("icono.png")
 VENDOR = Path(__file__).with_name("vendor")
 ESTATICOS = Path(__file__).resolve().parent
@@ -33,6 +34,8 @@ def _archivo_local(ruta: str) -> tuple[Path, str] | None:
     limpia = ruta.split("?", 1)[0]
     if limpia in ("/", "/index.html"):
         return PAGINA_PATH, _TIPOS[".html"]
+    if limpia in ("/tabla", "/tabla.html"):
+        return TABLA_PATH, _TIPOS[".html"]
     if limpia == "/icono.png":
         return ICONO_PATH, _TIPOS[".png"]
     if limpia.startswith("/vendor/"):
@@ -64,6 +67,11 @@ class Puerta(BaseHTTPRequestHandler):
             tipo = "application/json; charset=utf-8"
         elif ruta == "/apalancamientos":
             cuerpo = APAL_PATH.read_bytes() if APAL_PATH.is_file() else b'{"defecto":50}'
+            tipo = "application/json; charset=utf-8"
+        elif ruta == "/tabla-coliseo":
+            from casa.tabla_coliseo import tabla_al_dia
+
+            cuerpo = json.dumps(tabla_al_dia(), ensure_ascii=False).encode()
             tipo = "application/json; charset=utf-8"
         else:
             self.send_error(404)

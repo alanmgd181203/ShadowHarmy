@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tabla del Coliseo</title>
+  <link rel="icon" href="/icono.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --fondo: #14140f;
+      --panel: #1e1e16;
+      --linea: #3a382c;
+      --texto: #f4f0e4;
+      --suave: #b7b09a;
+      --oro: #e2c56a;
+      --ok: #c8d6a3;
+      --mal: #e0a090;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font: 16px/1.4 Georgia, "Times New Roman", serif;
+    }
+    main { width: min(1500px, calc(100% - 28px)); margin: 22px auto 48px; }
+    h1 { font-size: 32px; font-weight: normal; margin: 0 0 6px; }
+    h2 { font-size: 24px; font-weight: normal; margin: 28px 0 6px; }
+    .bajada { color: var(--suave); margin: 0 0 16px; }
+    .cifras { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 16px; }
+    .cifra strong { display: block; font-size: 22px; color: var(--oro); font-weight: normal; }
+    .cifra span { color: var(--suave); font-size: 14px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; align-items: center; }
+    button, input, select {
+      font: inherit;
+      color: var(--texto);
+      background: var(--panel);
+      border: 1px solid var(--linea);
+      padding: 6px 10px;
+    }
+    button.activo { border-color: var(--oro); color: var(--oro); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+    th { color: var(--suave); font-weight: normal; position: sticky; top: 0; background: var(--fondo); }
+    td.num { text-align: right; }
+    .si { color: var(--ok); }
+    .no { color: var(--mal); }
+    .marco { overflow: auto; max-height: 46vh; border-top: 1px solid var(--linea); }
+    .pie { color: var(--suave); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tabla del Coliseo</h1>
+    <p class="bajada">Ranking del Coliseo con lo ya juzgado. Primero la historia, luego el riesgo, luego la constancia, y al final la ganancia por dólar. Se actualiza sola cuando entra un guardado nuevo. El bocado mínimo es la Red de Sala Roja: si el paso del contrato es más grande, esa moneda espera.</p>
+    <div class="cifras" id="cifras"></div>
+    <div class="filtros">
+      <input id="busca" type="search" placeholder="Buscar santo" />
+      <button type="button" data-bocado="todas" class="activo">Todas</button>
+      <button type="button" data-bocado="si">Permiten el bocado</button>
+      <button type="button" data-bocado="no">No permiten el bocado</button>
+      <button type="button" data-bocado="okx">Solo OKX</button>
+      <button type="button" data-bocado="mexc">Solo MEXC</button>
+      <select id="corte">
+        <option value="cripto">Solo cripto</option>
+        <option value="todas">Cripto y acciones</option>
+        <option value="limpias">Cripto de año, verde y verde</option>
+      </select>
+    </div>
+    <div class="marco">
+      <table>
+        <thead>
+          <tr>
+            <th>Puesto</th>
+            <th>Santo</th>
+            <th>Historia</th>
+            <th>Ánimo</th>
+            <th>Riesgo</th>
+            <th>Igris</th>
+            <th>Ganancia</th>
+            <th>Margen</th>
+            <th>Por dólar</th>
+            <th>Meses</th>
+            <th>Paso OKX</th>
+            <th>OKX</th>
+            <th>Paso MEXC</th>
+            <th>MEXC</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo"></tbody>
+      </table>
+    </div>
+    <h2>Subranking MEXC</h2>
+    <p class="bajada">Solo las que MEXC tiene y cuyo paso mínimo cabe en la Red. Mismo orden del Coliseo, con puesto propio.</p>
+    <div class="cifras" id="cifras-mexc"></div>
+    <div class="marco">
+      <table>
+        <thead>
+          <tr>
+            <th>Puesto</th>
+            <th>En el ranking</th>
+            <th>Santo</th>
+            <th>Historia</th>
+            <th>Ánimo</th>
+            <th>Riesgo</th>
+            <th>Igris</th>
+            <th>Ganancia</th>
+            <th>Margen</th>
+            <th>Por dólar</th>
+            <th>Meses</th>
+            <th>Paso MEXC</th>
+            <th>MEXC</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-mexc"></tbody>
+      </table>
+    </div>
+    <p class="pie" id="pie"></p>
+  </main>
+  <script>
+    let dato = null;
+    let bocado = "todas";
+    const cuerpo = document.getElementById("cuerpo");
+    const cuerpoMexc = document.getElementById("cuerpo-mexc");
+    const pie = document.getElementById("pie");
+    const cifras = document.getElementById("cifras");
+    const cifrasMexc = document.getElementById("cifras-mexc");
+
+    function txtPaso(v) {
+      return v == null ? "—" : Number(v).toFixed(2);
+    }
+    function txtNum(v) {
+      return v == null ? "—" : Number(v).toFixed(2);
+    }
+    function marca(v) {
+      if (v === "si") return '<span class="si">sí</span>';
+      if (v === "no") return '<span class="no">no</span>';
+      return "no está";
+    }
+    function pasaCorteBase(f) {
+      const corte = document.getElementById("corte").value;
+      if (corte === "cripto" && f.tradfi) return false;
+      if (corte === "limpias") {
+        if (f.tradfi || f.historia !== "verde" || f.consistencia !== "verde" || f.riesgo !== "verde") return false;
+      }
+      const q = document.getElementById("busca").value.trim().toUpperCase();
+      if (q && !String(f.santo).toUpperCase().includes(q)) return false;
+      return true;
+    }
+    function pasaCorte(f) {
+      if (!pasaCorteBase(f)) return false;
+      if (bocado === "si" && f.bocado !== "si") return false;
+      if (bocado === "no" && f.bocado !== "no") return false;
+      if (bocado === "okx" && f.okx_red !== "si") return false;
+      if (bocado === "mexc" && f.mexc_red !== "si") return false;
+      return true;
+    }
+    function entraMexc(f) {
+      return pasaCorteBase(f) && f.mexc_red === "si";
+    }
+    function filaRanking(f) {
+      return "<tr>" +
+        "<td class='num'>" + (f.puesto || "") + "</td>" +
+        "<td>" + f.santo + "</td>" +
+        "<td>" + f.historia + "</td>" +
+        "<td>" + f.consistencia + "</td>" +
+        "<td>" + f.riesgo + "</td>" +
+        "<td>" + f.escudo + "</td>" +
+        "<td class='num'>" + txtNum(f.pnl) + "</td>" +
+        "<td class='num'>" + txtNum(f.margen) + "</td>" +
+        "<td class='num'>" + txtNum(f.gan_x_dolar) + "</td>" +
+        "<td>" + f.meses + "</td>" +
+        "<td class='num'>" + txtPaso(f.paso_okx) + "</td>" +
+        "<td>" + marca(f.okx_red) + "</td>" +
+        "<td class='num'>" + txtPaso(f.paso_mexc) + "</td>" +
+        "<td>" + marca(f.mexc_red) + "</td>" +
+        "</tr>";
+    }
+    function filaMexc(f, puesto) {
+      return "<tr>" +
+        "<td class='num'>" + puesto + "</td>" +
+        "<td class='num'>" + (f.puesto || "") + "</td>" +
+        "<td>" + f.santo + "</td>" +
+        "<td>" + f.historia + "</td>" +
+        "<td>" + f.consistencia + "</td>" +
+        "<td>" + f.riesgo + "</td>" +
+        "<td>" + f.escudo + "</td>" +
+        "<td class='num'>" + txtNum(f.pnl) + "</td>" +
+        "<td class='num'>" + txtNum(f.margen) + "</td>" +
+        "<td class='num'>" + txtNum(f.gan_x_dolar) + "</td>" +
+        "<td>" + f.meses + "</td>" +
+        "<td class='num'>" + txtPaso(f.paso_mexc) + "</td>" +
+        "<td>" + marca(f.mexc_red) + "</td>" +
+        "</tr>";
+    }
+    function pintar() {
+      if (!dato) return;
+      const filas = dato.filas.filter(pasaCorte);
+      const mexc = dato.filas.filter(entraMexc);
+      cuerpo.innerHTML = filas.map(filaRanking).join("");
+      cuerpoMexc.innerHTML = mexc.map((f, i) => filaMexc(f, i + 1)).join("");
+      const limpiasMexc = mexc.filter((f) => !f.tradfi && f.historia === "verde" && f.consistencia === "verde" && f.riesgo === "verde").length;
+      cifrasMexc.innerHTML =
+        "<div class='cifra'><strong>" + mexc.length + "</strong><span>en el subranking MEXC</span></div>" +
+        "<div class='cifra'><strong>" + limpiasMexc + "</strong><span>limpias que MEXC deja usar</span></div>";
+      const cripto = dato.filas.filter((f) => !f.tradfi);
+      const permiten = cripto.filter((f) => f.bocado === "si").length;
+      cifras.innerHTML =
+        "<div class='cifra'><strong>" + dato.total + "</strong><span>monedas medidas</span></div>" +
+        "<div class='cifra'><strong>" + cripto.length + "</strong><span>cripto</span></div>" +
+        "<div class='cifra'><strong>" + permiten + "</strong><span>cripto que permiten la Red</span></div>" +
+        "<div class='cifra'><strong>" + (cripto.length - permiten) + "</strong><span>cripto que la dejan fuera</span></div>" +
+        "<div class='cifra'><strong>" + filas.length + "</strong><span>en este filtro</span></div>";
+      pie.textContent = "Bocado de Red " + dato.bocado_red + " $. Oz " + dato.bocado_oz + " $. Fuentes: " + (dato.fuentes || []).join(", ") + ". Pasos leídos " + (dato.lotes_utc || "") + ".";
+    }
+    async function cargar() {
+      const r = await fetch("/tabla-coliseo", { cache: "no-store" });
+      dato = await r.json();
+      pintar();
+    }
+    document.querySelectorAll("button[data-bocado]").forEach((b) => {
+      b.onclick = () => {
+        bocado = b.dataset.bocado;
+        document.querySelectorAll("button[data-bocado]").forEach((x) => x.classList.toggle("activo", x === b));
+        pintar();
+      };
+    });
+    document.getElementById("busca").oninput = pintar;
+    document.getElementById("corte").onchange = pintar;
+    cargar();
+    setInterval(cargar, 20000);
+  </script>
+</body>
+</html>
