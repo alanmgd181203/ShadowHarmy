@@ -3,7 +3,13 @@
 **Contexto**
 
 - Repositorio: `alanmgd181203/ShadowHarmy`, rama `cursor/casa-papel-plano-14ad`, carpeta `calculadora de papel/`.
-- Candado: NO MOVER Caza, Resto, Sala Roja y lo de abajo, salvo permiso del Monarca.
+- Candado: NO MOVER Caza, Resto, Sala Roja ni lo de abajo sin permiso explícito del Monarca.
+- Cortes ya autorizados por el Monarca:
+  1. Enderezar la roja y la sangre (roja abajo compra; sangre arriba cierra).
+  2. Auditoría `2026-12-17`: primera Oz suma peldaños (sin Oz fantasma), Oz congelada entre peldaños `0,1 %`, engorde alineado al cruce exacto (sin redondear), Sangre como orden contraria con engorde en modo neto (una sola pata), y ficha cronológica.
+  3. Ajuste `2026-12-18`: incremento de engorde por defecto bajado a la mitad (`0,01` → `0,005 $` por peldaño de `0,1 %` en las tres salas; sigue editable en pantalla).
+  4. Ajuste `2026-12-18`: engorde por defecto a `+0,003 $` por peldaño (`0,005` → `0,003 $` en las tres salas) y tope de Sala Roja a `0,30 $` (`0,50` → `0,30 $`, manteniendo arranque `0,20 $`; sigue editable en pantalla).
+- Fuera de eso, el candado sigue activo.
 - Cursor no hace cálculos a mano: los hace la calculadora.
 - Trabajar solo en la casa de papel; nunca en el ejército real ni correr `arise.py`.
 
@@ -51,17 +57,19 @@ Son 35 puntos, en orden de prioridad.
 
 **Brecha:** Parcial. Los dos diales existen y no están atados al corto.
 
+**Nota del enderezado (doctrina del Monarca):** la roja del largo queda debajo y compra más; la sangre queda arriba y cierra. La roja expansiva nace apagada. El 0,8 del corto no se abre solo, y la primera roja larga no pasa a 0,8.
+
 **Dudas:**
 
-- Si el 0,8 del corto debe salir solo, sin escribirlo. Choca con el candado de no mover Caza.
+- Si el 0,8 del corto debe salir solo, sin escribirlo. El papel sigue en un solo largo.
 
 ## 3. Candado: NO MOVER Caza, Resto, Sala Roja ni lo de abajo
 
-- [ ] Pendiente
+- [x] Acomodado *(candado activo)*
 
-**Estado:** Candado
+**Estado:** Candado activo — abierto solo para los cortes autorizados por el Monarca
 
-**Qué pide:** Dejar quietas esas piezas mientras se trabaja en lo demás.
+**Qué pide:** Dejar quietas esas piezas salvo orden explícita del Monarca. Ya se cerraron cortes autorizados (roja/sangre; cirugía de caza `2026-12-17`: Oz por peldaños `0,1 %`, Sangre contraria neta y ficha cronológica; y Red expansiva `0,1 %` por defecto: largo `0,7 → 0,8 → 0,9`, corto `0,8 → 0,9 → 1,0` descontando 1 peldaño colchón por Red corta para mantener engorde `0,5 / 0,6 / 0,7`). Cualquier cambio nuevo en Caza o Sala Roja vuelve a requerir permiso del Monarca.
 
 **Qué hay hoy:**
 
@@ -79,21 +87,28 @@ Son 35 puntos, en orden de prioridad.
 
 ## 4. Gráfica como la del exchange, para estudiarla junto a las marcas del ejército
 
-- [x] Hecho (primer corte)
+- [x] Hecho (corte de líneas, tramo y año de minutos)
 
-**Estado:** Hecho el primer corte; Sangre y Mega después
+**Estado:** Hecho este corte; Sangre y Mega después
 
-**Qué pide:** Poder visualizar una gráfica como la del exchange, con sus velas, indicadores y líneas o escala de precio con los precios exactos, para estudiarla mejor cuando se vean las marcas que deja el ejército (compras, red, Iron, vaciado…).
+**Qué pide:** Gráfica de exchange, con las líneas del ejército siempre visibles, un filtro de periodo simple, y la racha real de LTC sobre el año entero de velas de un minuto.
 
-**Qué hay hoy:**
+**Qué cambió:**
 
-- Lightweight Charts 4.2.3 vive en `pantalla/vendor/` (offline). La racha usa fondo oscuro, velas verdes/rojas, volumen abajo (cero hasta que la cinta traiga volumen), eje de precios a la derecha, cruz con precio y hora, zoom con rueda y arrastre.
-- LTC y BTC (si Igris camina) comparten el mismo estilo.
-- Líneas horizontales de Oz, red, hacha y borde (si hay dato). Marcas del ejército en el **precio de gatillo** del hecho, no en el mínimo/cierre de la vela.
-- Sigue la barra vela a vela y el panel de estado/hechos. La caída recta sigue en el dibujo viejo de canvas.
-- Candado: no se tocó Caza, Resto, Sala Roja ni lo de abajo.
+- La racha real lee el año de `calculadora de papel/velas_1m/datos/LTC.json` (no se sube al repo) y camina cada vela de un minuto. Si el archivo no está, lo dice y no recorta a un mes.
+- La gráfica no dibuja las ~525 mil velas de golpe: el año junta cada hora, el mes junta 15 minutos, la semana y el día se ven al minuto. El estado de una hora es el del último minuto de esa hora.
+- Arriba de la gráfica: un menú «Todo el año / Mes / Semana / Día» y, si hace falta, otro para elegir cuál. Al abrir se ve el año. Se quitó la barra deslizante. Siguen « ‹ › ».
+- Si Oz, red, hacha o el borde quedan fuera de la escala, su precio se queda clavado en el borde (▲ o ▼). «Ver líneas» mete esos precios en la escala. Las marcas de compra, red, Iron y vaciado salen en la vela del hecho, al precio de gatillo.
+- Candado: no se movió la matemática de Caza, ni Resto, ni Sala Roja, ni el fantasma.
 
-**Brecha:** Sangre y Mega como líneas/marcas quedan para un corte siguiente. El volumen se llenará cuando las velas traigan ese campo.
+**Hallazgo de la red (no se cambió la cuenta):**
+
+En la captura (vela con precio ~43,6), la pantalla redondea a dos decimales: extremo 41,17, Oz 41,25, red 42,07, hueco 1,80 %. 41,25 × 1,018 no da 42,07 porque esa Oz ya no es el precio de la compra. La red se clava en la compra del momento (compra × (1 + hueco)). Si después el suelo baja, la Oz sigue al extremo y la red no se mueve. Con los números de esa vela: compra 41,3251, red 41,3251 × 1,018 = 42,0690 (se ve 42,07), Oz nueva 41,17 × 1,002 = 41,2523 (se ve 41,25). El hueco 1,80 % cuadra con 11 ventas (nace 0,7 y cada toque suma 0,1). La sangre 3,50 % cuadra con 23 compras (nace 1,2 y cada activación suma 0,1).
+Además, si el fantasma está sentado —sobre todo si en el hacha la cuenta se marcó vacía— la caza no recibe las velas de después y sigue diciendo «lleno · red viva» aunque el precio ya pasó la red. No se tocó esa regla. La tarjeta ahora muestra la compra y una nota cuando los números son de antes o cuando la Oz ya no es esa compra.
+
+**Archivos:** `casa/racha.py`, `casa/vista.py`, `casa/puerta.py`, `pantalla/index.html`, `pantalla/grafica-racha.js`, `pantalla/servir.py`, `pruebas/probar_caza.py`, `pruebas/probar_minutos.py`.
+
+**Brecha:** Sangre y Mega como líneas quedan para otro corte. El volumen sigue en cero si la cinta no trae ese campo.
 
 **Dudas:**
 
@@ -132,6 +147,8 @@ Son 35 puntos, en orden de prioridad.
 - El cazador de papel no abre cortos. La red de la pantalla es 0,7 para todo.
 - La prueba del corto, si se le pasan los números, nace a 0,8 y cuenta el engorde en 0,7. Después del primer toque, las dos se alejan otro 0,1, así que la segunda ya no conserva ese desfase.
 - En `casa/beru.py` hay otra tabla, la del «paso del tonto», que sí distingue lados: con Oz 0,2, largo 0,7 y corto 0,8. El paso que sale de restar la Oz es 0,5 en largo y 0,6 en corto. Esa tabla clasifica la subida; no arma la orden del cazador.
+
+**Nota del enderezado (doctrina del Monarca):** el papel sigue sin abrir el corto. La roja del largo queda en 0,7 por debajo y compra más. La expansiva nace apagada: el toque ya no aleja sola la siguiente. El 0,8 de la primera roja larga sigue en espera.
 
 **Brecha:** Parcial, y solo en una prueba. El camino normal no lo hace.
 

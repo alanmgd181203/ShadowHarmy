@@ -1,0 +1,2389 @@
+{
+  "quien": "monarca",
+  "origen": "mitad_lap",
+  "ya_medidos_lap": 10,
+  "pendientes_de_la_mitad": 461,
+  "esta_parte": 297,
+  "peso_velas": 103893456,
+  "sin_cinta": 3,
+  "santos": [
+    "ACU",
+    "ADVANTESTSTOCK",
+    "AIO",
+    "AKE",
+    "AKT",
+    "ALABSTOCK",
+    "ALICE",
+    "ALT",
+    "AMAT",
+    "AMCSTOCK",
+    "ANETSTOCK",
+    "APE",
+    "APLDSTOCK",
+    "APP",
+    "APR",
+    "ARB",
+    "ARK",
+    "ASMLSTOCK",
+    "ASR",
+    "AT",
+    "AUCTION",
+    "AVAX",
+    "AVGO",
+    "AXL",
+    "AXTISTOCK",
+    "B2",
+    "BAN",
+    "BAND",
+    "BASTOCK",
+    "BAT",
+    "BEAT",
+    "BICO",
+    "BKNGSTOCK",
+    "BLESS",
+    "BMT",
+    "BOBA",
+    "BPSTOCK",
+    "BR",
+    "BSV",
+    "BTW",
+    "BX",
+    "BXSTOCK",
+    "BZ",
+    "C",
+    "CARV",
+    "CCJSTOCK",
+    "CELO",
+    "CGPT",
+    "CHIP",
+    "CHZ",
+    "CIENSTOCK",
+    "CLO",
+    "CMCSASTOCK",
+    "COINBASE",
+    "COOKIE",
+    "COW",
+    "CRMSTOCK",
+    "CRV",
+    "CSTOCK",
+    "CTR",
+    "CVX",
+    "CXMTSTOCK",
+    "DBR",
+    "DDOG",
+    "DELTAELECSTOCK",
+    "DIA",
+    "DISSTOCK",
+    "DOOD",
+    "DRAM",
+    "DUSK",
+    "EDEN",
+    "EDGE",
+    "EIDO",
+    "EIGEN",
+    "ENS",
+    "ENTGSTOCK",
+    "ESPORTS",
+    "ETHBTC",
+    "EVAA",
+    "EWT",
+    "FASTRETAILSTOCK",
+    "FF",
+    "FLEXSTOCK",
+    "FLOW",
+    "FLR",
+    "FORM",
+    "FRHCSTOCK",
+    "FURUKAWASTOCK",
+    "FWDI",
+    "GAS",
+    "GEVSTOCK",
+    "GILD",
+    "GLD",
+    "GLW",
+    "GMT",
+    "GPS",
+    "GSSTOCK",
+    "GTLB",
+    "GWEI",
+    "HANWHAAEROSTOCK",
+    "HIMSSTOCK",
+    "HK50",
+    "HOME",
+    "HOOD",
+    "HUTSTOCK",
+    "IBKR",
+    "IBMSTOCK",
+    "IDXXSTOCK",
+    "INDA",
+    "INTC",
+    "INTCSTOCK",
+    "IOST",
+    "IRENSTOCK",
+    "JDSTOCK",
+    "JEPQ",
+    "JPM",
+    "JST",
+    "KAT",
+    "KEYENCESTOCK",
+    "KII",
+    "KIOXIA",
+    "KIOXIASTOCK",
+    "KNC",
+    "KOSPI",
+    "LA",
+    "LEAD",
+    "LMTSTOCK",
+    "LONGXIA",
+    "LQTY",
+    "LSCCSTOCK",
+    "LTC",
+    "LUNA",
+    "LUNR",
+    "LYTE",
+    "M",
+    "MAGMA",
+    "MANA",
+    "MARA",
+    "MASK",
+    "MASTOCK",
+    "MCHPSTOCK",
+    "MDLZSTOCK",
+    "ME",
+    "MEITUANSTOCK",
+    "MET",
+    "METASTOCK",
+    "MINA",
+    "MITSUBISHISTOCK",
+    "MNT",
+    "MOODENG",
+    "MOSTOCK",
+    "MPWR",
+    "MRKSTOCK",
+    "MRVL",
+    "MRVLSTOCK",
+    "MSTRSTOCK",
+    "MUFGSTOCK",
+    "PI",
+    "PIPPIN",
+    "PLAYSOUT",
+    "PLDSTOCK",
+    "PLUME",
+    "POL",
+    "POPCAT",
+    "POWERCHIPSTOCK",
+    "POWR",
+    "PUFFER",
+    "PUMP",
+    "PUNDIX",
+    "Q",
+    "QCOMSTOCK",
+    "QNTX",
+    "QQQ",
+    "RARE",
+    "RAYDIUM",
+    "RBLXSTOCK",
+    "RDDT",
+    "RE",
+    "RECRUITSTOCK",
+    "RED",
+    "RESOLV",
+    "RIVNSTOCK",
+    "RLC",
+    "ROBO",
+    "ROKSTOCK",
+    "RONIN",
+    "RPL",
+    "RUNE",
+    "RVMDSTOCK",
+    "S",
+    "SAGA",
+    "SAND",
+    "SATS",
+    "SCHWSTOCK",
+    "SENT",
+    "SHIB",
+    "SHINETSUSTOCK",
+    "SHLD",
+    "SHOP",
+    "SIGN",
+    "SIMO",
+    "SKHYNIXSTOCK",
+    "SKL",
+    "SKUU",
+    "SLP",
+    "SMH",
+    "SNOWSTOCK",
+    "SOFTBANK",
+    "SOFTBANKSTOCK",
+    "SOL",
+    "SOMI",
+    "SOON",
+    "SOSO",
+    "SOXX",
+    "SPCH",
+    "SPX",
+    "SPX500",
+    "SSV",
+    "STBL",
+    "STMSTOCK",
+    "STO",
+    "STX",
+    "SUN",
+    "SUSHI",
+    "SYKSTOCK",
+    "SYRUP",
+    "TA",
+    "TAIKO",
+    "TDGSTOCK",
+    "TENCENT",
+    "TERSTOCK",
+    "THE",
+    "TIA",
+    "TLNSTOCK",
+    "TMUSSTOCK",
+    "TNSR",
+    "TPRSTOCK",
+    "TREE",
+    "TRUST",
+    "TRX",
+    "TSLL",
+    "TTSTOCK",
+    "TTWO",
+    "TURTLE",
+    "TWT",
+    "TXN",
+    "TXNSTOCK",
+    "UB",
+    "UBERSTOCK",
+    "UMA",
+    "UNITREE",
+    "URNM",
+    "US",
+    "USDC",
+    "USELESS",
+    "USOIL",
+    "USUAL",
+    "VELO",
+    "VET",
+    "VGT",
+    "VRSKSTOCK",
+    "VRT",
+    "VSTSTOCK",
+    "VZSTOCK",
+    "W",
+    "WAVES",
+    "WCT",
+    "WEN",
+    "WENSTOCK",
+    "WIF",
+    "WLFI",
+    "WMSTOCK",
+    "XAI",
+    "XAU",
+    "XCN",
+    "XIAOMI",
+    "XIAOMISTOCK",
+    "XLK",
+    "XLM",
+    "XNY",
+    "XOM",
+    "XPD",
+    "XPL",
+    "XPSTOCK",
+    "XTZ",
+    "XVS",
+    "YFI",
+    "ZAMA",
+    "ZBCN",
+    "ZEC",
+    "ZEREBRO",
+    "ZEST",
+    "ZHIPUSTOCK",
+    "ZIL",
+    "ZKC",
+    "ZRO",
+    "ZSSTOCK"
+  ],
+  "detalle": [
+    {
+      "santo": "ACU",
+      "tercio_origen": 3,
+      "n_velas": 461827,
+      "peso": 461827,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ADVANTESTSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AIO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AKE",
+      "tercio_origen": 3,
+      "n_velas": 121987,
+      "peso": 121987,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AKT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ALABSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ALICE",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ALT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AMAT",
+      "tercio_origen": 2,
+      "n_velas": 281707,
+      "peso": 281707,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AMCSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ANETSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "APE",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "APLDSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "APP",
+      "tercio_origen": 3,
+      "n_velas": 209867,
+      "peso": 209867,
+      "sin_cinta": false
+    },
+    {
+      "santo": "APR",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ARB",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ARK",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ASMLSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ASR",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AUCTION",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AVAX",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AVGO",
+      "tercio_origen": 3,
+      "n_velas": 323972,
+      "peso": 323972,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AXL",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "AXTISTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "B2",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BAN",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BAND",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BASTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BAT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BEAT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BICO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BKNGSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BLESS",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BMT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BOBA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BPSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BR",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BSV",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BTW",
+      "tercio_origen": 3,
+      "n_velas": 71087,
+      "peso": 71087,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BX",
+      "tercio_origen": 3,
+      "n_velas": 261690,
+      "peso": 261690,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BXSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "BZ",
+      "tercio_origen": 2,
+      "n_velas": 376845,
+      "peso": 376845,
+      "sin_cinta": false
+    },
+    {
+      "santo": "C",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CARV",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CCJSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CELO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CGPT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CHIP",
+      "tercio_origen": 3,
+      "n_velas": 336285,
+      "peso": 336285,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CHZ",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CIENSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CLO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CMCSASTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "COINBASE",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "COOKIE",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "COW",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CRMSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CRV",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CTR",
+      "tercio_origen": 2,
+      "n_velas": 266048,
+      "peso": 266048,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CVX",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "CXMTSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DBR",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DDOG",
+      "tercio_origen": 3,
+      "n_velas": 142170,
+      "peso": 142170,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DELTAELECSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DIA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DISSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DOOD",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DRAM",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "DUSK",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EDEN",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EDGE",
+      "tercio_origen": 3,
+      "n_velas": 365115,
+      "peso": 365115,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EIDO",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EIGEN",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ENS",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ENTGSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ESPORTS",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ETHBTC",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EVAA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "EWT",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FASTRETAILSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FF",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FLEXSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FLOW",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FLR",
+      "tercio_origen": 2,
+      "n_velas": 43472,
+      "peso": 43472,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FORM",
+      "tercio_origen": 2,
+      "n_velas": 43472,
+      "peso": 43472,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FRHCSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 41027,
+      "peso": 41027,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FURUKAWASTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43491,
+      "peso": 43491,
+      "sin_cinta": false
+    },
+    {
+      "santo": "FWDI",
+      "tercio_origen": 3,
+      "n_velas": 196672,
+      "peso": 196672,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GAS",
+      "tercio_origen": 2,
+      "n_velas": 43491,
+      "peso": 43491,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GEVSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43491,
+      "peso": 43491,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GILD",
+      "tercio_origen": 2,
+      "n_velas": 59872,
+      "peso": 59872,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GLD",
+      "tercio_origen": 2,
+      "n_velas": 43491,
+      "peso": 43491,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GLW",
+      "tercio_origen": 3,
+      "n_velas": 297472,
+      "peso": 297472,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GMT",
+      "tercio_origen": 2,
+      "n_velas": 43491,
+      "peso": 43491,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GPS",
+      "tercio_origen": 2,
+      "n_velas": 43503,
+      "peso": 43503,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GSSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43503,
+      "peso": 43503,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GTLB",
+      "tercio_origen": 3,
+      "n_velas": 113119,
+      "peso": 113119,
+      "sin_cinta": false
+    },
+    {
+      "santo": "GWEI",
+      "tercio_origen": 2,
+      "n_velas": 43503,
+      "peso": 43503,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HANWHAAEROSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43503,
+      "peso": 43503,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HIMSSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43503,
+      "peso": 43503,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HK50",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HOME",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HOOD",
+      "tercio_origen": 3,
+      "n_velas": 417471,
+      "peso": 417471,
+      "sin_cinta": false
+    },
+    {
+      "santo": "HUTSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "IBKR",
+      "tercio_origen": 2,
+      "n_velas": 65901,
+      "peso": 65901,
+      "sin_cinta": false
+    },
+    {
+      "santo": "IBMSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "IDXXSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "INDA",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "INTC",
+      "tercio_origen": 2,
+      "n_velas": 416031,
+      "peso": 416031,
+      "sin_cinta": false
+    },
+    {
+      "santo": "INTCSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "IOST",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "IRENSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 43850,
+      "peso": 43850,
+      "sin_cinta": false
+    },
+    {
+      "santo": "JDSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "JEPQ",
+      "tercio_origen": 2,
+      "n_velas": 21111,
+      "peso": 21111,
+      "sin_cinta": false
+    },
+    {
+      "santo": "JPM",
+      "tercio_origen": 3,
+      "n_velas": 81816,
+      "peso": 81816,
+      "sin_cinta": false
+    },
+    {
+      "santo": "JST",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KAT",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KEYENCESTOCK",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KII",
+      "tercio_origen": 2,
+      "n_velas": 113391,
+      "peso": 113391,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KIOXIA",
+      "tercio_origen": 1,
+      "n_velas": 243561,
+      "peso": 243561,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KIOXIASTOCK",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KNC",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "KOSPI",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LA",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LEAD",
+      "tercio_origen": 2,
+      "n_velas": 42410,
+      "peso": 42410,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LMTSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LONGXIA",
+      "tercio_origen": 3,
+      "n_velas": 138819,
+      "peso": 138819,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LQTY",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LSCCSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LTC",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LUNA",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LUNR",
+      "tercio_origen": 3,
+      "n_velas": 289995,
+      "peso": 289995,
+      "sin_cinta": false
+    },
+    {
+      "santo": "LYTE",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "M",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MAGMA",
+      "tercio_origen": 1,
+      "n_velas": 514998,
+      "peso": 514998,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MANA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MARA",
+      "tercio_origen": 2,
+      "n_velas": 163498,
+      "peso": 163498,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MASK",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MASTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MCHPSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 0,
+      "peso": 244122,
+      "sin_cinta": true
+    },
+    {
+      "santo": "MDLZSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ME",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MEITUANSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MET",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "METASTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MINA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MITSUBISHISTOCK",
+      "tercio_origen": 3,
+      "n_velas": 0,
+      "peso": 244122,
+      "sin_cinta": true
+    },
+    {
+      "santo": "MNT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MOODENG",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MOSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 0,
+      "peso": 244122,
+      "sin_cinta": true
+    },
+    {
+      "santo": "MPWR",
+      "tercio_origen": 1,
+      "n_velas": 75613,
+      "peso": 75613,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MRKSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MRVL",
+      "tercio_origen": 2,
+      "n_velas": 317548,
+      "peso": 317548,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MRVLSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MSTRSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "MUFGSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PI",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PIPPIN",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PLAYSOUT",
+      "tercio_origen": 3,
+      "n_velas": 468562,
+      "peso": 468562,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PLDSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PLUME",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "POL",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "POPCAT",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "POWERCHIPSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "POWR",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PUFFER",
+      "tercio_origen": 2,
+      "n_velas": 524975,
+      "peso": 524975,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PUMP",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "PUNDIX",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "Q",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "QCOMSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "QNTX",
+      "tercio_origen": 1,
+      "n_velas": 266998,
+      "peso": 266998,
+      "sin_cinta": false
+    },
+    {
+      "santo": "QQQ",
+      "tercio_origen": 3,
+      "n_velas": 406721,
+      "peso": 406721,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RARE",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RAYDIUM",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RBLXSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RDDT",
+      "tercio_origen": 3,
+      "n_velas": 254006,
+      "peso": 254006,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RE",
+      "tercio_origen": 3,
+      "n_velas": 255416,
+      "peso": 255416,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RECRUITSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RED",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RESOLV",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RIVNSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RLC",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ROBO",
+      "tercio_origen": 1,
+      "n_velas": 413516,
+      "peso": 413516,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ROKSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RONIN",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RPL",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RUNE",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "RVMDSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "S",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SAGA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SAND",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SATS",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SCHWSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SENT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SHIB",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SHINETSUSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SHLD",
+      "tercio_origen": 1,
+      "n_velas": 307758,
+      "peso": 307758,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SHOP",
+      "tercio_origen": 3,
+      "n_velas": 183828,
+      "peso": 183828,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SIGN",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SIMO",
+      "tercio_origen": 2,
+      "n_velas": 228573,
+      "peso": 228573,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SKHYNIXSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SKL",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SKUU",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SLP",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SMH",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SNOWSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOFTBANK",
+      "tercio_origen": 1,
+      "n_velas": 234588,
+      "peso": 234588,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOFTBANKSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOL",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOMI",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOON",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOSO",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SOXX",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SPCH",
+      "tercio_origen": 2,
+      "n_velas": 145143,
+      "peso": 145143,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SPX",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SPX500",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SSV",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "STBL",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "STMSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "STO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "STX",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SUN",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SUSHI",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SYKSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "SYRUP",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TA",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TAIKO",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TDGSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TENCENT",
+      "tercio_origen": 1,
+      "n_velas": 25089,
+      "peso": 25089,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TERSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "THE",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TIA",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TLNSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TMUSSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TNSR",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TPRSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TREE",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TRUST",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TRX",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TSLL",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TTSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TTWO",
+      "tercio_origen": 3,
+      "n_velas": 229314,
+      "peso": 229314,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TURTLE",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TWT",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TXN",
+      "tercio_origen": 3,
+      "n_velas": 85389,
+      "peso": 85389,
+      "sin_cinta": false
+    },
+    {
+      "santo": "TXNSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "UB",
+      "tercio_origen": 3,
+      "n_velas": 328479,
+      "peso": 328479,
+      "sin_cinta": false
+    },
+    {
+      "santo": "UBERSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "UMA",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "UNITREE",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "URNM",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "US",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "USDC",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "USELESS",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "USOIL",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "USUAL",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VELO",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VET",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VGT",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VRSKSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VRT",
+      "tercio_origen": 1,
+      "n_velas": 285519,
+      "peso": 285519,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VSTSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "VZSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "W",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WAVES",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WCT",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WEN",
+      "tercio_origen": 2,
+      "n_velas": 245139,
+      "peso": 245139,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WENSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WIF",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WLFI",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "WMSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XAI",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XAU",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XCN",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XIAOMI",
+      "tercio_origen": 2,
+      "n_velas": 176184,
+      "peso": 176184,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XIAOMISTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XLK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XLM",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XNY",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XOM",
+      "tercio_origen": 1,
+      "n_velas": 134319,
+      "peso": 134319,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XPD",
+      "tercio_origen": 3,
+      "n_velas": 451329,
+      "peso": 451329,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XPL",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XPSTOCK",
+      "tercio_origen": 3,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XTZ",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "XVS",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "YFI",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZAMA",
+      "tercio_origen": 2,
+      "n_velas": 485978,
+      "peso": 485978,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZBCN",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZEC",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZEREBRO",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZEST",
+      "tercio_origen": 3,
+      "n_velas": 274660,
+      "peso": 274660,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZHIPUSTOCK",
+      "tercio_origen": 1,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZIL",
+      "tercio_origen": 2,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZKC",
+      "tercio_origen": 1,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZRO",
+      "tercio_origen": 3,
+      "n_velas": 525600,
+      "peso": 525600,
+      "sin_cinta": false
+    },
+    {
+      "santo": "ZSSTOCK",
+      "tercio_origen": 2,
+      "n_velas": 244122,
+      "peso": 244122,
+      "sin_cinta": false
+    }
+  ]
+}

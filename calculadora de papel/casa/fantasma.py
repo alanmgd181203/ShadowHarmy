@@ -7,7 +7,8 @@ La punta tiene que alejarse al menos una puerta del corte. Si no,
 el estornudo no es explosión y no despierta a nadie. El primer respiro
 de una puerta entera, medido desde esa punta, es el nuevo cero.
 Desde un alto, el respiro compra largo. Desde un bajo, el respiro
-pediría corto: este santo no abre el otro lado.
+pediría corto: este santo no abre el otro lado. Ese «otro lado» no
+es la sangre de la caza: la sangre cierra el largo que ya está.
 
 La vela diaria no inventa la mecha de arriba. Después del corte se
 oye el cierre, y en las velas siguientes el mínimo y después el cierre.

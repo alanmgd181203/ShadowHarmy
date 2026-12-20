@@ -102,6 +102,85 @@ def _archivo(casa: str, santo: str, desde: int, hasta: int) -> Path:
     return _DIR / f"{nombre}-{tag}-{desde}-{hasta}.json"
 
 
+def ruta_minutos(santo: str) -> Path:
+    """Año de velas de un minuto, en disco. No se sube al repo."""
+    return Path(__file__).resolve().parents[1] / "velas_1m" / "datos" / f"{str(santo or '').strip().upper()}.json"
+
+
+def cargar_minutos(santo: str = "LTC") -> dict:
+    """La cinta entera de un minuto. No recorta el mes: es el año del archivo."""
+    santo = str(santo or "LTC").strip().upper() or "LTC"
+    path = ruta_minutos(santo)
+    if not path.is_file():
+        raise ValueError(
+            f"No está el año de velas de un minuto de {santo}. "
+            "La racha lo lee del archivo local de velas de un minuto; desde aquí no se descarga."
+        )
+    data = json.loads(path.read_text(encoding="utf-8"))
+    velas = list(data.get("velas") or [])
+    if len(velas) < 2:
+        raise ValueError(f"La cinta de un minuto de {santo} no trae velas.")
+    if int(velas[0]["t"]) > int(velas[-1]["t"]):
+        velas.sort(key=lambda v: int(v["t"]))
+    return {
+        "velas": velas,
+        "intervalo": "1m",
+        "fuente": data.get("fuente") or "velas de un minuto",
+        "n": len(velas),
+        "nota": data.get("nota") or "",
+    }
+
+
+def _medianoche_mx(ms: int) -> datetime:
+    momento = datetime.fromtimestamp(int(ms) / 1000.0, tz=_MX)
+    return datetime(momento.year, momento.month, momento.day, tzinfo=_MX)
+
+
+def anclar_periodo_al_archivo(desde: int, hasta: int, cinta: dict) -> tuple[int, int]:
+    """Último día / semana / mes relativos al final del archivo 1m (no al reloj de pared).
+
+    Si el periodo del menú cae después de la última vela, se desliza para terminar
+    en el último día MX presente en la cinta.
+    """
+    velas = list(cinta.get("velas") or [])
+    if len(velas) < 2:
+        raise ValueError("La cinta de un minuto no trae velas.")
+    t_pri = int(velas[0]["t"])
+    t_ult = int(velas[-1]["t"])
+    span = max(0, int(hasta) - int(desde))
+    fin_archivo = _medianoche_mx(t_ult)
+    pri_archivo = _medianoche_mx(t_pri)
+    nuevo_hasta = _ms(fin_archivo)
+    nuevo_desde = nuevo_hasta - span
+    piso = _ms(pri_archivo)
+    if nuevo_desde < piso:
+        nuevo_desde = piso
+    if nuevo_hasta < nuevo_desde:
+        nuevo_hasta = nuevo_desde
+    return int(nuevo_desde), int(nuevo_hasta)
+
+
+def recortar_minutos(cinta: dict, desde: int, hasta: int) -> dict:
+    """Recorta la cinta 1m al periodo. desde/hasta son medianoche MX del primer y último día;
+    el último día entra entero (hasta + 24 h, exclusive)."""
+    d0 = int(desde)
+    d1 = int(hasta)
+    if d1 < d0:
+        d0, d1 = d1, d0
+    fin_excl = d1 + 24 * 60 * 60 * 1000
+    velas = [v for v in (cinta.get("velas") or []) if d0 <= int(v["t"]) < fin_excl]
+    if len(velas) < 2:
+        raise ValueError(
+            "Ese periodo no trae velas de un minuto suficientes. "
+            "Elige otro tramo o revisa que el archivo cubra esas fechas."
+        )
+    out = dict(cinta)
+    out["velas"] = velas
+    out["n"] = len(velas)
+    out["nota"] = (cinta.get("nota") or "") + f" Recorte: {len(velas)} velas del periodo."
+    return out
+
+
 def cargar(casa: str, santo: str = "LTC", desde: int | None = None, hasta: int | None = None) -> dict:
     santo = str(santo or "LTC").strip().upper() or "LTC"
     d0 = _DESDE_LEGADO if desde is None else int(desde)

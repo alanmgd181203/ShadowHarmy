@@ -2,3 +2,7 @@ datos/
 tanto*.txt
 *.parcial
 *.tmp
+*.pid
+*_aparte*
+_*aparte*
+.DS_Store

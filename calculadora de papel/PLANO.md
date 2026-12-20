@@ -61,7 +61,11 @@ Perfil de partida: **normal**. La pantalla puede cambiar los números.
 - Masa al armar: 5 dólares
 - Engorde: 1 dólar cada 0,2 %
 - Un vivo
-- Misma vela: la sangre gana y apaga la Red que esperaba
+- Roja, en el largo: 0,7 % por debajo de la Oz. Al tocarla compra más
+- Sangre, en el largo: 1,2 % por encima de la Oz. Al tocarla apaga la roja y cierra el largo. No abre un corto
+- Estirón: +0,1 % de sangre por cada 0,5 % que el frente camina desde la primera Oz. Al sonar la sangre, vuelve a cero
+- Roja expansiva: apagada, como en el vivo. La primera roja del largo sigue en 0,7
+- Misma vela: la sangre gana y apaga la roja que esperaba
 - Subida limpia: no suelta. Sigue la caza y puede engordar
 - Subida normal: suelta lo que queda a lo largo de todo el tramo hasta la
   masacre, de a décima
@@ -242,8 +246,9 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
 8. La caza de verdad, con el cero del viaje. **Hecho en la racha, como
    interruptor.** Apagada, la escalera no se mueve. Prendida, el santo
    de LTC caza solo hacia abajo: vacío 1,2 % bajo la apertura, Oz 0,2 %
-   detrás del extremo, red 0,7 % desde esa Oz, cinco dólares al armar
-   y un dólar cada 0,2 %. La subida no abre la otra bolsa. El cero del
+   detrás del extremo, roja 0,7 % por debajo de esa Oz (compra más),
+   sangre 1,2 % por encima (cierra el largo). La sala del engorde es la
+   del semáforo, no un dólar fijo. La subida no abre la otra bolsa. El cero del
    viaje no es el promedio: una venta barata lo sube (de 95 a 96,5 en
    la prueba) y una venta cara lo baja. En la cinta, con la caza sola
    y ochenta dólares, la red deja 16,03, el peor aire queda en 80,03
@@ -254,8 +259,10 @@ aislado largo se vacía en 7 720, cruzado con 500 de aire se vacía en 7 540.
    12,01, porque suelta desde el quiebre y no desde el promedio.
    Igris acaba largo 3,49. El campo multiplica el dólar del engorde
    solo sobre lo que sigue abierto; con Beru apagado lo multiplicó,
-   con el perfil normal el dólar siguió en uno. La vela de la compra
-   cobra la red solo si el cierre ya la pasó.
+   con el perfil normal el dólar siguió en uno. La oreja recién plantada
+   solo mira el cierre; la que ya esperaba, la mecha. Las cifras de
+   dólares de este paso nacieron con la roja invertida (arriba, vendiendo).
+   Ya no miden: las vuelve a sellar la calculadora, no la mano.
 9. El reloj. **Hecho, como interruptor.** Apagado, la clase la elige
    la pantalla y Beru suelta de un tramo, como en el paso 8. Prendido,
    el botón espera: la clase es la que el camino ya muestra. En la

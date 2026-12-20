@@ -156,9 +156,13 @@ def el_dibujo_cuenta_el_camino() -> None:
     dias = racha.get("dibujo", {}).get("dias") or []
     if racha["dibujo"].get("tipo") != "racha" or len(dias) < 50:
         _falla(f"la racha no trajo los días: {len(dias)}")
-    if not any("compra" in dia["marcas"] for dia in dias) or not any("red" in dia["marcas"] for dia in dias):
-        _falla("la racha no marcó la compra ni la red")
-    if "11,90" not in racha["texto"]:
+    if not any("compra" in dia["marcas"] for dia in dias):
+        _falla("la racha no marcó la compra")
+    # En esta cinta el fantasma corta antes de que la roja compre.
+    # La sangre, cuando suena, es la que cierra; la marca «red» es la compra de engorde.
+    if "por debajo" not in racha["texto"] or "por encima" not in racha["texto"]:
+        _falla("el relato no dijo el lado de la roja y de la sangre")
+    if "13,01" not in racha["texto"]:
         _falla(f"el dibujo no debía mover el cierre: {racha['texto'][:180]}")
     print(f"OK  dibujo: {len(puntos)} peldaños y {len(dias)} días")
 

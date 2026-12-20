@@ -74,6 +74,8 @@ def otra_moneda_pide_su_cinta() -> None:
 
 
 def el_periodo_se_entiende() -> None:
+    from casa.racha import anclar_periodo_al_archivo, cargar_minutos, recortar_minutos
+
     d0, d1, etiqueta = resolver_periodo({"periodo": "legado"})
     if etiqueta != "legado" or d0 >= d1:
         _falla("el legado no quedó quieto")
@@ -83,7 +85,12 @@ def el_periodo_se_entiende() -> None:
     m0, m1, mes = resolver_periodo({"periodo": "mes"})
     if mes != "último mes" or m0 >= m1:
         _falla("el último mes no se armó")
-    print("OK  periodo legado / personalizado / mes")
+    cinta = cargar_minutos("LTC")
+    a0, a1 = anclar_periodo_al_archivo(m0, m1, cinta)
+    trozo = recortar_minutos(cinta, a0, a1)
+    if trozo["n"] < 2 or trozo["n"] >= cinta["n"]:
+        _falla(f"el recorte del mes no quedó sano: {trozo['n']} / {cinta['n']}")
+    print("OK  periodo legado / personalizado / mes + recorte 1m")
 
 
 def main() -> None:

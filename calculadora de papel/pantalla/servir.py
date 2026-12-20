@@ -76,7 +76,8 @@ class Puerta(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def do_POST(self) -> None:  # noqa: N802
-        if self.path.split("?", 1)[0] != "/medir":
+        ruta = self.path.split("?", 1)[0]
+        if ruta not in ("/medir", "/tramo"):
             self.send_error(404)
             return
         largo = int(self.headers.get("Content-Length", "0") or 0)
@@ -85,8 +86,13 @@ class Puerta(BaseHTTPRequestHandler):
             pedido = json.loads(crudo.decode() or "{}")
             if not isinstance(pedido, dict):
                 raise ValueError("El pedido tiene que ser un objeto.")
-            salida = medir(pedido)
-            cuerpo = json.dumps(salida).encode()
+            if ruta == "/tramo":
+                from casa.vista import tramo
+
+                salida = tramo(pedido)
+            else:
+                salida = medir(pedido)
+            cuerpo = json.dumps(salida, allow_nan=False).encode()
             codigo = 200
         except (ValueError, KeyError, TypeError) as exc:
             cuerpo = json.dumps({"error": str(exc)}).encode()
