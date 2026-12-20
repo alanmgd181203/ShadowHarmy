@@ -11,9 +11,12 @@ from typing import Any
 
 import core.config as config
 from core.bridge import OrdenResultado
+from core import apalancamiento_mexc
 from core import lote_mexc
 from core import mexc_api
 from core import mexc_subranking
+
+_UNA_VIA = 2
 
 
 class _SesionMexc:
@@ -170,37 +173,108 @@ class MexcBridge:
             return 2 if compra else 4
         return 1 if compra else 3
 
+    def preparar_orden(self, symbol, side, qty, order_type="Market", price=None, link_id=None,
+                       reduce_only=None) -> dict[str, Any]:
+        """Arma la orden de una sola vía. No la manda y no toca la cuenta."""
+        lote = lote_mexc.contratos_desde_qty(float(qty or 0), symbol)
+        if not lote.get("ok"):
+            return {"ok": False, "espera": True, "motivo": str(lote.get("motivo") or "lote")}
+        cierre = bool(reduce_only)
+        cuerpo = {
+            "symbol": mexc_subranking.contrato_de(symbol),
+            "price": float(price or 0),
+            "vol": lote["vol"],
+            "side": self._lado(side, cierre),
+            "type": 5 if str(order_type or "Market").lower() == "market" else 1,
+            "openType": 2,
+            "positionMode": _UNA_VIA,
+            "reduceOnly": cierre,
+        }
+        if not cierre:
+            leva = apalancamiento_mexc.maximo(symbol)
+            if leva <= 0:
+                return {"ok": False, "espera": True, "motivo": "sin_apalancamiento_mexc"}
+            cuerpo["leverage"] = int(leva) if float(leva).is_integer() else leva
+        if link_id:
+            cuerpo["externalOid"] = str(link_id)[:32]
+        return {"ok": True, "espera": False, "cuerpo": cuerpo, "vol": lote["vol"]}
+
+    def preparar_modo_una_via(self) -> dict[str, Any]:
+        """Deja listo el paso a una sola vía. Con las manos cerradas no cambia la cuenta."""
+        return {
+            "positionMode": _UNA_VIA,
+            "ejecutar": False,
+            "disparo": False,
+            "motivo": "manos cerradas" if not self._manos_abiertas() else "queda para cuando se abran las manos",
+        }
+
+    async def asegurar_una_via(self) -> dict[str, Any]:
+        """El día que se abran las manos, pasa a una vía solo si no hay órdenes ni posiciones."""
+        if not self._manos_abiertas():
+            return self.preparar_modo_una_via()
+        try:
+            posiciones = await asyncio.to_thread(
+                mexc_api.posiciones_abiertas, self.api_key, self.api_secret,
+            )
+            abiertas = await asyncio.to_thread(
+                mexc_api.get_privado, "/api/v1/private/order/list/open_orders",
+                self.api_key, self.api_secret,
+            )
+        except mexc_api.MexcRechazo as exc:
+            if self.bel:
+                await self.bel.anotar("BRIDGE", "MODO_CIEGO", str(exc)[:160])
+            return {"ok": False, "ejecutar": False, "motivo": "no se pudo mirar si la cuenta está plana"}
+        hay_pos = any(float((p or {}).get("holdVol") or 0) > 0 for p in (posiciones or []) if isinstance(p, dict))
+        hay_ord = bool(abiertas)
+        if hay_pos or hay_ord:
+            if self.bel:
+                await self.bel.anotar("BRIDGE", "MODO_QUIETO", "hay órdenes o posiciones: no se cambia el modo y no se dispara")
+            return {"ok": False, "ejecutar": False, "motivo": "hay órdenes o posiciones abiertas"}
+        try:
+            modo = await asyncio.to_thread(
+                mexc_api.get_privado, "/api/v1/private/position/position_mode",
+                self.api_key, self.api_secret,
+            )
+            if isinstance(modo, dict):
+                actual = int(modo.get("positionMode") or 0)
+            else:
+                actual = int(modo or 0)
+            if actual != _UNA_VIA:
+                await asyncio.to_thread(
+                    mexc_api.post_privado, "/api/v1/private/position/change_position_mode",
+                    self.api_key, self.api_secret, {"positionMode": _UNA_VIA},
+                )
+        except mexc_api.MexcRechazo as exc:
+            if self.bel:
+                await self.bel.anotar("BRIDGE", "MODO_NO", str(exc)[:160])
+            return {"ok": False, "ejecutar": False, "motivo": "MEXC no dejó pasar a una sola vía"}
+        return {"ok": True, "ejecutar": True, "positionMode": _UNA_VIA}
+
     async def place_order(self, symbol, side, qty, order_type="Market", price=None, link_id=None,
                           category="linear", reduce_only=None, trigger_price=None, **_extra):
         if str(category or "linear").lower() != "linear":
             return OrdenResultado(False, mensaje="MEXC de esta caza solo abre lineal USDT")
         if not mexc_subranking.reconoce(symbol):
             return OrdenResultado(False, mensaje="santo fuera del subranking de MEXC")
-        lote = lote_mexc.contratos_desde_qty(float(qty or 0), symbol)
-        if not lote.get("ok"):
-            return OrdenResultado(False, link_id=link_id or "", mensaje=str(lote.get("motivo") or "lote"), datos={"espera": True})
+        preparada = self.preparar_orden(symbol, side, qty, order_type, price, link_id, reduce_only)
+        if not preparada.get("ok"):
+            return OrdenResultado(False, link_id=link_id or "", mensaje=str(preparada.get("motivo") or "lote"), datos={"espera": True})
         if not self._manos_abiertas():
             return OrdenResultado(False, link_id=link_id or "", mensaje="manos de MEXC preparadas y en espera",
-                                  datos={"preparada": True, "vol": lote.get("vol"), "disparo": False})
+                                  datos={"preparada": True, "disparo": False, "orden": preparada.get("cuerpo")})
         if trigger_price is not None:
             return OrdenResultado(False, mensaje="esta caza aún no planta gatillo en MEXC")
-        cuerpo = {
-            "symbol": mexc_subranking.contrato_de(symbol),
-            "price": float(price or 0),
-            "vol": lote["vol"],
-            "side": self._lado(side, reduce_only),
-            "type": 5 if str(order_type or "Market").lower() == "market" else 1,
-            "openType": 2,
-        }
-        if link_id:
-            cuerpo["externalOid"] = str(link_id)[:32]
+        modo = await self.asegurar_una_via()
+        if not modo.get("ok"):
+            return OrdenResultado(False, link_id=link_id or "", mensaje=str(modo.get("motivo") or "modo"), datos={"disparo": False})
+        cuerpo = preparada["cuerpo"]
         try:
             data = await asyncio.to_thread(mexc_api.post_privado, "/api/v1/private/order/submit",
                                            self.api_key, self.api_secret, cuerpo)
         except mexc_api.MexcRechazo as exc:
             return OrdenResultado(False, link_id=link_id or "", mensaje=str(exc))
         oid = str(data if not isinstance(data, dict) else data.get("orderId") or data)
-        return OrdenResultado(True, order_id=oid, link_id=link_id or "", datos={"vol": lote["vol"]})
+        return OrdenResultado(True, order_id=oid, link_id=link_id or "", datos={"vol": preparada.get("vol")})
 
     async def cancel_order(self, symbol, order_id=None, link_id=None, category="linear", order_filter=None):
         del category, order_filter

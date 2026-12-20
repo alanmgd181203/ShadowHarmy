@@ -11,6 +11,7 @@ import time
 from typing import Any
 
 import core.config as config
+from core import apalancamiento_mexc
 from core import lienzo_marcas
 from core import lienzo_vivo
 from core import lote_mexc
@@ -202,6 +203,9 @@ class CapitanBeruMexc:
             reduce = True
         else:
             return None
+        leva = 0.0 if reduce else apalancamiento_mexc.maximo(santo)
+        if not reduce and leva <= 0:
+            return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
         return {
             "que": que,
             "lado": lado,
@@ -210,6 +214,9 @@ class CapitanBeruMexc:
             "monedas": qty,
             "precio": precio,
             "espera": False,
+            "positionMode": 2,
+            "via": "una",
+            "leverage": leva,
         }
 
     async def _mandar_manos(self, santo: str, hechos: list[dict[str, Any]]) -> None:
@@ -229,6 +236,8 @@ class CapitanBeruMexc:
                 order_type="Market",
                 price=orden["precio"],
                 reduce_only=orden["reduce_only"],
+                leverage=orden.get("leverage"),
+                position_mode=orden.get("positionMode"),
             )
 
     async def _pedir_minutos(self, santos: list[str], tope: int = 4) -> dict[str, list[dict[str, Any]] | None]:
