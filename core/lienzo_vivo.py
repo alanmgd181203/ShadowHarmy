@@ -29,12 +29,20 @@ def _contrato(santo: str) -> str:
     return mexc_api.contrato_de_santo(santo)
 
 
-def velas_mexc(santo: str, cuantas: int = _VELAS) -> list[dict[str, Any]]:
+def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -> list[dict[str, Any]]:
     contrato = _contrato(santo)
     if not contrato:
         raise ValueError("Ese santo no tiene contrato en MEXC.")
     escala = mexc_subranking.escala_de(santo)
-    data = mexc_api.get_publico(f"/api/v1/contract/kline/{contrato}", {"interval": "Min1"})
+    params: dict[str, Any] = {"interval": "Min1"}
+    if desde_ms is not None:
+        # MEXC pide la ventana del minuto en segundos, no en milisegundos.
+        inicio = int(desde_ms)
+        if inicio > 10_000_000_000:
+            inicio //= 1000
+        params["start"] = str(inicio)
+        params["end"] = str(int(time.time()))
+    data = mexc_api.get_publico(f"/api/v1/contract/kline/{contrato}", params)
     if not isinstance(data, dict) or not data.get("time"):
         raise ValueError(f"MEXC no dio las velas de {santo}.")
     tiempos = data.get("time") or []
@@ -58,20 +66,35 @@ def velas_mexc(santo: str, cuantas: int = _VELAS) -> list[dict[str, Any]]:
     return salida
 
 
+def minutos_cerrados(santo: str, ahora_ms: int | None = None, cuantas: int = 1000) -> list[dict[str, Any]]:
+    """Minutos ya cerrados de MEXC, del más viejo al más nuevo. El minuto abierto no entra."""
+    ahora = int(ahora_ms if ahora_ms is not None else time.time() * 1000)
+    n = max(8, int(cuantas))
+    desde = ahora - n * _MINUTO_MS
+    try:
+        velas = velas_mexc(santo, n + 2, desde_ms=desde)
+    except Exception:
+        # Si la ventana no entra, se piden las recientes sin recortar a cuatro.
+        velas = velas_mexc(santo, n + 2)
+    cerradas = []
+    for vela in velas:
+        t = int(vela.get("t") or 0)
+        if t <= 0 or t + _MINUTO_MS > ahora:
+            continue
+        if min(float(vela.get("o") or 0), float(vela.get("h") or 0), float(vela.get("l") or 0), float(vela.get("c") or 0)) <= 0:
+            continue
+        cerradas.append(vela)
+    cerradas.sort(key=lambda v: int(v.get("t") or 0))
+    return cerradas
+
+
 def minuto_cerrado(santo: str, ahora_ms: int | None = None) -> dict[str, Any] | None:
     """Último minuto ya cerrado de MEXC. El minuto que todavía corre no entra."""
-    ahora = int(ahora_ms if ahora_ms is not None else time.time() * 1000)
     try:
-        velas = velas_mexc(santo, 4)
+        cerradas = minutos_cerrados(santo, ahora_ms, cuantas=8)
     except ValueError:
         return None
-    cerradas = [v for v in velas if int(v.get("t") or 0) + _MINUTO_MS <= ahora]
-    if not cerradas:
-        return None
-    vela = cerradas[-1]
-    if min(float(vela.get("o") or 0), float(vela.get("h") or 0), float(vela.get("l") or 0), float(vela.get("c") or 0)) <= 0:
-        return None
-    return vela
+    return cerradas[-1] if cerradas else None
 
 
 def _minuto(t: int) -> int:

@@ -191,6 +191,8 @@ class Cazador:
         self.paso_moneda = 0.0
         self.remanente_monedas = 0.0
         self._bocado_en_olla = False
+        self._bocado_espera = 0.0
+        self.solo_cuidado = False
 
     @property
     def campana(self) -> float:
@@ -252,6 +254,12 @@ class Cazador:
         self.red_mental_n = 0
         self.red_mental_px = 0.0
         self.red_mental_sig = 0.0
+        # Si la campaña se reinicia con un bocado en espera, ese bocado sale de la ollita.
+        # El polvo de una compra ya hecha se queda.
+        if self._bocado_en_olla:
+            self.remanente_monedas = max(0.0, float(self.remanente_monedas) - float(self._bocado_espera))
+            self._bocado_espera = 0.0
+            self._bocado_en_olla = False
 
     def _precio_peldaño_cero(self, n: int) -> float:
         """Precio del peldaño N de 0,1 % medido desde el Cero absoluto."""
@@ -380,6 +388,9 @@ class Cazador:
 
         if self.lleno and self.red_viva and not self.armado:
             hechos.extend(self._mirar_orejas(bajo, alto, cierre, f))
+        elif self.solo_cuidado and self.lleno and self.armado and self.sangre_px > 0:
+            # Si el cuidado llegó con una compra a medias, la sangre sigue pudiendo cerrar.
+            hechos.extend(self._mirar_sangre_cuidado(bajo, alto, cierre, f))
 
         if (
             not self._quieto
@@ -391,6 +402,8 @@ class Cazador:
         return hechos
 
     def _oir_campanas(self, bajo: float, alto: float, cierre: float, factor: float) -> list[dict]:
+        if self.solo_cuidado:
+            return []
         toca_abajo = bajo <= self.campana_abajo * (1.0 + 1e-12)
         toca_arriba = alto >= self.campana_arriba * (1.0 - 1e-12)
         if not toca_abajo and not toca_arriba:
@@ -477,9 +490,21 @@ class Cazador:
                 px_roja = alto
         if toca_sangre:
             return self._disparar_sangre(px_sangre, factor, cierre, permitir_cadena=True)
-        if toca_roja:
+        if toca_roja and not self.solo_cuidado:
             return self._disparar_roja(px_roja, factor, cierre)
         return []
+
+    def _mirar_sangre_cuidado(self, bajo: float, alto: float, cierre: float, factor: float) -> list[dict]:
+        long = self.lado == "LONG"
+        if long:
+            toca = self.sangre_px > 0 and alto >= self.sangre_px * (1.0 - 1e-12)
+            px = alto
+        else:
+            toca = self.sangre_px > 0 and bajo <= self.sangre_px * (1.0 + 1e-12)
+            px = bajo
+        if not toca:
+            return []
+        return self._disparar_sangre(px, factor, cierre, permitir_cadena=True)
 
     def _disparar_sangre(
         self, activacion: float, factor: float, cierre: float, *, permitir_cadena: bool = False
@@ -554,7 +579,7 @@ class Cazador:
             toca_roja = self.red > 0 and cierre >= self.red * (1.0 - 1e-12)
         if toca_sangre:
             return self._disparar_sangre(cierre, factor, cierre, permitir_cadena=False)
-        if toca_roja:
+        if toca_roja and not self.solo_cuidado:
             return self._disparar_roja(cierre, factor, cierre)
         return []
 
@@ -644,10 +669,18 @@ class Cazador:
         falta = self._saco_desde_cursor(pasos) * f * self._factor_red_engorde()
         if falta <= 1e-8:
             return []
+        # En cuidado no se abre toma ni Red. La sangre sí puede cerrar lo abierto.
+        if self.solo_cuidado and (self.origen or "vacio") != "sangre":
+            return []
         if self.paso_moneda > 0 and precio > 0:
-            if not self._bocado_en_olla:
-                self.remanente_monedas += falta / precio
-                self._bocado_en_olla = True
+            intento = falta / precio
+            polvo = float(self.remanente_monedas)
+            if self._bocado_en_olla:
+                polvo = max(0.0, polvo - float(self._bocado_espera))
+            # El mismo intento no duplica. Si crece, la ollita queda en el bocado de ahora más el polvo.
+            self._bocado_espera = intento
+            self._bocado_en_olla = True
+            self.remanente_monedas = polvo + intento
             n_lotes = math.floor((self.remanente_monedas / self.paso_moneda) + 1e-12)
             if n_lotes < 1:
                 return [{
@@ -659,6 +692,7 @@ class Cazador:
             compra = n_lotes * self.paso_moneda
             self.remanente_monedas = max(0.0, self.remanente_monedas - compra)
             falta = compra * precio
+            self._bocado_espera = 0.0
             self._bocado_en_olla = False
         origen = self.origen or "vacio"
         peldaño_desde = int(self.siguiente_peldaño)

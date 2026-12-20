@@ -88,9 +88,64 @@ class CapitanBeruMexc:
         if not nombre or nombre in self.vivos or apertura <= 0:
             return None
         frente = papel_vivo.nacer_frente(nombre, apertura)
+        frente.solo_cuidado = False
         self.vivos[nombre] = frente
+        self._minuto.pop(nombre, None)
         self._publicar(nombre, frente, [{"t": int(time.time() * 1000), "quien": "beru", "que": "wake", "precio": apertura}])
         return frente
+
+    def _tiene_monedas(self, santo: str) -> bool:
+        frente = self.vivos.get(str(santo or "").upper())
+        if frente is None:
+            return False
+        return frente.monedas_largo() > 1e-8 or frente.monedas_corto() > 1e-8
+
+    def dormir_santo(self, santo: str) -> None:
+        nombre = str(santo or "").upper()
+        self.vivos.pop(nombre, None)
+        self._minuto.pop(nombre, None)
+
+    def cuidar_cupo(self, caben: set[str]) -> None:
+        """Tras leer el dinero: el que ya no cabe y está plano se duerme. El que tiene monedas solo cuida."""
+        for santo in list(self.vivos):
+            frente = self.vivos[santo]
+            if santo in caben:
+                frente.solo_cuidado = False
+                continue
+            if self._tiene_monedas(santo):
+                frente.solo_cuidado = True
+                continue
+            self.dormir_santo(santo)
+
+    def caminar_minutos(self, santo: str, velas: list[dict[str, Any]], *, solo_ultimo: bool = False) -> list[dict[str, Any]]:
+        """Camina los minutos cerrados que falten, del más viejo al más nuevo. El abierto no entra."""
+        nombre = str(santo or "").upper()
+        if nombre not in self.vivos or not velas:
+            return []
+        ahora = int(time.time() * 1000)
+        orden = sorted(
+            (
+                v for v in velas
+                if isinstance(v, dict) and int(v.get("t") or 0) > 0 and int(v.get("t") or 0) + 60_000 <= ahora
+            ),
+            key=lambda v: int(v.get("t") or 0),
+        )
+        if solo_ultimo:
+            orden = orden[-1:]
+        hechos: list[dict[str, Any]] = []
+        ultimo = int(self._minuto.get(nombre) or 0)
+        for vela in orden:
+            t = int(vela.get("t") or 0)
+            if t <= ultimo:
+                continue
+            if t + 60_000 > int(time.time() * 1000):
+                break
+            antes = int(self._minuto.get(nombre) or 0)
+            hechos.extend(self.caminar_minuto(nombre, vela))
+            ultimo = int(self._minuto.get(nombre) or 0)
+            if ultimo <= antes:
+                break
+        return hechos
 
     def caminar_minuto(self, santo: str, vela: dict[str, Any]) -> list[dict[str, Any]]:
         """Un frente camina una sola vez el minuto cerrado: mínimo, máximo y cierre."""
@@ -99,13 +154,18 @@ class CapitanBeruMexc:
         if frente is None or not isinstance(vela, dict):
             return []
         t = int(vela.get("t") or 0)
-        if t <= 0 or self._minuto.get(nombre) == t:
+        ahora = int(time.time() * 1000)
+        ultimo = int(self._minuto.get(nombre) or 0)
+        if t <= 0 or t <= ultimo or t + 60_000 > ahora:
             return []
         lo, hi, cl = float(vela.get("l") or 0), float(vela.get("h") or 0), float(vela.get("c") or 0)
         if min(lo, hi, cl) <= 0:
             return []
         manos = bool(getattr(config, "MEXC_MANOS", False))
-        hechos = papel_vivo.caminar_pulso(frente, lo, hi, cl, t, self.bolsa, manos=manos)
+        hechos = papel_vivo.caminar_pulso(
+            frente, lo, hi, cl, t, self.bolsa, manos=manos,
+            solo_cuidado=bool(getattr(frente, "solo_cuidado", False)),
+        )
         if not manos:
             for hecho in hechos:
                 if hecho.get("que") not in ("espera", "wake"):
@@ -143,21 +203,28 @@ class CapitanBeruMexc:
                 santo, side, monedas, order_type="Market", price=precio, reduce_only=reduce,
             )
 
-    async def _despertar_minuto(self, santo: str, vela: dict[str, Any]) -> list[dict[str, Any]]:
-        nombre = str(santo or "").upper()
-        if not nombre:
-            return []
-        if nombre not in self.vivos:
-            apertura = float(vela.get("o") or 0)
-            if apertura <= 0:
-                return []
-            self.despertar_santo(nombre, apertura)
-            if self.bel:
-                fila = mexc_subranking.fila_de(nombre) or {}
-                await self.bel.anotar("BERU", "WAKE_MEXC", f"{nombre} margen {float(fila.get('margen') or 0):.2f}")
-        return self.caminar_minuto(nombre, vela)
+    async def _pedir_minutos(self, santos: list[str], tope: int = 4) -> dict[str, list[dict[str, Any]] | None]:
+        """Pide velas de varios santos a la vez, con un tope chico. Si MEXC no da, ese santo queda en None."""
+        sem = asyncio.Semaphore(max(1, int(tope)))
+        salida: dict[str, list[dict[str, Any]] | None] = {}
+
+        async def _uno(santo: str) -> None:
+            async with sem:
+                try:
+                    salida[santo] = await asyncio.to_thread(lienzo_vivo.minutos_cerrados, santo)
+                except Exception:
+                    salida[santo] = None
+
+        await asyncio.gather(*(_uno(s) for s in santos))
+        return salida
+
+    def _espera_al_minuto(self) -> float:
+        ahora = time.time()
+        cierre = (int(ahora) // 60 + 1) * 60 + 2
+        return max(1.0, cierre - ahora)
 
     async def vigilar(self) -> None:
+        visto_cierre = 0
         while True:
             try:
                 dinero = await asyncio.to_thread(dinero_cuenta)
@@ -168,34 +235,61 @@ class CapitanBeruMexc:
                 continue
             self.bolsa["aire"] = float(dinero or 0)
             cupo = santos_del_cupo(dinero)
+            caben = {str(row.get("santo") or "").upper() for row in cupo if row.get("santo")}
+            self.cuidar_cupo(caben)
+            ahora = int(time.time() * 1000)
+            cierre_actual = ahora - (ahora % 60_000) - 60_000
             nombres = []
             vistos = set()
             for row in cupo:
                 santo = str(row.get("santo") or "").upper()
-                if santo and santo not in vistos:
+                fila = mexc_subranking.fila_de(santo) or {}
+                if santo and fila.get("contrato") and santo not in vistos:
                     nombres.append(santo)
                     vistos.add(santo)
             for santo in list(self.vivos):
                 if santo not in vistos:
                     nombres.append(santo)
                     vistos.add(santo)
+            hay_atraso = any(int(self._minuto.get(s) or 0) < cierre_actual for s in self.vivos)
+            if cierre_actual <= visto_cierre and not hay_atraso and visto_cierre > 0:
+                await asyncio.sleep(self._espera_al_minuto())
+                continue
+            pedidos = await self._pedir_minutos(nombres, tope=4)
             manos = bool(getattr(config, "MEXC_MANOS", False))
             despertaron = 0
+            fallo = False
             for santo in nombres:
-                fila = mexc_subranking.fila_de(santo) or {}
-                if not fila.get("contrato"):
+                velas = pedidos.get(santo)
+                if not velas:
+                    fallo = True
                     continue
-                vela = await asyncio.to_thread(lienzo_vivo.minuto_cerrado, santo)
-                if not vela:
-                    continue
-                antes = santo in self.vivos
-                hechos = await self._despertar_minuto(santo, vela)
-                if not antes and santo in self.vivos:
+                recien = santo not in self.vivos
+                if recien:
+                    if santo not in caben:
+                        continue
+                    ultima = velas[-1]
+                    apertura = float(ultima.get("o") or 0)
+                    if apertura <= 0:
+                        continue
+                    self.despertar_santo(santo, apertura)
                     despertaron += 1
+                    if self.bel:
+                        fila = mexc_subranking.fila_de(santo) or {}
+                        await self.bel.anotar("BERU", "WAKE_MEXC", f"{santo} margen {float(fila.get('margen') or 0):.2f}")
+                    hechos = self.caminar_minutos(santo, velas, solo_ultimo=True)
+                else:
+                    hechos = self.caminar_minutos(santo, velas, solo_ultimo=False)
+                    if santo not in caben and not self._tiene_monedas(santo):
+                        self.dormir_santo(santo)
                 if hechos and manos:
                     await self._mandar_manos(santo, hechos)
                 elif hechos and self.bel and not manos:
                     await self.bel.anotar("BERU", "PAPEL", f"{santo} hechos {len(hechos)} manos=no")
             if despertaron and self.bel:
                 await self.bel.anotar("BERU", "CUPO", f"despertaron {despertaron} · vivos {len(self.vivos)} · caben {len(cupo)}")
-            await asyncio.sleep(1.0)
+            if not fallo:
+                visto_cierre = cierre_actual
+                await asyncio.sleep(self._espera_al_minuto())
+            else:
+                await asyncio.sleep(5)

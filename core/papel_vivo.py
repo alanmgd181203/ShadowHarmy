@@ -108,6 +108,9 @@ def nacer_frente(santo: str, wake: float):
     caza.paso_moneda = float(frente.paso_moneda or 0)
     caza.remanente_monedas = 0.0
     caza._bocado_en_olla = False
+    caza._bocado_espera = 0.0
+    caza.solo_cuidado = False
+    frente.solo_cuidado = False
     return frente
 
 
@@ -121,7 +124,7 @@ def _cobrar(frente, bolsa: dict[str, float], notional: float) -> float:
     return fee
 
 
-def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dict[str, float], *, manos: bool) -> list[dict[str, Any]]:
+def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dict[str, float], *, manos: bool, solo_cuidado: bool = False) -> list[dict[str, Any]]:
     """Un pulso: Iron, caza, Reloj y suelta, en la misma secuencia de multi.py."""
     casa = _casa()
     puerta = casa["puerta"]
@@ -131,6 +134,8 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
         return hechos
     santo = str(frente.santo)
     ahora = int(t_ms or time.time() * 1000)
+    if frente.caza is not None:
+        frente.caza.solo_cuidado = bool(solo_cuidado)
 
     if frente.legion_largo is not None and frente.legion_largo.nacio and not frente.legion_largo.toco_mega:
         for hi_ev in frente.legion_largo.ver_vela(lo_f, hi_f, ahora, open_px=frente.ultimo_cierre):
