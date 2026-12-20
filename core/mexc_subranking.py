@@ -1,6 +1,7 @@
 """Subranking oficial de MEXC: cripto del Coliseo que esa casa deja y cuyo paso cabe en la Red.
 
 No es el ranking general. El orden es el del Coliseo.
+Un contrato, un santo. Si el nombre lleva prefijo, el precio y el paso se escalan.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ _ALIAS = {
     "BEAM": ("BEAM", "BEAMX"),
     "1000NEIROCTO": ("1000NEIROCTO", "NEIROCTO", "NEIRO"),
 }
+_PREFIJOS = ("1000000", "10000", "1000", "100")
 
 
 def _root() -> str:
@@ -28,6 +30,14 @@ def ruta_tabla() -> str:
     return os.path.join(_root(), "calculadora de papel", "coliseo_resultados", "tabla_viva.json")
 
 
+def _prefijo(santo: str) -> tuple[float, str]:
+    nombre = str(santo or "").strip().upper()
+    for pref in _PREFIJOS:
+        if nombre.startswith(pref) and len(nombre) > len(pref):
+            return float(pref), nombre[len(pref) :]
+    return 1.0, nombre
+
+
 def _bases_locales(santo: str) -> tuple[str, ...]:
     nombre = str(santo or "").strip().upper()
     if nombre.endswith("STOCK"):
@@ -36,10 +46,24 @@ def _bases_locales(santo: str) -> tuple[str, ...]:
     if nombre in _ALIAS:
         return _ALIAS[nombre]
     candidatos = [nombre, nombre + "STOCK"]
-    for pref in ("1000000", "10000", "1000", "100"):
-        if nombre.startswith(pref) and len(nombre) > len(pref):
-            candidatos.append(nombre[len(pref) :])
+    escala, corto = _prefijo(nombre)
+    if escala > 1 and corto:
+        candidatos.append(corto)
     return tuple(candidatos)
+
+
+def _escala_de(santo: str, base_mexc: str) -> float:
+    nombre = str(santo or "").strip().upper()
+    base = str(base_mexc or "").strip().upper()
+    if not nombre or not base or nombre == base:
+        return 1.0
+    escala, corto = _prefijo(nombre)
+    if escala > 1 and corto == base:
+        return escala
+    if nombre in _ALIAS and base in _ALIAS[nombre] and base != nombre:
+        escala, corto = _prefijo(nombre)
+        return escala if escala > 1 else 1.0
+    return 1.0
 
 
 def _contratos() -> dict[str, dict[str, Any]]:
@@ -70,6 +94,51 @@ def _contratos() -> dict[str, dict[str, Any]]:
     return salida
 
 
+def _fila_santo(santo: str, fila: dict[str, Any], contrato: dict[str, Any], base: str) -> dict[str, Any]:
+    escala = _escala_de(santo, base)
+    paso_px = float(contrato.get("priceUnit") or 0) * escala
+    return {
+        "santo": santo,
+        "puesto_ranking": fila.get("puesto"),
+        "margen": fila.get("margen"),
+        "contrato": contrato["contrato"],
+        "frente": mexc_api.frente_lineal(santo),
+        "escala": escala,
+        "contractSize": contrato["contractSize"],
+        "minVol": contrato["minVol"],
+        "volUnit": contrato["volUnit"],
+        "priceUnit": paso_px,
+        "lote_min_usd": contrato["lote_min_usd"],
+    }
+
+
+def _un_contrato_un_santo(santos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Si dos santos caen en el mismo contrato, se queda el nombre de esa casa."""
+    dueños: dict[str, dict[str, Any]] = {}
+    for row in santos:
+        contrato = str(row.get("contrato") or "")
+        if not contrato:
+            continue
+        actual = dueños.get(contrato)
+        if actual is None:
+            dueños[contrato] = row
+            continue
+        base = mexc_api.santo_de_contrato(contrato)
+        if str(row.get("santo") or "") == base and str(actual.get("santo") or "") != base:
+            dueños[contrato] = row
+    salida = []
+    for row in santos:
+        contrato = str(row.get("contrato") or "")
+        if contrato and dueños.get(contrato) is not row:
+            limpia = dict(row)
+            limpia["contrato"] = ""
+            limpia["escala"] = float(row.get("escala") or 1) or 1.0
+            salida.append(limpia)
+            continue
+        salida.append(row)
+    return salida
+
+
 def armar() -> dict[str, Any]:
     ruta = ruta_tabla()
     if not os.path.exists(ruta):
@@ -83,26 +152,19 @@ def armar() -> dict[str, Any]:
         if not isinstance(fila, dict) or fila.get("tradfi") or fila.get("mexc_red") != "si":
             continue
         santo = str(fila.get("santo") or "").upper()
-        contrato = None
+        hallado = None
+        base_usada = ""
         for base in _bases_locales(santo):
             if base in contratos:
-                contrato = contratos[base]
+                hallado = contratos[base]
+                base_usada = base
                 break
-        if not santo or contrato is None:
+        if not santo or hallado is None:
             sin_contrato += 1
             continue
-        santos.append({
-            "santo": santo,
-            "puesto_ranking": fila.get("puesto"),
-            "margen": fila.get("margen"),
-            "contrato": contrato["contrato"],
-            "frente": mexc_api.frente_lineal(santo),
-            "contractSize": contrato["contractSize"],
-            "minVol": contrato["minVol"],
-            "volUnit": contrato["volUnit"],
-            "priceUnit": contrato["priceUnit"],
-            "lote_min_usd": contrato["lote_min_usd"],
-        })
+        santos.append(_fila_santo(santo, fila, hallado, base_usada))
+    santos = _un_contrato_un_santo(santos)
+    sin_contrato += sum(1 for row in santos if not row.get("contrato"))
     return {
         "casa": "MEXC",
         "fuente": "tabla_viva",
@@ -114,14 +176,42 @@ def armar() -> dict[str, Any]:
     }
 
 
-def guardar() -> dict[str, Any]:
-    pack = armar()
+def sellar_existente(pack: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Relee el subranking ya guardado. No toca el Coliseo ni cambia el orden."""
+    data = pack if isinstance(pack, dict) else cargar()
+    santos = []
+    for row in data.get("santos") or []:
+        if not isinstance(row, dict) or not row.get("santo"):
+            continue
+        santo = str(row.get("santo") or "").upper()
+        contrato = str(row.get("contrato") or "")
+        base = mexc_api.santo_de_contrato(contrato) if contrato else ""
+        escala = float(row.get("escala") or 0) or _escala_de(santo, base)
+        if escala <= 0:
+            escala = 1.0
+        nuevo = dict(row)
+        nuevo["santo"] = santo
+        nuevo["frente"] = mexc_api.frente_lineal(santo)
+        nuevo["escala"] = escala
+        if escala > 1 and float(row.get("priceUnit") or 0) > 0 and float(row.get("escala") or 1) == 1:
+            nuevo["priceUnit"] = float(row.get("priceUnit") or 0) * escala
+        santos.append(nuevo)
+    santos = _un_contrato_un_santo(santos)
+    data = dict(data)
+    data["santos"] = santos
+    data["n"] = len(santos)
+    data["sin_contrato"] = sum(1 for row in santos if not row.get("contrato"))
+    return data
+
+
+def guardar(pack: dict[str, Any] | None = None) -> dict[str, Any]:
+    data = pack if isinstance(pack, dict) else armar()
     ruta = ruta_subranking()
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as fh:
-        json.dump(pack, fh, ensure_ascii=False, indent=2)
+        json.dump(data, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
-    return pack
+    return data
 
 
 def cargar() -> dict[str, Any]:
@@ -133,16 +223,33 @@ def cargar() -> dict[str, Any]:
     return data if isinstance(data, dict) else {"casa": "MEXC", "n": 0, "santos": []}
 
 
-def fila_de(santo: str) -> dict[str, Any] | None:
+def _nombre_pedido(santo: str) -> str:
     crudo = str(santo or "").upper().strip()
-    pedido = {crudo, mexc_api.santo_de_contrato(mexc_api.contrato_de_santo(crudo))}
-    for row in cargar().get("santos") or []:
-        if not isinstance(row, dict):
-            continue
+    if crudo.endswith("_LINEAL"):
+        crudo = crudo[: -len("_LINEAL")]
+    if crudo.endswith("USDT") and "_" not in crudo:
+        crudo = crudo[: -len("USDT")]
+    if crudo.endswith("_USDT"):
+        crudo = crudo[: -len("_USDT")]
+    return crudo
+
+
+def fila_de(santo: str) -> dict[str, Any] | None:
+    pedido = _nombre_pedido(santo)
+    crudo = str(santo or "").upper().strip()
+    filas = [row for row in (cargar().get("santos") or []) if isinstance(row, dict)]
+    for row in filas:
         nombre = str(row.get("santo") or "").upper()
-        contrato = str(row.get("contrato") or "").upper()
-        if nombre in pedido or contrato in pedido or mexc_api.santo_de_contrato(contrato) in pedido:
+        frente = str(row.get("frente") or "").upper()
+        if nombre == pedido or frente == crudo:
             return row
+    hallados = []
+    for row in filas:
+        contrato = str(row.get("contrato") or "").upper()
+        if contrato and (contrato == crudo or contrato == pedido or mexc_api.santo_de_contrato(contrato) == pedido):
+            hallados.append(row)
+    if len(hallados) == 1:
+        return hallados[0]
     return None
 
 
@@ -154,4 +261,18 @@ def contrato_de(santo: str) -> str:
 
 
 def reconoce(santo: str) -> bool:
-    return fila_de(santo) is not None
+    fila = fila_de(santo)
+    return bool(fila and fila.get("contrato"))
+
+
+def escala_de(santo: str) -> float:
+    fila = fila_de(santo)
+    try:
+        escala = float((fila or {}).get("escala") or 1)
+    except (TypeError, ValueError):
+        escala = 1.0
+    return escala if escala > 0 else 1.0
+
+
+def precio_santo(santo: str, precio_mercado: float) -> float:
+    return float(precio_mercado or 0) * escala_de(santo)

@@ -27,7 +27,9 @@ def filtros_lote(frente: str) -> dict[str, Any]:
             "fuente": "mexc_fuera_subranking",
             "ok": False,
         }
-    tam = float(fila.get("contractSize") or 0)
+    tam_mercado = float(fila.get("contractSize") or 0)
+    escala = float(fila.get("escala") or 1) or 1.0
+    tam = tam_mercado / escala if escala > 0 else tam_mercado
     min_vol = float(fila.get("minVol") or 0)
     paso = float(fila.get("volUnit") or 0) or min_vol
     return {
@@ -42,6 +44,8 @@ def filtros_lote(frente: str) -> dict[str, Any]:
         "unidad_min_qty": "base_coin",
         "tickSize": fila.get("priceUnit"),
         "contractSize": tam,
+        "contractSizeMercado": tam_mercado,
+        "escala": escala,
         "minVol": min_vol,
         "volUnit": paso,
         "fuente": "mexc_subranking",

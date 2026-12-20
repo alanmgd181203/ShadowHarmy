@@ -77,56 +77,13 @@ def publicar_igris(foto: dict[str, Any]) -> None:
     _escribir("igris", {"ts": time.time(), "foto": foto or {}})
 
 
-def foto_beru(snapshot: dict[str, Any] | None) -> dict[str, Any]:
-    """Pasa el parte de Beru rango a la foto que el lienzo ya sabe pintar."""
-    from core import beru_rango
+def foto_beru(frente: Any) -> dict[str, Any]:
+    """Foto del Beru de papel. El lienzo ya sabe pintarla."""
+    from core import papel_vivo
 
-    snap = snapshot or {}
-    vivo = snap.get("vivo") if isinstance(snap.get("vivo"), dict) else None
-    if not vivo:
-        return {"vivo": False, "texto": "Beru aún no ha despertado en este santo"}
-    cero = float(vivo.get("cero") or 0)
-    vac = float(beru_rango.vacio_adan_pct() or 0.012)
-    estado = str(vivo.get("estado") or "")
-    lado = str(vivo.get("direccion") or "")
-    cazando = estado == "CAZANDO"
-    caza = {
-        "armado": cazando,
-        "lleno": False,
-        "red_viva": bool(vivo.get("red")),
-        "extremo": float(vivo.get("trail_extremo") or 0) or None,
-        "oz": float(vivo.get("oz") or 0) or None,
-        "red": float(vivo.get("red") or 0) or None,
-        "wake": cero or None,
-        "cero_abs": cero or None,
-        "vacio_px": cero or None,
-        "campana_abajo": (cero * (1.0 - vac)) if cero > 0 else None,
-        "campana_arriba": (cero * (1.0 + vac)) if cero > 0 else None,
-        "espera_campanas": estado == "ACECHANDO",
-        "lado": lado,
-        "origen": "vacio" if cazando else "",
-        "sangre_px": None,
-        "peldaño": int(vivo.get("escalones_red") or 0),
-        "sala": "",
-        "compras": int(vivo.get("cosechas") or 0),
-        "redes": int(vivo.get("escalones_red") or 0),
-        "ventas": 0,
-    }
-    return {
-        "vivo": True,
-        "perfil": "rango",
-        "estado": estado,
-        "monedas": float(vivo.get("masa") or 0),
-        "quiebre": caza["campana_arriba"] if lado != "SHORT" else caza["campana_abajo"],
-        "suelo": caza["campana_abajo"] if lado != "SHORT" else caza["campana_arriba"],
-        "promedio": cero or None,
-        "sello": estado,
-        "clase_camino": estado,
-        "cero": cero or None,
-        "oz": caza["oz"],
-        "red": caza["red"],
-        "caza": caza,
-    }
+    if isinstance(frente, dict):
+        return frente
+    return papel_vivo.foto_frente(frente)
 
 
 def foto_iron(legion: Any) -> dict[str, Any]:

@@ -83,15 +83,15 @@ async def arise():
 
         if mexc:
             from core.beru_mexc_capitan import CapitanBeruMexc
-            from generales.igris_mexc import IgrisDeBaja
+            from generales.igris_mexc import IgrisMexc
             from generales.iron_mexc import IronMexc
 
             beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
-            iron = IronMexc(tank, bellion, bridge=bridge)
-            igris = IgrisDeBaja()
+            iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
+            igris = IgrisMexc()
             panel = PanelDeControl(tusk, None, tank)
             print("\n[⚔️] Igris DE BAJA | MEXC lineal USDT")
-            print("[🌑] Beru lee el dinero y despierta los primeros del ranking que caben.")
+            print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")
             print("[👁️] Tank ojos · Tusk bóveda de futuros. Manos en espera.")
             await asyncio.gather(
                 tusk.latido_persistencia([]),

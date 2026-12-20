@@ -1,7 +1,7 @@
-"""Al encender, Beru lee el dinero de MEXC y despierta los primeros del ranking que caben.
+"""Al encender, Beru lee el dinero de MEXC y despierta los primeros del subranking que caben.
 
-Si la cuenta crece por ganancia o depósito, despierta al siguiente.
-No manda órdenes.
+Cada santo lleva el frente de papel: Cazador, viaje, Reloj e Iron.
+No usa el Beru de rango. No manda órdenes mientras las manos estén cerradas.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import core.config as config
 from core import lienzo_marcas
 from core import mexc_api
 from core import mexc_subranking
+from core import papel_vivo
 
 
 def ranking() -> list[dict[str, Any]]:
@@ -26,6 +27,8 @@ def cuantos_caben(dinero: float) -> int:
     restante = max(0.0, float(dinero or 0))
     n = 0
     for row in ranking():
+        if not row.get("contrato"):
+            continue
         costo = float(row.get("margen") or 0)
         if costo <= 0 or restante + 1e-9 < costo:
             break
@@ -46,71 +49,74 @@ class CapitanBeruMexc:
         self.tank = tank
         self.bridge = bridge
         self.vivos: dict[str, Any] = {}
-        self._pulsos: dict[str, asyncio.Task] = {}
+        self.bolsa = {"aire": 0.0}
+        self._pulso: dict[str, dict[str, float]] = {}
+
+    def _frente_de(self, santo: str) -> str:
+        fila = mexc_subranking.fila_de(santo)
+        if fila and fila.get("frente"):
+            return str(fila["frente"])
+        return mexc_api.frente_lineal(santo)
 
     def _precio(self, santo: str) -> float:
-        precios = getattr(self.tank, "precios", None) or {}
-        try:
-            return float(precios.get(f"{santo}USDT_LINEAL") or 0)
-        except (TypeError, ValueError):
-            return 0.0
+        frente = self._frente_de(santo)
+        if hasattr(self.tank, "precio_de"):
+            return float(self.tank.precio_de(frente) or 0)
+        return 0.0
 
-    def _publicar(self, santo: str, general: Any, evento: dict[str, Any] | None = None) -> None:
-        snap = general.snapshot() if hasattr(general, "snapshot") else {}
-        foto = lienzo_marcas.foto_beru(snap)
-        hechos = []
-        if evento and evento.get("evento") and evento.get("evento") not in ("ACECHO", "CAZA"):
-            vivo = (snap.get("vivo") or {}) if isinstance(snap, dict) else {}
-            nombre = str(evento.get("evento") or "")
-            quien, que, fase = "beru", "suelta", ""
-            if nombre == "wake":
-                quien, que = "beru", "suelta"
-            elif nombre.startswith("ARMAR_RED"):
-                quien, que = "caza", "red_arma"
-            elif nombre.startswith("ARMAR_SANGRE"):
-                quien, que = "caza", "sangre"
-            elif nombre.startswith("ARMAR_"):
-                quien, que, fase = "caza", "vacio", "nace"
-            elif nombre == "OZ_COSECHA":
-                quien, que = "caza", "toma"
-            precio = evento.get("cero") or vivo.get("oz") or vivo.get("cero")
-            hechos.append({
-                "t": int(time.time() * 1000),
-                "quien": quien,
-                "que": que,
-                "fase": fase,
-                "precio": precio,
-                "lado": evento.get("dir") or vivo.get("direccion") or "",
-                "cero": vivo.get("cero"),
-            })
-        lienzo_marcas.publicar_santo("beru", santo, foto, hechos)
+    def _publicar(self, santo: str, frente: Any, hechos: list[dict[str, Any]] | None = None) -> None:
+        foto = papel_vivo.foto_frente(frente)
+        lienzo_marcas.publicar_santo("beru", santo, foto, hechos or [])
+        legion = None
+        if frente.legion_largo is not None and frente.legion_largo.nacio:
+            legion = frente.legion_largo
+        elif frente.legion_corto is not None and frente.legion_corto.nacio:
+            legion = frente.legion_corto
+        lienzo_marcas.publicar_santo("iron", santo, lienzo_marcas.foto_iron(legion), [
+            h for h in (hechos or []) if h.get("quien") == "iron"
+        ])
 
-    async def _pulso(self, general: Any) -> None:
-        santo = str(getattr(general, "_activo", "") or "").upper()
-        while True:
-            try:
-                evento = await general.pulso()
-                if santo:
-                    self._publicar(santo, general, evento if isinstance(evento, dict) else None)
-            except Exception as exc:
-                if self.bel:
-                    await self.bel.anotar("BERU", "PULSO", str(exc)[:160])
-            await asyncio.sleep(1.0)
+    def despertar_santo(self, santo: str, px: float) -> Any | None:
+        nombre = str(santo or "").upper()
+        if not nombre or nombre in self.vivos or px <= 0:
+            return None
+        frente = papel_vivo.nacer_frente(nombre, px)
+        self.vivos[nombre] = frente
+        self._pulso[nombre] = {"lo": px, "hi": px, "cl": px}
+        self._publicar(nombre, frente, [{"t": int(time.time() * 1000), "quien": "beru", "que": "wake", "precio": px}])
+        return frente
+
+    def caminar_santo(self, santo: str, px: float) -> list[dict[str, Any]]:
+        nombre = str(santo or "").upper()
+        frente = self.vivos.get(nombre)
+        if frente is None or px <= 0:
+            return []
+        pulso = self._pulso.setdefault(nombre, {"lo": px, "hi": px, "cl": px})
+        pulso["lo"] = min(float(pulso.get("lo") or px), px)
+        pulso["hi"] = max(float(pulso.get("hi") or px), px)
+        pulso["cl"] = px
+        manos = bool(getattr(config, "MEXC_MANOS", False))
+        hechos = papel_vivo.caminar_pulso(
+            frente, pulso["lo"], pulso["hi"], pulso["cl"], int(time.time() * 1000), self.bolsa, manos=manos,
+        )
+        if not manos:
+            for hecho in hechos:
+                if hecho.get("que") not in ("espera", "wake"):
+                    hecho["manos"] = "cerradas"
+        self._pulso[nombre] = {"lo": px, "hi": px, "cl": px}
+        self._publicar(nombre, frente, hechos)
+        return hechos
 
     async def _despertar(self, row: dict[str, Any]) -> bool:
-        from generales.beru_rango import BeruRango
-
         santo = str(row.get("santo") or "").upper()
         if not santo or santo in self.vivos:
+            return False
+        if not row.get("contrato"):
             return False
         px = self._precio(santo)
         if px <= 0:
             return False
-        general = BeruRango(self.tusk, self.bel, self.tank, bridge=self.bridge)
-        await general.despertar(px, activo=santo)
-        self.vivos[santo] = general
-        self._publicar(santo, general, {"evento": "wake", "dir": ""})
-        self._pulsos[santo] = asyncio.create_task(self._pulso(general))
+        self.despertar_santo(santo, px)
         if self.bel:
             await self.bel.anotar("BERU", "WAKE_MEXC", f"{santo} margen {float(row.get('margen') or 0):.2f}")
         return True
@@ -124,9 +130,11 @@ class CapitanBeruMexc:
                     await self.bel.anotar("BERU", "CUPO_CIEGO", str(exc)[:160])
                 await asyncio.sleep(5)
                 continue
+            self.bolsa["aire"] = float(dinero or 0)
             cabe = cuantos_caben(dinero)
+            con_contrato = [row for row in ranking() if row.get("contrato")]
             pendientes = [
-                row for row in ranking()[:cabe]
+                row for row in con_contrato[:cabe]
                 if str(row.get("santo") or "").upper() not in self.vivos
                 and self._precio(str(row.get("santo") or "")) > 0
             ]
@@ -135,4 +143,12 @@ class CapitanBeruMexc:
                 n = sum(1 for ok in hechos if ok)
                 if n and self.bel:
                     await self.bel.anotar("BERU", "CUPO", f"despertaron {n} · vivos {len(self.vivos)} · caben {cabe}")
-            await asyncio.sleep(5)
+            manos = bool(getattr(config, "MEXC_MANOS", False))
+            for santo in list(self.vivos):
+                px = self._precio(santo)
+                if px <= 0:
+                    continue
+                hechos = self.caminar_santo(santo, px)
+                if hechos and self.bel and not manos:
+                    await self.bel.anotar("BERU", "PAPEL", f"{santo} hechos {len(hechos)} manos=no")
+            await asyncio.sleep(1.0)

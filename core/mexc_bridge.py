@@ -37,6 +37,7 @@ class _SesionMexc:
             if not fila:
                 continue
             tam = float(fila.get("contractSize") or 0)
+            escala = float(fila.get("escala") or 1) or 1.0
             hold = float(pos.get("holdVol") or 0)
             if hold <= 0 or tam <= 0:
                 continue
@@ -44,8 +45,8 @@ class _SesionMexc:
             lista.append({
                 "symbol": f"{santo}USDT",
                 "side": "Buy" if int(pos.get("positionType") or 0) == 1 else "Sell",
-                "size": hold * tam,
-                "avgPrice": float(pos.get("openAvgPrice") or pos.get("holdAvgPrice") or 0),
+                "size": hold * tam / escala,
+                "avgPrice": float(pos.get("openAvgPrice") or pos.get("holdAvgPrice") or 0) * escala,
                 "markPrice": 0.0,
             })
         return {"retCode": 0, "retMsg": "OK", "result": {"list": lista}}
@@ -110,19 +111,33 @@ class MexcBridge:
                 await asyncio.sleep(3)
                 continue
             por_contrato = {str(t.get("symbol") or ""): t for t in (tickers or []) if isinstance(t, dict)}
+            latencia = 1.0
+            nodos = list(getattr(self.tank, "nodos", None) or [])
             for row in mexc_subranking.cargar().get("santos") or []:
-                tick = por_contrato.get(str((row or {}).get("contrato") or ""))
-                if not tick or not self.tank:
+                contrato = str((row or {}).get("contrato") or "")
+                tick = por_contrato.get(contrato)
+                if not tick or not nodos:
                     continue
-                px = float(tick.get("lastPrice") or 0)
-                if px <= 0:
+                px_mercado = float(tick.get("lastPrice") or 0)
+                if px_mercado <= 0:
                     continue
                 frente = str(row.get("frente") or "")
-                self.tank.inyectar_verdad_real(frente, px, 0.0)
+                if not frente:
+                    continue
+                escala = float(row.get("escala") or 1) or 1.0
+                px = px_mercado * escala
+                if px <= 0:
+                    continue
                 bid = float(tick.get("bid1") or 0)
                 ask = float(tick.get("ask1") or 0)
-                if bid > 0 or ask > 0:
-                    self.tank.inyectar_muro(frente, bid, ask)
+                for nodo in nodos:
+                    nodo.inyectar_verdad_real(frente, px, latencia)
+                    if bid > 0 or ask > 0:
+                        nodo.inyectar_muro(
+                            frente,
+                            bid * float(row.get("escala") or 1),
+                            ask * float(row.get("escala") or 1),
+                        )
             await asyncio.sleep(1.0)
 
     async def hilo_sentidos_extra(self):

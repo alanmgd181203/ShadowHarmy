@@ -33,6 +33,7 @@ def velas_mexc(santo: str, cuantas: int = _VELAS) -> list[dict[str, Any]]:
     contrato = _contrato(santo)
     if not contrato:
         raise ValueError("Ese santo no tiene contrato en MEXC.")
+    escala = mexc_subranking.escala_de(santo)
     data = mexc_api.get_publico(f"/api/v1/contract/kline/{contrato}", {"interval": "Min1"})
     if not isinstance(data, dict) or not data.get("time"):
         raise ValueError(f"MEXC no dio las velas de {santo}.")
@@ -46,10 +47,10 @@ def velas_mexc(santo: str, cuantas: int = _VELAS) -> list[dict[str, Any]]:
             t *= 1000
         salida.append({
             "t": t,
-            "o": _num((data.get("open") or [0])[i]),
-            "h": _num((data.get("high") or [0])[i]),
-            "l": _num((data.get("low") or [0])[i]),
-            "c": _num((data.get("close") or [0])[i]),
+            "o": _num((data.get("open") or [0])[i]) * escala,
+            "h": _num((data.get("high") or [0])[i]) * escala,
+            "l": _num((data.get("low") or [0])[i]) * escala,
+            "c": _num((data.get("close") or [0])[i]) * escala,
             "v": _num((data.get("vol") or [0])[i]) if i < len(data.get("vol") or []) else 0.0,
         })
     if not salida:
@@ -81,7 +82,7 @@ def _foto_viva(marcas: dict[str, Any], cierre: float) -> dict[str, Any]:
         "beru": {
             "vivo": bool(beru.get("vivo")),
             "texto": beru.get("texto"),
-            "perfil": beru.get("perfil") or "rango",
+            "perfil": beru.get("perfil") or "reloj",
             "monedas": monedas,
             "quiebre": beru.get("quiebre"),
             "suelo": beru.get("suelo"),

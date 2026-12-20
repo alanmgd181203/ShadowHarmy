@@ -4,7 +4,7 @@
   "orden": "coliseo",
   "red_usd": 1.673,
   "n": 545,
-  "sin_contrato": 0,
+  "sin_contrato": 2,
   "santos": [
     {
       "santo": "USTC",
@@ -16,7 +16,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.3146
+      "lote_min_usd": 0.3146,
+      "escala": 1.0
     },
     {
       "santo": "DIA",
@@ -28,7 +29,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.105
+      "lote_min_usd": 0.105,
+      "escala": 1.0
     },
     {
       "santo": "MAVIA",
@@ -40,7 +42,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01683
+      "lote_min_usd": 0.01683,
+      "escala": 1.0
     },
     {
       "santo": "WCT",
@@ -52,7 +55,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2267
+      "lote_min_usd": 0.2267,
+      "escala": 1.0
     },
     {
       "santo": "EDU",
@@ -64,7 +68,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03322
+      "lote_min_usd": 0.03322,
+      "escala": 1.0
     },
     {
       "santo": "MAV",
@@ -76,7 +81,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.05391
+      "lote_min_usd": 0.05391,
+      "escala": 1.0
     },
     {
       "santo": "SONIC",
@@ -88,7 +94,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01862
+      "lote_min_usd": 0.01862,
+      "escala": 1.0
     },
     {
       "santo": "MOCA",
@@ -100,7 +107,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.04614
+      "lote_min_usd": 0.04614,
+      "escala": 1.0
     },
     {
       "santo": "AVNT",
@@ -112,7 +120,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05391
+      "lote_min_usd": 0.05391,
+      "escala": 1.0
     },
     {
       "santo": "ZKC",
@@ -124,7 +133,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01734
+      "lote_min_usd": 0.01734,
+      "escala": 1.0
     },
     {
       "santo": "XVG",
@@ -136,7 +146,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 1.53
+      "lote_min_usd": 1.53,
+      "escala": 1.0
     },
     {
       "santo": "AIXBT",
@@ -148,7 +159,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1094
+      "lote_min_usd": 0.1094,
+      "escala": 1.0
     },
     {
       "santo": "ASTR",
@@ -160,7 +172,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03451
+      "lote_min_usd": 0.03451,
+      "escala": 1.0
     },
     {
       "santo": "ROSE",
@@ -172,7 +185,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03627
+      "lote_min_usd": 0.03627,
+      "escala": 1.0
     },
     {
       "santo": "AEVO",
@@ -184,7 +198,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01413
+      "lote_min_usd": 0.01413,
+      "escala": 1.0
     },
     {
       "santo": "SLP",
@@ -196,7 +211,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.0003576
+      "lote_min_usd": 0.0003576,
+      "escala": 1.0
     },
     {
       "santo": "AVA",
@@ -208,7 +224,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.195
+      "lote_min_usd": 0.195,
+      "escala": 1.0
     },
     {
       "santo": "SNX",
@@ -220,7 +237,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01144
+      "lote_min_usd": 0.01144,
+      "escala": 1.0
     },
     {
       "santo": "MOODENG",
@@ -232,7 +250,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.246
+      "lote_min_usd": 0.246,
+      "escala": 1.0
     },
     {
       "santo": "ANKR",
@@ -244,7 +263,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.002554
+      "lote_min_usd": 0.002554,
+      "escala": 1.0
     },
     {
       "santo": "ALPINE",
@@ -256,7 +276,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2083
+      "lote_min_usd": 0.2083,
+      "escala": 1.0
     },
     {
       "santo": "RECALL",
@@ -268,7 +289,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01401
+      "lote_min_usd": 0.01401,
+      "escala": 1.0
     },
     {
       "santo": "SAHARA",
@@ -280,7 +302,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03749
+      "lote_min_usd": 0.03749,
+      "escala": 1.0
     },
     {
       "santo": "YGG",
@@ -292,7 +315,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01824
+      "lote_min_usd": 0.01824,
+      "escala": 1.0
     },
     {
       "santo": "ZRX",
@@ -304,7 +328,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.065
+      "lote_min_usd": 0.065,
+      "escala": 1.0
     },
     {
       "santo": "C98",
@@ -316,7 +341,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006947
+      "lote_min_usd": 0.006947,
+      "escala": 1.0
     },
     {
       "santo": "MTL",
@@ -328,7 +354,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1814
+      "lote_min_usd": 0.1814,
+      "escala": 1.0
     },
     {
       "santo": "STEEM",
@@ -340,7 +367,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3876
+      "lote_min_usd": 0.3876,
+      "escala": 1.0
     },
     {
       "santo": "A",
@@ -352,7 +380,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05549
+      "lote_min_usd": 0.05549,
+      "escala": 1.0
     },
     {
       "santo": "LQTY",
@@ -364,7 +393,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1141
+      "lote_min_usd": 0.1141,
+      "escala": 1.0
     },
     {
       "santo": "ASR",
@@ -376,7 +406,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5536
+      "lote_min_usd": 0.5536,
+      "escala": 1.0
     },
     {
       "santo": "1000LUNC",
@@ -387,20 +418,22 @@
       "contractSize": 10000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-08,
-      "lote_min_usd": 0.3764
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.3764,
+      "escala": 1000.0
     },
     {
       "santo": "10000SATS",
       "puesto_ranking": 43,
       "margen": 26.04,
-      "contrato": "SATS_USDT",
+      "contrato": "",
       "frente": "10000SATSUSDT_LINEAL",
       "contractSize": 10000000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-11,
-      "lote_min_usd": 0.0603
+      "priceUnit": 1e-07,
+      "lote_min_usd": 0.0603,
+      "escala": 10000.0
     },
     {
       "santo": "QTUM",
@@ -412,7 +445,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.05685
+      "lote_min_usd": 0.05685,
+      "escala": 1.0
     },
     {
       "santo": "ACH",
@@ -424,7 +458,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.002974
+      "lote_min_usd": 0.002974,
+      "escala": 1.0
     },
     {
       "santo": "BANANA",
@@ -436,7 +471,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2464
+      "lote_min_usd": 0.2464,
+      "escala": 1.0
     },
     {
       "santo": "1000XEC",
@@ -447,8 +483,9 @@
       "contractSize": 10000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-09,
-      "lote_min_usd": 0.04548
+      "priceUnit": 1.0000000000000002e-06,
+      "lote_min_usd": 0.04548,
+      "escala": 1000.0
     },
     {
       "santo": "USUAL",
@@ -460,7 +497,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.01167
+      "lote_min_usd": 0.01167,
+      "escala": 1.0
     },
     {
       "santo": "CVC",
@@ -472,7 +510,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01091
+      "lote_min_usd": 0.01091,
+      "escala": 1.0
     },
     {
       "santo": "ARKM",
@@ -484,7 +523,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6099
+      "lote_min_usd": 0.6099,
+      "escala": 1.0
     },
     {
       "santo": "LPT",
@@ -496,7 +536,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.0743
+      "lote_min_usd": 0.0743,
+      "escala": 1.0
     },
     {
       "santo": "WAXP",
@@ -508,7 +549,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03039
+      "lote_min_usd": 0.03039,
+      "escala": 1.0
     },
     {
       "santo": "ASTER",
@@ -520,7 +562,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.4046
+      "lote_min_usd": 0.4046,
+      "escala": 1.0
     },
     {
       "santo": "MASK",
@@ -532,7 +575,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.02308
+      "lote_min_usd": 0.02308,
+      "escala": 1.0
     },
     {
       "santo": "ENJ",
@@ -544,7 +588,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01561
+      "lote_min_usd": 0.01561,
+      "escala": 1.0
     },
     {
       "santo": "BAND",
@@ -556,7 +601,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01213
+      "lote_min_usd": 0.01213,
+      "escala": 1.0
     },
     {
       "santo": "PIXEL",
@@ -568,7 +614,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02381
+      "lote_min_usd": 0.02381,
+      "escala": 1.0
     },
     {
       "santo": "CHZ",
@@ -580,7 +627,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.00661
+      "lote_min_usd": 0.00661,
+      "escala": 1.0
     },
     {
       "santo": "ETHW",
@@ -592,7 +640,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01258
+      "lote_min_usd": 0.01258,
+      "escala": 1.0
     },
     {
       "santo": "POLYX",
@@ -604,7 +653,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2239
+      "lote_min_usd": 0.2239,
+      "escala": 1.0
     },
     {
       "santo": "ARPA",
@@ -616,7 +666,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006763
+      "lote_min_usd": 0.006763,
+      "escala": 1.0
     },
     {
       "santo": "SPK",
@@ -628,7 +679,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1458
+      "lote_min_usd": 0.1458,
+      "escala": 1.0
     },
     {
       "santo": "ATH",
@@ -640,7 +692,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02678
+      "lote_min_usd": 0.02678,
+      "escala": 1.0
     },
     {
       "santo": "1000TOSHI",
@@ -651,8 +704,9 @@
       "contractSize": 10000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-07,
-      "lote_min_usd": 0.639
+      "priceUnit": 9.999999999999999e-05,
+      "lote_min_usd": 0.639,
+      "escala": 1000.0
     },
     {
       "santo": "ETHFI",
@@ -664,7 +718,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3868
+      "lote_min_usd": 0.3868,
+      "escala": 1.0
     },
     {
       "santo": "PI",
@@ -676,7 +731,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0514
+      "lote_min_usd": 0.0514,
+      "escala": 1.0
     },
     {
       "santo": "ANIME",
@@ -688,7 +744,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.001992
+      "lote_min_usd": 0.001992,
+      "escala": 1.0
     },
     {
       "santo": "SUPER",
@@ -700,7 +757,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.9349
+      "lote_min_usd": 0.9349,
+      "escala": 1.0
     },
     {
       "santo": "ZEN",
@@ -712,7 +770,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.3242
+      "lote_min_usd": 0.3242,
+      "escala": 1.0
     },
     {
       "santo": "ALGO",
@@ -724,7 +783,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.10314
+      "lote_min_usd": 0.10314,
+      "escala": 1.0
     },
     {
       "santo": "SKY",
@@ -736,7 +796,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4683
+      "lote_min_usd": 0.4683,
+      "escala": 1.0
     },
     {
       "santo": "EGLD",
@@ -748,7 +809,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2754
+      "lote_min_usd": 0.2754,
+      "escala": 1.0
     },
     {
       "santo": "ENS",
@@ -760,7 +822,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.3007
+      "lote_min_usd": 0.3007,
+      "escala": 1.0
     },
     {
       "santo": "ETC",
@@ -772,7 +835,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.4961
+      "lote_min_usd": 0.4961,
+      "escala": 1.0
     },
     {
       "santo": "APT",
@@ -784,7 +848,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.03649
+      "lote_min_usd": 0.03649,
+      "escala": 1.0
     },
     {
       "santo": "1000000MOG",
@@ -796,7 +861,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05684
+      "lote_min_usd": 0.05684,
+      "escala": 1.0
     },
     {
       "santo": "MANA",
@@ -808,7 +874,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04986
+      "lote_min_usd": 0.04986,
+      "escala": 1.0
     },
     {
       "santo": "CAKE",
@@ -820,7 +887,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.4358
+      "lote_min_usd": 1.4358,
+      "escala": 1.0
     },
     {
       "santo": "THETA",
@@ -832,7 +900,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1161
+      "lote_min_usd": 0.1161,
+      "escala": 1.0
     },
     {
       "santo": "AAVE",
@@ -844,7 +913,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.9529
+      "lote_min_usd": 0.9529,
+      "escala": 1.0
     },
     {
       "santo": "CRO",
@@ -856,7 +926,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3272
+      "lote_min_usd": 0.3272,
+      "escala": 1.0
     },
     {
       "santo": "DOT",
@@ -868,7 +939,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.05912
+      "lote_min_usd": 0.05912,
+      "escala": 1.0
     },
     {
       "santo": "1INCH",
@@ -880,7 +952,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04973
+      "lote_min_usd": 0.04973,
+      "escala": 1.0
     },
     {
       "santo": "RAY",
@@ -892,7 +965,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1287
+      "lote_min_usd": 0.1287,
+      "escala": 1.0
     },
     {
       "santo": "1000000BABYDOGE",
@@ -904,7 +978,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.2217
+      "lote_min_usd": 0.2217,
+      "escala": 1.0
     },
     {
       "santo": "AWE",
@@ -916,7 +991,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4163
+      "lote_min_usd": 0.4163,
+      "escala": 1.0
     },
     {
       "santo": "AVAX",
@@ -928,7 +1004,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.6028
+      "lote_min_usd": 0.6028,
+      "escala": 1.0
     },
     {
       "santo": "SHIB",
@@ -940,7 +1017,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-09,
-      "lote_min_usd": 0.003254
+      "lote_min_usd": 0.003254,
+      "escala": 1.0
     },
     {
       "santo": "LTC",
@@ -952,7 +1030,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4244
+      "lote_min_usd": 0.4244,
+      "escala": 1.0
     },
     {
       "santo": "XTZ",
@@ -964,7 +1043,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01886
+      "lote_min_usd": 0.01886,
+      "escala": 1.0
     },
     {
       "santo": "COMP",
@@ -976,7 +1056,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1018
+      "lote_min_usd": 0.1018,
+      "escala": 1.0
     },
     {
       "santo": "YFI",
@@ -988,7 +1069,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1.0,
-      "lote_min_usd": 0.1468
+      "lote_min_usd": 0.1468,
+      "escala": 1.0
     },
     {
       "santo": "COW",
@@ -1000,19 +1082,21 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.977
+      "lote_min_usd": 0.977,
+      "escala": 1.0
     },
     {
       "santo": "1000FLOKI",
       "puesto_ranking": 108,
       "margen": 26.06,
-      "contrato": "FLOKI_USDT",
+      "contrato": "",
       "frente": "1000FLOKIUSDT_LINEAL",
       "contractSize": 100000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-08,
-      "lote_min_usd": 1.614
+      "priceUnit": 1e-05,
+      "lote_min_usd": 1.614,
+      "escala": 1000.0
     },
     {
       "santo": "RUNE",
@@ -1024,7 +1108,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.455
+      "lote_min_usd": 0.455,
+      "escala": 1.0
     },
     {
       "santo": "ADA",
@@ -1036,7 +1121,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1313
+      "lote_min_usd": 0.1313,
+      "escala": 1.0
     },
     {
       "santo": "MEGA",
@@ -1048,7 +1134,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03981
+      "lote_min_usd": 0.03981,
+      "escala": 1.0
     },
     {
       "santo": "AVAAI",
@@ -1060,7 +1147,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.06651
+      "lote_min_usd": 0.06651,
+      "escala": 1.0
     },
     {
       "santo": "PUMPFUN",
@@ -1072,7 +1160,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2878
+      "lote_min_usd": 0.2878,
+      "escala": 1.0
     },
     {
       "santo": "STABLE",
@@ -1084,7 +1173,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1157
+      "lote_min_usd": 0.1157,
+      "escala": 1.0
     },
     {
       "santo": "COOKIE",
@@ -1096,7 +1186,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.005959
+      "lote_min_usd": 0.005959,
+      "escala": 1.0
     },
     {
       "santo": "ALICE",
@@ -1108,7 +1199,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.008287
+      "lote_min_usd": 0.008287,
+      "escala": 1.0
     },
     {
       "santo": "ZRO",
@@ -1120,7 +1212,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.7096
+      "lote_min_usd": 0.7096,
+      "escala": 1.0
     },
     {
       "santo": "SATS",
@@ -1132,7 +1225,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-11,
-      "lote_min_usd": 0.0603
+      "lote_min_usd": 0.0603,
+      "escala": 1.0
     },
     {
       "santo": "C",
@@ -1144,7 +1238,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.49
+      "lote_min_usd": 0.49,
+      "escala": 1.0
     },
     {
       "santo": "RARE",
@@ -1156,7 +1251,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0912
+      "lote_min_usd": 0.0912,
+      "escala": 1.0
     },
     {
       "santo": "PLUME",
@@ -1168,7 +1264,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0842
+      "lote_min_usd": 0.0842,
+      "escala": 1.0
     },
     {
       "santo": "MEME",
@@ -1180,7 +1277,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.03507
+      "lote_min_usd": 0.03507,
+      "escala": 1.0
     },
     {
       "santo": "AT",
@@ -1192,7 +1290,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04694
+      "lote_min_usd": 0.04694,
+      "escala": 1.0
     },
     {
       "santo": "SAPIEN",
@@ -1204,7 +1303,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4176
+      "lote_min_usd": 0.4176,
+      "escala": 1.0
     },
     {
       "santo": "SENT",
@@ -1216,7 +1316,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2715
+      "lote_min_usd": 0.2715,
+      "escala": 1.0
     },
     {
       "santo": "VANA",
@@ -1228,7 +1329,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.06202
+      "lote_min_usd": 0.06202,
+      "escala": 1.0
     },
     {
       "santo": "MIRA",
@@ -1240,7 +1342,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02617
+      "lote_min_usd": 0.02617,
+      "escala": 1.0
     },
     {
       "santo": "B2",
@@ -1252,7 +1355,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.4531
+      "lote_min_usd": 0.4531,
+      "escala": 1.0
     },
     {
       "santo": "LUMIA",
@@ -1264,7 +1368,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.034
+      "lote_min_usd": 0.034,
+      "escala": 1.0
     },
     {
       "santo": "SXT",
@@ -1276,7 +1381,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006328
+      "lote_min_usd": 0.006328,
+      "escala": 1.0
     },
     {
       "santo": "WAL",
@@ -1288,7 +1394,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2109
+      "lote_min_usd": 0.2109,
+      "escala": 1.0
     },
     {
       "santo": "ZORA",
@@ -1300,7 +1407,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03578
+      "lote_min_usd": 0.03578,
+      "escala": 1.0
     },
     {
       "santo": "SKL",
@@ -1312,7 +1420,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.002318
+      "lote_min_usd": 0.002318,
+      "escala": 1.0
     },
     {
       "santo": "SQD",
@@ -1324,7 +1433,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.101
+      "lote_min_usd": 0.101,
+      "escala": 1.0
     },
     {
       "santo": "TWT",
@@ -1336,7 +1446,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2475
+      "lote_min_usd": 0.2475,
+      "escala": 1.0
     },
     {
       "santo": "MERL",
@@ -1348,7 +1459,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02541
+      "lote_min_usd": 0.02541,
+      "escala": 1.0
     },
     {
       "santo": "TNSR",
@@ -1360,7 +1472,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01453
+      "lote_min_usd": 0.01453,
+      "escala": 1.0
     },
     {
       "santo": "AGLD",
@@ -1372,7 +1485,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.00994
+      "lote_min_usd": 0.00994,
+      "escala": 1.0
     },
     {
       "santo": "FARTCOIN",
@@ -1384,7 +1498,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6793
+      "lote_min_usd": 0.6793,
+      "escala": 1.0
     },
     {
       "santo": "THE",
@@ -1396,7 +1511,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02071
+      "lote_min_usd": 0.02071,
+      "escala": 1.0
     },
     {
       "santo": "XLM",
@@ -1408,7 +1524,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.1786
+      "lote_min_usd": 1.1786,
+      "escala": 1.0
     },
     {
       "santo": "CORE",
@@ -1420,7 +1537,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.005579
+      "lote_min_usd": 0.005579,
+      "escala": 1.0
     },
     {
       "santo": "DOLO",
@@ -1432,7 +1550,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1448
+      "lote_min_usd": 0.1448,
+      "escala": 1.0
     },
     {
       "santo": "CGPT",
@@ -1444,7 +1563,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1076
+      "lote_min_usd": 0.1076,
+      "escala": 1.0
     },
     {
       "santo": "ACT",
@@ -1456,7 +1576,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07453
+      "lote_min_usd": 0.07453,
+      "escala": 1.0
     },
     {
       "santo": "CYBER",
@@ -1468,7 +1589,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1601
+      "lote_min_usd": 0.1601,
+      "escala": 1.0
     },
     {
       "santo": "CELO",
@@ -1480,7 +1602,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04886
+      "lote_min_usd": 0.04886,
+      "escala": 1.0
     },
     {
       "santo": "RSR",
@@ -1492,7 +1615,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.000991
+      "lote_min_usd": 0.000991,
+      "escala": 1.0
     },
     {
       "santo": "EIGEN",
@@ -1504,7 +1628,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.08206
+      "lote_min_usd": 0.08206,
+      "escala": 1.0
     },
     {
       "santo": "ARK",
@@ -1516,7 +1641,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.286
+      "lote_min_usd": 1.286,
+      "escala": 1.0
     },
     {
       "santo": "WOO",
@@ -1528,7 +1654,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0089
+      "lote_min_usd": 0.0089,
+      "escala": 1.0
     },
     {
       "santo": "2Z",
@@ -1540,7 +1667,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0131
+      "lote_min_usd": 0.0131,
+      "escala": 1.0
     },
     {
       "santo": "DYDX",
@@ -1552,7 +1680,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05437
+      "lote_min_usd": 0.05437,
+      "escala": 1.0
     },
     {
       "santo": "CVX",
@@ -1564,7 +1693,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.886
+      "lote_min_usd": 0.886,
+      "escala": 1.0
     },
     {
       "santo": "PROVE",
@@ -1576,7 +1706,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1088
+      "lote_min_usd": 0.1088,
+      "escala": 1.0
     },
     {
       "santo": "METIS",
@@ -1588,7 +1719,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.1736
+      "lote_min_usd": 0.1736,
+      "escala": 1.0
     },
     {
       "santo": "SHELL",
@@ -1600,7 +1732,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03168
+      "lote_min_usd": 0.03168,
+      "escala": 1.0
     },
     {
       "santo": "APE",
@@ -1612,7 +1745,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.0519
+      "lote_min_usd": 0.0519,
+      "escala": 1.0
     },
     {
       "santo": "SYRUP",
@@ -1624,7 +1758,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6683
+      "lote_min_usd": 0.6683,
+      "escala": 1.0
     },
     {
       "santo": "PYTH",
@@ -1636,7 +1771,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4418
+      "lote_min_usd": 0.4418,
+      "escala": 1.0
     },
     {
       "santo": "REZ",
@@ -1648,7 +1784,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02451
+      "lote_min_usd": 0.02451,
+      "escala": 1.0
     },
     {
       "santo": "TURTLE",
@@ -1660,7 +1797,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02399
+      "lote_min_usd": 0.02399,
+      "escala": 1.0
     },
     {
       "santo": "ERA",
@@ -1672,7 +1810,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04959
+      "lote_min_usd": 0.04959,
+      "escala": 1.0
     },
     {
       "santo": "CHR",
@@ -1684,7 +1823,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1127
+      "lote_min_usd": 0.1127,
+      "escala": 1.0
     },
     {
       "santo": "0G",
@@ -1696,7 +1836,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0743
+      "lote_min_usd": 0.0743,
+      "escala": 1.0
     },
     {
       "santo": "SIGN",
@@ -1708,7 +1849,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.08066
+      "lote_min_usd": 0.08066,
+      "escala": 1.0
     },
     {
       "santo": "BRETT",
@@ -1720,7 +1862,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2675
+      "lote_min_usd": 0.2675,
+      "escala": 1.0
     },
     {
       "santo": "CARV",
@@ -1732,7 +1875,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2073
+      "lote_min_usd": 0.2073,
+      "escala": 1.0
     },
     {
       "santo": "SUSHI",
@@ -1744,7 +1888,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01266
+      "lote_min_usd": 0.01266,
+      "escala": 1.0
     },
     {
       "santo": "API3",
@@ -1756,7 +1901,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1469
+      "lote_min_usd": 0.1469,
+      "escala": 1.0
     },
     {
       "santo": "DYM",
@@ -1768,7 +1914,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.00792
+      "lote_min_usd": 0.00792,
+      "escala": 1.0
     },
     {
       "santo": "MEW",
@@ -1780,7 +1927,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.269
+      "lote_min_usd": 0.269,
+      "escala": 1.0
     },
     {
       "santo": "F",
@@ -1792,7 +1940,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.01853
+      "lote_min_usd": 0.01853,
+      "escala": 1.0
     },
     {
       "santo": "XAI",
@@ -1804,7 +1953,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.04347
+      "lote_min_usd": 0.04347,
+      "escala": 1.0
     },
     {
       "santo": "POPCAT",
@@ -1816,7 +1966,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2487
+      "lote_min_usd": 0.2487,
+      "escala": 1.0
     },
     {
       "santo": "SOMI",
@@ -1828,7 +1979,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1596
+      "lote_min_usd": 0.1596,
+      "escala": 1.0
     },
     {
       "santo": "BEL",
@@ -1840,7 +1992,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.07334
+      "lote_min_usd": 0.07334,
+      "escala": 1.0
     },
     {
       "santo": "SAFE",
@@ -1852,7 +2005,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05568
+      "lote_min_usd": 0.05568,
+      "escala": 1.0
     },
     {
       "santo": "SSV",
@@ -1864,7 +2018,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.1824
+      "lote_min_usd": 0.1824,
+      "escala": 1.0
     },
     {
       "santo": "POWR",
@@ -1876,7 +2031,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4091
+      "lote_min_usd": 0.4091,
+      "escala": 1.0
     },
     {
       "santo": "DEEP",
@@ -1888,7 +2044,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.028
+      "lote_min_usd": 1.028,
+      "escala": 1.0
     },
     {
       "santo": "BIGTIME",
@@ -1900,7 +2057,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.4064
+      "lote_min_usd": 0.4064,
+      "escala": 1.0
     },
     {
       "santo": "1000CAT",
@@ -1911,8 +2069,9 @@
       "contractSize": 100000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-09,
-      "lote_min_usd": 0.1146
+      "priceUnit": 1.0000000000000002e-06,
+      "lote_min_usd": 0.1146,
+      "escala": 1000.0
     },
     {
       "santo": "TRB",
@@ -1924,7 +2083,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 1.2154
+      "lote_min_usd": 1.2154,
+      "escala": 1.0
     },
     {
       "santo": "BAT",
@@ -1936,7 +2096,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0663
+      "lote_min_usd": 0.0663,
+      "escala": 1.0
     },
     {
       "santo": "RED",
@@ -1948,7 +2109,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.07819
+      "lote_min_usd": 0.07819,
+      "escala": 1.0
     },
     {
       "santo": "CKB",
@@ -1960,7 +2122,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 1.3752
+      "lote_min_usd": 1.3752,
+      "escala": 1.0
     },
     {
       "santo": "1000NEIROCTO",
@@ -1971,8 +2134,9 @@
       "contractSize": 10000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
-      "priceUnit": 1e-08,
-      "lote_min_usd": 0.3986
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.3986,
+      "escala": 1000.0
     },
     {
       "santo": "WIF",
@@ -1984,7 +2148,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.167
+      "lote_min_usd": 1.167,
+      "escala": 1.0
     },
     {
       "santo": "SAND",
@@ -1996,7 +2161,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02978
+      "lote_min_usd": 0.02978,
+      "escala": 1.0
     },
     {
       "santo": "WLFI",
@@ -2008,7 +2174,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006745
+      "lote_min_usd": 0.006745,
+      "escala": 1.0
     },
     {
       "santo": "RPL",
@@ -2020,7 +2187,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.1051
+      "lote_min_usd": 0.1051,
+      "escala": 1.0
     },
     {
       "santo": "UMA",
@@ -2032,7 +2200,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.02161
+      "lote_min_usd": 0.02161,
+      "escala": 1.0
     },
     {
       "santo": "ALT",
@@ -2044,7 +2213,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03855
+      "lote_min_usd": 0.03855,
+      "escala": 1.0
     },
     {
       "santo": "BSV",
@@ -2056,7 +2226,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1376
+      "lote_min_usd": 0.1376,
+      "escala": 1.0
     },
     {
       "santo": "WLD",
@@ -2068,7 +2239,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.255
+      "lote_min_usd": 0.255,
+      "escala": 1.0
     },
     {
       "santo": "UNI",
@@ -2080,7 +2252,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.4475
+      "lote_min_usd": 0.4475,
+      "escala": 1.0
     },
     {
       "santo": "PUNDIX",
@@ -2092,7 +2265,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6468
+      "lote_min_usd": 0.6468,
+      "escala": 1.0
     },
     {
       "santo": "XRP",
@@ -2104,7 +2278,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.7826
+      "lote_min_usd": 0.7826,
+      "escala": 1.0
     },
     {
       "santo": "ZIL",
@@ -2116,7 +2291,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.008886
+      "lote_min_usd": 0.008886,
+      "escala": 1.0
     },
     {
       "santo": "POL",
@@ -2128,7 +2304,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5942
+      "lote_min_usd": 0.5942,
+      "escala": 1.0
     },
     {
       "santo": "RVN",
@@ -2140,7 +2317,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.005781
+      "lote_min_usd": 0.005781,
+      "escala": 1.0
     },
     {
       "santo": "VET",
@@ -2152,7 +2330,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.004859
+      "lote_min_usd": 0.004859,
+      "escala": 1.0
     },
     {
       "santo": "DEXE",
@@ -2164,7 +2343,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.896
+      "lote_min_usd": 0.896,
+      "escala": 1.0
     },
     {
       "santo": "BICO",
@@ -2176,7 +2356,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.007387
+      "lote_min_usd": 0.007387,
+      "escala": 1.0
     },
     {
       "santo": "CETUS",
@@ -2188,7 +2369,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1283
+      "lote_min_usd": 0.1283,
+      "escala": 1.0
     },
     {
       "santo": "TAIKO",
@@ -2200,7 +2382,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04627
+      "lote_min_usd": 0.04627,
+      "escala": 1.0
     },
     {
       "santo": "ENA",
@@ -2212,7 +2395,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.2885
+      "lote_min_usd": 1.2885,
+      "escala": 1.0
     },
     {
       "santo": "ATOM",
@@ -2224,7 +2408,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.096
+      "lote_min_usd": 0.096,
+      "escala": 1.0
     },
     {
       "santo": "CFX",
@@ -2236,7 +2421,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02943
+      "lote_min_usd": 0.02943,
+      "escala": 1.0
     },
     {
       "santo": "ARB",
@@ -2248,7 +2434,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.11409
+      "lote_min_usd": 0.11409,
+      "escala": 1.0
     },
     {
       "santo": "RLC",
@@ -2260,7 +2447,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2998
+      "lote_min_usd": 0.2998,
+      "escala": 1.0
     },
     {
       "santo": "MINA",
@@ -2272,7 +2460,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0377
+      "lote_min_usd": 0.0377,
+      "escala": 1.0
     },
     {
       "santo": "SEI",
@@ -2284,7 +2473,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3106
+      "lote_min_usd": 0.3106,
+      "escala": 1.0
     },
     {
       "santo": "CRV",
@@ -2296,7 +2486,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01345
+      "lote_min_usd": 0.01345,
+      "escala": 1.0
     },
     {
       "santo": "EVAA",
@@ -2308,7 +2499,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.05025
+      "lote_min_usd": 0.05025,
+      "escala": 1.0
     },
     {
       "santo": "SIREN",
@@ -2320,7 +2512,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1013
+      "lote_min_usd": 0.1013,
+      "escala": 1.0
     },
     {
       "santo": "BLESS",
@@ -2332,7 +2525,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.0915
+      "lote_min_usd": 0.0915,
+      "escala": 1.0
     },
     {
       "santo": "US",
@@ -2344,7 +2538,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02091
+      "lote_min_usd": 0.02091,
+      "escala": 1.0
     },
     {
       "santo": "CLO",
@@ -2356,7 +2551,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4276
+      "lote_min_usd": 0.4276,
+      "escala": 1.0
     },
     {
       "santo": "ESPORTS",
@@ -2368,7 +2564,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07004
+      "lote_min_usd": 0.07004,
+      "escala": 1.0
     },
     {
       "santo": "XPIN",
@@ -2380,7 +2577,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.6898
+      "lote_min_usd": 0.6898,
+      "escala": 1.0
     },
     {
       "santo": "UAI",
@@ -2392,7 +2590,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02703
+      "lote_min_usd": 0.02703,
+      "escala": 1.0
     },
     {
       "santo": "XNY",
@@ -2404,7 +2603,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.3437
+      "lote_min_usd": 0.3437,
+      "escala": 1.0
     },
     {
       "santo": "4",
@@ -2416,7 +2616,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07335
+      "lote_min_usd": 0.07335,
+      "escala": 1.0
     },
     {
       "santo": "BTR",
@@ -2428,7 +2629,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4482
+      "lote_min_usd": 0.4482,
+      "escala": 1.0
     },
     {
       "santo": "ENSO",
@@ -2440,7 +2642,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3192
+      "lote_min_usd": 0.3192,
+      "escala": 1.0
     },
     {
       "santo": "PIPPIN",
@@ -2452,7 +2655,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0944
+      "lote_min_usd": 0.0944,
+      "escala": 1.0
     },
     {
       "santo": "ZEREBRO",
@@ -2464,7 +2668,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.24691
+      "lote_min_usd": 0.24691,
+      "escala": 1.0
     },
     {
       "santo": "B",
@@ -2476,7 +2681,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.824
+      "lote_min_usd": 0.824,
+      "escala": 1.0
     },
     {
       "santo": "ALCH",
@@ -2488,7 +2694,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1978
+      "lote_min_usd": 0.1978,
+      "escala": 1.0
     },
     {
       "santo": "DRIFT",
@@ -2500,7 +2707,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.06042
+      "lote_min_usd": 0.06042,
+      "escala": 1.0
     },
     {
       "santo": "APR",
@@ -2512,7 +2720,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02269
+      "lote_min_usd": 0.02269,
+      "escala": 1.0
     },
     {
       "santo": "CHILLGUY",
@@ -2524,7 +2733,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.07
+      "lote_min_usd": 0.07,
+      "escala": 1.0
     },
     {
       "santo": "TREE",
@@ -2536,7 +2746,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02217
+      "lote_min_usd": 0.02217,
+      "escala": 1.0
     },
     {
       "santo": "BLUAI",
@@ -2548,7 +2759,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.6305
+      "lote_min_usd": 0.6305,
+      "escala": 1.0
     },
     {
       "santo": "M",
@@ -2560,7 +2772,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5711
+      "lote_min_usd": 0.5711,
+      "escala": 1.0
     },
     {
       "santo": "BLUR",
@@ -2572,7 +2785,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02817
+      "lote_min_usd": 0.02817,
+      "escala": 1.0
     },
     {
       "santo": "AKT",
@@ -2584,7 +2798,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3737
+      "lote_min_usd": 0.3737,
+      "escala": 1.0
     },
     {
       "santo": "CATI",
@@ -2596,7 +2811,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3386
+      "lote_min_usd": 0.3386,
+      "escala": 1.0
     },
     {
       "santo": "AIO",
@@ -2608,7 +2824,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2067
+      "lote_min_usd": 0.2067,
+      "escala": 1.0
     },
     {
       "santo": "TRUTH",
@@ -2620,7 +2837,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.7608
+      "lote_min_usd": 0.7608,
+      "escala": 1.0
     },
     {
       "santo": "TA",
@@ -2632,7 +2850,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.8776
+      "lote_min_usd": 0.8776,
+      "escala": 1.0
     },
     {
       "santo": "BAN",
@@ -2644,7 +2863,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4961
+      "lote_min_usd": 0.4961,
+      "escala": 1.0
     },
     {
       "santo": "BMT",
@@ -2656,7 +2876,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1343
+      "lote_min_usd": 0.1343,
+      "escala": 1.0
     },
     {
       "santo": "PORTAL",
@@ -2668,7 +2889,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01553
+      "lote_min_usd": 0.01553,
+      "escala": 1.0
     },
     {
       "santo": "SAGA",
@@ -2680,7 +2902,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01277
+      "lote_min_usd": 0.01277,
+      "escala": 1.0
     },
     {
       "santo": "WET",
@@ -2692,7 +2915,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3204
+      "lote_min_usd": 0.3204,
+      "escala": 1.0
     },
     {
       "santo": "ZBT",
@@ -2704,7 +2928,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05129
+      "lote_min_usd": 0.05129,
+      "escala": 1.0
     },
     {
       "santo": "T",
@@ -2716,7 +2941,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.3381
+      "lote_min_usd": 0.3381,
+      "escala": 1.0
     },
     {
       "santo": "YB",
@@ -2728,7 +2954,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05819
+      "lote_min_usd": 0.05819,
+      "escala": 1.0
     },
     {
       "santo": "CC",
@@ -2740,7 +2967,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.7701
+      "lote_min_usd": 0.7701,
+      "escala": 1.0
     },
     {
       "santo": "BABY",
@@ -2752,7 +2980,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.04679
+      "lote_min_usd": 0.04679,
+      "escala": 1.0
     },
     {
       "santo": "DUSK",
@@ -2764,7 +2993,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5745
+      "lote_min_usd": 0.5745,
+      "escala": 1.0
     },
     {
       "santo": "CLANKER",
@@ -2776,7 +3006,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.0845
+      "lote_min_usd": 0.0845,
+      "escala": 1.0
     },
     {
       "santo": "XPL",
@@ -2788,7 +3019,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02578
+      "lote_min_usd": 0.02578,
+      "escala": 1.0
     },
     {
       "santo": "MET",
@@ -2800,7 +3032,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1665
+      "lote_min_usd": 0.1665,
+      "escala": 1.0
     },
     {
       "santo": "DOOD",
@@ -2812,7 +3045,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.1075
+      "lote_min_usd": 0.1075,
+      "escala": 1.0
     },
     {
       "santo": "FIDA",
@@ -2824,7 +3058,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1103
+      "lote_min_usd": 0.1103,
+      "escala": 1.0
     },
     {
       "santo": "CYS",
@@ -2836,7 +3071,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.419
+      "lote_min_usd": 0.419,
+      "escala": 1.0
     },
     {
       "santo": "STBL",
@@ -2848,7 +3084,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1483
+      "lote_min_usd": 0.1483,
+      "escala": 1.0
     },
     {
       "santo": "BIO",
@@ -2860,7 +3097,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01311
+      "lote_min_usd": 0.01311,
+      "escala": 1.0
     },
     {
       "santo": "TIA",
@@ -2872,7 +3110,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2509
+      "lote_min_usd": 0.2509,
+      "escala": 1.0
     },
     {
       "santo": "MMT",
@@ -2884,7 +3123,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1555
+      "lote_min_usd": 0.1555,
+      "escala": 1.0
     },
     {
       "santo": "W",
@@ -2896,7 +3136,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006522
+      "lote_min_usd": 0.006522,
+      "escala": 1.0
     },
     {
       "santo": "XAN",
@@ -2908,7 +3149,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07872
+      "lote_min_usd": 0.07872,
+      "escala": 1.0
     },
     {
       "santo": "COAI",
@@ -2920,7 +3162,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1743
+      "lote_min_usd": 0.1743,
+      "escala": 1.0
     },
     {
       "santo": "FLOW",
@@ -2932,7 +3175,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.00113
+      "lote_min_usd": 0.00113,
+      "escala": 1.0
     },
     {
       "santo": "BERA",
@@ -2944,7 +3188,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.00652
+      "lote_min_usd": 0.00652,
+      "escala": 1.0
     },
     {
       "santo": "AR",
@@ -2956,7 +3201,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2157
+      "lote_min_usd": 0.2157,
+      "escala": 1.0
     },
     {
       "santo": "BEAT",
@@ -2968,7 +3214,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04281
+      "lote_min_usd": 0.04281,
+      "escala": 1.0
     },
     {
       "santo": "AXS",
@@ -2980,7 +3227,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.534
+      "lote_min_usd": 0.534,
+      "escala": 1.0
     },
     {
       "santo": "ZETA",
@@ -2992,7 +3240,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2208
+      "lote_min_usd": 0.2208,
+      "escala": 1.0
     },
     {
       "santo": "MAGIC",
@@ -3004,7 +3253,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.785
+      "lote_min_usd": 0.785,
+      "escala": 1.0
     },
     {
       "santo": "AXL",
@@ -3016,7 +3266,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02597
+      "lote_min_usd": 0.02597,
+      "escala": 1.0
     },
     {
       "santo": "PHA",
@@ -3028,7 +3279,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2442
+      "lote_min_usd": 0.2442,
+      "escala": 1.0
     },
     {
       "santo": "TRUST",
@@ -3040,7 +3292,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.07815
+      "lote_min_usd": 0.07815,
+      "escala": 1.0
     },
     {
       "santo": "RENDER",
@@ -3052,7 +3305,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 1.08
+      "lote_min_usd": 1.08,
+      "escala": 1.0
     },
     {
       "santo": "RAVE",
@@ -3064,7 +3318,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5779
+      "lote_min_usd": 0.5779,
+      "escala": 1.0
     },
     {
       "santo": "STO",
@@ -3076,7 +3331,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1619
+      "lote_min_usd": 0.1619,
+      "escala": 1.0
     },
     {
       "santo": "TUT",
@@ -3088,7 +3344,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.017
+      "lote_min_usd": 1.017,
+      "escala": 1.0
     },
     {
       "santo": "ACE",
@@ -3100,7 +3357,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.006542
+      "lote_min_usd": 0.006542,
+      "escala": 1.0
     },
     {
       "santo": "TLM",
@@ -3112,7 +3370,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.0007059
+      "lote_min_usd": 0.0007059,
+      "escala": 1.0
     },
     {
       "santo": "ARIA",
@@ -3124,7 +3383,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.6504
+      "lote_min_usd": 1.6504,
+      "escala": 1.0
     },
     {
       "santo": "TAC",
@@ -3136,7 +3396,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.00882
+      "lote_min_usd": 0.00882,
+      "escala": 1.0
     },
     {
       "santo": "BANK",
@@ -3148,7 +3409,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.173
+      "lote_min_usd": 1.173,
+      "escala": 1.0
     },
     {
       "santo": "LSK",
@@ -3160,7 +3422,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.12533
+      "lote_min_usd": 0.12533,
+      "escala": 1.0
     },
     {
       "santo": "COTI",
@@ -3172,7 +3435,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.006108
+      "lote_min_usd": 0.006108,
+      "escala": 1.0
     },
     {
       "santo": "BOME",
@@ -3184,7 +3448,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.4476
+      "lote_min_usd": 0.4476,
+      "escala": 1.0
     },
     {
       "santo": "BARD",
@@ -3196,7 +3461,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.08821
+      "lote_min_usd": 0.08821,
+      "escala": 1.0
     },
     {
       "santo": "MANTA",
@@ -3208,7 +3474,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03071
+      "lote_min_usd": 0.03071,
+      "escala": 1.0
     },
     {
       "santo": "1000RATS",
@@ -3220,7 +3487,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.968
+      "lote_min_usd": 0.968,
+      "escala": 1.0
     },
     {
       "santo": "EDEN",
@@ -3232,7 +3500,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.07241
+      "lote_min_usd": 0.07241,
+      "escala": 1.0
     },
     {
       "santo": "SOPH",
@@ -3244,7 +3513,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.005929
+      "lote_min_usd": 0.005929,
+      "escala": 1.0
     },
     {
       "santo": "FF",
@@ -3256,7 +3526,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05132
+      "lote_min_usd": 0.05132,
+      "escala": 1.0
     },
     {
       "santo": "DASH",
@@ -3268,7 +3539,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.17205
+      "lote_min_usd": 0.17205,
+      "escala": 1.0
     },
     {
       "santo": "SUI",
@@ -3280,7 +3552,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5963
+      "lote_min_usd": 0.5963,
+      "escala": 1.0
     },
     {
       "santo": "RESOLV",
@@ -3292,7 +3565,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1313
+      "lote_min_usd": 0.1313,
+      "escala": 1.0
     },
     {
       "santo": "S",
@@ -3304,7 +3578,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02571
+      "lote_min_usd": 0.02571,
+      "escala": 1.0
     },
     {
       "santo": "ALLO",
@@ -3316,7 +3591,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.17643
+      "lote_min_usd": 0.17643,
+      "escala": 1.0
     },
     {
       "santo": "VELVET",
@@ -3328,7 +3604,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5645
+      "lote_min_usd": 0.5645,
+      "escala": 1.0
     },
     {
       "santo": "BROCCOLI",
@@ -3340,7 +3617,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.108
+      "lote_min_usd": 0.108,
+      "escala": 1.0
     },
     {
       "santo": "ME",
@@ -3352,7 +3630,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.00289
+      "lote_min_usd": 0.00289,
+      "escala": 1.0
     },
     {
       "santo": "STRK",
@@ -3364,7 +3643,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0462
+      "lote_min_usd": 0.0462,
+      "escala": 1.0
     },
     {
       "santo": "CTR",
@@ -3376,7 +3656,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.15109
+      "lote_min_usd": 0.15109,
+      "escala": 1.0
     },
     {
       "santo": "ZKP",
@@ -3388,7 +3669,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2169
+      "lote_min_usd": 0.2169,
+      "escala": 1.0
     },
     {
       "santo": "LIT",
@@ -3400,7 +3682,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2575
+      "lote_min_usd": 0.2575,
+      "escala": 1.0
     },
     {
       "santo": "PHAROS",
@@ -3412,7 +3695,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.6016
+      "lote_min_usd": 0.6016,
+      "escala": 1.0
     },
     {
       "santo": "CFG",
@@ -3424,7 +3708,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5314
+      "lote_min_usd": 0.5314,
+      "escala": 1.0
     },
     {
       "santo": "BMNR",
@@ -3436,7 +3721,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1312
+      "lote_min_usd": 0.1312,
+      "escala": 1.0
     },
     {
       "santo": "ASML",
@@ -3448,7 +3734,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.43305
+      "lote_min_usd": 1.43305,
+      "escala": 1.0
     },
     {
       "santo": "HPE",
@@ -3460,7 +3747,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.483
+      "lote_min_usd": 0.483,
+      "escala": 1.0
     },
     {
       "santo": "GLW",
@@ -3472,7 +3760,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.1158
+      "lote_min_usd": 1.1158,
+      "escala": 1.0
     },
     {
       "santo": "CRCL",
@@ -3484,7 +3773,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.466
+      "lote_min_usd": 0.466,
+      "escala": 1.0
     },
     {
       "santo": "ASTS",
@@ -3496,7 +3786,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.2795
+      "lote_min_usd": 0.2795,
+      "escala": 1.0
     },
     {
       "santo": "GEV",
@@ -3508,7 +3799,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.1,
-      "lote_min_usd": 0.8181
+      "lote_min_usd": 0.8181,
+      "escala": 1.0
     },
     {
       "santo": "RKLB",
@@ -3520,7 +3812,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.5982
+      "lote_min_usd": 0.5982,
+      "escala": 1.0
     },
     {
       "santo": "XPT",
@@ -3532,7 +3825,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.32845
+      "lote_min_usd": 1.32845,
+      "escala": 1.0
     },
     {
       "santo": "BB",
@@ -3544,7 +3838,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03975
+      "lote_min_usd": 0.03975,
+      "escala": 1.0
     },
     {
       "santo": "XPD",
@@ -3556,7 +3851,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.92696
+      "lote_min_usd": 0.92696,
+      "escala": 1.0
     },
     {
       "santo": "LLY",
@@ -3568,7 +3864,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.31746
+      "lote_min_usd": 1.31746,
+      "escala": 1.0
     },
     {
       "santo": "GME",
@@ -3580,7 +3877,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.216
+      "lote_min_usd": 0.216,
+      "escala": 1.0
     },
     {
       "santo": "SAMSUNG",
@@ -3592,7 +3890,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.3378
+      "lote_min_usd": 1.3378,
+      "escala": 1.0
     },
     {
       "santo": "BX",
@@ -3604,7 +3903,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.1398
+      "lote_min_usd": 1.1398,
+      "escala": 1.0
     },
     {
       "santo": "BABA",
@@ -3616,7 +3916,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8389
+      "lote_min_usd": 0.8389,
+      "escala": 1.0
     },
     {
       "santo": "CSCO",
@@ -3628,7 +3929,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.3065
+      "lote_min_usd": 1.3065,
+      "escala": 1.0
     },
     {
       "santo": "COST",
@@ -3640,7 +3942,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.05036
+      "lote_min_usd": 1.05036,
+      "escala": 1.0
     },
     {
       "santo": "ZEST",
@@ -3652,7 +3955,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.9757
+      "lote_min_usd": 0.9757,
+      "escala": 1.0
     },
     {
       "santo": "BLEND",
@@ -3664,7 +3968,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3674
+      "lote_min_usd": 0.3674,
+      "escala": 1.0
     },
     {
       "santo": "SLX",
@@ -3676,7 +3981,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2189
+      "lote_min_usd": 0.2189,
+      "escala": 1.0
     },
     {
       "santo": "HIMS",
@@ -3688,7 +3994,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.36
+      "lote_min_usd": 1.36,
+      "escala": 1.0
     },
     {
       "santo": "ROBO",
@@ -3700,7 +4007,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02376
+      "lote_min_usd": 0.02376,
+      "escala": 1.0
     },
     {
       "santo": "AZTEC",
@@ -3712,7 +4020,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.7998
+      "lote_min_usd": 0.7998,
+      "escala": 1.0
     },
     {
       "santo": "BREV",
@@ -3724,7 +4033,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5538
+      "lote_min_usd": 0.5538,
+      "escala": 1.0
     },
     {
       "santo": "AIGENSYN",
@@ -3736,7 +4046,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1057
+      "lote_min_usd": 0.1057,
+      "escala": 1.0
     },
     {
       "santo": "FLNC",
@@ -3748,7 +4059,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.652
+      "lote_min_usd": 0.652,
+      "escala": 1.0
     },
     {
       "santo": "CRWV",
@@ -3760,7 +4072,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.5606
+      "lote_min_usd": 0.5606,
+      "escala": 1.0
     },
     {
       "santo": "ESP",
@@ -3772,7 +4085,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.797
+      "lote_min_usd": 0.797,
+      "escala": 1.0
     },
     {
       "santo": "LITE",
@@ -3784,7 +4098,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.69056
+      "lote_min_usd": 0.69056,
+      "escala": 1.0
     },
     {
       "santo": "SPCX",
@@ -3796,7 +4111,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.5594
+      "lote_min_usd": 1.5594,
+      "escala": 1.0
     },
     {
       "santo": "RDW",
@@ -3808,7 +4124,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.6639
+      "lote_min_usd": 0.6639,
+      "escala": 1.0
     },
     {
       "santo": "CRDO",
@@ -3820,7 +4137,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.026
+      "lote_min_usd": 1.026,
+      "escala": 1.0
     },
     {
       "santo": "SKHYNIX",
@@ -3832,7 +4150,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.92239
+      "lote_min_usd": 0.92239,
+      "escala": 1.0
     },
     {
       "santo": "USAR",
@@ -3844,7 +4163,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5096
+      "lote_min_usd": 0.5096,
+      "escala": 1.0
     },
     {
       "santo": "RIVER",
@@ -3856,7 +4176,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.11883
+      "lote_min_usd": 0.11883,
+      "escala": 1.0
     },
     {
       "santo": "ACU",
@@ -3868,7 +4189,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.7871
+      "lote_min_usd": 0.7871,
+      "escala": 1.0
     },
     {
       "santo": "ZAMA",
@@ -3880,7 +4202,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3531
+      "lote_min_usd": 0.3531,
+      "escala": 1.0
     },
     {
       "santo": "TRIA",
@@ -3892,7 +4215,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2327
+      "lote_min_usd": 0.2327,
+      "escala": 1.0
     },
     {
       "santo": "SPACE",
@@ -3904,7 +4228,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.337
+      "lote_min_usd": 0.337,
+      "escala": 1.0
     },
     {
       "santo": "SKR",
@@ -3916,7 +4241,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.9193
+      "lote_min_usd": 0.9193,
+      "escala": 1.0
     },
     {
       "santo": "BIRB",
@@ -3928,7 +4254,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.8815
+      "lote_min_usd": 0.8815,
+      "escala": 1.0
     },
     {
       "santo": "AAOI",
@@ -3940,7 +4267,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.354
+      "lote_min_usd": 0.354,
+      "escala": 1.0
     },
     {
       "santo": "CBRS",
@@ -3952,7 +4280,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.4279
+      "lote_min_usd": 1.4279,
+      "escala": 1.0
     },
     {
       "santo": "ELSA",
@@ -3964,7 +4293,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.0462
+      "lote_min_usd": 1.0462,
+      "escala": 1.0
     },
     {
       "santo": "PRL",
@@ -3976,7 +4306,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5456
+      "lote_min_usd": 0.5456,
+      "escala": 1.0
     },
     {
       "santo": "POWER",
@@ -3988,7 +4319,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1161
+      "lote_min_usd": 0.1161,
+      "escala": 1.0
     },
     {
       "santo": "BILL",
@@ -4000,7 +4332,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.3623
+      "lote_min_usd": 0.3623,
+      "escala": 1.0
     },
     {
       "santo": "FIGHT",
@@ -4012,7 +4345,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.36439
+      "lote_min_usd": 0.36439,
+      "escala": 1.0
     },
     {
       "santo": "BASED",
@@ -4024,7 +4358,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.571
+      "lote_min_usd": 0.571,
+      "escala": 1.0
     },
     {
       "santo": "BSB",
@@ -4036,7 +4371,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05725
+      "lote_min_usd": 0.05725,
+      "escala": 1.0
     },
     {
       "santo": "QNT",
@@ -4048,7 +4384,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.2428
+      "lote_min_usd": 1.2428,
+      "escala": 1.0
     },
     {
       "santo": "INTC",
@@ -4060,7 +4397,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.5834
+      "lote_min_usd": 0.5834,
+      "escala": 1.0
     },
     {
       "santo": "SNDK",
@@ -4072,7 +4410,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.0919
+      "lote_min_usd": 0.0919,
+      "escala": 1.0
     },
     {
       "santo": "ARX",
@@ -4084,7 +4423,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1979
+      "lote_min_usd": 0.1979,
+      "escala": 1.0
     },
     {
       "santo": "APLD",
@@ -4096,7 +4436,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.244
+      "lote_min_usd": 1.244,
+      "escala": 1.0
     },
     {
       "santo": "MRK",
@@ -4108,7 +4449,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.13642
+      "lote_min_usd": 0.13642,
+      "escala": 1.0
     },
     {
       "santo": "TSEM",
@@ -4120,7 +4462,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.459
+      "lote_min_usd": 1.459,
+      "escala": 1.0
     },
     {
       "santo": "ZM",
@@ -4132,7 +4475,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8798
+      "lote_min_usd": 0.8798,
+      "escala": 1.0
     },
     {
       "santo": "RIVN",
@@ -4144,7 +4488,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.257
+      "lote_min_usd": 1.257,
+      "escala": 1.0
     },
     {
       "santo": "GANG",
@@ -4156,7 +4501,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.0612
+      "lote_min_usd": 0.0612,
+      "escala": 1.0
     },
     {
       "santo": "PREDICT",
@@ -4168,7 +4514,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.7412
+      "lote_min_usd": 0.7412,
+      "escala": 1.0
     },
     {
       "santo": "WUXIBIO",
@@ -4180,7 +4527,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.0619
+      "lote_min_usd": 0.0619,
+      "escala": 1.0
     },
     {
       "santo": "KNTQ",
@@ -4192,7 +4540,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2199
+      "lote_min_usd": 0.2199,
+      "escala": 1.0
     },
     {
       "santo": "KAVA",
@@ -4204,7 +4553,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.002726
+      "lote_min_usd": 0.002726,
+      "escala": 1.0
     },
     {
       "santo": "FLOCK",
@@ -4216,7 +4566,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02738
+      "lote_min_usd": 0.02738,
+      "escala": 1.0
     },
     {
       "santo": "IMX",
@@ -4228,7 +4579,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.0736
+      "lote_min_usd": 0.0736,
+      "escala": 1.0
     },
     {
       "santo": "CASHCAT",
@@ -4240,7 +4592,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5201
+      "lote_min_usd": 0.5201,
+      "escala": 1.0
     },
     {
       "santo": "JCT",
@@ -4252,7 +4605,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.091
+      "lote_min_usd": 0.091,
+      "escala": 1.0
     },
     {
       "santo": "GPRO",
@@ -4264,7 +4618,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.0459
+      "lote_min_usd": 0.0459,
+      "escala": 1.0
     },
     {
       "santo": "KOMA",
@@ -4276,7 +4631,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.09134
+      "lote_min_usd": 0.09134,
+      "escala": 1.0
     },
     {
       "santo": "TEM",
@@ -4288,7 +4644,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6799
+      "lote_min_usd": 0.6799,
+      "escala": 1.0
     },
     {
       "santo": "LINK",
@@ -4300,7 +4657,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.7858
+      "lote_min_usd": 0.7858,
+      "escala": 1.0
     },
     {
       "santo": "IGV",
@@ -4312,7 +4670,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.10473
+      "lote_min_usd": 0.10473,
+      "escala": 1.0
     },
     {
       "santo": "PYPL",
@@ -4324,7 +4683,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.5535
+      "lote_min_usd": 0.5535,
+      "escala": 1.0
     },
     {
       "santo": "FLOKI",
@@ -4336,7 +4696,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-08,
-      "lote_min_usd": 1.614
+      "lote_min_usd": 1.614,
+      "escala": 1.0
     },
     {
       "santo": "HEI",
@@ -4348,7 +4709,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01828
+      "lote_min_usd": 0.01828,
+      "escala": 1.0
     },
     {
       "santo": "ZHONGJI",
@@ -4360,7 +4722,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.06922
+      "lote_min_usd": 0.06922,
+      "escala": 1.0
     },
     {
       "santo": "MP",
@@ -4372,7 +4735,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.03489
+      "lote_min_usd": 0.03489,
+      "escala": 1.0
     },
     {
       "santo": "MRNA",
@@ -4384,7 +4748,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.23932
+      "lote_min_usd": 0.23932,
+      "escala": 1.0
     },
     {
       "santo": "TWST",
@@ -4396,7 +4761,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.132
+      "lote_min_usd": 0.132,
+      "escala": 1.0
     },
     {
       "santo": "WEN",
@@ -4408,7 +4774,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.9501
+      "lote_min_usd": 0.9501,
+      "escala": 1.0
     },
     {
       "santo": "HAJIMI",
@@ -4420,7 +4787,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.106
+      "lote_min_usd": 0.106,
+      "escala": 1.0
     },
     {
       "santo": "DJT",
@@ -4432,7 +4800,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.02973
+      "lote_min_usd": 0.02973,
+      "escala": 1.0
     },
     {
       "santo": "AXIS",
@@ -4444,7 +4813,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.06584
+      "lote_min_usd": 0.06584,
+      "escala": 1.0
     },
     {
       "santo": "KAIA",
@@ -4456,7 +4826,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2787
+      "lote_min_usd": 0.2787,
+      "escala": 1.0
     },
     {
       "santo": "ADI",
@@ -4468,7 +4839,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.3663
+      "lote_min_usd": 0.3663,
+      "escala": 1.0
     },
     {
       "santo": "HNT",
@@ -4480,7 +4852,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01787
+      "lote_min_usd": 0.01787,
+      "escala": 1.0
     },
     {
       "santo": "GILD",
@@ -4492,7 +4865,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.555
+      "lote_min_usd": 1.555,
+      "escala": 1.0
     },
     {
       "santo": "INX",
@@ -4504,7 +4878,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.3163
+      "lote_min_usd": 0.3163,
+      "escala": 1.0
     },
     {
       "santo": "KUAISHOU",
@@ -4516,7 +4891,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2766
+      "lote_min_usd": 0.2766,
+      "escala": 1.0
     },
     {
       "santo": "FLUX",
@@ -4528,7 +4904,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0387
+      "lote_min_usd": 0.0387,
+      "escala": 1.0
     },
     {
       "santo": "FOGO",
@@ -4540,7 +4917,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.01181
+      "lote_min_usd": 0.01181,
+      "escala": 1.0
     },
     {
       "santo": "MELI",
@@ -4552,7 +4930,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.1,
-      "lote_min_usd": 1.4605
+      "lote_min_usd": 1.4605,
+      "escala": 1.0
     },
     {
       "santo": "HMSTR",
@@ -4564,7 +4943,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.00977
+      "lote_min_usd": 0.00977,
+      "escala": 1.0
     },
     {
       "santo": "INTW",
@@ -4576,7 +4956,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5188
+      "lote_min_usd": 0.5188,
+      "escala": 1.0
     },
     {
       "santo": "GPS",
@@ -4588,7 +4969,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.06828
+      "lote_min_usd": 0.06828,
+      "escala": 1.0
     },
     {
       "santo": "GOAT",
@@ -4600,7 +4982,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0948
+      "lote_min_usd": 0.0948,
+      "escala": 1.0
     },
     {
       "santo": "ILV",
@@ -4612,7 +4995,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.002004
+      "lote_min_usd": 0.002004,
+      "escala": 1.0
     },
     {
       "santo": "LDO",
@@ -4624,7 +5008,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2255
+      "lote_min_usd": 0.2255,
+      "escala": 1.0
     },
     {
       "santo": "IOTX",
@@ -4636,7 +5021,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.003096
+      "lote_min_usd": 0.003096,
+      "escala": 1.0
     },
     {
       "santo": "MPWR",
@@ -4648,7 +5034,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.1,
-      "lote_min_usd": 0.15318
+      "lote_min_usd": 0.15318,
+      "escala": 1.0
     },
     {
       "santo": "JD",
@@ -4660,7 +5047,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.2647
+      "lote_min_usd": 0.2647,
+      "escala": 1.0
     },
     {
       "santo": "SHEIN",
@@ -4672,7 +5060,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.04281
+      "lote_min_usd": 0.04281,
+      "escala": 1.0
     },
     {
       "santo": "FLR",
@@ -4684,7 +5073,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.4162
+      "lote_min_usd": 0.4162,
+      "escala": 1.0
     },
     {
       "santo": "STRC",
@@ -4696,7 +5086,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.9415
+      "lote_min_usd": 0.9415,
+      "escala": 1.0
     },
     {
       "santo": "SOFTBANK",
@@ -4708,7 +5099,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.28203
+      "lote_min_usd": 0.28203,
+      "escala": 1.0
     },
     {
       "santo": "TEAM",
@@ -4720,7 +5112,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.12787
+      "lote_min_usd": 0.12787,
+      "escala": 1.0
     },
     {
       "santo": "GTC",
@@ -4732,7 +5125,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.008826
+      "lote_min_usd": 0.008826,
+      "escala": 1.0
     },
     {
       "santo": "GRT",
@@ -4744,7 +5138,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01448
+      "lote_min_usd": 0.01448,
+      "escala": 1.0
     },
     {
       "santo": "TENCENT",
@@ -4756,7 +5151,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4404
+      "lote_min_usd": 0.4404,
+      "escala": 1.0
     },
     {
       "santo": "GRIFFAIN",
@@ -4768,7 +5164,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0814
+      "lote_min_usd": 0.0814,
+      "escala": 1.0
     },
     {
       "santo": "IBKR",
@@ -4780,7 +5177,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8147
+      "lote_min_usd": 0.8147,
+      "escala": 1.0
     },
     {
       "santo": "BAC",
@@ -4792,7 +5190,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4677
+      "lote_min_usd": 0.4677,
+      "escala": 1.0
     },
     {
       "santo": "FORM",
@@ -4804,7 +5203,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.121
+      "lote_min_usd": 0.121,
+      "escala": 1.0
     },
     {
       "santo": "HK0992",
@@ -4816,7 +5216,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1931
+      "lote_min_usd": 0.1931,
+      "escala": 1.0
     },
     {
       "santo": "GLM",
@@ -4828,7 +5229,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.7587
+      "lote_min_usd": 0.7587,
+      "escala": 1.0
     },
     {
       "santo": "FLEX",
@@ -4840,7 +5242,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8889
+      "lote_min_usd": 0.8889,
+      "escala": 1.0
     },
     {
       "santo": "FET",
@@ -4852,7 +5255,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.847
+      "lote_min_usd": 0.847,
+      "escala": 1.0
     },
     {
       "santo": "HOT",
@@ -4864,7 +5268,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.0002921
+      "lote_min_usd": 0.0002921,
+      "escala": 1.0
     },
     {
       "santo": "LA",
@@ -4876,7 +5281,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.031
+      "lote_min_usd": 0.031,
+      "escala": 1.0
     },
     {
       "santo": "CVNA",
@@ -4888,7 +5294,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.7974
+      "lote_min_usd": 0.7974,
+      "escala": 1.0
     },
     {
       "santo": "HANMI",
@@ -4900,7 +5307,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1327
+      "lote_min_usd": 0.1327,
+      "escala": 1.0
     },
     {
       "santo": "AGPU",
@@ -4912,7 +5320,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.06001
+      "lote_min_usd": 0.06001,
+      "escala": 1.0
     },
     {
       "santo": "DGAI",
@@ -4924,7 +5333,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.07144
+      "lote_min_usd": 0.07144,
+      "escala": 1.0
     },
     {
       "santo": "JP225",
@@ -4936,7 +5346,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1.0,
-      "lote_min_usd": 0.61218
+      "lote_min_usd": 0.61218,
+      "escala": 1.0
     },
     {
       "santo": "HUT",
@@ -4948,7 +5359,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6376
+      "lote_min_usd": 0.6376,
+      "escala": 1.0
     },
     {
       "santo": "HOME",
@@ -4960,7 +5372,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.03113
+      "lote_min_usd": 0.03113,
+      "escala": 1.0
     },
     {
       "santo": "MEITUAN",
@@ -4972,7 +5385,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.8678
+      "lote_min_usd": 0.8678,
+      "escala": 1.0
     },
     {
       "santo": "LINEA",
@@ -4984,7 +5398,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.01718
+      "lote_min_usd": 0.01718,
+      "escala": 1.0
     },
     {
       "santo": "SHOP",
@@ -4996,7 +5411,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.6605
+      "lote_min_usd": 1.6605,
+      "escala": 1.0
     },
     {
       "santo": "HAEDAL",
@@ -5008,7 +5424,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1467
+      "lote_min_usd": 0.1467,
+      "escala": 1.0
     },
     {
       "santo": "GS",
@@ -5020,7 +5437,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.82622
+      "lote_min_usd": 0.82622,
+      "escala": 1.0
     },
     {
       "santo": "GRASS",
@@ -5032,7 +5450,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3122
+      "lote_min_usd": 0.3122,
+      "escala": 1.0
     },
     {
       "santo": "IOTA",
@@ -5044,7 +5463,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02482
+      "lote_min_usd": 0.02482,
+      "escala": 1.0
     },
     {
       "santo": "GUN",
@@ -5056,7 +5476,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.01049
+      "lote_min_usd": 0.01049,
+      "escala": 1.0
     },
     {
       "santo": "VST",
@@ -5068,7 +5489,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.4169
+      "lote_min_usd": 1.4169,
+      "escala": 1.0
     },
     {
       "santo": "GMT",
@@ -5080,7 +5502,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.04325
+      "lote_min_usd": 0.04325,
+      "escala": 1.0
     },
     {
       "santo": "KGEN",
@@ -5092,7 +5515,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05937
+      "lote_min_usd": 0.05937,
+      "escala": 1.0
     },
     {
       "santo": "CRM",
@@ -5104,7 +5528,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.5755
+      "lote_min_usd": 1.5755,
+      "escala": 1.0
     },
     {
       "santo": "KOSPI",
@@ -5116,7 +5541,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.521442
+      "lote_min_usd": 0.521442,
+      "escala": 1.0
     },
     {
       "santo": "GALA",
@@ -5128,7 +5554,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.00989
+      "lote_min_usd": 0.00989,
+      "escala": 1.0
     },
     {
       "santo": "SOFI",
@@ -5140,7 +5567,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.328
+      "lote_min_usd": 1.328,
+      "escala": 1.0
     },
     {
       "santo": "KSM",
@@ -5152,7 +5580,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.02094
+      "lote_min_usd": 0.02094,
+      "escala": 1.0
     },
     {
       "santo": "CEG",
@@ -5164,7 +5593,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.27372
+      "lote_min_usd": 0.27372,
+      "escala": 1.0
     },
     {
       "santo": "GAS",
@@ -5176,7 +5606,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.872
+      "lote_min_usd": 0.872,
+      "escala": 1.0
     },
     {
       "santo": "KAT",
@@ -5188,7 +5619,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02178
+      "lote_min_usd": 0.02178,
+      "escala": 1.0
     },
     {
       "santo": "GE",
@@ -5200,7 +5632,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.33935
+      "lote_min_usd": 0.33935,
+      "escala": 1.0
     },
     {
       "santo": "IN",
@@ -5212,7 +5645,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1549
+      "lote_min_usd": 0.1549,
+      "escala": 1.0
     },
     {
       "santo": "JTO",
@@ -5224,7 +5658,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1515
+      "lote_min_usd": 0.1515,
+      "escala": 1.0
     },
     {
       "santo": "FLUID",
@@ -5236,7 +5671,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.1157
+      "lote_min_usd": 0.1157,
+      "escala": 1.0
     },
     {
       "santo": "ACN",
@@ -5248,7 +5684,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.22287
+      "lote_min_usd": 0.22287,
+      "escala": 1.0
     },
     {
       "santo": "JASMY",
@@ -5260,7 +5697,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.02865
+      "lote_min_usd": 0.02865,
+      "escala": 1.0
     },
     {
       "santo": "JOE",
@@ -5272,7 +5710,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02264
+      "lote_min_usd": 0.02264,
+      "escala": 1.0
     },
     {
       "santo": "RDDT",
@@ -5284,7 +5723,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.084
+      "lote_min_usd": 1.084,
+      "escala": 1.0
     },
     {
       "santo": "ID",
@@ -5296,7 +5736,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1833
+      "lote_min_usd": 0.1833,
+      "escala": 1.0
     },
     {
       "santo": "IBIT",
@@ -5308,7 +5749,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.2628
+      "lote_min_usd": 0.2628,
+      "escala": 1.0
     },
     {
       "santo": "HBAR",
@@ -5320,7 +5762,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04785
+      "lote_min_usd": 0.04785,
+      "escala": 1.0
     },
     {
       "santo": "LGELECTRONICS",
@@ -5332,7 +5775,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.12031
+      "lote_min_usd": 0.12031,
+      "escala": 1.0
     },
     {
       "santo": "KNC",
@@ -5344,7 +5788,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.00816
+      "lote_min_usd": 0.00816,
+      "escala": 1.0
     },
     {
       "santo": "JEPQ",
@@ -5356,7 +5801,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.05516
+      "lote_min_usd": 0.05516,
+      "escala": 1.0
     },
     {
       "santo": "GRAM",
@@ -5368,7 +5814,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.7548
+      "lote_min_usd": 0.7548,
+      "escala": 1.0
     },
     {
       "santo": "JPY",
@@ -5380,7 +5827,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.6192
+      "lote_min_usd": 0.6192,
+      "escala": 1.0
     },
     {
       "santo": "GRVT",
@@ -5392,7 +5840,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.12824
+      "lote_min_usd": 0.12824,
+      "escala": 1.0
     },
     {
       "santo": "GTLB",
@@ -5404,7 +5853,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.05129
+      "lote_min_usd": 0.05129,
+      "escala": 1.0
     },
     {
       "santo": "FRAX",
@@ -5416,7 +5866,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2929
+      "lote_min_usd": 0.2929,
+      "escala": 1.0
     },
     {
       "santo": "GIGADEV",
@@ -5428,7 +5879,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.3274
+      "lote_min_usd": 0.3274,
+      "escala": 1.0
     },
     {
       "santo": "GMX",
@@ -5440,7 +5892,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.7182
+      "lote_min_usd": 0.7182,
+      "escala": 1.0
     },
     {
       "santo": "KO",
@@ -5452,7 +5905,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.9378
+      "lote_min_usd": 0.9378,
+      "escala": 1.0
     },
     {
       "santo": "GDX",
@@ -5464,7 +5918,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.7762
+      "lote_min_usd": 0.7762,
+      "escala": 1.0
     },
     {
       "santo": "KITE",
@@ -5476,7 +5931,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6413
+      "lote_min_usd": 0.6413,
+      "escala": 1.0
     },
     {
       "santo": "LIGHT",
@@ -5488,7 +5944,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.239
+      "lote_min_usd": 0.239,
+      "escala": 1.0
     },
     {
       "santo": "KODEX200",
@@ -5500,7 +5957,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.06022
+      "lote_min_usd": 0.06022,
+      "escala": 1.0
     },
     {
       "santo": "ICNT",
@@ -5512,7 +5970,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5093
+      "lote_min_usd": 0.5093,
+      "escala": 1.0
     },
     {
       "santo": "HOLO",
@@ -5524,7 +5983,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03371
+      "lote_min_usd": 0.03371,
+      "escala": 1.0
     },
     {
       "santo": "KERNEL",
@@ -5536,7 +5996,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.04627
+      "lote_min_usd": 0.04627,
+      "escala": 1.0
     },
     {
       "santo": "CXMT",
@@ -5548,7 +6009,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.6125
+      "lote_min_usd": 0.6125,
+      "escala": 1.0
     },
     {
       "santo": "XOM",
@@ -5560,7 +6022,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.5404
+      "lote_min_usd": 1.5404,
+      "escala": 1.0
     },
     {
       "santo": "LAB",
@@ -5572,7 +6035,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1984
+      "lote_min_usd": 0.1984,
+      "escala": 1.0
     },
     {
       "santo": "GENIUS",
@@ -5584,7 +6048,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2435
+      "lote_min_usd": 0.2435,
+      "escala": 1.0
     },
     {
       "santo": "GLD",
@@ -5596,7 +6061,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.33436
+      "lote_min_usd": 0.33436,
+      "escala": 1.0
     },
     {
       "santo": "ICP",
@@ -5608,7 +6074,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.01527
+      "lote_min_usd": 0.01527,
+      "escala": 1.0
     },
     {
       "santo": "GGLL",
@@ -5620,7 +6087,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6395
+      "lote_min_usd": 0.6395,
+      "escala": 1.0
     },
     {
       "santo": "GWEI",
@@ -5632,7 +6100,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.05
+      "lote_min_usd": 1.05,
+      "escala": 1.0
     },
     {
       "santo": "HEMI",
@@ -5644,7 +6113,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2148
+      "lote_min_usd": 0.2148,
+      "escala": 1.0
     },
     {
       "santo": "G",
@@ -5656,7 +6126,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2282
+      "lote_min_usd": 0.2282,
+      "escala": 1.0
     },
     {
       "santo": "ANTHROPIC",
@@ -5668,7 +6139,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.15326
+      "lote_min_usd": 0.15326,
+      "escala": 1.0
     },
     {
       "santo": "ARKK",
@@ -5680,7 +6152,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.7747
+      "lote_min_usd": 0.7747,
+      "escala": 1.0
     },
     {
       "santo": "BWET",
@@ -5692,7 +6165,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.065006
+      "lote_min_usd": 0.065006,
+      "escala": 1.0
     },
     {
       "santo": "EWJ",
@@ -5704,7 +6178,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8886
+      "lote_min_usd": 0.8886,
+      "escala": 1.0
     },
     {
       "santo": "AMDL",
@@ -5716,7 +6191,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.417
+      "lote_min_usd": 0.417,
+      "escala": 1.0
     },
     {
       "santo": "BITO",
@@ -5728,7 +6204,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.229
+      "lote_min_usd": 1.229,
+      "escala": 1.0
     },
     {
       "santo": "CSOPSAMSUNG2L",
@@ -5740,7 +6217,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.3722
+      "lote_min_usd": 0.3722,
+      "escala": 1.0
     },
     {
       "santo": "EWY",
@@ -5752,7 +6230,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.2532
+      "lote_min_usd": 1.2532,
+      "escala": 1.0
     },
     {
       "santo": "MAGS",
@@ -5764,7 +6243,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.06657
+      "lote_min_usd": 0.06657,
+      "escala": 1.0
     },
     {
       "santo": "RAM",
@@ -5776,7 +6256,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5017
+      "lote_min_usd": 0.5017,
+      "escala": 1.0
     },
     {
       "santo": "ROBINHOOD",
@@ -5788,7 +6269,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.7427
+      "lote_min_usd": 0.7427,
+      "escala": 1.0
     },
     {
       "santo": "SKDD",
@@ -5800,7 +6282,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.6703
+      "lote_min_usd": 0.6703,
+      "escala": 1.0
     },
     {
       "santo": "SSPC",
@@ -5812,7 +6295,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.06344
+      "lote_min_usd": 0.06344,
+      "escala": 1.0
     },
     {
       "santo": "TLT",
@@ -5824,7 +6308,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.08059
+      "lote_min_usd": 0.08059,
+      "escala": 1.0
     },
     {
       "santo": "UKOIL",
@@ -5836,7 +6321,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8816
+      "lote_min_usd": 0.8816,
+      "escala": 1.0
     },
     {
       "santo": "USO",
@@ -5848,7 +6334,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.3649
+      "lote_min_usd": 1.3649,
+      "escala": 1.0
     },
     {
       "santo": "VT",
@@ -5860,7 +6347,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.14867
+      "lote_min_usd": 0.14867,
+      "escala": 1.0
     },
     {
       "santo": "VXX",
@@ -5872,7 +6360,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1933
+      "lote_min_usd": 0.1933,
+      "escala": 1.0
     },
     {
       "santo": "XBI",
@@ -5884,7 +6373,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.5916
+      "lote_min_usd": 1.5916,
+      "escala": 1.0
     },
     {
       "santo": "XLE",
@@ -5896,7 +6386,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6007
+      "lote_min_usd": 0.6007,
+      "escala": 1.0
     },
     {
       "santo": "XLI",
@@ -5908,7 +6399,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.6578
+      "lote_min_usd": 1.6578,
+      "escala": 1.0
     },
     {
       "santo": "COINBASE",
@@ -5920,7 +6412,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.9543
+      "lote_min_usd": 0.9543,
+      "escala": 1.0
     },
     {
       "santo": "DRAM",
@@ -5932,7 +6425,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4181
+      "lote_min_usd": 0.4181,
+      "escala": 1.0
     },
     {
       "santo": "EIDO",
@@ -5944,7 +6438,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.10024
+      "lote_min_usd": 0.10024,
+      "escala": 1.0
     },
     {
       "santo": "EWT",
@@ -5956,7 +6451,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.7875
+      "lote_min_usd": 0.7875,
+      "escala": 1.0
     },
     {
       "santo": "LYTE",
@@ -5968,7 +6464,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.17094
+      "lote_min_usd": 0.17094,
+      "escala": 1.0
     },
     {
       "santo": "SKUU",
@@ -5980,7 +6477,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 1.1359
+      "lote_min_usd": 1.1359,
+      "escala": 1.0
     },
     {
       "santo": "SMH",
@@ -5992,7 +6490,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.47033
+      "lote_min_usd": 0.47033,
+      "escala": 1.0
     },
     {
       "santo": "SOXX",
@@ -6004,7 +6503,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.4794
+      "lote_min_usd": 1.4794,
+      "escala": 1.0
     },
     {
       "santo": "SPX500",
@@ -6016,7 +6516,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.1,
-      "lote_min_usd": 0.72959
+      "lote_min_usd": 0.72959,
+      "escala": 1.0
     },
     {
       "santo": "TSLL",
@@ -6028,7 +6529,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.9939
+      "lote_min_usd": 0.9939,
+      "escala": 1.0
     },
     {
       "santo": "URNM",
@@ -6040,7 +6542,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.3847
+      "lote_min_usd": 0.3847,
+      "escala": 1.0
     },
     {
       "santo": "USOIL",
@@ -6052,7 +6555,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8113
+      "lote_min_usd": 0.8113,
+      "escala": 1.0
     },
     {
       "santo": "VGT",
@@ -6064,7 +6568,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.1093
+      "lote_min_usd": 1.1093,
+      "escala": 1.0
     },
     {
       "santo": "EWZS",
@@ -6076,7 +6581,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.1044
+      "lote_min_usd": 0.1044,
+      "escala": 1.0
     },
     {
       "santo": "SNXX",
@@ -6088,7 +6594,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.65
+      "lote_min_usd": 1.65,
+      "escala": 1.0
     },
     {
       "santo": "SOXL",
@@ -6100,7 +6607,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4448
+      "lote_min_usd": 0.4448,
+      "escala": 1.0
     },
     {
       "santo": "VUG",
@@ -6112,7 +6620,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.8263
+      "lote_min_usd": 0.8263,
+      "escala": 1.0
     },
     {
       "santo": "XLF",
@@ -6124,7 +6633,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.05489
+      "lote_min_usd": 0.05489,
+      "escala": 1.0
     },
     {
       "santo": "MARA",
@@ -6136,7 +6646,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5087
+      "lote_min_usd": 0.5087,
+      "escala": 1.0
     },
     {
       "santo": "HUMA",
@@ -6148,7 +6659,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.04957
+      "lote_min_usd": 0.04957,
+      "escala": 1.0
     },
     {
       "santo": "GBP",
@@ -6160,7 +6672,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.278
+      "lote_min_usd": 1.278,
+      "escala": 1.0
     },
     {
       "santo": "IO",
@@ -6172,7 +6685,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.0741
+      "lote_min_usd": 0.0741,
+      "escala": 1.0
     },
     {
       "santo": "IOST",
@@ -6184,7 +6698,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.05259
+      "lote_min_usd": 0.05259,
+      "escala": 1.0
     },
     {
       "santo": "LAYER",
@@ -6196,7 +6711,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03536
+      "lote_min_usd": 0.03536,
+      "escala": 1.0
     },
     {
       "santo": "HIVE",
@@ -6208,7 +6724,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.03021
+      "lote_min_usd": 0.03021,
+      "escala": 1.0
     },
     {
       "santo": "HYPER",
@@ -6220,7 +6737,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.313
+      "lote_min_usd": 0.313,
+      "escala": 1.0
     },
     {
       "santo": "WMT",
@@ -6232,7 +6750,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.2229
+      "lote_min_usd": 1.2229,
+      "escala": 1.0
     },
     {
       "santo": "JELLYJELLY",
@@ -6244,7 +6763,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2608
+      "lote_min_usd": 0.2608,
+      "escala": 1.0
     },
     {
       "santo": "KAITO",
@@ -6256,7 +6776,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1111
+      "lote_min_usd": 0.1111,
+      "escala": 1.0
     },
     {
       "santo": "KIOXIA",
@@ -6268,7 +6789,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.05993
+      "lote_min_usd": 0.05993,
+      "escala": 1.0
     },
     {
       "santo": "KIMCHI",
@@ -6280,7 +6802,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.00953
+      "lote_min_usd": 0.00953,
+      "escala": 1.0
     },
     {
       "santo": "CP",
@@ -6292,7 +6815,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.00458
+      "lote_min_usd": 0.00458,
+      "escala": 1.0
     },
     {
       "santo": "XDP",
@@ -6304,7 +6828,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1056
+      "lote_min_usd": 0.1056,
+      "escala": 1.0
     },
     {
       "santo": "AXTI",
@@ -6316,7 +6841,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.4103
+      "lote_min_usd": 0.4103,
+      "escala": 1.0
     },
     {
       "santo": "AEHR",
@@ -6328,7 +6854,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.5748
+      "lote_min_usd": 0.5748,
+      "escala": 1.0
     },
     {
       "santo": "CT",
@@ -6340,7 +6867,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.15104
+      "lote_min_usd": 0.15104,
+      "escala": 1.0
     },
     {
       "santo": "INIT",
@@ -6352,7 +6880,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.28878
+      "lote_min_usd": 0.28878,
+      "escala": 1.0
     },
     {
       "santo": "SKHY",
@@ -6364,7 +6893,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.3122
+      "lote_min_usd": 1.3122,
+      "escala": 1.0
     },
     {
       "santo": "KORU",
@@ -6376,7 +6906,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.006459
+      "lote_min_usd": 0.006459,
+      "escala": 1.0
     },
     {
       "santo": "MINIMAX",
@@ -6388,7 +6919,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.2881
+      "lote_min_usd": 0.2881,
+      "escala": 1.0
     },
     {
       "santo": "IRYS",
@@ -6400,7 +6932,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.347
+      "lote_min_usd": 1.347,
+      "escala": 1.0
     },
     {
       "santo": "IONQ",
@@ -6412,7 +6945,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.3669
+      "lote_min_usd": 0.3669,
+      "escala": 1.0
     },
     {
       "santo": "H",
@@ -6424,7 +6958,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.00416
+      "lote_min_usd": 0.00416,
+      "escala": 1.0
     },
     {
       "santo": "HANA",
@@ -6436,7 +6971,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1503
+      "lote_min_usd": 0.1503,
+      "escala": 1.0
     },
     {
       "santo": "CRML",
@@ -6448,7 +6984,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.02522
+      "lote_min_usd": 0.02522,
+      "escala": 1.0
     },
     {
       "santo": "CAP",
@@ -6460,7 +6997,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.9186
+      "lote_min_usd": 0.9186,
+      "escala": 1.0
     },
     {
       "santo": "RE",
@@ -6472,7 +7010,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.53
+      "lote_min_usd": 1.53,
+      "escala": 1.0
     },
     {
       "santo": "ZHIPU",
@@ -6484,7 +7023,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6778
+      "lote_min_usd": 0.6778,
+      "escala": 1.0
     },
     {
       "santo": "AKE",
@@ -6496,7 +7036,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.544
+      "lote_min_usd": 0.544,
+      "escala": 1.0
     },
     {
       "santo": "DOS",
@@ -6508,7 +7049,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0514
+      "lote_min_usd": 0.0514,
+      "escala": 1.0
     },
     {
       "santo": "LONGXIA",
@@ -6520,7 +7062,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.861
+      "lote_min_usd": 0.861,
+      "escala": 1.0
     },
     {
       "santo": "CYPH",
@@ -6532,7 +7075,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 1.0674
+      "lote_min_usd": 1.0674,
+      "escala": 1.0
     },
     {
       "santo": "SHAZ",
@@ -6544,7 +7088,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.313
+      "lote_min_usd": 0.313,
+      "escala": 1.0
     }
   ]
 }
