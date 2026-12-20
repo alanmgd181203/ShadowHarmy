@@ -190,19 +190,25 @@ class CapitanBeruMexc:
             monedas = float(hecho["dolares"]) / precio
         if monedas <= 1e-12 or precio <= 0:
             return None
-        lote = lote_mexc.contratos_desde_qty(monedas, santo)
-        if not lote.get("ok"):
-            return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
-        qty = float(lote.get("qty_moneda") or 0)
+        cierre = que in ("suelta", "toque", "mega", "tramo")
         if que in ("toma", "red", "sangre"):
             # El lado del hecho ya es el lado nuevo. En MEXC la pata es una: descuenta y, si sobra, voltea.
             side = "Buy" if lado == "LONG" else "Sell"
             reduce = False
-        elif que in ("suelta", "toque", "mega"):
+        elif cierre:
+            # Tramo y mega de Iron, y suelta del Reloj: cierran el lado que ya está abierto.
             side = "Sell" if lado == "LONG" else "Buy"
             reduce = True
         else:
             return None
+        if cierre:
+            # El cierre lleva solo las monedas que de verdad se cerraron. La espera del lote es de la caza.
+            qty = monedas
+        else:
+            lote = lote_mexc.contratos_desde_qty(monedas, santo)
+            if not lote.get("ok"):
+                return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
+            qty = float(lote.get("qty_moneda") or 0)
         leva = 0.0 if reduce else apalancamiento_mexc.maximo(santo)
         if not reduce and leva <= 0:
             return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
