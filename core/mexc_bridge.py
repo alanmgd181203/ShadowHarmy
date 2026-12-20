@@ -208,28 +208,54 @@ class MexcBridge:
             "motivo": "manos cerradas" if not self._manos_abiertas() else "queda para cuando se abran las manos",
         }
 
+    def ordenes_de_pagina(self, data: Any) -> list[dict[str, Any]] | None:
+        """Una lista, aunque esté vacía, es la página. Un envoltorio raro no cuenta como órdenes."""
+        if isinstance(data, list):
+            return [row for row in data if isinstance(row, dict)]
+        if isinstance(data, dict):
+            for clave in ("data", "list", "orders"):
+                if isinstance(data.get(clave), list):
+                    return [row for row in data[clave] if isinstance(row, dict)]
+        return None
+
+    def decidir_modo(self, *, manos: bool, modo_actual: int | None, plana: bool | None, pudo_mirar: bool) -> dict[str, Any]:
+        """Cambiar el modo es una cosa. Mandar la orden es otra. Con manos cerradas no se mira la cuenta."""
+        if not manos:
+            return {"disparar": False, "cambiar": False, "preparado": True, "motivo": "manos cerradas"}
+        if not pudo_mirar or modo_actual is None:
+            return {"disparar": False, "cambiar": False, "motivo": "no se pudo mirar el modo de la cuenta"}
+        if int(modo_actual) == _UNA_VIA:
+            return {"disparar": True, "cambiar": False, "motivo": "ya está en una sola vía"}
+        if plana is None or not pudo_mirar:
+            return {"disparar": False, "cambiar": False, "motivo": "no se pudo mirar si la cuenta está plana"}
+        if not plana:
+            return {"disparar": False, "cambiar": False, "motivo": "hay órdenes o posiciones abiertas"}
+        return {"disparar": True, "cambiar": True, "motivo": "cuenta plana: se puede pasar a una sola vía"}
+
+    async def _ordenes_abiertas(self) -> list[dict[str, Any]] | None:
+        salida: list[dict[str, Any]] = []
+        pagina = 1
+        while pagina <= 50:
+            data = await asyncio.to_thread(
+                mexc_api.get_privado,
+                "/api/v1/private/order/list/open_orders",
+                self.api_key,
+                self.api_secret,
+                {"page_num": pagina, "page_size": 100},
+            )
+            filas = self.ordenes_de_pagina(data)
+            if filas is None:
+                return None
+            salida.extend(filas)
+            if len(filas) < 100:
+                return salida
+            pagina += 1
+        return None
+
     async def asegurar_una_via(self) -> dict[str, Any]:
-        """El día que se abran las manos, pasa a una vía solo si no hay órdenes ni posiciones."""
+        """Si ya está en una vía, la orden puede salir. El cambio de modo solo se hace con la cuenta plana."""
         if not self._manos_abiertas():
             return self.preparar_modo_una_via()
-        try:
-            posiciones = await asyncio.to_thread(
-                mexc_api.posiciones_abiertas, self.api_key, self.api_secret,
-            )
-            abiertas = await asyncio.to_thread(
-                mexc_api.get_privado, "/api/v1/private/order/list/open_orders",
-                self.api_key, self.api_secret,
-            )
-        except mexc_api.MexcRechazo as exc:
-            if self.bel:
-                await self.bel.anotar("BRIDGE", "MODO_CIEGO", str(exc)[:160])
-            return {"ok": False, "ejecutar": False, "motivo": "no se pudo mirar si la cuenta está plana"}
-        hay_pos = any(float((p or {}).get("holdVol") or 0) > 0 for p in (posiciones or []) if isinstance(p, dict))
-        hay_ord = bool(abiertas)
-        if hay_pos or hay_ord:
-            if self.bel:
-                await self.bel.anotar("BRIDGE", "MODO_QUIETO", "hay órdenes o posiciones: no se cambia el modo y no se dispara")
-            return {"ok": False, "ejecutar": False, "motivo": "hay órdenes o posiciones abiertas"}
         try:
             modo = await asyncio.to_thread(
                 mexc_api.get_privado, "/api/v1/private/position/position_mode",
@@ -239,16 +265,44 @@ class MexcBridge:
                 actual = int(modo.get("positionMode") or 0)
             else:
                 actual = int(modo or 0)
-            if actual != _UNA_VIA:
+        except mexc_api.MexcRechazo as exc:
+            if self.bel:
+                await self.bel.anotar("BRIDGE", "MODO_CIEGO", str(exc)[:160])
+            return {"ok": False, "ejecutar": False, "disparar": False, "motivo": "no se pudo mirar el modo de la cuenta"}
+        plana = None
+        pudo = True
+        if actual != _UNA_VIA:
+            try:
+                posiciones = await asyncio.to_thread(
+                    mexc_api.posiciones_abiertas, self.api_key, self.api_secret,
+                )
+                abiertas = await self._ordenes_abiertas()
+            except mexc_api.MexcRechazo as exc:
+                if self.bel:
+                    await self.bel.anotar("BRIDGE", "MODO_CIEGO", str(exc)[:160])
+                pudo = False
+                posiciones, abiertas = [], None
+            if abiertas is None:
+                pudo = False
+            else:
+                hay_pos = any(float((p or {}).get("holdVol") or 0) > 0 for p in (posiciones or []) if isinstance(p, dict))
+                plana = (not hay_pos) and (len(abiertas) == 0)
+        decision = self.decidir_modo(manos=True, modo_actual=actual, plana=plana, pudo_mirar=pudo)
+        if not decision.get("disparar"):
+            if self.bel:
+                await self.bel.anotar("BRIDGE", "MODO_QUIETO", str(decision.get("motivo") or "")[:160])
+            return {"ok": False, "ejecutar": False, "disparar": False, "motivo": decision.get("motivo")}
+        if decision.get("cambiar"):
+            try:
                 await asyncio.to_thread(
                     mexc_api.post_privado, "/api/v1/private/position/change_position_mode",
                     self.api_key, self.api_secret, {"positionMode": _UNA_VIA},
                 )
-        except mexc_api.MexcRechazo as exc:
-            if self.bel:
-                await self.bel.anotar("BRIDGE", "MODO_NO", str(exc)[:160])
-            return {"ok": False, "ejecutar": False, "motivo": "MEXC no dejó pasar a una sola vía"}
-        return {"ok": True, "ejecutar": True, "positionMode": _UNA_VIA}
+            except mexc_api.MexcRechazo as exc:
+                if self.bel:
+                    await self.bel.anotar("BRIDGE", "MODO_NO", str(exc)[:160])
+                return {"ok": False, "ejecutar": False, "disparar": False, "motivo": "MEXC no dejó pasar a una sola vía"}
+        return {"ok": True, "ejecutar": bool(decision.get("cambiar")), "disparar": True, "positionMode": _UNA_VIA}
 
     async def place_order(self, symbol, side, qty, order_type="Market", price=None, link_id=None,
                           category="linear", reduce_only=None, trigger_price=None, **_extra):
@@ -265,7 +319,7 @@ class MexcBridge:
         if trigger_price is not None:
             return OrdenResultado(False, mensaje="esta caza aún no planta gatillo en MEXC")
         modo = await self.asegurar_una_via()
-        if not modo.get("ok"):
+        if not modo.get("disparar"):
             return OrdenResultado(False, link_id=link_id or "", mensaje=str(modo.get("motivo") or "modo"), datos={"disparo": False})
         cuerpo = preparada["cuerpo"]
         try:

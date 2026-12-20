@@ -1,8 +1,8 @@
-"""Apalancamiento máximo de cada santo en MEXC.
+"""Apalancamiento máximo vivo de cada santo en MEXC.
 
-Primero el mapa de la calculadora, con el nombre propio del santo.
-Si falta, se lee el máximo público de su contrato y se guarda.
-No usa Bybit, ni OKX, ni un 50 de costumbre.
+La mano usa el máximo que MEXC muestra hoy en el contrato propio del santo.
+No usa el mapa de noviembre de la casa de papel, ni Bybit, ni OKX, ni un 50 de costumbre.
+Si no hay máximo vivo, no se inventa.
 """
 from __future__ import annotations
 
@@ -13,16 +13,11 @@ from typing import Any
 from core import mexc_api
 from core import mexc_subranking
 
-_MAPA_CACHE: dict[str, float] | None = None
 _GUARDADO_CACHE: dict[str, float] | None = None
 
 
 def _root() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def ruta_mapa() -> str:
-    return os.path.join(_root(), "calculadora de papel", "casa", "apalancamientos.json")
 
 
 def ruta_guardado() -> str:
@@ -37,28 +32,22 @@ def _leer(ruta: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-def _mapa_mexc() -> dict[str, float]:
-    global _MAPA_CACHE
-    if _MAPA_CACHE is None:
-        crudo = (_leer(ruta_mapa()).get("mexc") or {})
-        _MAPA_CACHE = {str(k).upper(): float(v) for k, v in crudo.items() if float(v or 0) > 0}
-    return _MAPA_CACHE
-
-
 def _guardado() -> dict[str, float]:
     global _GUARDADO_CACHE
     if _GUARDADO_CACHE is None:
-        crudo = _leer(ruta_guardado()).get("mexc") or _leer(ruta_guardado())
-        _GUARDADO_CACHE = {str(k).upper(): float(v) for k, v in crudo.items() if str(k) != "casa" and float(v or 0) > 0}
+        crudo = _leer(ruta_guardado()).get("mexc") or {}
+        _GUARDADO_CACHE = {str(k).upper(): float(v) for k, v in crudo.items() if float(v or 0) > 0}
     return _GUARDADO_CACHE
 
 
-def _guardar(nombre: str, valor: float) -> None:
+def _escribir(mapa: dict[str, float]) -> None:
     global _GUARDADO_CACHE
-    actual = dict(_guardado())
-    actual[nombre] = float(valor)
-    _GUARDADO_CACHE = actual
-    cuerpo = {"casa": "MEXC", "fuente": "contrato publico", "mexc": dict(sorted(actual.items()))}
+    _GUARDADO_CACHE = {str(k).upper(): float(v) for k, v in mapa.items() if float(v or 0) > 0}
+    cuerpo = {
+        "casa": "MEXC",
+        "fuente": "contrato publico de hoy",
+        "mexc": dict(sorted(_GUARDADO_CACHE.items())),
+    }
     with open(ruta_guardado(), "w", encoding="utf-8") as fh:
         json.dump(cuerpo, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
@@ -82,14 +71,11 @@ def _publico_del_contrato(santo: str) -> float:
 
 
 def maximo(santo: str, *, buscar: bool = True) -> float:
-    """Máximo de MEXC del nombre propio. Cero si no hay dato: no se inventa."""
+    """Máximo vivo de MEXC del contrato propio. Cero si no hay dato: no se inventa."""
     fila = mexc_subranking.fila_de(santo)
     nombre = str((fila or {}).get("santo") or santo or "").upper().strip()
     if not nombre:
         return 0.0
-    mapa = _mapa_mexc()
-    if nombre in mapa:
-        return float(mapa[nombre])
     guardado = _guardado()
     if nombre in guardado:
         return float(guardado[nombre])
@@ -97,28 +83,27 @@ def maximo(santo: str, *, buscar: bool = True) -> float:
         return 0.0
     valor = _publico_del_contrato(nombre)
     if valor > 0:
-        _guardar(nombre, valor)
+        actual = dict(guardado)
+        actual[nombre] = valor
+        _escribir(actual)
     return valor
 
 
-def completar_faltantes() -> dict[str, float]:
-    """Busca en MEXC el máximo de los santos del subranking que el mapa no trae."""
-    hallados: dict[str, float] = {}
+def actualizar_hoy() -> dict[str, float]:
+    """Guarda el máximo público de hoy de cada santo con contrato. No toca el mapa de papel."""
     detalle = mexc_api.get_publico("/api/v1/contract/detail")
-    por_contrato = {}
+    por_contrato: dict[str, float] = {}
     if isinstance(detalle, list):
         for row in detalle:
             if isinstance(row, dict) and row.get("symbol"):
                 por_contrato[str(row["symbol"]).upper()] = float(row.get("maxLeverage") or 0)
+    vivos: dict[str, float] = {}
     for row in mexc_subranking.cargar().get("santos") or []:
         if not isinstance(row, dict) or not row.get("contrato"):
             continue
         nombre = str(row.get("santo") or "").upper()
-        if not nombre or maximo(nombre, buscar=False) > 0:
-            continue
         valor = float(por_contrato.get(str(row.get("contrato") or "").upper()) or 0)
-        if valor <= 0:
-            continue
-        _guardar(nombre, valor)
-        hallados[nombre] = valor
-    return hallados
+        if nombre and valor > 0:
+            vivos[nombre] = valor
+    _escribir(vivos)
+    return vivos
