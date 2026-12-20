@@ -13,6 +13,7 @@ from typing import Any
 import core.config as config
 from core import lienzo_marcas
 from core import lienzo_vivo
+from core import lote_mexc
 from core import mexc_api
 from core import mexc_subranking
 from core import papel_vivo
@@ -174,6 +175,43 @@ class CapitanBeruMexc:
         self._publicar(nombre, frente, hechos)
         return hechos
 
+    def orden_de_hecho(self, santo: str, hecho: dict[str, Any]) -> dict[str, Any] | None:
+        """Prepara la mano de un hecho. No dispara. La sangre sale por el lado nuevo y no es solo cierre."""
+        if not isinstance(hecho, dict):
+            return None
+        que = str(hecho.get("que") or "")
+        if que in ("espera", "wake", ""):
+            return None
+        precio = float(hecho.get("precio") or 0)
+        lado = str(hecho.get("lado") or "LONG").upper()
+        monedas = float(hecho.get("monedas") or 0)
+        if monedas <= 1e-12 and hecho.get("dolares") and precio > 0:
+            monedas = float(hecho["dolares"]) / precio
+        if monedas <= 1e-12 or precio <= 0:
+            return None
+        lote = lote_mexc.contratos_desde_qty(monedas, santo)
+        if not lote.get("ok"):
+            return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
+        qty = float(lote.get("qty_moneda") or 0)
+        if que in ("toma", "red", "sangre"):
+            # El lado del hecho ya es el lado nuevo. En MEXC la pata es una: descuenta y, si sobra, voltea.
+            side = "Buy" if lado == "LONG" else "Sell"
+            reduce = False
+        elif que in ("suelta", "toque", "mega"):
+            side = "Sell" if lado == "LONG" else "Buy"
+            reduce = True
+        else:
+            return None
+        return {
+            "que": que,
+            "lado": lado,
+            "side": side,
+            "reduce_only": reduce,
+            "monedas": qty,
+            "precio": precio,
+            "espera": False,
+        }
+
     async def _mandar_manos(self, santo: str, hechos: list[dict[str, Any]]) -> None:
         """Cuando las manos se abran, cada hecho sale por el puente con contratos enteros."""
         if not bool(getattr(config, "MEXC_MANOS", False)):
@@ -181,26 +219,16 @@ class CapitanBeruMexc:
         if self.bridge is None or not mexc_subranking.contrato_de(santo):
             return
         for hecho in hechos or []:
-            que = str(hecho.get("que") or "")
-            if que in ("espera", "wake"):
-                continue
-            precio = float(hecho.get("precio") or 0)
-            lado = str(hecho.get("lado") or "LONG").upper()
-            monedas = float(hecho.get("monedas") or 0)
-            if monedas <= 1e-12 and hecho.get("dolares") and precio > 0:
-                monedas = float(hecho["dolares"]) / precio
-            if monedas <= 1e-12:
-                continue
-            if que in ("toma", "red"):
-                side = "Buy" if lado == "LONG" else "Sell"
-                reduce = False
-            elif que in ("suelta", "toque", "mega", "sangre"):
-                side = "Sell" if lado == "LONG" else "Buy"
-                reduce = True
-            else:
+            orden = self.orden_de_hecho(santo, hecho)
+            if not orden or orden.get("espera"):
                 continue
             await self.bridge.place_order(
-                santo, side, monedas, order_type="Market", price=precio, reduce_only=reduce,
+                santo,
+                orden["side"],
+                orden["monedas"],
+                order_type="Market",
+                price=orden["precio"],
+                reduce_only=orden["reduce_only"],
             )
 
     async def _pedir_minutos(self, santos: list[str], tope: int = 4) -> dict[str, list[dict[str, Any]] | None]:
