@@ -1,0 +1,280 @@
+"""Puente vivo de MEXC: ojos lineales USDT, bóveda de futuros y manos preparadas.
+
+Las manos no disparan mientras MEXC_MANOS siga apagado.
+No llama a Bybit. Igris sigue de baja.
+"""
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any
+
+import core.config as config
+from core.bridge import OrdenResultado
+from core import lote_mexc
+from core import mexc_api
+from core import mexc_subranking
+
+
+class _SesionMexc:
+    def __init__(self, bridge: "MexcBridge"):
+        self._bridge = bridge
+
+    def get_positions(self, category: str = "linear", symbol: str | None = None, settleCoin: str | None = None):
+        del settleCoin
+        if str(category or "").lower() != "linear":
+            return {"retCode": 0, "retMsg": "OK", "result": {"list": []}}
+        contrato = mexc_subranking.contrato_de(symbol) if symbol else None
+        if symbol and not contrato:
+            return {"retCode": 0, "retMsg": "OK", "result": {"list": []}}
+        try:
+            filas = mexc_api.posiciones_abiertas(self._bridge.api_key, self._bridge.api_secret, contrato or None)
+        except mexc_api.MexcRechazo as exc:
+            return {"retCode": 1, "retMsg": str(exc), "result": {"list": []}}
+        lista = []
+        for pos in filas:
+            fila = mexc_subranking.fila_de(str(pos.get("symbol") or ""))
+            if not fila:
+                continue
+            tam = float(fila.get("contractSize") or 0)
+            hold = float(pos.get("holdVol") or 0)
+            if hold <= 0 or tam <= 0:
+                continue
+            santo = str(fila.get("santo") or "")
+            lista.append({
+                "symbol": f"{santo}USDT",
+                "side": "Buy" if int(pos.get("positionType") or 0) == 1 else "Sell",
+                "size": hold * tam,
+                "avgPrice": float(pos.get("openAvgPrice") or pos.get("holdAvgPrice") or 0),
+                "markPrice": 0.0,
+            })
+        return {"retCode": 0, "retMsg": "OK", "result": {"list": lista}}
+
+    def get_wallet_balance(self, accountType: str = "UNIFIED"):
+        del accountType
+        pack = self._bridge._foto_boveda()
+        if pack.get("error"):
+            return {"retCode": 1, "retMsg": pack["error"], "result": {"list": []}}
+        return {"retCode": 0, "retMsg": "OK", "result": {"list": [pack["account"]]}}
+
+
+class MexcBridge:
+    def __init__(self, tank_cluster, tusk, bellion, api_key=None, api_secret=None):
+        self.tank = tank_cluster
+        self.tusk = tusk
+        self.bel = bellion
+        self.api_key = api_key or ""
+        self.api_secret = api_secret or ""
+        self.session = _SesionMexc(self) if self.api_key and self.api_secret else None
+        self.peaje_llave: dict[str, float] = {}
+        self._nav_errores = 0
+
+    def _manos_abiertas(self) -> bool:
+        return bool(getattr(config, "MEXC_MANOS", False))
+
+    def _foto_boveda(self) -> dict[str, Any]:
+        try:
+            usdt = mexc_api.activo_usdt(self.api_key, self.api_secret)
+        except mexc_api.MexcRechazo as exc:
+            return {"error": str(exc)}
+        equity = float(usdt.get("equity") or 0)
+        disponible = float(usdt.get("availableBalance") or 0)
+        account = {
+            "totalEquity": equity,
+            "totalAvailableBalance": disponible,
+            "totalInitialMargin": float(usdt.get("positionMargin") or 0),
+            "coin": [{
+                "coin": "USDT",
+                "equity": equity,
+                "walletBalance": float(usdt.get("cashBalance") or equity),
+                "usdValue": equity,
+            }],
+        }
+        posiciones = []
+        pos_err = None
+        if self.session:
+            resp = self.session.get_positions(category="linear")
+            if resp.get("retCode") == 0:
+                posiciones = resp.get("result", {}).get("list") or []
+            else:
+                pos_err = str(resp.get("retMsg") or "")[:160]
+        return {"account": account, "posiciones": posiciones, "pos_err": pos_err}
+
+    async def conectar(self):
+        while True:
+            try:
+                tickers = await asyncio.to_thread(mexc_api.get_publico, "/api/v1/contract/ticker")
+            except Exception as exc:
+                if self.bel:
+                    await self.bel.anotar("TANK", "MEXC_OJOS", str(exc)[:160])
+                await asyncio.sleep(3)
+                continue
+            por_contrato = {str(t.get("symbol") or ""): t for t in (tickers or []) if isinstance(t, dict)}
+            for row in mexc_subranking.cargar().get("santos") or []:
+                tick = por_contrato.get(str((row or {}).get("contrato") or ""))
+                if not tick or not self.tank:
+                    continue
+                px = float(tick.get("lastPrice") or 0)
+                if px <= 0:
+                    continue
+                frente = str(row.get("frente") or "")
+                self.tank.inyectar_verdad_real(frente, px, 0.0)
+                bid = float(tick.get("bid1") or 0)
+                ask = float(tick.get("ask1") or 0)
+                if bid > 0 or ask > 0:
+                    self.tank.inyectar_muro(frente, bid, ask)
+            await asyncio.sleep(1.0)
+
+    async def hilo_sentidos_extra(self):
+        while True:
+            await asyncio.sleep(3600)
+
+    async def hilo_sincronizacion_nav(self):
+        if not self.session:
+            return
+        while True:
+            pack = await asyncio.to_thread(self._foto_boveda)
+            if pack.get("error"):
+                self._nav_errores += 1
+                if self.bel:
+                    await self.bel.anotar("TUSK", "MEXC_AIRE", str(pack["error"])[:160])
+            else:
+                data = pack["account"]
+                nav = float(data.get("totalEquity") or 0)
+                disponible = float(data.get("totalAvailableBalance") or 0)
+                margen = ((nav - disponible) / nav * 100) if nav > 0 else 0.0
+                await self.tusk.actualizar_nav_real(
+                    nav, margen, disponible_uta=disponible, wallet_account=data, posiciones=pack.get("posiciones"),
+                )
+                self._nav_errores = 0
+            await asyncio.sleep(30 if self._nav_errores == 0 else min(30 * (2 ** self._nav_errores), 300))
+
+    def _lado(self, side: str, reduce_only: bool | None) -> int:
+        compra = str(side or "").lower() in ("buy", "long")
+        if reduce_only:
+            return 2 if compra else 4
+        return 1 if compra else 3
+
+    async def place_order(self, symbol, side, qty, order_type="Market", price=None, link_id=None,
+                          category="linear", reduce_only=None, trigger_price=None, **_extra):
+        if str(category or "linear").lower() != "linear":
+            return OrdenResultado(False, mensaje="MEXC de esta caza solo abre lineal USDT")
+        if not mexc_subranking.reconoce(symbol):
+            return OrdenResultado(False, mensaje="santo fuera del subranking de MEXC")
+        lote = lote_mexc.contratos_desde_qty(float(qty or 0), symbol)
+        if not lote.get("ok"):
+            return OrdenResultado(False, link_id=link_id or "", mensaje=str(lote.get("motivo") or "lote"), datos={"espera": True})
+        if not self._manos_abiertas():
+            return OrdenResultado(False, link_id=link_id or "", mensaje="manos de MEXC preparadas y en espera",
+                                  datos={"preparada": True, "vol": lote.get("vol"), "disparo": False})
+        if trigger_price is not None:
+            return OrdenResultado(False, mensaje="esta caza aún no planta gatillo en MEXC")
+        cuerpo = {
+            "symbol": mexc_subranking.contrato_de(symbol),
+            "price": float(price or 0),
+            "vol": lote["vol"],
+            "side": self._lado(side, reduce_only),
+            "type": 5 if str(order_type or "Market").lower() == "market" else 1,
+            "openType": 2,
+        }
+        if link_id:
+            cuerpo["externalOid"] = str(link_id)[:32]
+        try:
+            data = await asyncio.to_thread(mexc_api.post_privado, "/api/v1/private/order/submit",
+                                           self.api_key, self.api_secret, cuerpo)
+        except mexc_api.MexcRechazo as exc:
+            return OrdenResultado(False, link_id=link_id or "", mensaje=str(exc))
+        oid = str(data if not isinstance(data, dict) else data.get("orderId") or data)
+        return OrdenResultado(True, order_id=oid, link_id=link_id or "", datos={"vol": lote["vol"]})
+
+    async def cancel_order(self, symbol, order_id=None, link_id=None, category="linear", order_filter=None):
+        del category, order_filter
+        if not mexc_subranking.reconoce(symbol):
+            return OrdenResultado(False, mensaje="santo fuera del subranking de MEXC")
+        if not self._manos_abiertas():
+            return OrdenResultado(False, order_id=order_id or "", link_id=link_id or "",
+                                  mensaje="manos de MEXC preparadas y en espera", datos={"disparo": False})
+        oid = order_id
+        if not oid and link_id:
+            vista = await self.get_order_status(symbol, link_id=link_id)
+            oid = getattr(vista, "order_id", "") or ""
+        if not oid:
+            return OrdenResultado(False, mensaje="Se requiere orderId o linkId")
+        try:
+            await asyncio.to_thread(mexc_api.post_privado, "/api/v1/private/order/cancel",
+                                    self.api_key, self.api_secret, [int(oid) if str(oid).isdigit() else oid])
+        except mexc_api.MexcRechazo as exc:
+            return OrdenResultado(False, mensaje=str(exc))
+        return OrdenResultado(True, order_id=str(oid), link_id=link_id or "")
+
+    async def get_order_status(self, symbol, *, link_id, category="linear", order_filter=None):
+        del category, order_filter
+        if not link_id:
+            return OrdenResultado(False, mensaje="Se requiere linkId")
+        contrato = mexc_subranking.contrato_de(symbol)
+        try:
+            data = await asyncio.to_thread(
+                mexc_api.get_privado, f"/api/v1/private/order/external/{contrato}/{link_id}",
+                self.api_key, self.api_secret,
+            )
+        except mexc_api.MexcRechazo as exc:
+            return OrdenResultado(False, link_id=link_id, mensaje=str(exc), datos={"not_found": True})
+        if not isinstance(data, dict):
+            return OrdenResultado(False, link_id=link_id, mensaje="orden_no_encontrada", datos={"not_found": True})
+        estado = int(data.get("state") or 0)
+        nombre = {1: "Untriggered", 2: "New", 3: "Filled", 4: "Cancelled", 5: "Rejected"}.get(estado, str(estado))
+        fee = float(data.get("takerFee") or 0) + float(data.get("makerFee") or 0)
+        return OrdenResultado(True, order_id=str(data.get("orderId") or ""), link_id=link_id, mensaje=nombre, datos={
+            "orderStatus": nombre,
+            "avgPrice": float(data.get("dealAvgPrice") or 0),
+            "cumExecQty": float(data.get("dealVol") or 0),
+            "cumExecFee": fee,
+            "peaje": self.peaje_llave,
+        })
+
+    async def esperar_fill(self, symbol, order_id=None, link_id=None, timeout_s=60, intervalo_s=1.0, category="linear"):
+        del category
+        if not self._manos_abiertas():
+            return OrdenResultado(False, order_id=order_id or "", link_id=link_id or "",
+                                  mensaje="manos de MEXC preparadas y en espera", datos={"disparo": False})
+        inicio = time.time()
+        while (time.time() - inicio) < timeout_s:
+            try:
+                if order_id:
+                    data = await asyncio.to_thread(
+                        mexc_api.get_privado, f"/api/v1/private/order/get/{order_id}",
+                        self.api_key, self.api_secret,
+                    )
+                elif link_id:
+                    vista = await self.get_order_status(symbol, link_id=link_id)
+                    if getattr(vista, "exito", False) and (vista.datos or {}).get("orderStatus") == "Filled":
+                        return vista
+                    await asyncio.sleep(intervalo_s)
+                    continue
+                else:
+                    return OrdenResultado(False, mensaje="Se requiere orderId o linkId")
+            except mexc_api.MexcRechazo:
+                await asyncio.sleep(intervalo_s)
+                continue
+            if isinstance(data, dict) and int(data.get("state") or 0) == 3:
+                fee = float(data.get("takerFee") or 0) + float(data.get("makerFee") or 0)
+                if self.bel:
+                    await self.bel.anotar("BRIDGE", "FILL_CONFIRMADO",
+                                          f"{symbol} fee={fee} peaje_llave={self.peaje_llave.get('taker')}")
+                return OrdenResultado(True, order_id=str(data.get("orderId") or order_id or ""), link_id=link_id or "", datos={
+                    "avgPrice": float(data.get("dealAvgPrice") or 0),
+                    "cumExecQty": float(data.get("dealVol") or 0),
+                    "cumExecFee": fee,
+                    "orderStatus": "Filled",
+                    "peaje": self.peaje_llave,
+                })
+            await asyncio.sleep(intervalo_s)
+        return OrdenResultado(False, mensaje=f"Timeout {timeout_s}s sin fill")
+
+    async def amend_order(self, *args, **kwargs):
+        del args, kwargs
+        return OrdenResultado(False, mensaje="manos de MEXC preparadas y en espera")
+
+    async def asegurar_peaje(self) -> dict[str, float]:
+        self.peaje_llave = await asyncio.to_thread(mexc_api.peaje_de_llave, self.api_key, self.api_secret, "BTC_USDT")
+        return self.peaje_llave

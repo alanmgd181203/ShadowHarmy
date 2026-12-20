@@ -14,6 +14,9 @@ venv/
 # Estado temporal
 *.tmp
 data/*.tmp
+data/lienzo_beru.json
+data/lienzo_iron.json
+data/lienzo_igris.json
 .DS_Store
 **/.DS_Store
 

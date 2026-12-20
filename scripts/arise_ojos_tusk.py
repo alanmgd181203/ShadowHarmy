@@ -43,7 +43,7 @@ if os.getenv("ARISE_OJOS_COMPLETOS", "").lower() not in ("1", "true", "yes"):
 import core.config as config  # noqa: E402
 from core import ojos_estrechos  # noqa: E402
 from core.bellion import BellionAuditor  # noqa: E402
-from core.bridge import BybitBridge  # noqa: E402
+from core.casa_puente import abrir_puente, casa_activa  # noqa: E402
 from core.dashboard import PanelDeControl  # noqa: E402
 from generales.kaiser import KaiserVocero  # noqa: E402
 from generales.tank import TankCluster  # noqa: E402
@@ -134,15 +134,12 @@ async def ritual_ojos(segundos: float = 0.0):
     _senales(asyncio.get_running_loop(), shutdown_event)
 
     try:
-        api_key = getattr(config, "API_KEY", None)
-        api_secret = getattr(config, "API_SECRET", None)
-
         bellion = BellionAuditor()
         tusk = TuskBoveda(bellion)
         tank = TankCluster(tusk, bellion, ticker_base=config.TICKER_BASE)
-        bridge = BybitBridge(tank, tusk, bellion, api_key, api_secret)
+        bridge = abrir_puente(tank, tusk, bellion)
         binance_ref = None
-        if getattr(config, "BINANCE_REF_ENABLED", True):
+        if casa_activa() != "MEXC" and getattr(config, "BINANCE_REF_ENABLED", True):
             from core.binance_ref import BinanceRefBridge
             binance_ref = BinanceRefBridge(tank, bellion)
 
@@ -151,7 +148,7 @@ async def ritual_ojos(segundos: float = 0.0):
             tusk.restaurar_desde_bellion(estado_prev.get("boveda", {}))
             print("[BELLION] Recovery: bóveda restaurada.")
 
-        kaiser = KaiserVocero(tank, bellion)
+        kaiser = None if casa_activa() == "MEXC" else KaiserVocero(tank, bellion)
         # Igris solo para banda/snapshot en estado_vivo — SIN vigilar_manto_operativo
         igris = None  # Igris de baja
 
@@ -173,7 +170,7 @@ async def ritual_ojos(segundos: float = 0.0):
             bridge.conectar(),
             bridge.hilo_sentidos_extra(),
             bridge.hilo_sincronizacion_nav(),
-            kaiser.vigilar_indicadores(),
+            *([kaiser.vigilar_indicadores()] if kaiser else []),
             _refrescar_panel(panel),
             _publicar_estado(bellion, tusk, igris, tank, kaiser),
             _cronica_tesoreria(tusk),

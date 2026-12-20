@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Casa de papel</title>
   <link rel="icon" href="/icono.png" />
+  <link rel="stylesheet" href="/lienzo-santo.css" />
   <script src="/vendor/lightweight-charts.js"></script>
   <script src="/grafica-racha.js"></script>
+  <script src="/lienzo-santo.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -1265,7 +1267,15 @@
         apiRacha = null;
       }
       if (window.GraficaRacha) window.GraficaRacha.destruir();
+      if (window.LienzoSanto) window.LienzoSanto.detener();
       document.getElementById("lienzo").classList.add("oculto");
+    }
+
+    function abrirLienzoVivo(santo) {
+      if (casa !== "mexc" || !santo || !window.LienzoSanto) return;
+      const caja = document.getElementById("lienzo");
+      caja.classList.remove("oculto");
+      window.LienzoSanto.mostrar(caja, { santo: santo, vivo: true, cadaMs: 2000 });
     }
 
     function coma(n, dec = 3) {
@@ -1293,6 +1303,7 @@
       pintarApal();
       pintarOficioRacha();
       limpiar();
+      if (nueva === "mexc") abrirLienzoVivo(monedaDelCaso());
     }
 
     function elegirModo(nuevo) {
@@ -1473,6 +1484,7 @@
       pintarApal();
       pintarBusca();
       limpiar();
+      abrirLienzoVivo(nombre);
     }
 
     function pintarBusca() {
@@ -1630,7 +1642,9 @@
         aviso.textContent = "Estas cifras son solo de " + dato.casa.toUpperCase() + ".";
         ultimaLiquidacion = dato.liquidacion || null;
         pintarMultiBeru(dato.multi_beru, dato.igris_resumen);
-        if (dato.dibujo) {
+        if (casa === "mexc") {
+          abrirLienzoVivo(monedaDelCaso());
+        } else if (dato.dibujo) {
           if (camino === "racha") pintarMirarPorPeriodo(diasPeriodo);
           pintar(dato.dibujo);
         }
@@ -2935,7 +2949,14 @@
       lectura.textContent = "Peldaño " + Math.max(0, paso) + ". " + partes.join(". ") + ".";
     });
 
+    const lienzoPedido = new URLSearchParams(location.search).get("lienzo");
+    if (lienzoPedido) {
+      elegirCasa("mexc");
+      abrirLienzoVivo(lienzoPedido);
+    }
+
     window.addEventListener("resize", () => {
+      if (window.LienzoSanto && document.querySelector("[data-lienzo-santo]")) return;
       if (!ultimoDibujo) return;
       if (ultimoDibujo.tipo === "racha") {
         if (apiRacha) apiRacha.resize();

@@ -1,4 +1,8 @@
-"""Pantalla local de la casa de papel. No habla con ninguna casa viva."""
+"""Pantalla local de la casa de papel.
+
+La medida sigue siendo de papel. El lienzo vivo solo lee velas públicas de MEXC
+y las marcas de lo que ya hicieron los generales. No manda órdenes.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +12,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
+EJERCITO = RAIZ.parent
 sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(EJERCITO))
 
 from casa.puerta import medir  # noqa: E402
 
@@ -48,10 +54,10 @@ def _archivo_local(ruta: str) -> tuple[Path, str] | None:
         return None
     if limpia.startswith("/") and limpia.count("/") == 1:
         nombre = limpia.lstrip("/")
-        if nombre in ("grafica-racha.js",):
+        if nombre in ("grafica-racha.js", "lienzo-santo.js", "lienzo-santo.css"):
             archivo = ESTATICOS / nombre
             if archivo.is_file():
-                return archivo, _TIPOS[".js"]
+                return archivo, _TIPOS.get(archivo.suffix, "application/octet-stream")
     return None
 
 
@@ -68,6 +74,22 @@ class Puerta(BaseHTTPRequestHandler):
         elif ruta == "/apalancamientos":
             cuerpo = APAL_PATH.read_bytes() if APAL_PATH.is_file() else b'{"defecto":50}'
             tipo = "application/json; charset=utf-8"
+        elif ruta == "/lienzo-vivo":
+            from urllib.parse import parse_qs, urlparse
+            from core.lienzo_vivo import armar
+
+            santo = (parse_qs(urlparse(self.path).query).get("santo") or [""])[0]
+            try:
+                cuerpo = json.dumps(armar(santo), ensure_ascii=False, allow_nan=False).encode()
+                tipo = "application/json; charset=utf-8"
+            except (ValueError, KeyError, TypeError) as exc:
+                cuerpo = json.dumps({"error": str(exc)}).encode()
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
+                return
         elif ruta == "/tabla-coliseo":
             from casa.tabla_coliseo import tabla_al_dia
 

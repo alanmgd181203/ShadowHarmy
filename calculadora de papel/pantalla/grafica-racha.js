@@ -182,6 +182,19 @@
     return pack;
   }
 
+  function precisionDe(dias, campo) {
+    let px = 0;
+    for (const dia of dias || []) {
+      const v = campo === "btc" ? dia.btc : dia;
+      const c = Math.abs(Number(v && v.c) || 0);
+      if (c > px) px = c;
+    }
+    if (px >= 100) return { precision: 2, minMove: 0.01 };
+    if (px >= 1) return { precision: 4, minMove: 0.0001 };
+    if (px >= 0.01) return { precision: 6, minMove: 0.000001 };
+    return { precision: 8, minMove: 0.00000001 };
+  }
+
   function velasData(dias, campo) {
     const out = [];
     for (const dia of dias) {
@@ -737,6 +750,8 @@
     const data = velasData(dias, campo);
     pack.datos = data;
     pack.dias = dias || [];
+    const fmt = precisionDe(dias, campo);
+    pack.velas.applyOptions({ priceFormat: { type: "price", precision: fmt.precision, minMove: fmt.minMove } });
     pack.velas.setData(data);
     pack.volumen.setData(volumenData(dias, campo));
     if (conMarcas) {

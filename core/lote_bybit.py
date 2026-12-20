@@ -75,6 +75,9 @@ def filtros_lote(frente: str) -> dict[str, Any]:
     Filtros de lote para un frente.
     Fallback: min USD Ancla + step desconocido (1.0 o sin step).
     """
+    if str(getattr(config, "CASA_OPERACION", "") or "").upper() == "MEXC":
+        from core import lote_mexc
+        return lote_mexc.filtros_lote(frente)
     bd = _cargar_bd()
     base = base_desde_frente(frente)
     clave = clave_mercado_desde_frente(frente)
