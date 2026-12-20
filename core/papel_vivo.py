@@ -104,12 +104,11 @@ def nacer_frente(santo: str, wake: float):
     frente.diales = diales
     frente.peaje = peaje
     frente.sala = str(diales["sala"])
+    frente.paso_moneda = lote_mexc.paso_moneda(str(santo).upper())
+    caza.paso_moneda = float(frente.paso_moneda or 0)
+    caza.remanente_monedas = 0.0
+    caza._bocado_en_olla = False
     return frente
-
-
-def _lote_cabe(santo: str, qty: float) -> bool:
-    lote = lote_mexc.contratos_desde_qty(float(qty or 0), santo)
-    return bool(lote.get("ok"))
 
 
 def _cobrar(frente, bolsa: dict[str, float], notional: float) -> float:
@@ -137,9 +136,6 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
         for hi_ev in frente.legion_largo.ver_vela(lo_f, hi_f, ahora, open_px=frente.ultimo_cierre):
             px_oz = float(hi_ev["precio"])
             cuanto = float(hi_ev["monedas"])
-            if not _lote_cabe(santo, cuanto):
-                hechos.append({"t": ahora, "quien": "iron", "que": "espera", "precio": px_oz, "lado": "LONG"})
-                continue
             pnl, tomado = puerta._cerrar_lotes_promedio(frente.lotes, cuanto, px_oz, lado="LONG")
             fee_i = _cobrar(frente, bolsa, tomado * px_oz)
             bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
@@ -160,9 +156,6 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
         for hi_ev in frente.legion_corto.ver_vela(lo_f, hi_f, ahora, open_px=frente.ultimo_cierre):
             px_oz = float(hi_ev["precio"])
             cuanto = float(hi_ev["monedas"])
-            if not _lote_cabe(santo, cuanto):
-                hechos.append({"t": ahora, "quien": "iron", "que": "espera", "precio": px_oz, "lado": "SHORT"})
-                continue
             pnl, tomado = puerta._cerrar_lotes_promedio(frente.lotes_corto, cuanto, px_oz, lado="SHORT")
             fee_i = _cobrar(frente, bolsa, tomado * px_oz)
             bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
@@ -183,15 +176,17 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
     vistos = frente.caza.ver(lo_f, hi_f, cl_f, frente.factor_de_ahora(cl_f)) if frente.fantasma is None else []
     for hecho in vistos:
         tipo = hecho["tipo"]
+        if tipo == "espera":
+            hechos.append({
+                "t": ahora, "quien": "caza", "que": "espera",
+                "precio": hecho.get("precio"), "lado": hecho.get("lado") or "",
+            })
+            continue
         if tipo in ("toma", "red"):
             dolares = float(hecho["dolares"])
             precio = float(hecho["precio"])
             lado_h = str(hecho.get("lado") or "LONG").upper()
             if dolares <= 1e-8 or precio <= 0:
-                continue
-            qty = dolares / precio
-            if not _lote_cabe(santo, qty):
-                hechos.append({"t": ahora, "quien": "caza", "que": "espera", "precio": precio, "lado": lado_h})
                 continue
             pnl, qty_cer, qty_ab, _, _, _ = puerta._aplicar_orden_neta(
                 frente.lotes, frente.lotes_corto, frente.viaje, lado_h, dolares, precio,
@@ -207,19 +202,16 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
             frente.sincronizar_iron_orden(lado_h, qty_cer, qty_ab, precio, ahora)
             hechos.append({
                 "t": ahora, "quien": "caza", "que": tipo, "precio": precio, "lado": lado_h,
-                "dolares": dolares, "manos": "abiertas" if manos else "cerradas",
+                "dolares": dolares, "monedas": qty_ab, "manos": "abiertas" if manos else "cerradas",
             })
         elif tipo == "sangre" and hecho.get("cierra"):
             precio = float(hecho["precio"])
             lado_h = str(hecho.get("lado") or "LONG").upper()
             frente.sangres += 1
+            tomado = 0.0
             if hecho.get("dolares") is not None:
                 dolares = float(hecho["dolares"])
                 if dolares <= 1e-8 or precio <= 0:
-                    continue
-                qty = dolares / precio
-                if not _lote_cabe(santo, qty):
-                    hechos.append({"t": ahora, "quien": "caza", "que": "espera", "precio": precio, "lado": lado_h})
                     continue
                 pnl, qty_cer, qty_ab, _, _, _ = puerta._aplicar_orden_neta(
                     frente.lotes, frente.lotes_corto, frente.viaje, lado_h, dolares, precio,
@@ -231,34 +223,28 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
                     frente.realizado_caza += pnl
                 frente.sincronizar_iron_orden(lado_h, qty_cer, qty_ab, precio, ahora)
             else:
+                tomado = 0.0
                 if lado_h == "SHORT":
-                    tomado = frente.monedas_corto()
-                    if tomado > 1e-12 and not _lote_cabe(santo, tomado):
-                        hechos.append({"t": ahora, "quien": "caza", "que": "espera", "precio": precio, "lado": lado_h})
-                    else:
-                        pnl, tomado = puerta._vaciar_lotes_corto(frente.lotes_corto, precio)
-                        if tomado > 1e-12:
-                            _cobrar(frente, bolsa, tomado * precio)
-                            bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
-                            frente.realizado_caza += pnl
-                            frente.viaje.reducir_corto(tomado, precio)
-                        if frente.legion_corto is not None:
-                            frente.legion_corto.limpiar_si_vacio()
+                    pnl, tomado = puerta._vaciar_lotes_corto(frente.lotes_corto, precio)
+                    if tomado > 1e-12:
+                        _cobrar(frente, bolsa, tomado * precio)
+                        bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
+                        frente.realizado_caza += pnl
+                        frente.viaje.reducir_corto(tomado, precio)
+                    if frente.legion_corto is not None:
+                        frente.legion_corto.limpiar_si_vacio()
                 else:
-                    tomado = frente.monedas_largo()
-                    if tomado > 1e-12 and not _lote_cabe(santo, tomado):
-                        hechos.append({"t": ahora, "quien": "caza", "que": "espera", "precio": precio, "lado": lado_h})
-                    else:
-                        pnl, tomado = puerta._vaciar_lotes(frente.lotes, precio)
-                        if tomado > 1e-12:
-                            _cobrar(frente, bolsa, tomado * precio)
-                            bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
-                            frente.realizado_caza += pnl
-                            frente.viaje.reducir_largo(tomado, precio)
-                        if frente.legion_largo is not None:
-                            frente.legion_largo.limpiar_si_vacio()
+                    pnl, tomado = puerta._vaciar_lotes(frente.lotes, precio)
+                    if tomado > 1e-12:
+                        _cobrar(frente, bolsa, tomado * precio)
+                        bolsa["aire"] = float(bolsa.get("aire") or 0) + pnl
+                        frente.realizado_caza += pnl
+                        frente.viaje.reducir_largo(tomado, precio)
+                    if frente.legion_largo is not None:
+                        frente.legion_largo.limpiar_si_vacio()
             hechos.append({
                 "t": ahora, "quien": "caza", "que": "sangre", "precio": precio, "lado": lado_h,
+                "monedas": float(hecho.get("dolares") or 0) / precio if hecho.get("dolares") and precio > 0 else tomado,
                 "manos": "abiertas" if manos else "cerradas",
             })
 
@@ -273,22 +259,19 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
             if hubo_orden_dol or (frente.reloj is not None and frente.reloj.lado != "LONG"):
                 frente.reloj = None
             frente.reloj, hr = puerta._paso_reloj(frente.reloj, frente.lotes, lo_f, cl_f, q, suelo, frente.sala, lado="LONG")
-            if hr["monedas"] > 1e-12 and not _lote_cabe(santo, hr["monedas"]):
-                hechos.append({"t": ahora, "quien": "beru", "que": "espera", "precio": cl_f, "lado": "LONG"})
-            else:
-                fee_r = _cobrar(frente, bolsa, float(hr.get("dolares") or 0))
-                bolsa["aire"] = float(bolsa.get("aire") or 0) + hr["pnl"]
-                frente.realizado_beru += hr["pnl"]
-                frente.realizado_vida += hr["pnl"] - fee_r
-                frente.sueltas += hr["monedas"]
-                if hr["monedas"] > 1e-12 and hr["dolares"] > 0:
-                    frente.viaje.reducir_largo(hr["monedas"], hr["dolares"] / hr["monedas"])
-                    if frente.legion_largo is not None:
-                        frente.legion_largo.descontar(hr["monedas"])
-                    hechos.append({
-                        "t": ahora, "quien": "beru", "que": "suelta", "precio": cl_f, "lado": "LONG",
-                        "monedas": hr["monedas"], "manos": "abiertas" if manos else "cerradas",
-                    })
+            fee_r = _cobrar(frente, bolsa, float(hr.get("dolares") or 0))
+            bolsa["aire"] = float(bolsa.get("aire") or 0) + hr["pnl"]
+            frente.realizado_beru += hr["pnl"]
+            frente.realizado_vida += hr["pnl"] - fee_r
+            frente.sueltas += hr["monedas"]
+            if hr["monedas"] > 1e-12 and hr["dolares"] > 0:
+                frente.viaje.reducir_largo(hr["monedas"], hr["dolares"] / hr["monedas"])
+                if frente.legion_largo is not None:
+                    frente.legion_largo.descontar(hr["monedas"])
+                hechos.append({
+                    "t": ahora, "quien": "beru", "que": "suelta", "precio": cl_f, "lado": "LONG",
+                    "monedas": hr["monedas"], "manos": "abiertas" if manos else "cerradas",
+                })
             frente.reloj_sello, frente.reloj_ahora, _, _ = puerta._mirar_reloj(
                 frente.reloj, frente.reloj_sello, frente.reloj_ahora, None, None,
             )
@@ -300,21 +283,18 @@ def caminar_pulso(frente, lo: float, hi: float, cl: float, t_ms: int, bolsa: dic
             if hubo_orden_dol or (frente.reloj is not None and frente.reloj.lado != "SHORT"):
                 frente.reloj = None
             frente.reloj, hr = puerta._paso_reloj(frente.reloj, frente.lotes_corto, hi_f, cl_f, qc, suelo_c, frente.sala, lado="SHORT")
-            if hr["monedas"] > 1e-12 and not _lote_cabe(santo, hr["monedas"]):
-                hechos.append({"t": ahora, "quien": "beru", "que": "espera", "precio": cl_f, "lado": "SHORT"})
-            else:
-                _cobrar(frente, bolsa, float(hr.get("dolares") or 0))
-                bolsa["aire"] = float(bolsa.get("aire") or 0) + hr["pnl"]
-                frente.realizado_beru += hr["pnl"]
-                frente.sueltas += hr["monedas"]
-                if hr["monedas"] > 1e-12 and hr["dolares"] > 0:
-                    frente.viaje.reducir_corto(hr["monedas"], hr["dolares"] / hr["monedas"])
-                    if frente.legion_corto is not None:
-                        frente.legion_corto.descontar(hr["monedas"])
-                    hechos.append({
-                        "t": ahora, "quien": "beru", "que": "suelta", "precio": cl_f, "lado": "SHORT",
-                        "monedas": hr["monedas"], "manos": "abiertas" if manos else "cerradas",
-                    })
+            _cobrar(frente, bolsa, float(hr.get("dolares") or 0))
+            bolsa["aire"] = float(bolsa.get("aire") or 0) + hr["pnl"]
+            frente.realizado_beru += hr["pnl"]
+            frente.sueltas += hr["monedas"]
+            if hr["monedas"] > 1e-12 and hr["dolares"] > 0:
+                frente.viaje.reducir_corto(hr["monedas"], hr["dolares"] / hr["monedas"])
+                if frente.legion_corto is not None:
+                    frente.legion_corto.descontar(hr["monedas"])
+                hechos.append({
+                    "t": ahora, "quien": "beru", "que": "suelta", "precio": cl_f, "lado": "SHORT",
+                    "monedas": hr["monedas"], "manos": "abiertas" if manos else "cerradas",
+                })
             frente.reloj_sello, frente.reloj_ahora, _, _ = puerta._mirar_reloj(
                 frente.reloj, frente.reloj_sello, frente.reloj_ahora, None, None,
             )

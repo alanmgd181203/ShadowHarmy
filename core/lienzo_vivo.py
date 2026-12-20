@@ -58,6 +58,22 @@ def velas_mexc(santo: str, cuantas: int = _VELAS) -> list[dict[str, Any]]:
     return salida
 
 
+def minuto_cerrado(santo: str, ahora_ms: int | None = None) -> dict[str, Any] | None:
+    """Último minuto ya cerrado de MEXC. El minuto que todavía corre no entra."""
+    ahora = int(ahora_ms if ahora_ms is not None else time.time() * 1000)
+    try:
+        velas = velas_mexc(santo, 4)
+    except ValueError:
+        return None
+    cerradas = [v for v in velas if int(v.get("t") or 0) + _MINUTO_MS <= ahora]
+    if not cerradas:
+        return None
+    vela = cerradas[-1]
+    if min(float(vela.get("o") or 0), float(vela.get("h") or 0), float(vela.get("l") or 0), float(vela.get("c") or 0)) <= 0:
+        return None
+    return vela
+
+
 def _minuto(t: int) -> int:
     ms = int(t)
     if ms < 10_000_000_000:

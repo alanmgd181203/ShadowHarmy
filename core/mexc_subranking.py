@@ -112,19 +112,22 @@ def _fila_santo(santo: str, fila: dict[str, Any], contrato: dict[str, Any], base
     }
 
 
+def _puesto(row: dict[str, Any]) -> int:
+    try:
+        return int(row.get("puesto_ranking") or 10**9)
+    except (TypeError, ValueError):
+        return 10**9
+
+
 def _un_contrato_un_santo(santos: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Si dos santos caen en el mismo contrato, se queda el nombre de esa casa."""
+    """Si dos santos caen en el mismo contrato, se queda el mejor puesto del Coliseo."""
     dueños: dict[str, dict[str, Any]] = {}
     for row in santos:
         contrato = str(row.get("contrato") or "")
         if not contrato:
             continue
         actual = dueños.get(contrato)
-        if actual is None:
-            dueños[contrato] = row
-            continue
-        base = mexc_api.santo_de_contrato(contrato)
-        if str(row.get("santo") or "") == base and str(actual.get("santo") or "") != base:
+        if actual is None or _puesto(row) < _puesto(actual):
             dueños[contrato] = row
     salida = []
     for row in santos:
@@ -176,25 +179,56 @@ def armar() -> dict[str, Any]:
     }
 
 
+def _mercados_guardados(santos: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    por_base: dict[str, dict[str, Any]] = {}
+    for row in santos:
+        contrato = str(row.get("contrato") or "")
+        if not contrato:
+            continue
+        por_base[mexc_api.santo_de_contrato(contrato)] = row
+        por_base[str(row.get("santo") or "").upper()] = row
+    return por_base
+
+
+def _devolver_contrato(santo: str, row: dict[str, Any], mercados: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    nuevo = dict(row)
+    if nuevo.get("contrato"):
+        return nuevo
+    for base in _bases_locales(santo):
+        dueño = mercados.get(base)
+        if not dueño or not dueño.get("contrato"):
+            continue
+        escala = _escala_de(santo, mexc_api.santo_de_contrato(str(dueño.get("contrato") or "")))
+        nuevo["contrato"] = dueño["contrato"]
+        nuevo["contractSize"] = dueño.get("contractSize")
+        nuevo["minVol"] = dueño.get("minVol")
+        nuevo["volUnit"] = dueño.get("volUnit")
+        nuevo["lote_min_usd"] = dueño.get("lote_min_usd")
+        base_px = float(dueño.get("priceUnit") or 0)
+        escala_dueño = float(dueño.get("escala") or 1) or 1.0
+        nuevo["priceUnit"] = (base_px / escala_dueño) * escala if base_px > 0 else dueño.get("priceUnit")
+        nuevo["escala"] = escala
+        return nuevo
+    return nuevo
+
+
 def sellar_existente(pack: dict[str, Any] | None = None) -> dict[str, Any]:
     """Relee el subranking ya guardado. No toca el Coliseo ni cambia el orden."""
     data = pack if isinstance(pack, dict) else cargar()
+    crudos = [row for row in (data.get("santos") or []) if isinstance(row, dict) and row.get("santo")]
+    mercados = _mercados_guardados(crudos)
     santos = []
-    for row in data.get("santos") or []:
-        if not isinstance(row, dict) or not row.get("santo"):
-            continue
+    for row in crudos:
         santo = str(row.get("santo") or "").upper()
-        contrato = str(row.get("contrato") or "")
+        nuevo = _devolver_contrato(santo, row, mercados)
+        contrato = str(nuevo.get("contrato") or "")
         base = mexc_api.santo_de_contrato(contrato) if contrato else ""
-        escala = float(row.get("escala") or 0) or _escala_de(santo, base)
+        escala = _escala_de(santo, base) if contrato else (float(nuevo.get("escala") or 1) or 1.0)
         if escala <= 0:
             escala = 1.0
-        nuevo = dict(row)
         nuevo["santo"] = santo
         nuevo["frente"] = mexc_api.frente_lineal(santo)
         nuevo["escala"] = escala
-        if escala > 1 and float(row.get("priceUnit") or 0) > 0 and float(row.get("escala") or 1) == 1:
-            nuevo["priceUnit"] = float(row.get("priceUnit") or 0) * escala
         santos.append(nuevo)
     santos = _un_contrato_un_santo(santos)
     data = dict(data)

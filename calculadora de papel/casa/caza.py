@@ -33,6 +33,8 @@ un aviso (la Oz ya camina al 0,2 % del extremo). No se mide desde la
 
 from __future__ import annotations
 
+import math
+
 VACIO = 0.012
 SANGRE = 0.012
 OZ_GAP = 0.002
@@ -185,6 +187,10 @@ class Cazador:
         self._orejas_frescas = False
         self._quieto = False
         self.espera_campanas = True
+        # Paso de moneda de la casa. 0 = la caza de papel, sin juntar lote.
+        self.paso_moneda = 0.0
+        self.remanente_monedas = 0.0
+        self._bocado_en_olla = False
 
     @property
     def campana(self) -> float:
@@ -638,6 +644,22 @@ class Cazador:
         falta = self._saco_desde_cursor(pasos) * f * self._factor_red_engorde()
         if falta <= 1e-8:
             return []
+        if self.paso_moneda > 0 and precio > 0:
+            if not self._bocado_en_olla:
+                self.remanente_monedas += falta / precio
+                self._bocado_en_olla = True
+            n_lotes = math.floor((self.remanente_monedas / self.paso_moneda) + 1e-12)
+            if n_lotes < 1:
+                return [{
+                    "tipo": "espera",
+                    "lado": self.lado or "LONG",
+                    "precio": precio,
+                    "dolares": falta,
+                }]
+            compra = n_lotes * self.paso_moneda
+            self.remanente_monedas = max(0.0, self.remanente_monedas - compra)
+            falta = compra * precio
+            self._bocado_en_olla = False
         origen = self.origen or "vacio"
         peldaño_desde = int(self.siguiente_peldaño)
         peldaño_hasta = peldaño_desde + pasos - 1

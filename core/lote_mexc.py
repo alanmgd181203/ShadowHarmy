@@ -11,6 +11,14 @@ from core import mexc_api
 from core import mexc_subranking
 
 
+def paso_moneda(frente: str) -> float:
+    """Monedas de un lote entero. Si el santo lleva prefijo, el paso se divide entre esa escala."""
+    filt = filtros_lote(frente)
+    if not filt.get("ok"):
+        return 0.0
+    return float(filt.get("minOrderQty") or 0)
+
+
 def filtros_lote(frente: str) -> dict[str, Any]:
     fila = mexc_subranking.fila_de(frente)
     if not fila:
