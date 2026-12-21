@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shadow Army · MEXC</title>
+  <link rel="stylesheet" href="/grafica/lienzo-santo.css" />
+  <script src="/grafica/vendor/lightweight-charts.js"></script>
+  <script src="/panel/grafica-racha.js"></script>
+  <style>
+    :root {
+      --fondo: #0a0c10;
+      --carta: #12141a;
+      --linea: rgba(255,255,255,.1);
+      --suave: #b7b09a;
+      --texto: #f4f1e8;
+      --cian: #67e8f9;
+      --verde: #0ecb81;
+      --rojo: #f6465d;
+      --oro: #f0b90b;
+      --iron: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #050608; color: var(--texto); font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; align-items: center; }
+    .marco {
+      position: relative;
+      width: min(430px, 100vw);
+      flex: 1;
+      min-height: 0;
+      background: var(--fondo);
+      overflow-x: clip;
+      overflow-y: auto;
+    }
+    .aviso {
+      width: min(430px, 100vw);
+      margin: 0 auto;
+      padding: 8px 12px;
+      background: #1a1408;
+      color: #f0d9a0;
+      font: 12px/1.35 system-ui, sans-serif;
+      border-bottom: 1px solid rgba(240,185,11,.25);
+    }
+    .cascada { position: relative; height: 1180px; overflow: hidden; }
+    .cola-cascada { display: none; }
+    .sello {
+      position: absolute;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .sello img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .sello.quieto { cursor: default; opacity: .88; }
+    .sello .nombre {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      transform: translateX(-50%);
+      font: 11px/1 system-ui, sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.72);
+      text-shadow: 0 1px 8px #000;
+    }
+    .hoja {
+      position: absolute;
+      inset: 56px 0 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      background: var(--fondo);
+      overflow: auto;
+    }
+    .hoja.abierta { display: flex; }
+    header.barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--linea);
+      position: sticky;
+      top: 0;
+      background: var(--fondo);
+      z-index: 2;
+    }
+    header.barra h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .18em;
+      font-style: italic;
+    }
+    .volver, .paso button {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--linea);
+      background: transparent;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    .resumen {
+      margin: 12px 14px 0;
+      color: var(--suave);
+      font: 13px/1.4 system-ui, sans-serif;
+    }
+    .filtros { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 0; }
+    .filtros button {
+      border: 1px solid var(--linea);
+      background: transparent;
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font: 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .filtros button.on { border-color: rgba(103,232,249,.7); background: rgba(34,211,238,.12); color: var(--cian); }
+    .flota { padding: 12px 14px 28px; display: grid; gap: 8px; }
+    .santo {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--linea);
+      background: var(--carta);
+      color: var(--texto);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .santo { padding: 10px 12px; border-radius: 12px; }
+    .santo strong { font-size: 16px; letter-spacing: .04em; }
+    .santo .num { color: var(--oro); font: 13px system-ui, sans-serif; margin-right: 8px; min-width: 2.2em; display: inline-block; }
+    .santo .fila-luces { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+    .santo .oficio-sim { font: 12px system-ui, sans-serif; color: var(--verde); }
+    .semaforos.compacto { margin-top: 0; }
+    .linea-santo { margin: 0; padding: 8px 14px 0; color: var(--suave); font: 13px/1.4 system-ui, sans-serif; }
+    details.plegable { padding: 0; }
+    details.plegable > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px;
+      font-size: 16px;
+      letter-spacing: .06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    details.plegable > summary::-webkit-details-marker { display: none; }
+    details.plegable > summary::after { content: "▾"; color: var(--suave); font-size: 14px; }
+    details.plegable[open] > summary::after { content: "▴"; }
+    details.plegable > summary .resumen-plegable { margin-left: auto; color: var(--suave); font: 12px system-ui, sans-serif; letter-spacing: 0; text-align: right; }
+    details.plegable > .cuerpo { padding: 0 12px 12px; }
+    .igris-linea { margin: 4px 2px 0; color: #d7a39a; font: 12px/1.4 system-ui, sans-serif; }
+    .sim-grafica { margin: 0 0 6px; color: var(--suave); font: 11px system-ui, sans-serif; }
+    .santo .estado { margin-top: 4px; font: 13px system-ui, sans-serif; color: var(--cian); }
+    .santo .quien { margin-top: 6px; font: 12px/1.35 system-ui, sans-serif; color: var(--suave); }
+    .santo .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .santo .nivel { font: 12px system-ui, sans-serif; color: var(--oro); letter-spacing: .04em; }
+    .santo .escudo { color: var(--cian); }
+    .santo.apagada { opacity: .42; filter: grayscale(1); background: #101116; border-color: rgba(255,255,255,.05); }
+    .santo.apagada .num { color: #8a867c; }
+    .manto-recordatorio { margin: 8px 14px 0; color: var(--suave); font: 12px/1.4 system-ui, sans-serif; }
+    .manto-recordatorio strong { color: var(--oro); font-weight: 600; }
+    .igris-cuerpo { padding: 14px 14px 32px; display: grid; gap: 10px; }
+    .dinero-flota { margin: 0; padding: 6px 14px 0; color: var(--suave); font: 13px/1.4 system-ui, sans-serif; }
+    .dinero-flota strong { color: var(--oro); font-weight: 600; }
+    .tusk-cuerpo { padding: 14px 14px 32px; display: grid; gap: 10px; }
+    .tusk-cuenta { border: 1px solid rgba(240,185,11,.35); background: rgba(240,185,11,.06); border-radius: 16px; padding: 14px; }
+    .tusk-cuenta .rotulo { color: var(--suave); font: 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .tusk-cuenta .valor { margin-top: 4px; font-size: 28px; letter-spacing: .04em; color: var(--oro); }
+    .tusk-cuenta .estado-cuenta { margin-top: 4px; color: var(--suave); font: 12px system-ui, sans-serif; }
+    .tusk-cuerpo .bloque h2 { font-size: 16px; }
+    #tusk dd.ganancia { color: var(--verde); }
+    #tusk dd.perdida { color: var(--rojo); }
+    .igris-manto { border: 1px solid rgba(240,185,11,.35); background: rgba(240,185,11,.06); border-radius: 16px; padding: 14px; }
+    .igris-manto .rotulo { color: var(--suave); font: 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .igris-manto .valor { margin-top: 4px; font-size: 28px; letter-spacing: .08em; }
+    .igris-manto .estado-manto { margin-top: 4px; color: var(--verde); font: 13px system-ui, sans-serif; }
+    .igris-posicion { border: 1px solid var(--linea); background: var(--carta); border-radius: 14px; padding: 14px; }
+    .igris-posicion .rotulo { color: var(--suave); font: 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .igris-posicion .lado-unico { margin-top: 4px; font-size: 22px; letter-spacing: .1em; }
+    .igris-posicion .lado-unico.corto { color: var(--rojo); }
+    .igris-posicion .lado-unico.largo { color: var(--verde); }
+    .igris-posicion .cara { margin-top: 2px; font: 600 20px system-ui, sans-serif; }
+    .igris-posicion .cara span { margin-left: 6px; color: var(--suave); font: 12px system-ui, sans-serif; }
+    .igris-cuerpo details.plegable { margin: 0; }
+    .semaforos { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font: 12px system-ui, sans-serif; color: var(--suave); }
+    .semaforos i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+    .semaforos i.verde { background: var(--verde); }
+    .semaforos i.amarillo { background: var(--oro); }
+    .semaforos i.rojo { background: var(--rojo); }
+    .aviso-contrato { margin-top: 6px; font: 12px/1.35 system-ui, sans-serif; color: #f0d9a0; }
+    .buscar { margin: 12px 14px 0; width: calc(100% - 28px); border: 1px solid var(--linea); background: var(--carta); color: var(--texto); border-radius: 10px; padding: 9px 12px; font: 14px system-ui, sans-serif; }
+    .camino { padding: 12px 14px 32px; }
+    .paso { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .paso .cuando { margin-left: auto; font: 12px system-ui, sans-serif; color: var(--suave); }
+    .graf-exchange { width: 100%; height: 360px; background: #0b0e11; border: 1px solid var(--linea); border-radius: 12px; position: relative; overflow: hidden; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .vista-hora { color: var(--suave); font: 12px system-ui, sans-serif; }
+    .medidor-pct { position: absolute; z-index: 41; left: 10px; top: 10px; min-width: 11em; padding: 12px 14px; border: 1px solid #fb7185; background: #1a1214; color: #f9a8d4; font: 14px/1.5 Georgia, serif; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+    .medidor-pct.oculto { display: none; }
+    .medidor-pct .medidor-pct-val { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; color: #fff; }
+    .medidor-pct strong { color: #e8e6df; }
+    .medidor-pct .ficha-cerrar { float: right; border: 0; background: transparent; color: #b7b09a; cursor: pointer; font-size: 18px; }
+    .lienzo-vela { position: relative; }
+    .ficha-vela {
+      position: relative;
+      margin-top: 8px;
+      padding: 12px 14px;
+      border: 1px solid #3a382c;
+      border-radius: 10px;
+      background: rgba(20, 22, 28, .97);
+      color: #e8e6df;
+      font: 13px/1.4 Georgia, serif;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    }
+    .ficha-vela.oculto { display: none; }
+    .ficha-vela h4 { margin: 0 0 10px; font-size: 14px; font-weight: normal; color: #f0b90b; }
+    .ficha-vela .ficha-grid { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; align-items: baseline; }
+    .ficha-vela .ficha-grid dt { margin: 0; font-weight: 700; color: #fff; }
+    .ficha-vela .ficha-grid dd { margin: 0; text-align: right; color: #e8e6df; }
+    .ficha-vela .ficha-nota { display: block; margin-top: 2px; font-size: 11px; color: #8b8793; }
+    .ficha-vela .ficha-sep { grid-column: 1 / -1; border-top: 1px solid #2c2a20; margin: 4px 0; }
+    .ficha-vela .ficha-seccion {
+      grid-column: 1 / -1;
+      margin: 6px 0 2px;
+      padding-top: 6px;
+      border-top: 1px solid #2c2a20;
+      font: 10px/1.2 system-ui, sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #9e9680;
+    }
+    .ficha-vela .ficha-seccion.primera { margin-top: 0; padding-top: 0; border-top: 0; }
+    .ficha-vela .ficha-vacio { grid-column: 1 / -1; color: #6b6670; font-style: italic; }
+    .ficha-vela .ficha-cerrar { float: right; border: 0; background: transparent; color: #b7b09a; cursor: pointer; font-size: 20px; line-height: 1; padding: 0 4px; }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 14px; font: 11px system-ui, sans-serif; color: var(--suave); }
+    .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .bloque { border: 1px solid var(--linea); background: var(--carta); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .bloque.vivo { border-color: rgba(74,90,58,.9); }
+    .bloque.baja { border-color: rgba(138,74,58,.7); }
+    .bloque h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: .08em; }
+    dl { display: grid; grid-template-columns: minmax(7.2rem, 38%) 1fr; gap: 4px 10px; margin: 0; font: 13px/1.35 system-ui, sans-serif; }
+    dt { color: var(--suave); }
+    dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .tramos { margin: 8px 0 0; padding-left: 16px; font: 12px/1.45 system-ui, sans-serif; color: var(--suave); }
+    .hechos { list-style: none; margin: 0; padding: 0; }
+    .hechos li { padding: 8px 0; border-top: 1px solid var(--linea); font: 13px/1.35 system-ui, sans-serif; }
+    .hechos .quien { color: var(--cian); }
+    .nota { color: var(--suave); font: 13px/1.4 system-ui, sans-serif; margin: 0; }
+    .velo {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5,6,8,.82);
+    }
+    .velo.abierto { display: flex; }
+    .velo article { width: 100%; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; }
+    .velo h2 { margin: 0 0 8px; }
+    .velo button { margin-top: 12px; }
+    .mando-ejercito {
+      position: sticky;
+      top: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(10,12,16,.96);
+      border-bottom: 1px solid var(--linea);
+      font: 13px system-ui, sans-serif;
+    }
+    .mando-ejercito .estado-ejercito { display: flex; align-items: center; gap: 8px; color: var(--suave); }
+    .mando-ejercito .punto { width: 9px; height: 9px; border-radius: 50%; background: #6b6b6b; }
+    .mando-ejercito.despierto .punto { background: var(--verde); box-shadow: 0 0 8px rgba(14,203,129,.6); }
+    .mando-ejercito.despierto .estado-ejercito strong { color: var(--verde); }
+    .mando-ejercito.dormido .estado-ejercito strong { color: var(--suave); }
+    .boton-ejercito {
+      border: 1px solid rgba(14,203,129,.55);
+      background: rgba(14,203,129,.12);
+      color: var(--verde);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: 600 13px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .boton-ejercito.apagar {
+      border-color: rgba(246,70,93,.6);
+      background: rgba(246,70,93,.12);
+      color: var(--rojo);
+    }
+    .acciones-confirmar { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .acciones-confirmar button {
+      border: 1px solid var(--linea);
+      background: transparent;
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font: 600 13px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .acciones-confirmar .confirmar-apagar { border-color: rgba(246,70,93,.6); background: rgba(246,70,93,.16); color: #ffb3bd; }
+    .acciones-confirmar .confirmar-encender { border-color: rgba(14,203,129,.6); background: rgba(14,203,129,.16); color: var(--verde); }
+  </style>
+</head>
+<body>
+  <div class="aviso" id="aviso">Panel oficial · MEXC en tiempo real</div>
+  <div class="marco">
+    <div class="mando-ejercito despierto" id="mando-ejercito">
+      <div class="estado-ejercito"><span class="punto"></span><span>Ejército: <strong id="estado-ejercito">dormido</strong></span></div>
+      <button class="boton-ejercito apagar" type="button" id="boton-ejercito">Apagar</button>
+    </div>
+    <section class="cascada" id="cascada" aria-label="Cascada">
+      <button class="sello" style="top:-1%;left:-14%;width:70%;z-index:8" type="button" data-tusk aria-label="Abrir Tusk">
+        <img src="/assets/portales/tusk.png" alt="Tusk" /><span class="nombre">Tusk</span>
+      </button>
+      <button class="sello" style="top:13%;right:-18%;width:68%;z-index:7" type="button" data-abrir="flota" aria-label="Abrir flota de Beru">
+        <img src="/assets/portales/beru.png" alt="Beru" /><span class="nombre">Beru</span>
+      </button>
+      <button class="sello quieto" style="top:28%;left:-22%;width:72%;z-index:6" type="button" data-sello="kamish">
+        <img src="/assets/portales/kamish.png" alt="Kamish" /><span class="nombre">Kamish</span>
+      </button>
+      <button class="sello quieto" style="top:44%;right:8%;width:60%;z-index:5" type="button" data-sello="bellion">
+        <img src="/assets/portales/bellion.png" alt="Bellion" /><span class="nombre">Bellion</span>
+      </button>
+      <button class="sello quieto" style="top:58%;left:-24%;width:72%;z-index:4" type="button" data-sello="greed">
+        <img src="/assets/portales/greed.png" alt="Greed" /><span class="nombre">Greed</span>
+      </button>
+      <button class="sello" style="top:74%;right:-16%;width:68%;z-index:3" type="button" data-igris aria-label="Abrir Igris">
+        <img src="/assets/portales/igris.png" alt="Igris" /><span class="nombre">Igris</span>
+      </button>
+      <div class="cola-cascada" aria-hidden="true"></div>
+    </section>
+
+    <section class="hoja" id="flota" aria-label="Flota de Beru">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="flota" aria-label="Volver a la cascada">←</button>
+        <h1>BERU</h1>
+        <span></span>
+      </header>
+      <p class="resumen" id="resumen-flota"></p>
+      <p class="dinero-flota" id="dinero-flota"></p>
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar santo" aria-label="Buscar santo" />
+      <div class="filtros" id="filtros"></div>
+      <div class="flota" id="lista"></div>
+    </section>
+
+    <section class="hoja" id="campo" aria-label="Campo del santo">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="campo" aria-label="Volver a la flota">←</button>
+        <h1 id="nombre-santo">SANTO</h1>
+        <span></span>
+      </header>
+      <div class="camino">
+        <div class="paso">
+          <span class="vista-hora">Ciudad de México · MEXC en vivo · velas de 1 minuto</span>
+          <span class="cuando" id="cuando"></span>
+        </div>
+        <div class="lienzo-vela">
+          <div id="grafica" class="graf-exchange"></div>
+          <div id="medidor-pct" class="medidor-pct oculto" aria-live="polite"></div>
+        </div>
+        <div id="ficha-vela" class="ficha-vela oculto" role="dialog" aria-label="Detalle de la vela"></div>
+        <p class="leyenda">
+          <span><i style="background:#e8e6df"></i>Cero</span>
+          <span><i style="background:#2dd4bf"></i>Vacío</span>
+          <span><i style="background:#f0b90b"></i>Oz</span>
+          <span><i style="background:#0ecb81"></i>Red</span>
+          <span><i style="background:#86efac"></i>Red 0,1</span>
+          <span><i style="background:#f6465d"></i>Sangre</span>
+          <span><i style="background:#60a5fa"></i>Iron</span>
+        </p>
+        <p class="nota" id="lectura-grafica">Arrastra para recorrer las velas. Junta o separa dos dedos para acercar o alejar. Mantén pulsado para medir el porcentaje.</p>
+        <p class="linea-santo" style="padding:0 0 8px">Estado actual · última vela</p>
+        <div id="fotos"></div>
+      </div>
+    </section>
+
+    <section class="hoja" id="igris" aria-label="Igris">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="igris" aria-label="Volver a la cascada">←</button>
+        <h1>IGRIS</h1>
+        <span></span>
+      </header>
+      <div class="igris-cuerpo">
+        <p class="nota" id="igris-estado"></p>
+        <div class="igris-posicion">
+          <div class="rotulo">Posición</div>
+          <div class="lado-unico" id="igris-lado">—</div>
+          <div class="cara"><span id="igris-cara">—</span><span>cara</span></div>
+        </div>
+        <details class="bloque plegable">
+          <summary><span>Meta</span><span class="resumen-plegable" id="igris-resumen-meta"></span></summary>
+          <div class="cuerpo"><dl id="igris-meta"></dl></div>
+        </details>
+        <details class="bloque plegable">
+          <summary><span>Escalón y ola</span><span class="resumen-plegable" id="igris-resumen-ola"></span></summary>
+          <div class="cuerpo"><dl id="igris-ola"></dl></div>
+        </details>
+        <details class="bloque plegable">
+          <summary><span>Entrada y resultado</span><span class="resumen-plegable" id="igris-resumen-entrada"></span></summary>
+          <div class="cuerpo"><dl id="igris-entrada"></dl></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="hoja" id="tusk" aria-label="Tusk">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="tusk" aria-label="Volver a la cascada">←</button>
+        <h1>TUSK</h1>
+        <span></span>
+      </header>
+      <div class="tusk-cuerpo">
+        <div class="tusk-cuenta">
+          <div class="rotulo">Dinero de la cuenta</div>
+          <div class="valor" id="tusk-cuenta"></div>
+          <div class="estado-cuenta" id="tusk-estado">MEXC</div>
+        </div>
+        <article class="bloque">
+          <h2>Reparto</h2>
+          <dl>
+            <dt>Usado por los santos prendidos</dt><dd id="tusk-usado"></dd>
+            <dt>Disponible</dt><dd id="tusk-disponible"></dd>
+            <dt>Santos prendidos</dt><dd id="tusk-santos"></dd>
+          </dl>
+        </article>
+        <article class="bloque">
+          <h2>Resultado</h2>
+          <dl>
+            <dt>Realizado</dt><dd id="tusk-realizado">—</dd>
+            <dt>Flotante</dt><dd id="tusk-flotante">—</dd>
+            <dt>Comisiones</dt><dd id="tusk-comisiones">—</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <div class="velo" id="velo" role="dialog" aria-modal="true">
+      <article>
+        <h2 id="velo-titulo">Igris</h2>
+        <p class="nota" id="velo-texto"></p>
+        <button class="volver" type="button" id="velo-cerrar" style="width:auto;padding:0 14px">Cerrar</button>
+      </article>
+    </div>
+
+    <div class="velo" id="confirmar-ejercito" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo">
+      <article>
+        <h2 id="confirmar-titulo">Apagar el ejército</h2>
+        <p class="nota" id="confirmar-texto"></p>
+        <div class="acciones-confirmar">
+          <button type="button" id="confirmar-cancelar">Cancelar</button>
+          <button type="button" id="confirmar-aceptar">Apagar</button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script src="/panel/ficha-calculadora.js"></script>
+  <script src="/panel/panel.js"></script>
+</body>
+</html>

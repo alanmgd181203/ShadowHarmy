@@ -28,6 +28,10 @@ TESTNET = os.getenv("MODO_TESTNET", "True").lower() == "true"
 API_KEY = API_KEY_TESTNET if TESTNET else API_KEY_MAINNET
 API_SECRET = API_SECRET_TESTNET if TESTNET else API_SECRET_MAINNET
 
+# MEXC: el sobre las guarda. No sustituyen las manos de Bybit ni despiertan el campamento.
+MEXC_API_KEY = os.getenv("MEXC_API_KEY", "")
+MEXC_API_SECRET = os.getenv("MEXC_API_SECRET", "")
+
 MODO_SIMULACION = os.getenv("MODO_SIMULACION", "True").lower() == "true"
 SAFE_MODE = os.getenv("SAFE_MODE", "False").lower() == "true"
 

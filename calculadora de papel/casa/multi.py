@@ -153,6 +153,7 @@ class BeruFrente:
             "precio_inicio": round(self.wake, 6),
             "precio_cierre": round(px, 6),
             "pct_precio": round(pct_px, 2),
+            "esperas_lote": int(getattr(self.caza, "esperas_lote", 0) or 0),
         }
 
 
@@ -237,6 +238,8 @@ def racha_multi(
             raise ValueError(f"La apertura de {nom} no sirve.")
         por_t = {int(v["t"]): v for v in velas_f}
         todos_ts.update(por_t.keys())
+        lotes_moneda = pedido.get("lotes_moneda") if isinstance(pedido.get("lotes_moneda"), dict) else {}
+        paso_lote = float(lotes_moneda.get(nom) or 0) or None
         caza_f = Cazador(
             wake_f,
             vacio=diales["vacio"],
@@ -252,6 +255,7 @@ def racha_multi(
             paso_sangre_aleja=diales["paso_sangre_aleja"],
             paso_sangre_frente=diales["paso_sangre_frente"],
             paso_red_aleja=diales["paso_red_aleja"],
+            paso_moneda=paso_lote,
         )
         ll = (
             LegionIron(_tramo_iron(diales), clase=clase_iron, gaps=_gaps_iron(diales), lado="LONG", solo_mega=iron_solo_mega)
