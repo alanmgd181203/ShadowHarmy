@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muestra · flota de Beru</title>
+  <style>
+    :root {
+      --fondo: #0a0c10;
+      --carta: #12141a;
+      --linea: rgba(255,255,255,.1);
+      --suave: #b7b09a;
+      --texto: #f4f1e8;
+      --cian: #67e8f9;
+      --verde: #0ecb81;
+      --rojo: #f6465d;
+      --oro: #f0b90b;
+      --iron: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #050608; color: var(--texto); font-family: Georgia, "Times New Roman", serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; align-items: center; }
+    .marco {
+      position: relative;
+      width: min(430px, 100vw);
+      flex: 1;
+      min-height: 0;
+      background: var(--fondo);
+      overflow-x: clip;
+      overflow-y: auto;
+    }
+    .aviso {
+      width: min(430px, 100vw);
+      margin: 0 auto;
+      padding: 8px 12px;
+      background: #1a1408;
+      color: #f0d9a0;
+      font: 12px/1.35 system-ui, sans-serif;
+      border-bottom: 1px solid rgba(240,185,11,.25);
+    }
+    .cascada { position: relative; height: 1180px; overflow: hidden; }
+    .cola-cascada { display: none; }
+    .sello {
+      position: absolute;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .sello img { width: 100%; height: auto; display: block; pointer-events: none; }
+    .sello.quieto { cursor: default; opacity: .88; }
+    .sello .nombre {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      transform: translateX(-50%);
+      font: 11px/1 system-ui, sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.72);
+      text-shadow: 0 1px 8px #000;
+    }
+    .hoja {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      background: var(--fondo);
+      overflow: auto;
+    }
+    .hoja.abierta { display: flex; }
+    header.barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--linea);
+      position: sticky;
+      top: 0;
+      background: var(--fondo);
+      z-index: 2;
+    }
+    header.barra h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .18em;
+      font-style: italic;
+    }
+    .volver, .paso button {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--linea);
+      background: transparent;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    .resumen {
+      margin: 12px 14px 0;
+      color: var(--suave);
+      font: 13px/1.4 system-ui, sans-serif;
+    }
+    .filtros { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 0; }
+    .filtros button {
+      border: 1px solid var(--linea);
+      background: transparent;
+      color: var(--texto);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font: 12px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .filtros button.on { border-color: rgba(103,232,249,.7); background: rgba(34,211,238,.12); color: var(--cian); }
+    .flota { padding: 12px 14px 28px; display: grid; gap: 8px; }
+    .santo {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--linea);
+      background: var(--carta);
+      color: var(--texto);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .santo strong { font-size: 18px; letter-spacing: .04em; }
+    .santo .estado { margin-top: 4px; font: 13px system-ui, sans-serif; color: var(--cian); }
+    .santo .quien { margin-top: 6px; font: 12px/1.35 system-ui, sans-serif; color: var(--suave); }
+    .santo .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .santo .nivel { font: 12px system-ui, sans-serif; color: var(--oro); letter-spacing: .04em; }
+    .santo .escudo { color: var(--cian); }
+    .semaforos { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; font: 12px system-ui, sans-serif; color: var(--suave); }
+    .semaforos i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+    .semaforos i.verde { background: var(--verde); }
+    .semaforos i.amarillo { background: var(--oro); }
+    .semaforos i.rojo { background: var(--rojo); }
+    .aviso-contrato { margin-top: 6px; font: 12px/1.35 system-ui, sans-serif; color: #f0d9a0; }
+    .buscar { margin: 12px 14px 0; width: calc(100% - 28px); border: 1px solid var(--linea); background: var(--carta); color: var(--texto); border-radius: 10px; padding: 9px 12px; font: 14px system-ui, sans-serif; }
+    .camino { padding: 12px 14px 32px; }
+    .paso { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .paso .cuando { margin-left: auto; font: 12px system-ui, sans-serif; color: var(--suave); }
+    canvas { width: 100%; height: 280px; background: #07090d; border: 1px solid var(--linea); border-radius: 12px; display: block; }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 14px; font: 11px system-ui, sans-serif; color: var(--suave); }
+    .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .bloque { border: 1px solid var(--linea); background: var(--carta); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .bloque.vivo { border-color: rgba(74,90,58,.9); }
+    .bloque.baja { border-color: rgba(138,74,58,.7); }
+    .bloque h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: .08em; }
+    dl { display: grid; grid-template-columns: minmax(7.2rem, 38%) 1fr; gap: 4px 10px; margin: 0; font: 13px/1.35 system-ui, sans-serif; }
+    dt { color: var(--suave); }
+    dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .tramos { margin: 8px 0 0; padding-left: 16px; font: 12px/1.45 system-ui, sans-serif; color: var(--suave); }
+    .hechos { list-style: none; margin: 0; padding: 0; }
+    .hechos li { padding: 8px 0; border-top: 1px solid var(--linea); font: 13px/1.35 system-ui, sans-serif; }
+    .hechos .quien { color: var(--cian); }
+    .nota { color: var(--suave); font: 13px/1.4 system-ui, sans-serif; margin: 0; }
+    .velo {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5,6,8,.82);
+    }
+    .velo.abierto { display: flex; }
+    .velo article { width: 100%; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px; }
+    .velo h2 { margin: 0 0 8px; }
+    .velo button { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="aviso">Muestra del flujo. No mira al ejército. La flota muestra los niveles a desbloquear. Las manos siguen cerradas.</div>
+  <div class="marco">
+    <section class="cascada" id="cascada" aria-label="Cascada">
+      <button class="sello quieto" style="top:-1%;left:-14%;width:70%;z-index:8" type="button" data-sello="tusk">
+        <img src="../assets/portales/tusk.png" alt="Tusk" /><span class="nombre">Tusk</span>
+      </button>
+      <button class="sello" style="top:13%;right:-18%;width:68%;z-index:7" type="button" data-abrir="flota" aria-label="Abrir flota de Beru">
+        <img src="../assets/portales/beru.png" alt="Beru" /><span class="nombre">Beru</span>
+      </button>
+      <button class="sello quieto" style="top:28%;left:-22%;width:72%;z-index:6" type="button" data-sello="kamish">
+        <img src="../assets/portales/kamish.png" alt="Kamish" /><span class="nombre">Kamish</span>
+      </button>
+      <button class="sello quieto" style="top:44%;right:8%;width:60%;z-index:5" type="button" data-sello="bellion">
+        <img src="../assets/portales/bellion.png" alt="Bellion" /><span class="nombre">Bellion</span>
+      </button>
+      <button class="sello quieto" style="top:58%;left:-24%;width:72%;z-index:4" type="button" data-sello="greed">
+        <img src="../assets/portales/greed.png" alt="Greed" /><span class="nombre">Greed</span>
+      </button>
+      <button class="sello" style="top:74%;right:-16%;width:68%;z-index:3" type="button" data-igris aria-label="Igris de baja">
+        <img src="../assets/portales/igris.png" alt="Igris" /><span class="nombre">Igris</span>
+      </button>
+      <div class="cola-cascada" aria-hidden="true"></div>
+    </section>
+
+    <section class="hoja" id="flota" aria-label="Flota de Beru">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="flota" aria-label="Volver a la cascada">←</button>
+        <h1>BERU</h1>
+        <span></span>
+      </header>
+      <p class="resumen" id="resumen-flota"></p>
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar santo" aria-label="Buscar santo" />
+      <div class="filtros" id="filtros"></div>
+      <div class="flota" id="lista"></div>
+    </section>
+
+    <section class="hoja" id="campo" aria-label="Campo del santo">
+      <header class="barra">
+        <button class="volver" type="button" data-cerrar="campo" aria-label="Volver a la flota">←</button>
+        <h1 id="nombre-santo">SANTO</h1>
+        <span></span>
+      </header>
+      <div class="camino">
+        <div class="paso">
+          <button type="button" id="inicio" title="Primera vela">«</button>
+          <button type="button" id="atras" title="Vela anterior">‹</button>
+          <button type="button" id="adelante" title="Siguiente vela">›</button>
+          <button type="button" id="fin" title="Última vela">»</button>
+          <span class="cuando" id="cuando"></span>
+        </div>
+        <p class="nota" id="sin-camino" style="display:none;margin:0 0 10px">Esta muestra no trae camino de velas para este santo.</p>
+        <canvas id="grafica" width="800" height="560"></canvas>
+        <p class="leyenda">
+          <span><i style="background:#e8e6df"></i>Cero</span>
+          <span><i style="background:#2dd4bf"></i>Vacío</span>
+          <span><i style="background:#f0b90b"></i>Oz</span>
+          <span><i style="background:#0ecb81"></i>Red</span>
+          <span><i style="background:#f6465d"></i>Sangre</span>
+          <span><i style="background:#60a5fa"></i>Iron</span>
+        </p>
+        <div id="fotos"></div>
+        <section class="bloque">
+          <h2>Hechos de esta vela</h2>
+          <ul class="hechos" id="hechos"></ul>
+        </section>
+      </div>
+    </section>
+
+    <div class="velo" id="velo" role="dialog" aria-modal="true">
+      <article>
+        <h2 id="velo-titulo">Igris</h2>
+        <p class="nota" id="velo-texto"></p>
+        <button class="volver" type="button" id="velo-cerrar" style="width:auto;padding:0 14px">Cerrar</button>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    const DIALES = {
+      vacio: "1,2 %",
+      oz: "0,2 % detrás del extremo",
+      redLargo: "0,7 %",
+      redCortoPrimera: "0,8 % solo la primera del corto",
+      redCortoLuego: "0,7 % desde la segunda",
+      sangre: "1,2 %",
+      estiron: "+0,1 % por cada 0,5 % de frente",
+      paso: "0,1 % desde el Cero",
+      sala: "roja · arranca 0,20 $ · suma 0,003 $ · tope 0,30 $",
+      ironClase: "normal · 0,7 %",
+      ironTramo: "10 %",
+      ironModo: "legión"
+    };
+
+    const FLOTA = [{"id":"USTC","nivel":1,"coliseo":2,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":8.84,"acumulado":8.84,"contrato":true,"ganancia":135.6192,"por_dolar":15.3407,"meses":"11/11"},{"id":"DIA","nivel":2,"coliseo":4,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":11.43,"acumulado":20.27,"contrato":true,"ganancia":108.2857,"por_dolar":9.4732,"meses":"11/12"},{"id":"MAVIA","nivel":3,"coliseo":5,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":21.39,"acumulado":41.66,"contrato":true,"ganancia":198.94,"por_dolar":9.3004,"meses":"12/12"},{"id":"WCT","nivel":4,"coliseo":6,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":14.13,"acumulado":55.79,"contrato":true,"ganancia":128.1043,"por_dolar":9.0669,"meses":"12/12"},{"id":"EDU","nivel":5,"coliseo":7,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":13.73,"acumulado":69.52,"contrato":true,"ganancia":123.449,"por_dolar":8.9922,"meses":"12/12"},{"id":"MAV","nivel":6,"coliseo":9,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":14.32,"acumulado":83.84,"contrato":true,"ganancia":112.5498,"por_dolar":7.8605,"meses":"12/12"},{"id":"SONIC","nivel":7,"coliseo":10,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":14.98,"acumulado":98.82,"contrato":true,"ganancia":116.2294,"por_dolar":7.7586,"meses":"11/12"},{"id":"MOCA","nivel":8,"coliseo":11,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":9.03,"acumulado":107.85,"contrato":true,"ganancia":69.164,"por_dolar":7.6584,"meses":"12/12"},{"id":"AVNT","nivel":9,"coliseo":13,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":15.06,"acumulado":122.91,"contrato":true,"ganancia":110.778,"por_dolar":7.3577,"meses":"12/12"},{"id":"ZKC","nivel":10,"coliseo":15,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":24.49,"acumulado":147.4,"contrato":true,"ganancia":168.7605,"por_dolar":6.892,"meses":"11/11"},{"id":"XVG","nivel":11,"coliseo":16,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":21.3,"acumulado":168.7,"contrato":true,"ganancia":138.3581,"por_dolar":6.4962,"meses":"11/11"},{"id":"AIXBT","nivel":12,"coliseo":17,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.81,"acumulado":186.51,"contrato":true,"ganancia":114.8995,"por_dolar":6.4508,"meses":"12/12"},{"id":"ASTR","nivel":13,"coliseo":19,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":13.14,"acumulado":199.65,"contrato":true,"ganancia":84.58,"por_dolar":6.4384,"meses":"11/12"},{"id":"ROSE","nivel":14,"coliseo":20,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.87,"acumulado":217.52,"contrato":true,"ganancia":112.5702,"por_dolar":6.3011,"meses":"12/12"},{"id":"AEVO","nivel":15,"coliseo":21,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":15.06,"acumulado":232.58,"contrato":true,"ganancia":93.6188,"por_dolar":6.2148,"meses":"12/12"},{"id":"SLP","nivel":16,"coliseo":23,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.06,"acumulado":249.64,"contrato":true,"ganancia":99.5479,"por_dolar":5.8342,"meses":"12/12"},{"id":"AVA","nivel":17,"coliseo":24,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":20.02,"acumulado":269.66,"contrato":true,"ganancia":116.5618,"por_dolar":5.8216,"meses":"11/12"},{"id":"SNX","nivel":18,"coliseo":25,"escudo":"SP","historia":"verde","animo":"verde","riesgo":"verde","margen":14.17,"acumulado":283.83,"contrato":true,"ganancia":81.505,"por_dolar":5.7502,"meses":"12/12"},{"id":"MOODENG","nivel":19,"coliseo":27,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":24.56,"acumulado":308.39,"contrato":true,"ganancia":136.411,"por_dolar":5.5531,"meses":"12/12"},{"id":"ANKR","nivel":20,"coliseo":28,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":11.67,"acumulado":320.06,"contrato":true,"ganancia":63.89,"por_dolar":5.4731,"meses":"11/12"},{"id":"ALPINE","nivel":21,"coliseo":29,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.41,"acumulado":337.47,"contrato":true,"ganancia":94.3993,"por_dolar":5.4232,"meses":"12/12"},{"id":"RECALL","nivel":22,"coliseo":30,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":24.24,"acumulado":361.71,"contrato":true,"ganancia":130.3199,"por_dolar":5.3758,"meses":"12/12"},{"id":"SAHARA","nivel":23,"coliseo":31,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":30.08,"acumulado":391.79,"contrato":true,"ganancia":156.3512,"por_dolar":5.1985,"meses":"12/12"},{"id":"YGG","nivel":24,"coliseo":32,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":15.14,"acumulado":406.93,"contrato":true,"ganancia":78.2246,"por_dolar":5.1662,"meses":"10/11"},{"id":"ZRX","nivel":25,"coliseo":33,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":9.17,"acumulado":416.1,"contrato":true,"ganancia":46.7703,"por_dolar":5.0994,"meses":"9/11"},{"id":"C98","nivel":26,"coliseo":34,"escudo":"SP","historia":"verde","animo":"verde","riesgo":"verde","margen":27.18,"acumulado":443.28,"contrato":true,"ganancia":136.0026,"por_dolar":5.0043,"meses":"12/12"},{"id":"MTL","nivel":27,"coliseo":35,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":10.52,"acumulado":453.8,"contrato":true,"ganancia":52.2468,"por_dolar":4.9674,"meses":"11/11"},{"id":"STEEM","nivel":28,"coliseo":36,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":18.59,"acumulado":472.39,"contrato":true,"ganancia":85.3561,"por_dolar":4.5915,"meses":"11/12"},{"id":"A","nivel":29,"coliseo":37,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":18.41,"acumulado":490.8,"contrato":true,"ganancia":84.4641,"por_dolar":4.5875,"meses":"11/12"},{"id":"LQTY","nivel":30,"coliseo":38,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":13.64,"acumulado":504.44,"contrato":true,"ganancia":61.6962,"por_dolar":4.5237,"meses":"11/12"},{"id":"ASR","nivel":31,"coliseo":40,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.9,"acumulado":522.34,"contrato":true,"ganancia":78.8617,"por_dolar":4.406,"meses":"12/12"},{"id":"1000LUNC","nivel":32,"coliseo":41,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":20.12,"acumulado":542.46,"contrato":true,"ganancia":88.5509,"por_dolar":4.4014,"meses":"12/12"},{"id":"10000SATS","nivel":33,"coliseo":43,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":26.04,"acumulado":568.5,"contrato":true,"ganancia":112.311,"por_dolar":4.3131,"meses":"12/12"},{"id":"QTUM","nivel":34,"coliseo":44,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":13.95,"acumulado":582.45,"contrato":true,"ganancia":59.5456,"por_dolar":4.2675,"meses":"12/12"},{"id":"ACH","nivel":35,"coliseo":46,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":18.18,"acumulado":600.63,"contrato":true,"ganancia":76.481,"por_dolar":4.2077,"meses":"12/12"},{"id":"BANANA","nivel":36,"coliseo":47,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":22.47,"acumulado":623.1,"contrato":true,"ganancia":93.1953,"por_dolar":4.1479,"meses":"11/12"},{"id":"1000XEC","nivel":37,"coliseo":48,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":20.5,"acumulado":643.6,"contrato":true,"ganancia":84.1078,"por_dolar":4.1019,"meses":"10/12"},{"id":"USUAL","nivel":38,"coliseo":50,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":26.8,"acumulado":670.4,"contrato":true,"ganancia":101.0422,"por_dolar":3.7698,"meses":"12/12"},{"id":"CVC","nivel":39,"coliseo":51,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":29.2,"acumulado":699.6,"contrato":true,"ganancia":106.8169,"por_dolar":3.6576,"meses":"12/12"},{"id":"ARKM","nivel":40,"coliseo":52,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":21.25,"acumulado":720.85,"contrato":true,"ganancia":77.2295,"por_dolar":3.6349,"meses":"12/12"},{"id":"LPT","nivel":41,"coliseo":53,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":18.01,"acumulado":738.86,"contrato":true,"ganancia":65.2571,"por_dolar":3.6231,"meses":"12/12"},{"id":"WAXP","nivel":42,"coliseo":54,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":14.96,"acumulado":753.82,"contrato":true,"ganancia":53.4033,"por_dolar":3.5708,"meses":"10/12"},{"id":"ASTER","nivel":43,"coliseo":56,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":16.08,"acumulado":769.9,"contrato":true,"ganancia":56.972,"por_dolar":3.5427,"meses":"12/12"},{"id":"MASK","nivel":44,"coliseo":57,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":17.53,"acumulado":787.43,"contrato":true,"ganancia":58.8367,"por_dolar":3.3572,"meses":"11/12"},{"id":"ENJ","nivel":45,"coliseo":58,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":45.85,"acumulado":833.28,"contrato":true,"ganancia":152.0977,"por_dolar":3.317,"meses":"12/12"},{"id":"BAND","nivel":46,"coliseo":59,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":12.51,"acumulado":845.79,"contrato":true,"ganancia":41.2299,"por_dolar":3.2959,"meses":"12/12"},{"id":"PIXEL","nivel":47,"coliseo":60,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":41.09,"acumulado":886.88,"contrato":true,"ganancia":135.1687,"por_dolar":3.2898,"meses":"11/12"},{"id":"CHZ","nivel":48,"coliseo":61,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":16.91,"acumulado":903.79,"contrato":true,"ganancia":54.9753,"por_dolar":3.2501,"meses":"10/12"},{"id":"ETHW","nivel":49,"coliseo":62,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":20.75,"acumulado":924.54,"contrato":true,"ganancia":66.1957,"por_dolar":3.1898,"meses":"12/12"},{"id":"POLYX","nivel":50,"coliseo":63,"escudo":"Q","historia":"verde","animo":"verde","riesgo":"verde","margen":25.22,"acumulado":949.76,"contrato":true,"ganancia":79.1956,"por_dolar":3.14,"meses":"11/12"},{"id":"ARPA","nivel":51,"coliseo":65,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":35.39,"acumulado":985.15,"contrato":true,"ganancia":105.2193,"por_dolar":2.9731,"meses":"11/12"},{"id":"SPK","nivel":52,"coliseo":66,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":26.17,"acumulado":1011.32,"contrato":true,"ganancia":76.1856,"por_dolar":2.9108,"meses":"11/12"},{"id":"ATH","nivel":53,"coliseo":67,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":33.52,"acumulado":1044.84,"contrato":true,"ganancia":93.2445,"por_dolar":2.7817,"meses":"10/12"},{"id":"1000TOSHI","nivel":54,"coliseo":68,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":24.87,"acumulado":1069.71,"contrato":true,"ganancia":66.5088,"por_dolar":2.6746,"meses":"12/12"},{"id":"ETHFI","nivel":55,"coliseo":70,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":45.42,"acumulado":1115.13,"contrato":true,"ganancia":106.4323,"por_dolar":2.3431,"meses":"11/12"},{"id":"PI","nivel":56,"coliseo":71,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":30.39,"acumulado":1145.52,"contrato":true,"ganancia":70.0079,"por_dolar":2.3034,"meses":"11/12"},{"id":"ANIME","nivel":57,"coliseo":73,"escudo":"Q","historia":"verde","animo":"verde","riesgo":"verde","margen":40.91,"acumulado":1186.43,"contrato":true,"ganancia":93.0293,"por_dolar":2.2743,"meses":"11/12"},{"id":"SUPER","nivel":58,"coliseo":74,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":22.18,"acumulado":1208.61,"contrato":true,"ganancia":49.7552,"por_dolar":2.2434,"meses":"9/12"},{"id":"ZEN","nivel":59,"coliseo":75,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":35.31,"acumulado":1243.92,"contrato":true,"ganancia":74.318,"por_dolar":2.1048,"meses":"11/11"},{"id":"ALGO","nivel":60,"coliseo":76,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":17.48,"acumulado":1261.4,"contrato":true,"ganancia":35.6163,"por_dolar":2.0372,"meses":"11/12"},{"id":"SKY","nivel":61,"coliseo":77,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":18.33,"acumulado":1279.73,"contrato":true,"ganancia":37.1803,"por_dolar":2.028,"meses":"10/12"},{"id":"EGLD","nivel":62,"coliseo":78,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":23.08,"acumulado":1302.81,"contrato":true,"ganancia":45.333,"por_dolar":1.9641,"meses":"10/12"},{"id":"ENS","nivel":63,"coliseo":80,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":37.64,"acumulado":1340.45,"contrato":true,"ganancia":60.7246,"por_dolar":1.6135,"meses":"12/12"},{"id":"ETC","nivel":64,"coliseo":81,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":20.3,"acumulado":1360.75,"contrato":true,"ganancia":31.864,"por_dolar":1.5696,"meses":"9/12"},{"id":"APT","nivel":65,"coliseo":82,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":27.46,"acumulado":1388.21,"contrato":true,"ganancia":39.7441,"por_dolar":1.4474,"meses":"10/12"},{"id":"1000000MOG","nivel":66,"coliseo":83,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":33.94,"acumulado":1422.15,"contrato":true,"ganancia":48.1798,"por_dolar":1.4194,"meses":"11/12"},{"id":"MANA","nivel":67,"coliseo":84,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":20.47,"acumulado":1442.62,"contrato":true,"ganancia":28.4465,"por_dolar":1.3897,"meses":"9/12"},{"id":"CAKE","nivel":68,"coliseo":85,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":9.78,"acumulado":1452.4,"contrato":true,"ganancia":13.592,"por_dolar":1.3892,"meses":"10/12"},{"id":"THETA","nivel":69,"coliseo":86,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":23.63,"acumulado":1476.03,"contrato":true,"ganancia":29.4286,"por_dolar":1.2452,"meses":"10/12"},{"id":"AAVE","nivel":70,"coliseo":87,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":22.83,"acumulado":1498.86,"contrato":true,"ganancia":28.3887,"por_dolar":1.2435,"meses":"11/12"},{"id":"CRO","nivel":71,"coliseo":88,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":30.05,"acumulado":1528.91,"contrato":true,"ganancia":36.5947,"por_dolar":1.2179,"meses":"10/12"},{"id":"DOT","nivel":72,"coliseo":89,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":29.07,"acumulado":1557.98,"contrato":true,"ganancia":34.8453,"por_dolar":1.1988,"meses":"12/12"},{"id":"1INCH","nivel":73,"coliseo":91,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":26.29,"acumulado":1584.27,"contrato":true,"ganancia":29.3274,"por_dolar":1.1153,"meses":"10/12"},{"id":"RAY","nivel":74,"coliseo":92,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":41.7,"acumulado":1625.97,"contrato":true,"ganancia":42.7635,"por_dolar":1.0256,"meses":"9/12"},{"id":"1000000BABYDOGE","nivel":75,"coliseo":93,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":22.43,"acumulado":1648.4,"contrato":true,"ganancia":22.1687,"por_dolar":0.9882,"meses":"10/12"},{"id":"AWE","nivel":76,"coliseo":94,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"verde","margen":48.41,"acumulado":1696.81,"contrato":true,"ganancia":40.0205,"por_dolar":0.8267,"meses":"11/12"},{"id":"AVAX","nivel":77,"coliseo":95,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":38.9,"acumulado":1735.71,"contrato":true,"ganancia":30.3609,"por_dolar":0.7805,"meses":"11/12"},{"id":"SHIB","nivel":78,"coliseo":96,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":30.69,"acumulado":1766.4,"contrato":true,"ganancia":19.0543,"por_dolar":0.6208,"meses":"10/12"},{"id":"LTC","nivel":79,"coliseo":100,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":25.14,"acumulado":1791.54,"contrato":true,"ganancia":9.6043,"por_dolar":0.3821,"meses":"9/12"},{"id":"XTZ","nivel":80,"coliseo":101,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":49.75,"acumulado":1841.29,"contrato":true,"ganancia":18.323,"por_dolar":0.3683,"meses":"8/11"},{"id":"COMP","nivel":81,"coliseo":102,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":43.38,"acumulado":1884.67,"contrato":true,"ganancia":10.0613,"por_dolar":0.2319,"meses":"9/12"},{"id":"YFI","nivel":82,"coliseo":104,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"verde","margen":38.03,"acumulado":1922.7,"contrato":true,"ganancia":4.6042,"por_dolar":0.1211,"meses":"8/11"},{"id":"COW","nivel":83,"coliseo":106,"escudo":"BTC","historia":"verde","animo":"amarillo","riesgo":"verde","margen":30.43,"acumulado":1953.13,"contrato":true,"ganancia":64.3201,"por_dolar":2.114,"meses":"10/12"},{"id":"1000FLOKI","nivel":84,"coliseo":108,"escudo":"BTC","historia":"verde","animo":"amarillo","riesgo":"verde","margen":26.06,"acumulado":1979.19,"contrato":true,"ganancia":30.5867,"por_dolar":1.1735,"meses":"8/12"},{"id":"RUNE","nivel":85,"coliseo":110,"escudo":"BTC","historia":"verde","animo":"amarillo","riesgo":"verde","margen":17.86,"acumulado":1997.05,"contrato":true,"ganancia":10.7842,"por_dolar":0.6038,"meses":"7/12"},{"id":"ADA","nivel":86,"coliseo":112,"escudo":"BTC","historia":"verde","animo":"amarillo","riesgo":"verde","margen":35.49,"acumulado":2032.54,"contrato":true,"ganancia":16.8969,"por_dolar":0.4761,"meses":"8/12"},{"id":"MEGA","nivel":87,"coliseo":120,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":25.43,"acumulado":2057.97,"contrato":true,"ganancia":563.7246,"por_dolar":22.165,"meses":"11/12"},{"id":"AVAAI","nivel":88,"coliseo":121,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":24.97,"acumulado":2082.94,"contrato":true,"ganancia":522.8954,"por_dolar":20.9396,"meses":"12/12"},{"id":"PUMPFUN","nivel":89,"coliseo":122,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":12.26,"acumulado":2095.2,"contrato":true,"ganancia":124.923,"por_dolar":10.1917,"meses":"12/12"},{"id":"STABLE","nivel":90,"coliseo":123,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":22.77,"acumulado":2117.97,"contrato":true,"ganancia":206.3215,"por_dolar":9.0615,"meses":"12/12"},{"id":"COOKIE","nivel":91,"coliseo":124,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":20.8,"acumulado":2138.77,"contrato":true,"ganancia":167.1117,"por_dolar":8.036,"meses":"12/12"},{"id":"ALICE","nivel":92,"coliseo":126,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":29.35,"acumulado":2168.12,"contrato":true,"ganancia":216.7267,"por_dolar":7.3848,"meses":"11/12"},{"id":"ZRO","nivel":93,"coliseo":127,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":19.29,"acumulado":2187.41,"contrato":true,"ganancia":137.5948,"por_dolar":7.132,"meses":"11/11"},{"id":"SATS","nivel":94,"coliseo":128,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":22.02,"acumulado":2187.41,"contrato":false,"ganancia":139.2268,"por_dolar":6.3227,"meses":"12/12"},{"id":"C","nivel":95,"coliseo":129,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":29.66,"acumulado":2217.07,"contrato":true,"ganancia":182.2785,"por_dolar":6.1451,"meses":"12/12"},{"id":"RARE","nivel":96,"coliseo":131,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":35.49,"acumulado":2252.56,"contrato":true,"ganancia":215.8734,"por_dolar":6.0834,"meses":"11/12"},{"id":"PLUME","nivel":97,"coliseo":132,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":19.42,"acumulado":2271.98,"contrato":true,"ganancia":109.8413,"por_dolar":5.6546,"meses":"11/12"},{"id":"MEME","nivel":98,"coliseo":133,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":23.52,"acumulado":2295.5,"contrato":true,"ganancia":125.5706,"por_dolar":5.338,"meses":"10/12"},{"id":"AT","nivel":99,"coliseo":135,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":26.36,"acumulado":2321.86,"contrato":true,"ganancia":128.5541,"por_dolar":4.876,"meses":"12/12"},{"id":"SAPIEN","nivel":100,"coliseo":136,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":28.9,"acumulado":2350.76,"contrato":true,"ganancia":137.3092,"por_dolar":4.7505,"meses":"12/12"},{"id":"SENT","nivel":101,"coliseo":137,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":34.85,"acumulado":2385.61,"contrato":true,"ganancia":159.6693,"por_dolar":4.5816,"meses":"12/12"},{"id":"VANA","nivel":102,"coliseo":138,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":25.1,"acumulado":2410.71,"contrato":true,"ganancia":113.0843,"por_dolar":4.506,"meses":"11/12"},{"id":"MIRA","nivel":103,"coliseo":139,"escudo":"Q","historia":"verde","animo":"verde","riesgo":"amarillo","margen":19.42,"acumulado":2430.13,"contrato":true,"ganancia":80.6954,"por_dolar":4.1553,"meses":"10/12"},{"id":"B2","nivel":104,"coliseo":140,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":74.72,"acumulado":2504.85,"contrato":true,"ganancia":306.2006,"por_dolar":4.0977,"meses":"12/12"},{"id":"LUMIA","nivel":105,"coliseo":141,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":61.47,"acumulado":2566.32,"contrato":true,"ganancia":237.0688,"por_dolar":3.8564,"meses":"12/12"},{"id":"SXT","nivel":106,"coliseo":142,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":25.22,"acumulado":2591.54,"contrato":true,"ganancia":94.231,"por_dolar":3.7362,"meses":"11/12"},{"id":"WAL","nivel":107,"coliseo":143,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":26.05,"acumulado":2617.59,"contrato":true,"ganancia":96.9968,"por_dolar":3.7228,"meses":"10/12"},{"id":"ZORA","nivel":108,"coliseo":144,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":28.73,"acumulado":2646.32,"contrato":true,"ganancia":104.8854,"por_dolar":3.6513,"meses":"11/11"},{"id":"SKL","nivel":109,"coliseo":145,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":37.26,"acumulado":2683.58,"contrato":true,"ganancia":134.0352,"por_dolar":3.5975,"meses":"12/12"},{"id":"SQD","nivel":110,"coliseo":146,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":43.47,"acumulado":2727.05,"contrato":true,"ganancia":153.8451,"por_dolar":3.5388,"meses":"11/12"},{"id":"TWT","nivel":111,"coliseo":147,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":11.75,"acumulado":2738.8,"contrato":true,"ganancia":39.2462,"por_dolar":3.3398,"meses":"9/12"},{"id":"MERL","nivel":112,"coliseo":148,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":46.61,"acumulado":2785.41,"contrato":true,"ganancia":155.5485,"por_dolar":3.3369,"meses":"11/12"},{"id":"TNSR","nivel":113,"coliseo":150,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":57.13,"acumulado":2842.54,"contrato":true,"ganancia":181.9593,"por_dolar":3.1852,"meses":"12/12"},{"id":"AGLD","nivel":114,"coliseo":151,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":35.58,"acumulado":2878.12,"contrato":true,"ganancia":112.2679,"por_dolar":3.1557,"meses":"11/12"},{"id":"FARTCOIN","nivel":115,"coliseo":153,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":31.53,"acumulado":2909.65,"contrato":true,"ganancia":96.7512,"por_dolar":3.0682,"meses":"10/12"},{"id":"THE","nivel":116,"coliseo":154,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":50.6,"acumulado":2960.25,"contrato":true,"ganancia":152.8631,"por_dolar":3.0211,"meses":"12/12"},{"id":"XLM","nivel":117,"coliseo":155,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":11.64,"acumulado":2971.89,"contrato":true,"ganancia":35.1487,"por_dolar":3.0184,"meses":"10/12"},{"id":"CORE","nivel":118,"coliseo":156,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":69.43,"acumulado":3041.32,"contrato":true,"ganancia":207.3931,"por_dolar":2.987,"meses":"10/12"},{"id":"DOLO","nivel":119,"coliseo":157,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":37.27,"acumulado":3078.59,"contrato":true,"ganancia":111.3113,"por_dolar":2.9866,"meses":"11/12"},{"id":"CGPT","nivel":120,"coliseo":158,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":26.51,"acumulado":3105.1,"contrato":true,"ganancia":76.4665,"por_dolar":2.8839,"meses":"11/12"},{"id":"ACT","nivel":121,"coliseo":159,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":54.97,"acumulado":3160.07,"contrato":true,"ganancia":158.2508,"por_dolar":2.8789,"meses":"11/12"},{"id":"CYBER","nivel":122,"coliseo":160,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":38.44,"acumulado":3198.51,"contrato":true,"ganancia":108.8504,"por_dolar":2.8319,"meses":"12/12"},{"id":"CELO","nivel":123,"coliseo":161,"escudo":"Q","historia":"verde","animo":"verde","riesgo":"amarillo","margen":17.11,"acumulado":3215.62,"contrato":true,"ganancia":48.1616,"por_dolar":2.8141,"meses":"10/12"},{"id":"RSR","nivel":124,"coliseo":162,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":22.5,"acumulado":3238.12,"contrato":true,"ganancia":63.2018,"por_dolar":2.8092,"meses":"11/12"},{"id":"EIGEN","nivel":125,"coliseo":163,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":21.93,"acumulado":3260.05,"contrato":true,"ganancia":61.3127,"por_dolar":2.7955,"meses":"11/12"},{"id":"ARK","nivel":126,"coliseo":164,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":45.29,"acumulado":3305.34,"contrato":true,"ganancia":122.9477,"por_dolar":2.7144,"meses":"11/12"},{"id":"WOO","nivel":127,"coliseo":165,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":34.32,"acumulado":3339.66,"contrato":true,"ganancia":89.8774,"por_dolar":2.6186,"meses":"12/12"},{"id":"2Z","nivel":128,"coliseo":166,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":25.68,"acumulado":3365.34,"contrato":true,"ganancia":66.0122,"por_dolar":2.5703,"meses":"11/12"},{"id":"DYDX","nivel":129,"coliseo":167,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":35.25,"acumulado":3400.59,"contrato":true,"ganancia":86.6361,"por_dolar":2.4576,"meses":"12/12"},{"id":"CVX","nivel":130,"coliseo":168,"escudo":"Q","historia":"verde","animo":"verde","riesgo":"amarillo","margen":19.62,"acumulado":3420.21,"contrato":true,"ganancia":47.345,"por_dolar":2.4134,"meses":"9/12"},{"id":"PROVE","nivel":131,"coliseo":169,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":28.56,"acumulado":3448.77,"contrato":true,"ganancia":64.369,"por_dolar":2.2539,"meses":"11/12"},{"id":"METIS","nivel":132,"coliseo":170,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":39.49,"acumulado":3488.26,"contrato":true,"ganancia":87.7895,"por_dolar":2.2229,"meses":"11/12"},{"id":"SHELL","nivel":133,"coliseo":171,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":57.29,"acumulado":3545.55,"contrato":true,"ganancia":125.9103,"por_dolar":2.1976,"meses":"11/12"},{"id":"APE","nivel":134,"coliseo":174,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":60.93,"acumulado":3606.48,"contrato":true,"ganancia":122.763,"por_dolar":2.0147,"meses":"12/12"},{"id":"SYRUP","nivel":135,"coliseo":175,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":22.93,"acumulado":3629.41,"contrato":true,"ganancia":45.521,"por_dolar":1.9851,"meses":"10/12"},{"id":"PYTH","nivel":136,"coliseo":176,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":27.24,"acumulado":3656.65,"contrato":true,"ganancia":53.5755,"por_dolar":1.9665,"meses":"9/12"},{"id":"REZ","nivel":137,"coliseo":177,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":45.71,"acumulado":3702.36,"contrato":true,"ganancia":89.2032,"por_dolar":1.9517,"meses":"10/12"},{"id":"TURTLE","nivel":138,"coliseo":178,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":35.74,"acumulado":3738.1,"contrato":true,"ganancia":67.0114,"por_dolar":1.8751,"meses":"9/12"},{"id":"ERA","nivel":139,"coliseo":179,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":60.31,"acumulado":3798.41,"contrato":true,"ganancia":109.8911,"por_dolar":1.822,"meses":"11/12"},{"id":"CHR","nivel":140,"coliseo":180,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":46.29,"acumulado":3844.7,"contrato":true,"ganancia":81.3792,"por_dolar":1.7579,"meses":"10/12"},{"id":"0G","nivel":141,"coliseo":181,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":56.87,"acumulado":3901.57,"contrato":true,"ganancia":97.9363,"por_dolar":1.7221,"meses":"10/12"},{"id":"SIGN","nivel":142,"coliseo":182,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":45.67,"acumulado":3947.24,"contrato":true,"ganancia":76.9543,"por_dolar":1.685,"meses":"10/12"},{"id":"BRETT","nivel":143,"coliseo":183,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":42.68,"acumulado":3989.92,"contrato":true,"ganancia":71.687,"por_dolar":1.6798,"meses":"10/12"},{"id":"CARV","nivel":144,"coliseo":184,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":47.49,"acumulado":4037.41,"contrato":true,"ganancia":79.7135,"por_dolar":1.6787,"meses":"10/12"},{"id":"SUSHI","nivel":145,"coliseo":185,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":33.73,"acumulado":4071.14,"contrato":true,"ganancia":55.5767,"por_dolar":1.6479,"meses":"11/12"},{"id":"API3","nivel":146,"coliseo":186,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":38.7,"acumulado":4109.84,"contrato":true,"ganancia":63.549,"por_dolar":1.642,"meses":"11/12"},{"id":"DYM","nivel":147,"coliseo":187,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":47.43,"acumulado":4157.27,"contrato":true,"ganancia":77.3003,"por_dolar":1.6298,"meses":"10/12"},{"id":"MEW","nivel":148,"coliseo":188,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":25.9,"acumulado":4183.17,"contrato":true,"ganancia":42.1699,"por_dolar":1.6284,"meses":"10/12"},{"id":"F","nivel":149,"coliseo":189,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":71.38,"acumulado":4254.55,"contrato":true,"ganancia":115.7837,"por_dolar":1.6222,"meses":"10/12"},{"id":"XAI","nivel":150,"coliseo":190,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":63.83,"acumulado":4318.38,"contrato":true,"ganancia":99.1317,"por_dolar":1.553,"meses":"11/12"},{"id":"POPCAT","nivel":151,"coliseo":191,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":45.62,"acumulado":4364.0,"contrato":true,"ganancia":70.7495,"por_dolar":1.5509,"meses":"11/12"},{"id":"SOMI","nivel":152,"coliseo":192,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":55.6,"acumulado":4419.6,"contrato":true,"ganancia":84.6818,"por_dolar":1.523,"meses":"10/12"},{"id":"BEL","nivel":153,"coliseo":193,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":64.82,"acumulado":4484.42,"contrato":true,"ganancia":96.9473,"por_dolar":1.4956,"meses":"10/12"},{"id":"SAFE","nivel":154,"coliseo":195,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":32.1,"acumulado":4516.52,"contrato":true,"ganancia":46.9447,"por_dolar":1.4623,"meses":"9/12"},{"id":"SSV","nivel":155,"coliseo":196,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":37.32,"acumulado":4553.84,"contrato":true,"ganancia":54.4405,"por_dolar":1.4587,"meses":"9/12"},{"id":"POWR","nivel":156,"coliseo":198,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":53.13,"acumulado":4606.97,"contrato":true,"ganancia":74.0882,"por_dolar":1.3945,"meses":"11/12"},{"id":"DEEP","nivel":157,"coliseo":199,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":39.24,"acumulado":4646.21,"contrato":true,"ganancia":54.5128,"por_dolar":1.3891,"meses":"9/12"},{"id":"BIGTIME","nivel":158,"coliseo":202,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":39.85,"acumulado":4686.06,"contrato":true,"ganancia":52.0207,"por_dolar":1.3053,"meses":"9/12"},{"id":"1000CAT","nivel":159,"coliseo":203,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":49.68,"acumulado":4735.74,"contrato":true,"ganancia":64.4987,"por_dolar":1.2984,"meses":"12/12"},{"id":"TRB","nivel":160,"coliseo":205,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":66.21,"acumulado":4801.95,"contrato":true,"ganancia":84.5813,"por_dolar":1.2774,"meses":"12/12"},{"id":"BAT","nivel":161,"coliseo":206,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":27.38,"acumulado":4829.33,"contrato":true,"ganancia":34.6963,"por_dolar":1.2674,"meses":"10/12"},{"id":"RED","nivel":162,"coliseo":207,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":66.84,"acumulado":4896.17,"contrato":true,"ganancia":82.0224,"por_dolar":1.2271,"meses":"10/12"},{"id":"CKB","nivel":163,"coliseo":208,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":72.63,"acumulado":4968.8,"contrato":true,"ganancia":88.9836,"por_dolar":1.2251,"meses":"12/12"},{"id":"1000NEIROCTO","nivel":164,"coliseo":209,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":69.17,"acumulado":5037.97,"contrato":true,"ganancia":84.4376,"por_dolar":1.2207,"meses":"12/12"},{"id":"WIF","nivel":165,"coliseo":210,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":40.72,"acumulado":5078.69,"contrato":true,"ganancia":48.4466,"por_dolar":1.1899,"meses":"10/12"},{"id":"SAND","nivel":166,"coliseo":211,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":41.04,"acumulado":5119.73,"contrato":true,"ganancia":45.1761,"por_dolar":1.1009,"meses":"10/12"},{"id":"WLFI","nivel":167,"coliseo":212,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":54.38,"acumulado":5174.11,"contrato":true,"ganancia":58.2718,"por_dolar":1.0716,"meses":"12/12"},{"id":"RPL","nivel":168,"coliseo":213,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":57.72,"acumulado":5231.83,"contrato":true,"ganancia":61.3822,"por_dolar":1.0634,"meses":"10/12"},{"id":"UMA","nivel":169,"coliseo":214,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":76.17,"acumulado":5308.0,"contrato":true,"ganancia":79.8864,"por_dolar":1.0488,"meses":"12/12"},{"id":"ALT","nivel":170,"coliseo":215,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":62.49,"acumulado":5370.49,"contrato":true,"ganancia":64.9203,"por_dolar":1.0389,"meses":"10/12"},{"id":"BSV","nivel":171,"coliseo":217,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":26.9,"acumulado":5397.39,"contrato":true,"ganancia":24.2209,"por_dolar":0.9004,"meses":"11/12"},{"id":"WLD","nivel":172,"coliseo":218,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":40.77,"acumulado":5438.16,"contrato":true,"ganancia":32.0487,"por_dolar":0.7861,"meses":"9/12"},{"id":"UNI","nivel":173,"coliseo":220,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":35.87,"acumulado":5474.03,"contrato":true,"ganancia":20.3153,"por_dolar":0.5664,"meses":"9/12"},{"id":"PUNDIX","nivel":174,"coliseo":221,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":70.4,"acumulado":5544.43,"contrato":true,"ganancia":33.3263,"por_dolar":0.4734,"meses":"9/12"},{"id":"XRP","nivel":175,"coliseo":223,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":53.35,"acumulado":5597.78,"contrato":true,"ganancia":23.0106,"por_dolar":0.4313,"meses":"9/11"},{"id":"ZIL","nivel":176,"coliseo":224,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":69.1,"acumulado":5666.88,"contrato":true,"ganancia":25.7588,"por_dolar":0.3728,"meses":"9/11"},{"id":"POL","nivel":177,"coliseo":225,"escudo":"sin escudo","historia":"verde","animo":"verde","riesgo":"amarillo","margen":54.31,"acumulado":5721.19,"contrato":true,"ganancia":17.8589,"por_dolar":0.3288,"meses":"10/12"},{"id":"RVN","nivel":178,"coliseo":226,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":31.95,"acumulado":5753.14,"contrato":true,"ganancia":8.4322,"por_dolar":0.2639,"meses":"9/12"},{"id":"VET","nivel":179,"coliseo":227,"escudo":"BTC","historia":"verde","animo":"verde","riesgo":"amarillo","margen":60.21,"acumulado":5813.35,"contrato":true,"ganancia":14.9808,"por_dolar":0.2488,"meses":"11/12"},{"id":"CTR","nivel":180,"coliseo":351,"escudo":"sin escudo","historia":"amarillo","animo":"verde","riesgo":"verde","margen":11.07,"acumulado":5824.42,"contrato":true,"ganancia":137.8198,"por_dolar":12.4464,"meses":"6/6"},{"id":"ZKP","nivel":181,"coliseo":352,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":16.51,"acumulado":5840.93,"contrato":true,"ganancia":152.5736,"por_dolar":9.2406,"meses":"10/11"},{"id":"LIT","nivel":182,"coliseo":354,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":30.78,"acumulado":5871.71,"contrato":true,"ganancia":232.6012,"por_dolar":7.558,"meses":"9/11"},{"id":"PHAROS","nivel":183,"coliseo":356,"escudo":"sin escudo","historia":"amarillo","animo":"verde","riesgo":"verde","margen":18.5,"acumulado":5890.21,"contrato":true,"ganancia":124.7239,"por_dolar":6.7423,"meses":"6/6"},{"id":"CFG","nivel":184,"coliseo":358,"escudo":"sin escudo","historia":"amarillo","animo":"verde","riesgo":"verde","margen":17.15,"acumulado":5907.36,"contrato":true,"ganancia":102.2109,"por_dolar":5.9596,"meses":"8/8"},{"id":"BMNR","nivel":185,"coliseo":359,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":6.47,"acumulado":5913.83,"contrato":true,"ganancia":37.6377,"por_dolar":5.8212,"meses":"7/7"},{"id":"ASML","nivel":186,"coliseo":360,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":3.2,"acumulado":5917.03,"contrato":true,"ganancia":16.7964,"por_dolar":5.2541,"meses":"5/6"},{"id":"HPE","nivel":187,"coliseo":361,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":8.99,"acumulado":5926.02,"contrato":true,"ganancia":38.6404,"por_dolar":4.2995,"meses":"5/6"},{"id":"GLW","nivel":188,"coliseo":362,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":7.88,"acumulado":5933.9,"contrato":true,"ganancia":32.4935,"por_dolar":4.1228,"meses":"6/6"},{"id":"CRCL","nivel":189,"coliseo":366,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":13.5,"acumulado":5947.4,"contrato":true,"ganancia":41.8166,"por_dolar":3.0966,"meses":"7/9"},{"id":"ASTS","nivel":190,"coliseo":372,"escudo":"SP","historia":"amarillo","animo":"verde","riesgo":"verde","margen":21.38,"acumulado":5968.78,"contrato":true,"ganancia":47.9945,"por_dolar":2.2451,"meses":"5/6"},{"id":"GEV","nivel":191,"coliseo":373,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":11.41,"acumulado":5980.19,"contrato":true,"ganancia":23.8452,"por_dolar":2.0896,"meses":"6/6"},{"id":"RKLB","nivel":192,"coliseo":375,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":22.53,"acumulado":6002.72,"contrato":true,"ganancia":39.45,"por_dolar":1.7508,"meses":"6/7"},{"id":"XPT","nivel":193,"coliseo":376,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":7.03,"acumulado":6009.75,"contrato":true,"ganancia":12.0405,"por_dolar":1.7118,"meses":"7/10"},{"id":"BB","nivel":194,"coliseo":381,"escudo":"Q","historia":"amarillo","animo":"verde","riesgo":"verde","margen":24.55,"acumulado":6034.3,"contrato":true,"ganancia":30.8631,"por_dolar":1.2569,"meses":"5/6"},{"id":"XPD","nivel":195,"coliseo":383,"escudo":"BTC","historia":"amarillo","animo":"verde","riesgo":"verde","margen":13.75,"acumulado":6048.05,"contrato":true,"ganancia":15.2726,"por_dolar":1.1108,"meses":"8/10"},{"id":"LLY","nivel":196,"coliseo":384,"escudo":"sin escudo","historia":"amarillo","animo":"verde","riesgo":"verde","margen":8.11,"acumulado":6056.16,"contrato":true,"ganancia":7.2786,"por_dolar":0.8972,"meses":"6/7"},{"id":"GME","nivel":197,"coliseo":386,"escudo":"sin escudo","historia":"amarillo","animo":"verde","riesgo":"verde","margen":27.9,"acumulado":6084.06,"contrato":true,"ganancia":13.3456,"por_dolar":0.4783,"meses":"6/7"}].map((s) => Object.assign({ oficio: "dormido", lado: "plano", beru: "por desbloquear", iron: "dormido" }, s));
+
+    const FOTO_ACECHO = {
+      oficio: "acecho", lado: "plano", monedas: 0, paso: 0.1, remanente: 0,
+      caza: { estado: "espera campana", cero: 92.6, vacioAbajo: 91.49, vacioArriba: 93.71, wake: 92.6 },
+      beru: null, iron: null, hechos: [{ quien: "Beru", texto: "despertar · precio 92,60" }]
+    };
+    const FOTO_ARMADO = {
+      oficio: "cazando", lado: "plano", monedas: 0, paso: 0.1, remanente: 0,
+      caza: { estado: "armado · espera Oz (largo)", lado: "largo", origen: "vacío", cero: 92.6, extremo: 91.3, oz: 91.48, vacioAbajo: 91.49, vacioArriba: 93.71 },
+      beru: null, iron: null, hechos: [{ quien: "Caza", texto: "Vacío abajo · tocó 91,30" }]
+    };
+    const FOTO_TOMA = {
+      oficio: "cazando", lado: "largo", monedas: 2.2, paso: 0.1, remanente: 0.04,
+      caza: {
+        estado: "largo · Red viva abajo", lado: "largo", origen: "vacío", cero: 92.6,
+        compra: 91.49, red: 90.85, sangre: 92.59, sangrePct: "1,2", redPct: "0,7",
+        peldano: 1, sala: "roja", masa: 0.20, ultima: 0.20, compras: 1, redes: 0, sangres: 0,
+        engorde: "0,20 $", redMental: 0
+      },
+      beru: { monedas: 2.2, quiebre: 90.12, suelo: 91.49, promedio: 91.49, sello: "aún sin sello", clase: "normal" },
+      iron: null,
+      hechos: [{ quien: "Caza", texto: "toma · Oz 91,49 · largo · 0,20 $" }]
+    };
+    const FOTO_RED = {
+      oficio: "cazando", lado: "largo", monedas: 4.4, paso: 0.1, remanente: 0.02,
+      caza: {
+        estado: "largo · Red viva abajo", lado: "largo", origen: "red", cero: 92.6,
+        compra: 91.49, red: 90.76, sangre: 92.68, sangrePct: "1,3", redPct: "0,8",
+        peldano: 2, sala: "roja", masa: 0.403, ultima: 0.203, compras: 1, redes: 1, sangres: 0,
+        engorde: "0,203 $", redMental: 1
+      },
+      beru: { monedas: 4.4, quiebre: 90.12, suelo: 91.12, promedio: 91.12, sello: "aún sin sello", clase: "normal" },
+      iron: legion("largo", 91.12, [
+        { n: 1, mon: 4.4, prom: 91.12, uno: 90.21, act: 91.76, armado: false }
+      ]),
+      hechos: [
+        { quien: "Caza", texto: "Red · 90,85 · largo · 0,203 $" },
+        { quien: "Iron", texto: "nace la legión larga · cero 91,12" }
+      ]
+    };
+    const FOTO_SANGRE = {
+      oficio: "cazando", lado: "corto", monedas: 2.1, paso: 0.1, remanente: 0,
+      caza: {
+        estado: "rastro de Sangre (corto)", lado: "corto", origen: "sangre", cero: 91.49,
+        extremo: 93.1, oz: 92.91, sangre: null, sangrePct: "1,2", redPct: "0,7",
+        peldano: 1, sala: "roja", masa: 0.20, ultima: 0.20, compras: 1, redes: 1, sangres: 1,
+        engorde: "0,20 $", redMental: 0
+      },
+      beru: { monedas: -2.1, quiebre: 94.2, suelo: 92.91, promedio: 92.91, sello: "aún sin sello", clase: "normal" },
+      iron: legion("corto", 92.91, [
+        { n: 1, mon: 2.1, prom: 92.91, uno: 93.84, act: 92.26, armado: false }
+      ]),
+      hechos: [
+        { quien: "Caza", texto: "sangre · cancela la Red · arma el corto con engorde · una sola posición" },
+        { quien: "Iron", texto: "cierra el tramo largo y nace la legión corta" }
+      ]
+    };
+
+    function quieta(foto) {
+      const copia = Object.assign({}, foto);
+      copia.hechos = [];
+      if (copia.caza) copia.caza = Object.assign({}, copia.caza);
+      return copia;
+    }
+
+    function caminoLtc() {
+      const cierres = [
+        92.55, 92.62, 92.48, 92.58, 92.60,
+        92.20, 91.70, 91.42, 91.30, 91.50,
+        91.58, 91.62, 91.40, 91.10, 90.92, 90.78, 90.90,
+        91.05, 91.40, 91.85, 92.20, 92.55, 92.80, 93.05, 92.90
+      ];
+      const fotos = [];
+      for (let i = 0; i < cierres.length; i++) {
+        if (i === 0) fotos.push(FOTO_ACECHO);
+        else if (i === 8) fotos.push(FOTO_ARMADO);
+        else if (i === 11) fotos.push(FOTO_TOMA);
+        else if (i === 16) fotos.push(FOTO_RED);
+        else if (i === 24) fotos.push(FOTO_SANGRE);
+        else if (i < 8) fotos.push(quieta(FOTO_ACECHO));
+        else if (i < 11) fotos.push(quieta(FOTO_ARMADO));
+        else if (i < 16) fotos.push(quieta(FOTO_TOMA));
+        else fotos.push(quieta(FOTO_RED));
+      }
+      return cierres.map((c, i) => {
+        const o = i === 0 ? 92.40 : cierres[i - 1];
+        const h = Math.max(o, c) + 0.08;
+        const l = Math.min(o, c) - 0.08;
+        const min = String(10 + i).padStart(2, "0");
+        return vela("20 dic, 08:" + min, o, h, l, c, fotos[i]);
+      });
+    }
+
+    const CAMINO = { LTC: caminoLtc() };
+
+    function vela(hora, o, h, l, c, foto) {
+      return { hora, o, h, l, c, foto };
+    }
+    function legion(lado, cero, tramos) {
+      return {
+        modo: "legión", lado, clase: "normal", gap: "0,7", tramo: "10",
+        cero, mega: lado === "largo" ? cero * 1.01 : cero * 0.99,
+        megaArmado: false, vivos: tramos.length, cerrado: 0, tocoMega: false, toques: 0, tramos
+      };
+    }
+
+    const lista = document.getElementById("lista");
+    const filtros = document.getElementById("filtros");
+    let filtro = "todos";
+    let santoAbierto = null;
+    let paso = 0;
+
+    const NOMBRE_ESCUDO = { BTC: "escudo BTC", SP: "escudo SP", Q: "escudo Q", "sin escudo": "sin escudo" };
+    function dinero(n) {
+      return Number(n).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $";
+    }
+    function luz(nombre, color) {
+      return "<span><i class='" + color + "'></i>" + nombre + " " + color + "</span>";
+    }
+
+    document.getElementById("resumen-flota").textContent =
+      "Niveles a desbloquear: " + FLOTA.length + " santos, en el orden del ranking final. Todos siguen dormidos. Manos cerradas. Igris de baja.";
+
+    [["todos", "todos"], ["BTC", "escudo BTC"], ["SP", "escudo SP"], ["Q", "escudo Q"], ["sin escudo", "sin escudo"]].forEach(([clave, nombre]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const cuantos = clave === "todos" ? FLOTA.length : FLOTA.filter((s) => s.escudo === clave).length;
+      b.textContent = nombre + " · " + cuantos;
+      b.dataset.filtro = clave;
+      if (clave === "todos") b.classList.add("on");
+      b.addEventListener("click", () => { filtro = clave; pintarFlota(); });
+      filtros.appendChild(b);
+    });
+
+    let busqueda = "";
+    document.getElementById("buscar").addEventListener("input", (ev) => {
+      busqueda = ev.target.value.trim().toUpperCase();
+      pintarFlota();
+    });
+
+    function pintarFlota() {
+      filtros.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.filtro === filtro));
+      lista.replaceChildren();
+      FLOTA.filter((s) => (filtro === "todos" || s.escudo === filtro) && (!busqueda || s.id.includes(busqueda))).forEach((s) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "santo";
+        btn.dataset.santo = s.id;
+        btn.innerHTML = "<div class='cabeza'><strong>" + s.id + "</strong><span class='nivel'>Nivel " + s.nivel + " de " + FLOTA.length + "</span></div>"
+          + "<div class='estado'>por desbloquear · dormido · <span class='escudo'>" + NOMBRE_ESCUDO[s.escudo] + "</span></div>"
+          + "<div class='semaforos'>" + luz("historia", s.historia) + luz("ánimo", s.animo) + luz("riesgo", s.riesgo) + "</div>"
+          + "<div class='quien'>Puesto en el Coliseo: " + s.coliseo
+          + "<br>Margen anotado: " + dinero(s.margen)
+          + (s.contrato ? "<br>Suma de márgenes hasta este nivel: " + dinero(s.acumulado) : "")
+          + "<br>Igris: de baja</div>"
+          + (s.contrato ? "" : "<div class='aviso-contrato'>MEXC no tiene contrato anotado para este santo. El capitán lo salta al recorrer la lista.</div>");
+        btn.addEventListener("click", () => abrirCampo(s.id));
+        lista.appendChild(btn);
+      });
+      if (!lista.children.length) {
+        const p = document.createElement("p");
+        p.className = "nota";
+        p.textContent = "Ningún santo coincide.";
+        lista.appendChild(p);
+      }
+    }
+
+    function abrir(id) {
+      document.querySelector(".marco").scrollLeft = 0;
+      document.getElementById(id).classList.add("abierta");
+      document.getElementById(id).scrollTop = 0;
+    }
+    function cerrar(id) { document.getElementById(id).classList.remove("abierta"); }
+
+    document.querySelector("[data-abrir='flota']").addEventListener("click", () => { pintarFlota(); abrir("flota"); });
+    document.querySelector("[data-cerrar='flota']").addEventListener("click", () => cerrar("flota"));
+    document.querySelector("[data-cerrar='campo']").addEventListener("click", () => cerrar("campo"));
+    document.querySelector("[data-igris]").addEventListener("click", () => mostrarVelo(
+      "Igris de baja",
+      "En MEXC el inverso no bebe del mismo aire que el lineal. Igris no camina. Su foto queda en el santo, apagada, lista para el día que vuelva."
+    ));
+    document.querySelectorAll("[data-sello]").forEach((btn) => {
+      btn.addEventListener("click", () => mostrarVelo(
+        btn.dataset.sello,
+        "Este sello se queda en la cascada. La mirada de ahora entra por Beru."
+      ));
+    });
+    function mostrarVelo(titulo, texto) {
+      document.getElementById("velo-titulo").textContent = titulo;
+      document.getElementById("velo-texto").textContent = texto;
+      document.getElementById("velo").classList.add("abierto");
+    }
+    document.getElementById("velo-cerrar").addEventListener("click", () => document.getElementById("velo").classList.remove("abierto"));
+
+    function caminoDe(id) {
+      if (CAMINO[id]) return CAMINO[id];
+      const base = FLOTA.find((s) => s.id === id) || { oficio: "dormido", lado: "plano", beru: "por desbloquear" };
+      return [vela("20 dic, 08:40", 1, 1, 1, 1, {
+        oficio: base.oficio, lado: base.lado, monedas: 0, paso: 1, remanente: 0,
+        caza: { estado: base.beru, cero: null },
+        beru: null, iron: null,
+        hechos: []
+      })];
+    }
+
+    function abrirCampo(id) {
+      santoAbierto = id;
+      paso = caminoDe(id).length - 1;
+      document.getElementById("nombre-santo").textContent = id;
+      abrir("campo");
+      pintarCampo();
+    }
+
+    function fila(dl, nombre, valor) {
+      if (valor == null || valor === "") return;
+      const dt = document.createElement("dt");
+      dt.textContent = nombre;
+      const dd = document.createElement("dd");
+      dd.textContent = String(valor);
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    }
+    function bloque(titulo, clase) {
+      const art = document.createElement("article");
+      art.className = "bloque" + (clase ? " " + clase : "");
+      const h = document.createElement("h2");
+      h.textContent = titulo;
+      art.appendChild(h);
+      return art;
+    }
+    function coma(n) {
+      if (n == null || n === "") return "—";
+      if (typeof n !== "number") return String(n);
+      return String(Math.round(n * 1000) / 1000).replace(".", ",");
+    }
+
+    function pintarCampo() {
+      const dias = caminoDe(santoAbierto);
+      paso = Math.max(0, Math.min(dias.length - 1, paso));
+      const dia = dias[paso];
+      const f = dia.foto;
+      const hayCamino = Boolean(CAMINO[santoAbierto]);
+      document.getElementById("cuando").textContent = hayCamino ? "Vela " + (paso + 1) + " / " + dias.length + " · " + dia.hora : "";
+      document.querySelector(".paso").style.display = hayCamino ? "" : "none";
+      document.getElementById("grafica").style.display = hayCamino ? "" : "none";
+      document.querySelector(".leyenda").style.display = hayCamino ? "" : "none";
+      document.getElementById("sin-camino").style.display = hayCamino ? "none" : "";
+      document.getElementById("hechos").closest("section").style.display = hayCamino ? "" : "none";
+      dibujar(dias, paso);
+      const fotos = document.getElementById("fotos");
+      fotos.replaceChildren();
+
+      const nivelSanto = FLOTA.find((s) => s.id === santoAbierto);
+      if (nivelSanto) {
+        const nivel = bloque("Nivel a desbloquear", "vivo");
+        const dlN = document.createElement("dl");
+        fila(dlN, "nivel", nivelSanto.nivel + " de " + FLOTA.length);
+        fila(dlN, "estado", "por desbloquear · dormido");
+        fila(dlN, "escudo", NOMBRE_ESCUDO[nivelSanto.escudo]);
+        fila(dlN, "puesto en el Coliseo", nivelSanto.coliseo);
+        fila(dlN, "historia", nivelSanto.historia);
+        fila(dlN, "ánimo", nivelSanto.animo);
+        fila(dlN, "riesgo", nivelSanto.riesgo);
+        fila(dlN, "ganancia", coma(nivelSanto.ganancia));
+        fila(dlN, "ganancia por dólar", coma(nivelSanto.por_dolar));
+        fila(dlN, "meses en positivo", nivelSanto.meses);
+        fila(dlN, "margen anotado", dinero(nivelSanto.margen));
+        if (nivelSanto.contrato) fila(dlN, "suma de márgenes hasta este nivel", dinero(nivelSanto.acumulado));
+        fila(dlN, "manos", "cerradas");
+        nivel.appendChild(dlN);
+        if (!nivelSanto.contrato) {
+          const aviso = document.createElement("p");
+          aviso.className = "aviso-contrato";
+          aviso.textContent = "MEXC no tiene contrato anotado para este santo. El capitán lo salta al recorrer la lista.";
+          nivel.appendChild(aviso);
+        }
+        fotos.appendChild(nivel);
+      }
+
+      const conCamino = Boolean(CAMINO[santoAbierto]);
+      const margen = bloque(conCamino ? "Camino de muestra de este santo" : "Este santo", "vivo");
+      const dlM = document.createElement("dl");
+      if (conCamino) {
+        fila(dlM, "oficio en el camino de muestra", f.oficio);
+        fila(dlM, "lado", f.lado);
+        fila(dlM, "monedas", coma(f.monedas));
+        fila(dlM, "cierre de muestra", coma(dia.c));
+        fila(dlM, "paso del lote", coma(f.paso));
+        fila(dlM, "remanente que espera", coma(f.remanente));
+      } else {
+        fila(dlM, "oficio", "dormido");
+        fila(dlM, "lado", "plano");
+        fila(dlM, "monedas", "0");
+      }
+      fila(dlM, "manos", "cerradas");
+      margen.appendChild(dlM);
+      fotos.appendChild(margen);
+
+      const dial = bloque("Diales con los que nacen");
+      const dlD = document.createElement("dl");
+      fila(dlD, "Vacío", DIALES.vacio);
+      fila(dlD, "Oz", DIALES.oz);
+      fila(dlD, "Red del largo", DIALES.redLargo);
+      fila(dlD, "Red del corto", DIALES.redCortoPrimera + " · " + DIALES.redCortoLuego);
+      fila(dlD, "Sangre", DIALES.sangre);
+      fila(dlD, "Estirón de sangre", DIALES.estiron);
+      fila(dlD, "Paso", DIALES.paso);
+      fila(dlD, "Sala", DIALES.sala);
+      fila(dlD, "Iron", DIALES.ironModo + " · " + DIALES.ironClase + " · tramo " + DIALES.ironTramo);
+      dial.appendChild(dlD);
+      fotos.appendChild(dial);
+
+      const caza = bloque("Caza", f.caza && f.caza.estado !== "espera campana" ? "vivo" : "");
+      if (!f.caza) {
+        const p = document.createElement("p");
+        p.className = "nota";
+        p.textContent = "Sin mapa de caza en esta muestra.";
+        caza.appendChild(p);
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "estado", f.caza.estado);
+        fila(dl, "lado", f.caza.lado);
+        fila(dl, "origen", f.caza.origen);
+        fila(dl, "wake", f.caza.wake != null ? coma(f.caza.wake) : null);
+        fila(dl, "Cero", f.caza.cero != null ? coma(f.caza.cero) : null);
+        fila(dl, "Vacío abajo", f.caza.vacioAbajo != null ? coma(f.caza.vacioAbajo) : null);
+        fila(dl, "Vacío arriba", f.caza.vacioArriba != null ? coma(f.caza.vacioArriba) : null);
+        fila(dl, "extremo", f.caza.extremo != null ? coma(f.caza.extremo) : null);
+        fila(dl, "Oz", f.caza.oz != null ? coma(f.caza.oz) : null);
+        fila(dl, "compra", f.caza.compra != null ? coma(f.caza.compra) : null);
+        fila(dl, "Red", f.caza.red != null ? coma(f.caza.red) : null);
+        fila(dl, "Red %", f.caza.redPct);
+        fila(dl, "sangre", f.caza.sangre != null ? coma(f.caza.sangre) : null);
+        fila(dl, "sangre %", f.caza.sangrePct);
+        fila(dl, "Red mental", f.caza.redMental != null ? String(f.caza.redMental) : null);
+        fila(dl, "peldaño", f.caza.peldano != null ? String(f.caza.peldano) : null);
+        fila(dl, "sala", f.caza.sala);
+        fila(dl, "engorde de este peldaño", f.caza.engorde);
+        fila(dl, "última orden", f.caza.ultima != null ? coma(f.caza.ultima) + " $" : null);
+        fila(dl, "masa", f.caza.masa != null ? coma(f.caza.masa) + " $" : null);
+        if (f.caza.compras != null) fila(dl, "tomas / Red / sangre", f.caza.compras + " / " + f.caza.redes + " / " + f.caza.sangres);
+        caza.appendChild(dl);
+      }
+      fotos.appendChild(caza);
+
+      const beru = bloque("Beru y Reloj", f.beru ? "vivo" : "");
+      if (!f.beru) {
+        const p = document.createElement("p");
+        p.className = "nota";
+        p.textContent = "Beru todavía no tiene posición en esta vela.";
+        beru.appendChild(p);
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "monedas", coma(f.beru.monedas));
+        fila(dl, "quiebre", coma(f.beru.quiebre));
+        fila(dl, "suelo", coma(f.beru.suelo));
+        fila(dl, "promedio", coma(f.beru.promedio));
+        fila(dl, "sello", f.beru.sello);
+        fila(dl, "clase del camino", f.beru.clase);
+        fila(dl, "fantasma", "apagado");
+        beru.appendChild(dl);
+      }
+      fotos.appendChild(beru);
+
+      const iron = bloque("Iron", f.iron ? "vivo" : "");
+      if (!f.iron) {
+        const p = document.createElement("p");
+        p.className = "nota";
+        p.textContent = "Iron dormido en esta vela.";
+        iron.appendChild(p);
+      } else {
+        const dl = document.createElement("dl");
+        fila(dl, "modo", f.iron.modo);
+        fila(dl, "lado", f.iron.lado);
+        fila(dl, "clase", f.iron.clase);
+        fila(dl, "gap %", f.iron.gap);
+        fila(dl, "tramo %", f.iron.tramo);
+        fila(dl, "cero", coma(f.iron.cero));
+        fila(dl, "Mega", coma(f.iron.mega) + (f.iron.megaArmado ? " · armado" : ""));
+        fila(dl, "tramos vivos", String(f.iron.vivos));
+        fila(dl, "cerrado", coma(f.iron.cerrado));
+        fila(dl, "toques", String(f.iron.toques));
+        fila(dl, "tocó Mega", f.iron.tocoMega ? "sí" : "no");
+        iron.appendChild(dl);
+        const ul = document.createElement("ul");
+        ul.className = "tramos";
+        f.iron.tramos.forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = "#" + t.n + " · monedas " + coma(t.mon) + " · promedio " + coma(t.prom)
+            + " · 1 % " + coma(t.uno) + " · activador " + coma(t.act) + (t.armado ? " · armado" : "");
+          ul.appendChild(li);
+        });
+        iron.appendChild(ul);
+      }
+      fotos.appendChild(iron);
+
+      const igris = bloque("Igris", "baja");
+      const pI = document.createElement("p");
+      pI.className = "nota";
+      pI.textContent = "De baja en MEXC. El inverso no bebe del mismo aire que el lineal.";
+      igris.appendChild(pI);
+      fotos.appendChild(igris);
+
+      const hechos = document.getElementById("hechos");
+      hechos.replaceChildren();
+      if (!f.hechos.length) {
+        const li = document.createElement("li");
+        li.textContent = "Sin hechos de los generales en esta vela.";
+        hechos.appendChild(li);
+      } else {
+        f.hechos.forEach((h) => {
+          const li = document.createElement("li");
+          const q = document.createElement("span");
+          q.className = "quien";
+          q.textContent = h.quien + ": ";
+          li.appendChild(q);
+          li.appendChild(document.createTextNode(h.texto));
+          hechos.appendChild(li);
+        });
+      }
+    }
+
+    function dibujar(dias, hasta) {
+      const cv = document.getElementById("grafica");
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const vis = dias.slice(0, hasta + 1);
+      if (!vis.length || vis[0].c === 1) {
+        ctx.fillStyle = "#b7b09a";
+        ctx.font = "22px sans-serif";
+        ctx.fillText("Esta muestra no trae camino para este santo.", 24, 48);
+        return;
+      }
+      let min = Infinity, max = -Infinity;
+      vis.forEach((d) => { min = Math.min(min, d.l); max = Math.max(max, d.h); });
+      const foto = vis[vis.length - 1].foto;
+      const marcas = [];
+      if (foto.caza) {
+        ["cero", "vacioAbajo", "vacioArriba", "oz", "red", "sangre"].forEach((k) => {
+          if (foto.caza[k] != null) marcas.push(Number(foto.caza[k]));
+        });
+      }
+      if (foto.iron) marcas.push(Number(foto.iron.cero));
+      marcas.forEach((n) => { if (n > 0) { min = Math.min(min, n); max = Math.max(max, n); } });
+      const pad = (max - min) * 0.18 || 1;
+      min -= pad; max += pad;
+      const y = (px) => 20 + (max - px) / (max - min) * (h - 40);
+      const ancho = (w - 36) / Math.max(vis.length, 1);
+      function linea(precio, color) {
+        if (precio == null) return;
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(12, y(precio));
+        ctx.lineTo(w - 12, y(precio));
+        ctx.stroke();
+      }
+      if (foto.caza) {
+        linea(foto.caza.cero, "#e8e6df");
+        linea(foto.caza.vacioAbajo, "#2dd4bf");
+        linea(foto.caza.vacioArriba, "#2dd4bf");
+        linea(foto.caza.oz, "#f0b90b");
+        linea(foto.caza.red, "#0ecb81");
+        linea(foto.caza.sangre, "#f6465d");
+      }
+      if (foto.iron) linea(foto.iron.cero, "#60a5fa");
+      vis.forEach((d, i) => {
+        const x = 18 + i * ancho + ancho / 2;
+        const alza = d.c >= d.o;
+        ctx.strokeStyle = alza ? "#0ecb81" : "#f6465d";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(x, y(d.h));
+        ctx.lineTo(x, y(d.l));
+        ctx.stroke();
+        const top = y(Math.max(d.o, d.c));
+        const bot = y(Math.min(d.o, d.c));
+        ctx.fillRect(x - Math.max(2, ancho * 0.28), top, Math.max(4, ancho * 0.56), Math.max(2, bot - top));
+      });
+    }
+
+    document.getElementById("inicio").addEventListener("click", () => { paso = 0; pintarCampo(); });
+    document.getElementById("atras").addEventListener("click", () => { paso -= 1; pintarCampo(); });
+    document.getElementById("adelante").addEventListener("click", () => { paso += 1; pintarCampo(); });
+    document.getElementById("fin").addEventListener("click", () => { paso = caminoDe(santoAbierto).length - 1; pintarCampo(); });
+    const marco = document.querySelector(".marco");
+    marco.addEventListener("scroll", () => { marco.scrollLeft = 0; });
+    pintarFlota();
+  </script>
+</body>
+</html>
