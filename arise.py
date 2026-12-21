@@ -17,7 +17,7 @@ try:
     from generales.greed import GreedFrancotirador
     from generales.kaiser import KaiserVocero
     from core.dashboard import PanelDeControl
-    from core.bridge import BybitBridge
+    from core.casa_puente import abrir_puente, casa_activa
 except ImportError as e:
     print(f"\n[!] ERROR DE RUTA: {e}")
     sys.exit(1)
@@ -63,15 +63,13 @@ async def arise():
     _instalar_senales_apagado(asyncio.get_running_loop(), shutdown_event)
 
     try:
-        api_key = getattr(config, "API_KEY", None)
-        api_secret = getattr(config, "API_SECRET", None)
-
         bellion = BellionAuditor()
         tusk = TuskBoveda(bellion)
         tank = TankCluster(tusk, bellion, ticker_base=config.TICKER_BASE)
-        bridge = BybitBridge(tank, tusk, bellion, api_key, api_secret)
+        bridge = abrir_puente(tank, tusk, bellion)
+        mexc = casa_activa() == "MEXC"
         binance_ref = None
-        if getattr(config, "BINANCE_REF_ENABLED", True):
+        if not mexc and getattr(config, "BINANCE_REF_ENABLED", True):
             from core.binance_ref import BinanceRefBridge
             binance_ref = BinanceRefBridge(tank, bellion)
 
@@ -80,15 +78,44 @@ async def arise():
             tusk.restaurar_desde_bellion(estado_prev.get("boveda", {}))
             print(f"[BELLION] Recovery: bóveda restaurada.")
 
-        kaiser = KaiserVocero(tank, bellion)
-        # Igris de baja — Greed + Kaiser + Tusk + Tank; Beru lo redefine el Monarca.
-        greed = GreedFrancotirador(
-            tusk, bellion, tank, bridge=bridge, kaiser=kaiser, igris=None,
-        )
-
         from core.validacion import advertir_gates
         advertir_gates()
 
+        if mexc:
+            from core.beru_mexc_capitan import CapitanBeruMexc
+            from generales.igris_mexc import IgrisMexc
+            from generales.iron_mexc import IronMexc
+
+            beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
+            iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
+            igris = IgrisMexc()
+            panel = PanelDeControl(tusk, None, tank)
+            print("\n[⚔️] Igris DE BAJA | MEXC lineal USDT")
+            print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")
+            print("[👁️] Tank ojos · Tusk bóveda de futuros. Manos en espera.")
+            await asyncio.gather(
+                tusk.latido_persistencia([]),
+                tusk.hilo_reconciliacion(bridge),
+                tank.vigilar_aguas(),
+                bridge.conectar(),
+                bridge.hilo_sentidos_extra(),
+                bridge.hilo_sincronizacion_nav(),
+                beru.vigilar(),
+                iron.vigilar(),
+                igris.vigilar(),
+                refrescar_dashboard(panel),
+                publicar_estado_vivo(bellion, tusk, tank),
+                vigilancia_apagado(shutdown_event, bellion, tusk),
+            )
+            return
+
+        api_key = getattr(config, "API_KEY", None)
+        api_secret = getattr(config, "API_SECRET", None)
+        del api_key, api_secret
+        kaiser = KaiserVocero(tank, bellion)
+        greed = GreedFrancotirador(
+            tusk, bellion, tank, bridge=bridge, kaiser=kaiser, igris=None,
+        )
         panel = PanelDeControl(tusk, None, tank)
 
         print(f"\n[⚔️] Igris DE BAJA | ref: {config.TICKER_BASE}")

@@ -14,6 +14,14 @@ venv/
 # Estado temporal
 *.tmp
 data/*.tmp
+data/lienzo_beru.json
+data/lienzo_iron.json
+data/lienzo_igris.json
+.DS_Store
+**/.DS_Store
+
+# Rachas diarias bajadas al usar la calculadora (locales; las ya versionadas siguen)
+calculadora de papel/rachas/*.json
 
 # Coliseo — bóveda pesada (Drive, no git)
 data/coliseo/**/*.sqlite

@@ -1,0 +1,165 @@
+santo,fuente,tradfi,dias,historia,modo,consistencia,riesgo,escudo_igris,corr_btc,corr_mes_med,pnl,dd1,dd1_fecha,dd2,dd2_fecha,margen_100,gan_x_dolar,mes_med,mes_prom,meses_pos,crisis_tot,crisis_btc,crisis_solas,crisis_graves,crisis_graves_solas,sin_pnl,sin_dd1,con_pnl,con_dd1,motivo_escudo
+MTL,bybit,no,365.0,verde,con_igris,verde,verde,si,0.6719,0.6957,52.2468,10.5179,2026-08-22,10.4978,2026-09-14,10.52,4.9674,3.4645,4.507,11/11,2,1,1,0,0,61.6359,10.433,52.2468,10.5179,"corr 0.67, DD1 estable (-0.1$)"
+AERO,okx,no,365.0,verde,con_igris,verde,amarillo,si,0.6108,0.6667,50.9963,24.4929,2026-06-17,18.6638,2026-01-02,24.49,2.0821,4.4467,3.8797,9/12,4,1,3,1,0,59.7751,22.55,50.9963,24.4929,"corr 0.61, ayudó en 6/9 meses tensos"
+CYS,bybit,no,363.6,verde,sin_igris,verde,doble_rojo,no,0.1098,0.1508,537.8538,301.8698,2026-09-11,64.4559,2026-08-04,301.87,1.7817,37.6516,44.5393,11/12,9,6,3,6,3,537.8538,301.8698,537.8658,301.8698,corr baja con BTC (0.11)
+PHAROS,bybit,no,211.4,amarillo,sin_igris,verde,verde,no,0.1918,0.2057,124.7239,18.4988,2026-12-11,16.8266,2026-06-25,18.5,6.7423,12.3735,15.8225,6/6,3,3,0,0,0,124.7239,18.4988,120.515,18.4988,corr baja con BTC (0.19)
+HPE,okx,no,192.7,amarillo,sin_igris,verde,verde,no,0.2869,0.3366,38.6404,8.9872,2026-10-17,6.0388,2026-12-04,8.99,4.2995,5.6744,6.1617,5/6,0,0,0,0,0,38.6404,8.9872,20.449,13.1263,Igris empeoró DD1 (-4.1$) y PnL (-18.2$)
+XCU,okx,si,283.2,amarillo,sin_igris,verde,verde,no,0.38,0.4239,6.1726,2.1668,2026-11-23,1.9301,2026-05-10,2.17,2.8487,0.5694,0.6308,9/9,0,0,0,0,0,6.1726,2.1668,3.5591,5.1149,Igris empeoró DD1 (-2.9$) y PnL (-2.6$)
+COIN,okx,si,287.8,amarillo,con_igris,verde,verde,si,0.7727,0.7741,35.1164,13.1649,2026-04-21,6.8096,2026-08-22,13.16,2.6674,3.8067,3.7648,8/9,1,1,0,0,0,36.2452,11.8547,35.1164,13.1649,"corr 0.77, ayudó en 3/5 meses tensos"
+GEV,okx,no,203.6,amarillo,sin_igris,verde,verde,no,0.2364,0.2393,23.8452,11.4113,2026-06-19,4.9155,2026-12-03,11.41,2.0896,3.354,3.4577,6/6,1,1,0,0,0,23.8452,11.4113,4.5662,16.1572,solo 1/6 meses sigue a BTC
+TSLA,okx,si,290.3,amarillo,sin_igris,verde,verde,dudoso,0.3443,0.4184,16.0284,9.7111,2026-07-29,4.8191,2026-05-13,9.71,1.6505,1.4238,1.0212,7/9,0,0,0,0,0,16.0284,9.7111,7.168,13.1372,"corr 0.34, DD1 -3.4$, PnL -8.9$"
+ADBE,okx,no,189.6,amarillo,sin_igris,verde,verde,no,-0.007,0.0683,10.1021,8.049,2026-06-18,4.998,2026-07-29,8.05,1.2551,1.7021,1.508,5/6,0,0,0,0,0,10.1021,8.049,15.2591,8.5482,corr baja con BTC (-0.01)
+LLY,okx,no,236.2,amarillo,sin_igris,verde,verde,no,0.0609,0.1577,7.2786,8.1126,2026-10-30,4.0093,2026-11-12,8.11,0.8972,1.7172,1.0157,6/7,0,0,0,0,0,7.2786,8.1126,2.5853,14.9043,corr baja con BTC (0.06)
+CL,okx,si,281.6,amarillo,sin_igris,verde,verde,no,-0.2731,-0.3631,14.63,35.8328,2026-03-09,10.1867,2026-09-10,35.83,0.4083,0.729,1.5895,8/9,2,1,1,1,0,14.63,35.8328,19.896,36.3805,corr baja con BTC (-0.27)
+PROS,okx,no,227.2,amarillo,sin_igris,amarillo,verde,no,0.169,0.1009,228.6549,24.2902,2026-12-11,10.9431,2026-05-09,24.29,9.4135,16.4741,24.6239,7/7,3,2,1,1,0,228.6549,24.2902,227.7692,24.2902,corr baja con BTC (0.17)
+CRWD,okx,no,198.7,amarillo,sin_igris,amarillo,verde,no,0.0135,0.2447,66.0902,19.9057,2026-12-03,18.2266,2026-10-06,19.91,3.3202,6.0933,10.8282,4/6,3,2,1,0,0,66.0902,19.9057,47.0469,36.1659,corr baja con BTC (0.01)
+SAMSUNG,okx,no,184.9,amarillo,sin_igris,amarillo,verde,dudoso,0.3295,0.415,28.8224,14.0908,2026-10-17,9.6441,2026-07-31,14.09,2.0455,3.713,4.2405,5/6,1,0,1,0,0,28.8224,14.0908,18.5234,15.6321,"corr 0.33, DD1 -1.5$, PnL -10.3$"
+MSFT,okx,si,289.6,amarillo,sin_igris,rojo,verde,dudoso,0.3374,0.3973,-1.2226,11.1848,2026-08-10,8.1357,2026-06-25,11.18,-0.1093,0.4466,-0.2052,5/9,1,0,1,0,0,-1.2226,11.1848,3.0212,8.8646,"corr 0.34, DD1 +2.3$, PnL +4.2$"
+LITE,okx,no,224.6,amarillo,sin_igris,verde,amarillo,no,0.2919,0.2335,31.9356,20.912,2026-10-28,17.0268,2026-07-29,20.91,1.5271,5.648,4.0444,6/7,3,1,2,1,0,31.9356,20.912,26.8766,24.4193,Igris empeoró DD1 (-3.5$) y PnL (-5.1$)
+BE,okx,no,196.8,amarillo,sin_igris,amarillo,amarillo,no,0.2203,0.2042,41.0997,28.3906,2026-12-03,24.45,2026-07-31,28.39,1.4476,4.9794,5.7852,5/6,4,2,2,2,1,41.0997,28.3906,4.4813,51.3591,Igris empeoró DD1 (-23.0$) y PnL (-36.6$)
+CRDO,okx,no,182.7,amarillo,sin_igris,amarillo,amarillo,dudoso,0.2878,0.3099,17.4805,19.9607,2026-10-02,12.7486,2026-11-25,19.96,0.8757,4.165,1.9795,4/6,3,1,2,0,0,17.4805,19.9607,0.7196,33.3984,"corr 0.29, DD1 -13.4$, PnL -16.8$"
+USAR,okx,no,229.1,amarillo,sin_igris,amarillo,amarillo,dudoso,0.3406,0.366,15.8472,47.1622,2026-10-27,23.6791,2026-06-09,47.16,0.336,2.7898,1.3849,5/7,4,2,2,2,1,15.8472,47.1622,7.5025,47.1966,"corr 0.34, DD1 -0.0$, PnL -8.3$"
+SPACE,okx,no,322.6,amarillo,sin_igris,verde,doble_rojo,dudoso,0.278,0.3172,402.4306,50.7351,2026-04-17,36.2401,2026-06-11,50.74,7.932,13.8888,31.2311,10/10,6,2,4,4,3,402.4306,50.7351,401.359,51.4724,"corr 0.28, DD1 -0.7$, PnL -1.1$"
+SKR,bybit,no,325.6,amarillo,sin_igris,verde,doble_rojo,no,0.1166,0.226,928.2676,146.3366,2026-01-22,45.3784,2026-08-28,146.34,6.3434,17.8331,24.2535,10/10,5,3,2,2,1,928.2676,146.3366,927.8292,146.3366,corr baja con BTC (0.12)
+BIRB,bybit,no,316.2,amarillo,con_igris,verde,doble_rojo,si,0.3771,0.3934,377.4167,80.339,2026-07-02,79.6271,2026-10-24,80.34,4.6978,15.8171,25.0844,8/10,7,3,4,3,1,377.0667,80.0136,377.4167,80.339,"corr 0.38, DD1 estable (-0.3$)"
+PRL,bybit,no,259.6,amarillo,sin_igris,verde,doble_rojo,no,0.1026,0.3427,234.6633,159.0501,2026-04-16,34.0911,2026-09-04,159.05,1.4754,22.7327,24.7971,7/8,6,3,3,3,0,234.6633,159.0501,232.5828,159.6216,corr baja con BTC (0.10)
+POWER,bybit,no,347.4,amarillo,sin_igris,verde,doble_rojo,no,0.1269,0.215,557.6672,722.4894,2026-12-07,87.4838,2026-03-03,722.49,0.7719,23.9837,60.6013,11/11,10,5,5,7,3,557.6672,722.4894,549.9687,732.8111,corr baja con BTC (0.13)
+BILL,okx,no,217.9,amarillo,sin_igris,amarillo,doble_rojo,no,0.1856,0.2366,235.943,32.7231,2026-09-09,25.6297,2026-05-19,32.72,7.2103,17.9865,32.5854,6/7,8,4,4,4,3,235.943,32.7231,235.1553,32.7231,corr baja con BTC (0.19)
+BOT,okx,no,160.8,rojo,sin_igris,verde,verde,dudoso,0.3112,0.3432,66.9743,9.5639,2026-12-03,9.0579,2026-07-28,9.56,7.0028,11.7583,13.5354,5/5,0,0,0,0,0,66.9743,9.5639,65.5799,10.4618,"corr 0.31, DD1 -0.9$, PnL -1.4$"
+SONY,okx,no,170.7,rojo,sin_igris,verde,verde,no,0.0265,-0.1958,6.4213,2.2411,2026-11-05,2.0801,2026-10-23,2.24,2.8652,1.1462,1.063,5/5,0,0,0,0,0,6.4213,2.2411,1.7914,5.9546,corr baja con BTC (0.03)
+BBX,bybit,no,169.9,rojo,sin_igris,verde,verde,dudoso,0.2167,0.3557,14.0894,15.403,2026-12-02,5.8398,2026-06-25,15.4,0.9147,3.2723,3.8683,5/5,1,1,0,0,0,14.0894,15.403,4.3822,16.5291,"corr 0.22, DD1 -1.1$, PnL -9.7$"
+INNOLUXSTOCK,mexc,si,30.5,rojo,sin_igris,amarillo,verde,no,0.0026,0.2741,237.7648,7.5518,2026-11-20,3.459,2026-12-08,7.55,31.4845,223.5977,223.5977,1/1,0,0,0,0,0,237.7648,7.5518,237.7974,7.5518,corr baja con BTC (0.00)
+AEON,okx,no,135.5,rojo,sin_igris,amarillo,verde,dudoso,0.2335,0.2067,243.0349,22.1255,2026-08-15,12.4086,2026-10-30,22.13,10.9844,32.6975,40.9774,4/4,3,2,1,1,1,243.0349,22.1255,242.6203,22.5726,"corr 0.23, DD1 -0.4$, PnL -0.4$"
+KBLAMSTOCK,mexc,si,29.5,rojo,sin_igris,amarillo,verde,no,0.2647,0.0988,86.3487,8.3426,2026-12-02,5.7849,2026-11-18,8.34,10.3503,86.3487,86.3487,0/0,0,0,0,0,0,86.3487,8.3426,88.0694,8.3032,corr baja con BTC (0.26)
+HUMSTOCK,mexc,si,25.7,rojo,sin_igris,amarillo,verde,no,0.0497,0.1139,112.0846,18.0527,2026-12-06,2.7484,2026-11-19,18.05,6.2088,112.0846,112.0846,0/0,1,1,0,0,0,112.0846,18.0527,91.2273,24.5467,corr baja con BTC (0.05)
+JBLSTOCK,mexc,si,29.5,rojo,con_igris,amarillo,verde,si,0.377,0.4523,26.3593,5.1112,2026-11-22,4.7413,2026-12-03,5.11,5.1571,26.3593,26.3593,0/0,0,0,0,0,0,28.3491,5.1112,26.3593,5.1112,"corr 0.38, DD1 estable (+0.0$)"
+RIOT,okx,no,121.5,rojo,con_igris,amarillo,verde,si,0.4738,0.5877,45.4742,8.9422,2026-09-05,6.276,2026-09-20,8.94,5.0853,9.1329,10.5681,4/4,0,0,0,0,0,46.0796,8.9462,45.4742,8.9422,"corr 0.47, ayudó en 1/2 meses tensos"
+GOLDCIRSTOCK,mexc,si,30.2,rojo,sin_igris,amarillo,verde,no,0.1826,0.2968,33.8066,8.3207,2026-11-24,7.4464,2026-12-09,8.32,4.0629,33.1534,33.1534,1/1,0,0,0,0,0,33.8066,8.3207,30.0309,11.6107,corr baja con BTC (0.18)
+KOKUSAISTOCK,mexc,si,29.5,rojo,sin_igris,amarillo,verde,no,0.0805,0.1686,17.0121,4.2917,2026-12-04,2.4214,2026-11-26,4.29,3.9639,17.0121,17.0121,0/0,0,0,0,0,0,17.0121,4.2917,12.5628,6.8116,corr baja con BTC (0.08)
+STONK,bybit,no,84.8,rojo,con_igris,amarillo,verde,si,0.3945,0.4425,100.1551,29.9199,2026-12-02,11.3271,2026-09-30,29.92,3.3474,36.8291,36.8291,2/2,2,1,1,1,0,103.3223,29.1137,100.1551,29.9199,"corr 0.39, DD1 estable (-0.8$)"
+PYPL,okx,no,99.4,rojo,sin_igris,amarillo,verde,no,0.3081,0.0554,4.7222,1.4399,2026-11-04,1.3622,2026-10-16,1.44,3.2796,1.2465,1.201,3/3,0,0,0,0,0,4.7222,1.4399,1.5295,2.544,corr baja con BTC (0.31)
+MOONSHOT,okx,no,123.6,rojo,sin_igris,amarillo,verde,no,0.2402,0.3183,10.7622,3.5088,2026-08-17,3.0027,2026-11-25,3.51,3.0672,2.8218,2.242,3/3,0,0,0,0,0,10.7622,3.5088,3.4416,9.1735,Igris empeoró DD1 (-5.7$) y PnL (-7.3$)
+MP,okx,no,59.6,rojo,sin_igris,amarillo,verde,no,0.296,0.0943,12.0703,4.3781,2026-12-03,2.5518,2026-11-05,4.38,2.757,7.9294,7.9294,1/1,0,0,0,0,0,12.0703,4.3781,-2.739,17.798,corr baja con BTC (0.30)
+TWST,okx,no,53.3,rojo,sin_igris,amarillo,verde,dudoso,0.4055,0.4563,28.6431,11.0061,2026-10-28,4.6192,2026-11-19,11.01,2.6025,20.1986,20.1986,1/1,1,1,0,0,0,28.6431,11.0061,26.2176,12.0428,"corr 0.41, DD1 -1.0$, PnL -2.4$"
+HAJIMI,mexc,no,30.2,rojo,con_igris,amarillo,verde,si,0.7082,0.5801,59.2994,23.5062,2026-12-04,6.8017,2026-11-14,23.51,2.5227,8.2419,8.2419,1/1,1,1,0,1,0,58.0465,23.7811,59.2994,23.5062,"corr 0.71, ayudó en 1/1 meses tensos"
+KAIA,mexc,no,29.5,rojo,con_igris,amarillo,verde,si,0.7252,0.7857,6.8416,2.9354,2026-12-04,1.4725,2026-11-23,2.94,2.3307,6.8416,6.8416,0/0,0,0,0,0,0,6.4182,5.8966,6.8416,2.9354,"corr 0.73, ayudó en 0/0 meses tensos"
+SECZ,okx,no,70.7,rojo,con_igris,amarillo,verde,si,0.4145,0.399,33.7769,15.8984,2026-10-15,8.8378,2026-10-22,15.9,2.1245,14.9822,14.9822,2/2,1,0,1,0,0,32.3056,16.4123,33.7769,15.8984,"corr 0.41, ayudó en 1/1 meses tensos"
+INX,mexc,no,30.5,rojo,con_igris,amarillo,verde,si,0.6736,0.5827,26.8215,13.331,2026-12-04,4.1809,2026-11-23,13.33,2.012,9.0698,9.0698,1/1,1,1,0,0,0,25.3194,16.2647,26.8215,13.331,"corr 0.67, ayudó en 0/0 meses tensos"
+MELI,okx,no,46.5,rojo,sin_igris,amarillo,verde,dudoso,0.2977,0.2525,3.8139,2.0165,2026-11-27,0.8752,2026-11-05,2.02,1.8913,2.1773,2.1773,1/1,0,0,0,0,0,3.8139,2.0165,4.0342,4.2158,"corr 0.30, DD1 -2.2$, PnL +0.2$"
+HMSTR,mexc,no,30.5,rojo,sin_igris,amarillo,verde,no,0.4639,-0.1614,17.276,9.1612,2026-12-04,4.9707,2026-11-20,9.16,1.8858,15.6061,15.6061,1/1,0,0,0,0,0,17.276,9.1612,14.5481,7.8658,corr baja con BTC (0.46)
+SMR,okx,no,37.8,rojo,con_igris,amarillo,verde,si,0.3733,0.5357,10.8141,6.2226,2026-11-05,4.5849,2026-11-25,6.22,1.7379,3.6043,3.6043,1/1,0,0,0,0,0,10.9905,6.9919,10.8141,6.2226,"corr 0.37, DD1 estable (+0.8$)"
+ILV,mexc,no,30.5,rojo,con_igris,amarillo,verde,si,0.7667,0.8151,5.7699,3.4113,2026-11-14,2.7045,2026-12-04,3.41,1.6914,2.9504,2.9504,1/1,0,0,0,0,0,2.7656,4.4536,5.7699,3.4113,"corr 0.77, ayudó en 0/0 meses tensos"
+HPESTOCK,mexc,si,30.5,rojo,sin_igris,amarillo,verde,dudoso,0.3302,0.5049,6.6249,4.2368,2026-11-25,2.3085,2026-12-04,4.24,1.5637,5.8465,5.8465,1/1,0,0,0,0,0,6.6249,4.2368,2.2225,6.0291,"corr 0.33, DD1 -1.8$, PnL -4.4$"
+JD,okx,no,16.8,rojo,sin_igris,amarillo,verde,dudoso,0.3062,,1.4171,0.7535,2026-11-27,0.0,,1.0,1.4171,1.4171,1.4171,0/0,0,0,0,0,0,1.4171,0.7535,1.9337,1.6218,pocos días comunes con BTC
+SHEIN,okx,no,100.8,rojo,sin_igris,amarillo,verde,no,0.0222,0.0302,9.8251,7.0174,2026-09-30,5.4061,2026-09-04,7.02,1.4001,3.0617,2.9879,2/3,0,0,0,0,0,9.8251,7.0174,8.1649,8.0472,corr baja con BTC (0.02)
+STRC,okx,no,165.7,rojo,sin_igris,amarillo,verde,no,0.6326,0.4419,4.0525,3.0155,2026-11-04,1.2418,2026-06-29,3.02,1.3439,0.0158,0.38,3/5,0,0,0,0,0,4.0525,3.0155,-0.6019,17.1031,Igris empeoró DD1 (-14.1$) y PnL (-4.7$)
+TEAM,okx,no,82.3,rojo,sin_igris,amarillo,verde,no,0.271,0.3011,11.7211,8.8117,2026-10-22,3.2705,2026-11-05,8.81,1.3302,5.1812,5.1812,2/2,0,0,0,0,0,11.7211,8.8117,5.7041,13.5315,Igris empeoró DD1 (-4.7$) y PnL (-6.0$)
+GRIFFAIN,mexc,no,30.2,rojo,con_igris,amarillo,verde,si,0.7297,0.7428,14.2671,11.6455,2026-12-04,2.1901,2026-11-21,11.65,1.2251,5.9785,5.9785,1/1,1,1,0,0,0,13.2269,12.0286,14.2671,11.6455,"corr 0.73, ayudó en 0/0 meses tensos"
+MCD,okx,no,64.4,rojo,sin_igris,amarillo,verde,no,-0.0431,-0.1377,1.3202,1.2043,2026-11-10,0.0,,1.2,1.0962,0.5325,0.5325,1/1,0,0,0,0,0,1.3202,1.2043,-0.5625,3.1503,corr baja con BTC (-0.04)
+FET,okx,no,97.6,rojo,con_igris,amarillo,verde,si,0.5429,0.6696,17.0075,15.7715,2026-09-26,9.6109,2026-10-05,15.77,1.0784,6.1855,4.029,2/3,1,0,1,0,0,20.2993,14.3512,17.0075,15.7715,"corr 0.54, ayudó en 2/3 meses tensos"
+FNSTOCK,mexc,si,30.2,rojo,sin_igris,amarillo,verde,no,0.4269,0.3726,7.9922,7.6153,2026-12-03,2.8754,2026-11-25,7.62,1.0495,5.1584,5.1584,1/1,0,0,0,0,0,7.9922,7.6153,1.5379,10.9148,Igris empeoró DD1 (-3.3$) y PnL (-6.5$)
+BIDU,okx,no,40.9,rojo,sin_igris,amarillo,verde,no,0.4538,0.45,3.4419,3.5926,2026-11-20,0.5434,2026-11-04,3.59,0.9581,2.1385,2.1385,1/1,0,0,0,0,0,3.4419,3.5926,1.0764,6.7019,Igris empeoró DD1 (-3.1$) y PnL (-2.4$)
+JP225,mexc,no,29.5,rojo,sin_igris,amarillo,verde,no,0.4563,0.5632,1.0694,1.1824,2026-11-20,0.9914,2026-12-04,1.18,0.9045,1.0694,1.0694,0/0,0,0,0,0,0,1.0694,1.1824,-2.5764,4.5186,Igris empeoró DD1 (-3.3$) y PnL (-3.6$)
+LINEA,mexc,no,29.5,rojo,sin_igris,amarillo,verde,dudoso,0.3094,0.597,6.7423,7.8965,2026-12-05,2.7449,2026-11-21,7.9,0.8538,6.7423,6.7423,0/0,0,0,0,0,0,6.7423,7.8965,5.2324,7.7177,"corr 0.31, DD1 +0.2$, PnL -1.5$"
+VST,okx,no,51.3,rojo,sin_igris,amarillo,verde,no,0.2726,0.1435,2.575,3.463,2026-11-05,1.6364,2026-10-23,3.46,0.7436,0.703,0.703,1/1,0,0,0,0,0,2.575,3.463,-5.8021,8.7847,corr baja con BTC (0.27)
+HDSTOCK,mexc,si,30.2,rojo,sin_igris,amarillo,verde,no,0.0561,0.1179,0.8189,1.1722,2026-11-29,0.0,,1.17,0.6987,0.3615,0.3615,1/1,0,0,0,0,0,0.8189,1.1722,-1.2,2.6901,corr baja con BTC (0.06)
+SOFI,okx,no,58.8,rojo,sin_igris,amarillo,verde,dudoso,0.5369,0.5247,4.7164,8.2635,2026-11-20,2.112,2026-10-29,8.26,0.5707,1.3939,1.3939,1/1,0,0,0,0,0,4.7164,8.2635,3.8122,10.2329,"corr 0.54, DD1 -2.0$, PnL -0.9$"
+KSM,mexc,no,29.5,rojo,con_igris,amarillo,verde,si,0.7959,0.8111,3.0088,5.3279,2026-12-04,2.3666,2026-11-14,5.33,0.5647,3.0088,3.0088,0/0,0,0,0,0,0,1.6842,8.0939,3.0088,5.3279,"corr 0.80, ayudó en 0/0 meses tensos"
+KMBSTOCK,mexc,si,29.5,rojo,sin_igris,amarillo,verde,no,-0.0818,-0.2093,0.4387,0.4248,2026-11-16,0.0,,1.0,0.4387,0.4387,0.4387,0/0,0,0,0,0,0,0.4387,0.4248,0.4994,0.4269,corr baja con BTC (-0.08)
+GLWSTOCK,mexc,si,30.2,rojo,sin_igris,amarillo,verde,no,0.4088,0.5169,2.3461,5.4923,2026-12-03,3.2716,2026-11-25,5.49,0.4272,1.4238,1.4238,1/1,0,0,0,0,0,2.3461,5.4923,-13.4615,21.2269,Igris empeoró DD1 (-15.7$) y PnL (-15.8$)
+LASERTECSTOCK,mexc,si,29.5,rojo,sin_igris,amarillo,verde,no,0.3487,0.4029,4.2838,16.3812,2026-12-04,5.2169,2026-11-17,16.38,0.2615,4.2838,4.2838,0/0,1,1,0,0,0,4.2838,16.3812,-20.0171,36.7622,Igris empeoró DD1 (-20.4$) y PnL (-24.3$)
+FRAX,mexc,no,30.2,rojo,sin_igris,amarillo,verde,dudoso,0.7636,0.4892,1.9642,8.5341,2026-12-05,2.1413,2026-11-17,8.53,0.2302,2.7542,2.7542,1/1,0,0,0,0,0,1.9642,8.5341,1.1226,10.5826,"corr 0.76, DD1 -2.0$, PnL -0.8$"
+GENIUS,mexc,no,30.2,rojo,sin_igris,amarillo,verde,dudoso,0.3251,0.296,0.0362,4.7094,2026-12-08,3.1124,2026-11-25,4.71,0.0077,0.316,0.316,1/1,0,0,0,0,0,0.0362,4.7094,-2.8914,5.3295,"corr 0.33, DD1 -0.6$, PnL -2.9$"
+ICP,mexc,no,30.5,rojo,con_igris,rojo,verde,si,0.6134,0.5196,4.4243,8.6545,2026-11-22,7.7954,2026-12-04,8.65,0.5112,-0.1607,-0.1607,0/1,0,0,0,0,0,6.4399,7.8673,4.4243,8.6545,"corr 0.61, DD1 estable (-0.8$)"
+GIGADEVSTOCK,mexc,si,30.2,rojo,con_igris,rojo,verde,si,0.3797,0.479,2.2782,16.4873,2026-11-21,9.8604,2026-12-01,16.49,0.1382,-4.5137,-4.5137,0/1,1,1,0,0,0,3.3035,21.7274,2.2782,16.4873,"corr 0.38, DD1 estable (+5.2$)"
+G,mexc,no,30.2,rojo,con_igris,rojo,verde,si,0.7734,0.7632,2.0514,30.6932,2026-12-07,1.9456,2026-11-14,30.69,0.0668,-1.0516,-1.0516,0/1,1,1,0,1,0,0.2945,33.5939,2.0514,30.6932,"corr 0.77, ayudó en 0/0 meses tensos"
+ADISTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+AJINOMOTOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+ALNYSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+AMGNSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+AONSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+ARMSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+AVGOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+BABAHKSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+BIIBSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+BMYSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+BSXSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-13,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CBRSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CDNSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CLSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CMISTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CRCLSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CSCOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+CVNASTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+DASHSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+DHRSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+DKSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+DVNSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+ELVSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+EQTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+EWZS,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+FICOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+LITESTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+LOWSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+LULUSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MARASTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MDBSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MEDIATEKSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-22,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MELISTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-22,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MINIMAXSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MNSTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MPSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MRNASTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-21,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+MSFTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-22,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+PGSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+PMSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+PWRSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+QQQSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+RDDTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+RENESASSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+RKTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+ROSTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-14,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SAMSUNGSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SHEINSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SHWSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SKINNOVSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SLSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SMTCSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SNXX,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SOXL,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SPGISTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+SQQQ,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+STXSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TAKEDASTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TEMSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TGTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TMF,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TOSTSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TSCOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TSMSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TWLOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+TZA,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+UMCSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+UPSSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+USARSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+UVXY,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+VKTXSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+VRTXSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+VUG,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+WDAYSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+WINBONDSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+WUXIBIOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+XLF,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+XLV,mexc,no,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-15,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+YAGEOSTOCK,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-16,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+ZINC,mexc,si,169.5,rojo,sin_igris,rojo,verde,dudoso,,,0.0,0.0,2025-12-16,0.0,,1.0,0.0,0.0,0.0,0/0,0,0,0,0,0,0.0,0.0,0.0,0.0,pocos días comunes con BTC
+HYPER,mexc,no,30.5,rojo,con_igris,rojo,verde,si,0.6886,0.47,-1.0248,5.055,2026-12-04,4.0578,2026-11-25,5.06,-0.2027,0.3705,0.3705,1/1,0,0,0,0,0,0.5376,6.5373,-1.0248,5.055,"corr 0.69, ayudó en 0/0 meses tensos"
+HK0700,mexc,no,30.2,rojo,sin_igris,rojo,verde,no,0.4852,0.4896,-1.5811,7.4437,2026-12-04,6.9944,2026-11-25,7.44,-0.2124,-1.1118,-1.1118,0/1,0,0,0,0,0,-1.5811,7.4437,-5.1334,16.8185,Igris empeoró DD1 (-9.4$) y PnL (-3.6$)
+POET,okx,no,178.4,rojo,sin_igris,verde,amarillo,dudoso,0.3506,0.4366,29.2711,13.3721,2026-12-01,12.3483,2026-08-04,13.37,2.189,4.0376,4.1111,4/5,3,0,3,0,0,29.2711,13.3721,20.9521,14.7583,"corr 0.35, DD1 -1.4$, PnL -8.3$"
+ALAB,okx,no,176.6,rojo,sin_igris,verde,amarillo,no,0.2751,0.426,36.1996,17.2582,2026-08-04,11.4109,2026-09-22,17.26,2.0975,6.6979,5.6883,4/5,3,1,2,0,0,36.1996,17.2582,24.2069,22.0408,Igris empeoró DD1 (-4.8$) y PnL (-12.0$)
+KIMCHI,mexc,no,29.5,rojo,sin_igris,amarillo,amarillo,no,0.2653,0.1273,726.2256,45.4221,2026-11-23,41.9426,2026-12-08,45.42,15.9884,726.2256,726.2256,0/0,3,3,0,2,0,726.2256,45.4221,724.6761,46.496,corr baja con BTC (0.27)
+MARSCOIN,bybit,no,109.3,rojo,sin_igris,amarillo,amarillo,dudoso,0.3554,0.551,220.0214,42.8762,2026-09-04,24.2136,2026-12-04,42.88,5.1316,13.2406,71.8088,3/3,5,3,2,2,0,220.0214,42.8762,218.2767,46.0826,"corr 0.36, DD1 -3.2$, PnL -1.7$"
+SKHY,okx,no,154.5,rojo,sin_igris,amarillo,amarillo,dudoso,0.3393,0.4879,7.3656,23.728,2026-10-17,14.2892,2026-12-04,23.73,0.3104,2.1414,1.2083,4/5,4,1,3,1,1,7.3656,23.728,5.4621,25.453,"corr 0.34, DD1 -1.7$, PnL -1.9$"
+GUA,mexc,no,30.2,rojo,sin_igris,amarillo,amarillo,no,0.3586,0.0423,11.6841,66.8029,2026-11-24,12.6041,2026-12-05,66.8,0.1749,7.5764,7.5764,1/1,2,1,1,1,1,11.6841,66.8029,3.4801,67.1034,corr baja con BTC (0.36)
+CNPY,okx,no,94.6,rojo,sin_igris,amarillo,doble_rojo,no,0.1821,0.1127,128.2798,39.0927,2026-09-17,32.7506,2026-09-10,39.09,3.2814,17.8855,37.252,3/3,6,2,4,3,2,128.2798,39.0927,126.6943,39.7032,corr baja con BTC (0.18)
+SHAZ,okx,no,154.8,rojo,sin_igris,amarillo,doble_rojo,no,0.3284,0.4956,42.5238,70.4978,2026-10-26,35.8747,2026-07-29,70.5,0.6032,9.6627,6.0933,4/5,3,1,2,3,2,42.5238,70.4978,25.6089,73.8832,Igris empeoró DD1 (-3.4$) y PnL (-16.9$)

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Revisión de Iron</title>
+  <style>
+    html, body { margin: 0; background: #0a0c10; color: #f4f1e8; font-family: Georgia, serif; }
+    header { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    h1 { margin: 0; font-size: 22px; letter-spacing: .12em; }
+    .bajada { margin: 6px 0 0; color: #b7b09a; font: 13px/1.4 system-ui, sans-serif; }
+    .barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; }
+    button { border: 1px solid rgba(255,255,255,.15); background: #12141a; color: #f4f1e8; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+    #cuando { font: 13px system-ui, sans-serif; color: #67e8f9; }
+    canvas { display: block; width: calc(100% - 32px); height: 520px; margin: 0 16px; background: #07090d; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; }
+    .leyenda { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 8px 16px; font: 12px system-ui, sans-serif; color: #b7b09a; }
+    .leyenda i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
+    #ficha { margin: 0 16px 24px; padding: 12px; background: #12141a; border-radius: 12px; font: 13px/1.45 system-ui, sans-serif; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IRON · revisión a ojo</h1>
+    <p class="bajada">Papel de MEXC. Las líneas son las que Iron traía al empezar la vela. No manda órdenes.</p>
+  </header>
+  <div class="barra">
+    <button type="button" id="accion-antes">Acción anterior</button>
+    <button type="button" id="vela-antes">Vela anterior</button>
+    <button type="button" id="vela-despues">Vela siguiente</button>
+    <button type="button" id="accion-despues">Acción siguiente</button>
+    <span id="cuando"></span>
+  </div>
+  <canvas id="grafica" width="1400" height="520"></canvas>
+  <p class="leyenda">
+    <span><i style="background:#60a5fa"></i>Cero de Iron</span>
+    <span><i style="background:#f0b90b"></i>1 % del tramo</span>
+    <span><i style="background:#c084fc"></i>Activador del tramo</span>
+    <span><i style="background:#f6465d"></i>Mega 1 %</span>
+    <span><i style="background:#fb7185"></i>Activador del Mega</span>
+    <span>Marca blanca = cierre de Iron en esta vela</span>
+  </p>
+  <pre id="ficha"></pre>
+  <script>
+    let pack = null;
+    let paso = 0;
+    let accion = 0;
+
+    function coma(n) {
+      if (n == null || n === "") return "—";
+      return String(Math.round(Number(n) * 10000) / 10000).replace(".", ",");
+    }
+
+    function hierroAntes(i) {
+      if (i <= 0) return { vivo: false };
+      return (pack.velas[i - 1] && pack.velas[i - 1].iron) || { vivo: false };
+    }
+
+    function dibujar() {
+      const cv = document.getElementById("grafica");
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const desde = Math.max(0, paso - 70);
+      const hasta = Math.min(pack.velas.length - 1, paso + 12);
+      const vis = pack.velas.slice(desde, hasta + 1);
+      const iron = hierroAntes(paso);
+      let min = Infinity, max = -Infinity;
+      vis.forEach((v) => { min = Math.min(min, v.l); max = Math.max(max, v.h); });
+      const cercaMin = min - (max - min) * 0.8;
+      const cercaMax = max + (max - min) * 0.8;
+      const lineas = [];
+      const fuera = [];
+      function meter(p, c, t) {
+        const precio = Number(p);
+        if (!(precio > 0)) return;
+        if (precio < cercaMin || precio > cercaMax) fuera.push(t + " " + coma(precio));
+        else lineas.push({ p: precio, c: c, t: t });
+      }
+      if (iron && iron.vivo) {
+        meter(iron.cero, "#60a5fa", "Cero");
+        (iron.tramos || []).forEach((tr) => {
+          meter(tr.masacre, "#f0b90b", "1% #" + tr.indice);
+          meter(tr.oz, "#c084fc", "Act #" + tr.indice);
+        });
+        meter(iron.mega_base, "#f6465d", "Mega");
+        meter(iron.mega, "#fb7185", "Mega act");
+      }
+      lineas.forEach((ln) => { min = Math.min(min, ln.p); max = Math.max(max, ln.p); });
+      const pad = (max - min) * 0.08 || 1;
+      min -= pad; max += pad;
+      const y = (px) => 16 + (max - px) / (max - min) * (h - 36);
+      const ancho = (w - 90) / vis.length;
+      lineas.forEach((ln) => {
+        ctx.strokeStyle = ln.c;
+        ctx.beginPath();
+        ctx.moveTo(8, y(ln.p));
+        ctx.lineTo(w - 78, y(ln.p));
+        ctx.stroke();
+        ctx.fillStyle = ln.c;
+        ctx.font = "12px sans-serif";
+        ctx.fillText(ln.t + " " + coma(ln.p), w - 74, y(ln.p) + 4);
+      });
+      vis.forEach((v, k) => {
+        const i = desde + k;
+        const x = 12 + k * ancho + ancho / 2;
+        const alza = v.c >= v.o;
+        ctx.strokeStyle = alza ? "#0ecb81" : "#f6465d";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(x, y(v.h));
+        ctx.lineTo(x, y(v.l));
+        ctx.stroke();
+        const top = y(Math.max(v.o, v.c));
+        const bot = y(Math.min(v.o, v.c));
+        ctx.fillRect(x - Math.max(2, ancho * 0.28), top, Math.max(3, ancho * 0.56), Math.max(2, bot - top));
+        if (i === paso) {
+          ctx.strokeStyle = "#e8e6df";
+          ctx.strokeRect(x - ancho / 2, 8, ancho, h - 20);
+        }
+        (v.hechos || []).forEach((hecho) => {
+          if (hecho.precio == null) return;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(x, y(Number(hecho.precio)), 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+      const v = pack.velas[paso];
+      document.getElementById("cuando").textContent =
+        "Vela " + (paso + 1) + " / " + pack.velas.length + " · " + v.hora
+        + " · acción " + (pack.acciones.indexOf(paso) + 1 || "—") + " / " + pack.acciones.length;
+      const antes = hierroAntes(paso);
+      const lineasTxt = [];
+      if (!antes.vivo) lineasTxt.push("Iron venía dormido.");
+      else {
+        lineasTxt.push("Iron " + antes.lado + " · clase " + antes.clase + " · cero " + coma(antes.cero));
+        lineasTxt.push("Mega 1% " + coma(antes.mega_base) + " · activador " + coma(antes.mega) + " · armado " + (antes.mega_armado ? "sí" : "no"));
+        (antes.tramos || []).forEach((tr) => {
+          lineasTxt.push("Tramo #" + tr.indice + " · 1% " + coma(tr.masacre) + " · activador " + coma(tr.oz) + " · armado " + (tr.armado ? "sí" : "no"));
+        });
+      }
+      const hechos = (v.hechos || []).map((h) => (h.que || "") + " " + (h.lado || "") + " a " + coma(h.precio)).join(" · ") || "Iron no cerró en esta vela.";
+      document.getElementById("ficha").textContent =
+        v.hora + "\nApertura " + coma(v.o) + " · máximo " + coma(v.h) + " · mínimo " + coma(v.l) + " · cierre " + coma(v.c)
+        + "\n" + lineasTxt.join("\n")
+        + "\nHecho: " + hechos
+        + (fuera.length ? "\nFuera de esta vista: " + fuera.join(" · ") : "");
+    }
+
+    function ir(i) {
+      paso = Math.max(0, Math.min(pack.velas.length - 1, i));
+      dibujar();
+    }
+
+    fetch("iron-revision.json").then((r) => r.json()).then((dato) => {
+      pack = dato;
+      accion = 0;
+      ir(pack.acciones[0] || 0);
+    });
+    document.getElementById("vela-antes").onclick = () => ir(paso - 1);
+    document.getElementById("vela-despues").onclick = () => ir(paso + 1);
+    document.getElementById("accion-antes").onclick = () => {
+      const prev = pack.acciones.filter((i) => i < paso);
+      if (prev.length) ir(prev[prev.length - 1]);
+    };
+    document.getElementById("accion-despues").onclick = () => {
+      const sig = pack.acciones.find((i) => i > paso);
+      if (sig != null) ir(sig);
+    };
+  </script>
+</body>
+</html>

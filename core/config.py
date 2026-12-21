@@ -28,8 +28,18 @@ TESTNET = os.getenv("MODO_TESTNET", "True").lower() == "true"
 API_KEY = API_KEY_TESTNET if TESTNET else API_KEY_MAINNET
 API_SECRET = API_SECRET_TESTNET if TESTNET else API_SECRET_MAINNET
 
+# MEXC: el sobre las guarda. No sustituyen las manos de Bybit ni despiertan el campamento.
+MEXC_API_KEY = os.getenv("MEXC_API_KEY", "")
+MEXC_API_SECRET = os.getenv("MEXC_API_SECRET", "")
+
 MODO_SIMULACION = os.getenv("MODO_SIMULACION", "True").lower() == "true"
 SAFE_MODE = os.getenv("SAFE_MODE", "False").lower() == "true"
+
+# Casa de esta caza. Las llaves de MEXC salen solo del sobre.
+CASA_OPERACION = os.getenv("CASA_OPERACION", "MEXC").upper()
+MEXC_API_KEY = os.getenv("MEXC_API_KEY")
+MEXC_API_SECRET = os.getenv("MEXC_API_SECRET")
+MEXC_MANOS = os.getenv("MEXC_MANOS", "false").lower() == "true"
 
 # Testeo Igris — Beru y Greed hibernados; solo Igris + Tank + Tusk en arise.py
 MODO_ENFOQUE_IGRIS = os.getenv("MODO_ENFOQUE_IGRIS", "True").lower() in ("1", "true", "yes")

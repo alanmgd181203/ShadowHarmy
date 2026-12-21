@@ -270,6 +270,24 @@ class TankCluster:
         amarillos = [n for n in self.nodos if n.estado_foco == "AMARILLO"]
         return min(amarillos, key=lambda n: n.latencia_ms) if amarillos else None
 
+    def ojo_lider(self):
+        """El ojo que Tank ya usa como líder. Si aún no hay verde, el más reciente."""
+        lider = self._obtener_lider_verde()
+        if lider:
+            return lider
+        if not self.nodos:
+            return None
+        return max(self.nodos, key=lambda n: n.ultima_actualizacion)
+
+    def precio_de(self, frente: str) -> float:
+        lider = self.ojo_lider()
+        if lider is None:
+            return 0.0
+        try:
+            return float(lider.precios.get(str(frente or "")) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
     def invalidar_libros(self, bases: list[str] | None = None) -> int:
         """Tirar fotos de libros en todos los nodos (ojos rotos / reconexión)."""
         from core import igris_ojos as ojos

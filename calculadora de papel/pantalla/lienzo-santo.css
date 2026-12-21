@@ -1,0 +1,159 @@
+/* Lienzo del santo: misma cara que la calculadora, para reusar en otro panel. */
+.lienzo-santo {
+  margin-top: 16px;
+  background: #1e1e16;
+  border: 1px solid #3a382c;
+  border-radius: 16px;
+  padding: 12px 14px;
+  color: #f4f0e4;
+  font: 18px/1.45 Georgia, "Times New Roman", serif;
+}
+.lienzo-santo h2 { font-size: 22px; font-weight: normal; margin: 0 0 6px; }
+.lienzo-santo .bajada { color: #b7b09a; margin: 0; }
+.lienzo-santo .oculto { display: none; }
+.lienzo-santo .graf-exchange {
+  width: 100%;
+  height: 560px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b0e11;
+  border: 1px solid #1e222d;
+  position: relative;
+}
+.lienzo-santo .doble-lienzo { display: grid; gap: 8px; margin-top: 4px; }
+.lienzo-santo .panel-graf { margin: 0; position: relative; }
+.lienzo-santo .panel-graf h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: normal;
+  color: #b7b09a;
+}
+.lienzo-santo .leyenda-graf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #b7b09a;
+}
+.lienzo-santo .leyenda-graf span { display: inline-flex; align-items: center; gap: 6px; }
+.lienzo-santo .leyenda-graf i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lienzo-santo .paso-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 12px 0 16px;
+}
+.lienzo-santo .paso-barra button {
+  min-width: 42px;
+  padding: 6px 10px;
+  font: inherit;
+  border: 1px solid #3a382c;
+  background: #1e1e16;
+  color: #f4f0e4;
+}
+.lienzo-santo .paso-etiqueta { color: #c8d6a3; font-size: 14px; align-self: center; }
+.lienzo-santo .vista-hora { color: #b7b09a; font-size: 12px; align-self: center; }
+.lienzo-santo .registro {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #3a382c;
+  background: #18180f;
+  border-radius: 12px;
+}
+.lienzo-santo .registro h3 { margin: 0 0 8px; font-size: 16px; font-weight: normal; color: #e2c56a; }
+.lienzo-santo .registro ul { margin: 0; padding-left: 18px; }
+.lienzo-santo .registro li { margin: 4px 0; }
+.lienzo-santo .registro .quien { color: #8fb4c9; }
+.lienzo-santo .fotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+.lienzo-santo .foto {
+  border: 1px solid #3a382c;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #15150e;
+  min-height: 7.5em;
+}
+.lienzo-santo .foto h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: normal;
+  color: #e2c56a;
+}
+.lienzo-santo .foto .apagado { color: #b7b09a; font-size: 14px; }
+.lienzo-santo .foto dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.lienzo-santo .foto dt { color: #b7b09a; }
+.lienzo-santo .foto dd { margin: 0; text-align: right; }
+.lienzo-santo .foto.alerta { border-color: #8a4a3a; }
+.lienzo-santo .foto.vivo { border-color: #4a5a3a; }
+.lienzo-santo .foto .tramos {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: #c8d6a3;
+}
+.lienzo-santo .lectura { color: #b7b09a; }
+.lienzo-santo .niveles-fuera {
+  position: absolute;
+  right: 72px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  max-width: 46%;
+}
+.lienzo-santo .niveles-fuera.arriba { top: 8px; }
+.lienzo-santo .niveles-fuera.abajo { bottom: 32px; }
+.lienzo-santo .chip-nivel {
+  align-self: flex-end;
+  font: 600 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+  color: #0b0e11;
+  border-radius: 4px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.lienzo-santo .ficha-vela {
+  position: absolute;
+  z-index: 40;
+  min-width: 19.5em;
+  max-width: 28em;
+  max-height: min(76vh, 540px);
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid #3a382c;
+  background: #14161c;
+  color: #e8e6df;
+  font: 13px/1.4 Georgia, serif;
+}
+.lienzo-santo .ficha-vela.oculto { display: none; }
+.lienzo-santo .pos-chip {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  border: 1px solid #3a382c;
+  background: #14161c;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .lienzo-santo .fotos { grid-template-columns: 1fr; }
+}
