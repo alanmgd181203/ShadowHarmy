@@ -3,7 +3,7 @@
   "fuente": "tabla_viva",
   "orden": "coliseo",
   "red_usd": 1.673,
-  "n": 310,
+  "n": 313,
   "sin_contrato": 4,
   "santos": [
     {
@@ -17,7 +17,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2192,
+      "lote_min_usd": 0.2165,
       "maxLeverage": 20.0
     },
     {
@@ -31,7 +31,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05257,
+      "lote_min_usd": 0.05161,
       "maxLeverage": 20.0
     },
     {
@@ -45,7 +45,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1035,
+      "lote_min_usd": 0.1014,
       "maxLeverage": 20.0
     },
     {
@@ -59,7 +59,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01357,
+      "lote_min_usd": 0.01344,
       "maxLeverage": 10.0
     },
     {
@@ -73,7 +73,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.02732,
+      "lote_min_usd": 0.02699,
       "maxLeverage": 10.0
     },
     {
@@ -87,7 +87,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1141,
+      "lote_min_usd": 0.1132,
       "maxLeverage": 20.0
     },
     {
@@ -101,7 +101,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.2375,
+      "lote_min_usd": 0.233,
       "maxLeverage": 20.0
     },
     {
@@ -115,7 +115,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1477,
+      "lote_min_usd": 0.1462,
       "maxLeverage": 10.0
     },
     {
@@ -129,7 +129,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.038,
+      "lote_min_usd": 0.03752,
       "maxLeverage": 10.0
     },
     {
@@ -143,7 +143,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.01786,
+      "lote_min_usd": 0.01755,
       "maxLeverage": 10.0
     },
     {
@@ -157,7 +157,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.6238,
+      "lote_min_usd": 0.6156,
       "maxLeverage": 10.0
     },
     {
@@ -171,7 +171,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5552,
+      "lote_min_usd": 0.5447,
       "maxLeverage": 10.0
     },
     {
@@ -185,7 +185,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1156,
+      "lote_min_usd": 0.113,
       "maxLeverage": 10.0
     },
     {
@@ -199,7 +199,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.04594,
+      "lote_min_usd": 0.04492,
       "maxLeverage": 50.0
     },
     {
@@ -213,22 +213,8 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.06038,
+      "lote_min_usd": 0.05922,
       "maxLeverage": 20.0
-    },
-    {
-      "santo": "10000SATS",
-      "puesto_ranking": 43,
-      "margen": 26.04,
-      "contrato": "SATS-USDT-SWAP",
-      "frente": "10000SATSUSDT_LINEAL",
-      "escala": 10000.0,
-      "contractSize": 10000000.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-08,
-      "lote_min_usd": 0.05836,
-      "maxLeverage": 10.0
     },
     {
       "santo": "QTUM",
@@ -241,7 +227,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5605,
+      "lote_min_usd": 0.5485,
       "maxLeverage": 20.0
     },
     {
@@ -255,7 +241,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2003,
+      "lote_min_usd": 0.1971,
       "maxLeverage": 20.0
     },
     {
@@ -269,7 +255,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2933,
+      "lote_min_usd": 0.2872,
       "maxLeverage": 10.0
     },
     {
@@ -283,7 +269,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.4498,
+      "lote_min_usd": 0.4436,
       "maxLeverage": 20.0
     },
     {
@@ -297,7 +283,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05805,
+      "lote_min_usd": 0.05705,
       "maxLeverage": 20.0
     },
     {
@@ -311,7 +297,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.07273,
+      "lote_min_usd": 0.07176,
       "maxLeverage": 20.0
     },
     {
@@ -325,7 +311,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3988,
+      "lote_min_usd": 0.3954,
       "maxLeverage": 50.0
     },
     {
@@ -339,7 +325,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.2168,
+      "lote_min_usd": 0.2127,
       "maxLeverage": 20.0
     },
     {
@@ -353,7 +339,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.152,
+      "lote_min_usd": 0.1494,
       "maxLeverage": 10.0
     },
     {
@@ -367,7 +353,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.124,
+      "lote_min_usd": 0.1221,
       "maxLeverage": 10.0
     },
     {
@@ -381,7 +367,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.06592,
+      "lote_min_usd": 0.06318,
       "maxLeverage": 50.0
     },
     {
@@ -395,7 +381,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.01285,
+      "lote_min_usd": 0.01269,
       "maxLeverage": 10.0
     },
     {
@@ -409,7 +395,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.44,
+      "lote_min_usd": 1.424,
       "maxLeverage": 20.0
     },
     {
@@ -423,7 +409,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.2661,
+      "lote_min_usd": 0.2618,
       "maxLeverage": 20.0
     },
     {
@@ -437,7 +423,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.3626,
+      "lote_min_usd": 0.3531,
       "maxLeverage": 20.0
     },
     {
@@ -451,7 +437,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05247,
+      "lote_min_usd": 0.05241,
       "maxLeverage": 20.0
     },
     {
@@ -465,7 +451,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.0195,
+      "lote_min_usd": 0.01931,
       "maxLeverage": 10.0
     },
     {
@@ -479,7 +465,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.3315,
+      "lote_min_usd": 0.3231,
       "maxLeverage": 50.0
     },
     {
@@ -493,7 +479,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.053,
+      "lote_min_usd": 1.0655,
       "maxLeverage": 50.0
     },
     {
@@ -507,7 +493,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2366,
+      "lote_min_usd": 0.2327,
       "maxLeverage": 20.0
     },
     {
@@ -521,7 +507,7 @@
       "minVol": 0.01,
       "volUnit": 0.01,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.5078,
+      "lote_min_usd": 0.4955,
       "maxLeverage": 50.0
     },
     {
@@ -535,7 +521,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.2915,
+      "lote_min_usd": 0.2855,
       "maxLeverage": 20.0
     },
     {
@@ -549,7 +535,7 @@
       "minVol": 0.01,
       "volUnit": 0.01,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5006,
+      "lote_min_usd": 0.4904,
       "maxLeverage": 50.0
     },
     {
@@ -563,7 +549,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.35,
+      "lote_min_usd": 0.343,
       "maxLeverage": 50.0
     },
     {
@@ -577,7 +563,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4697,
+      "lote_min_usd": 0.462,
       "maxLeverage": 20.0
     },
     {
@@ -591,7 +577,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1138,
+      "lote_min_usd": 0.1115,
       "maxLeverage": 10.0
     },
     {
@@ -605,7 +591,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.9306,
+      "lote_min_usd": 0.9146,
       "maxLeverage": 50.0
     },
     {
@@ -619,7 +605,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.327,
+      "lote_min_usd": 0.3221,
       "maxLeverage": 20.0
     },
     {
@@ -633,7 +619,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.5586,
+      "lote_min_usd": 0.5469,
       "maxLeverage": 50.0
     },
     {
@@ -647,7 +633,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.05009,
+      "lote_min_usd": 0.04916,
       "maxLeverage": 20.0
     },
     {
@@ -661,7 +647,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.2483,
+      "lote_min_usd": 1.2192,
       "maxLeverage": 20.0
     },
     {
@@ -675,7 +661,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 0.001,
-      "lote_min_usd": 0.5791,
+      "lote_min_usd": 0.5681,
       "maxLeverage": 50.0
     },
     {
@@ -689,7 +675,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 1e-09,
-      "lote_min_usd": 0.3227,
+      "lote_min_usd": 0.3169,
       "maxLeverage": 50.0
     },
     {
@@ -703,7 +689,7 @@
       "minVol": 0.01,
       "volUnit": 0.01,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.6055,
+      "lote_min_usd": 0.5901,
       "maxLeverage": 100.0
     },
     {
@@ -717,7 +703,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.1855,
+      "lote_min_usd": 0.1824,
       "maxLeverage": 20.0
     },
     {
@@ -731,7 +717,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.01,
-      "lote_min_usd": 0.955,
+      "lote_min_usd": 0.94,
       "maxLeverage": 20.0
     },
     {
@@ -745,7 +731,7 @@
       "minVol": 0.01,
       "volUnit": 0.01,
       "priceUnit": 0.01,
-      "lote_min_usd": 1.53966,
+      "lote_min_usd": 1.50457,
       "maxLeverage": 100.0
     },
     {
@@ -759,21 +745,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1.0,
-      "lote_min_usd": 0.1432,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "1000FLOKI",
-      "puesto_ranking": 108,
-      "margen": 26.06,
-      "contrato": "FLOKI-USDT-SWAP",
-      "frente": "1000FLOKIUSDT_LINEAL",
-      "escala": 1000.0,
-      "contractSize": 100000.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 1.551,
+      "lote_min_usd": 0.1405,
       "maxLeverage": 20.0
     },
     {
@@ -787,7 +759,7 @@
       "minVol": 0.1,
       "volUnit": 0.1,
       "priceUnit": 0.0001,
-      "lote_min_usd": 1.286,
+      "lote_min_usd": 1.254,
       "maxLeverage": 50.0
     },
     {
@@ -801,7 +773,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.3908,
+      "lote_min_usd": 0.3819,
       "maxLeverage": 20.0
     },
     {
@@ -815,7 +787,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 1.119,
+      "lote_min_usd": 1.107,
       "maxLeverage": 10.0
     },
     {
@@ -829,21 +801,21 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.6565,
+      "lote_min_usd": 0.6396,
       "maxLeverage": 20.0
     },
     {
       "santo": "SATS",
       "puesto_ranking": 128,
       "margen": 22.02,
-      "contrato": "",
+      "contrato": "SATS-USDT-SWAP",
       "frente": "SATSUSDT_LINEAL",
       "escala": 1.0,
       "contractSize": 10000000.0,
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-12,
-      "lote_min_usd": 0.05836,
+      "lote_min_usd": 0.05741,
       "maxLeverage": 10.0
     },
     {
@@ -857,7 +829,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07848,
+      "lote_min_usd": 0.07964,
       "maxLeverage": 50.0
     },
     {
@@ -871,7 +843,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-06,
-      "lote_min_usd": 0.07846,
+      "lote_min_usd": 0.07657,
       "maxLeverage": 20.0
     },
     {
@@ -885,7 +857,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-07,
-      "lote_min_usd": 0.03673,
+      "lote_min_usd": 0.03645,
       "maxLeverage": 20.0
     },
     {
@@ -899,7 +871,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.442,
+      "lote_min_usd": 0.4423,
       "maxLeverage": 10.0
     },
     {
@@ -913,7 +885,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.4055,
+      "lote_min_usd": 0.4071,
       "maxLeverage": 10.0
     },
     {
@@ -927,7 +899,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 0.0001,
-      "lote_min_usd": 0.0605,
+      "lote_min_usd": 0.05953,
       "maxLeverage": 10.0
     },
     {
@@ -941,7 +913,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1982,
+      "lote_min_usd": 0.1967,
       "maxLeverage": 10.0
     },
     {
@@ -969,7 +941,7 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.0259,
+      "lote_min_usd": 0.02554,
       "maxLeverage": 20.0
     },
     {
@@ -983,8 +955,778 @@
       "minVol": 1.0,
       "volUnit": 1.0,
       "priceUnit": 1e-05,
-      "lote_min_usd": 0.1019,
+      "lote_min_usd": 0.09997,
       "maxLeverage": 10.0
+    },
+    {
+      "santo": "FARTCOIN",
+      "puesto_ranking": 153,
+      "margen": 31.53,
+      "contrato": "FARTCOIN-USDT-SWAP",
+      "frente": "FARTCOINUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.06305,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "XLM",
+      "puesto_ranking": 155,
+      "margen": 11.64,
+      "contrato": "XLM-USDT-SWAP",
+      "frente": "XLMUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 0.1,
+      "volUnit": 0.1,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 1.131,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "CORE",
+      "puesto_ranking": 156,
+      "margen": 69.43,
+      "contrato": "CORE-USDT-SWAP",
+      "frente": "COREUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.005334,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "ACT",
+      "puesto_ranking": 159,
+      "margen": 54.97,
+      "contrato": "ACT-USDT-SWAP",
+      "frente": "ACTUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.007042,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "CELO",
+      "puesto_ranking": 161,
+      "margen": 17.11,
+      "contrato": "CELO-USDT-SWAP",
+      "frente": "CELOUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.04578,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "RSR",
+      "puesto_ranking": 162,
+      "margen": 22.5,
+      "contrato": "RSR-USDT-SWAP",
+      "frente": "RSRUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-07,
+      "lote_min_usd": 0.09633,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "EIGEN",
+      "puesto_ranking": 163,
+      "margen": 21.93,
+      "contrato": "EIGEN-USDT-SWAP",
+      "frente": "EIGENUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.07255,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "WOO",
+      "puesto_ranking": 165,
+      "margen": 34.32,
+      "contrato": "WOO-USDT-SWAP",
+      "frente": "WOOUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.08754,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "2Z",
+      "puesto_ranking": 166,
+      "margen": 25.68,
+      "contrato": "2Z-USDT-SWAP",
+      "frente": "2ZUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.1302,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "DYDX",
+      "puesto_ranking": 167,
+      "margen": 35.25,
+      "contrato": "DYDX-USDT-SWAP",
+      "frente": "DYDXUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.0529,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "CVX",
+      "puesto_ranking": 168,
+      "margen": 19.62,
+      "contrato": "CVX-USDT-SWAP",
+      "frente": "CVXUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.8785,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "PROVE",
+      "puesto_ranking": 169,
+      "margen": 28.56,
+      "contrato": "PROVE-USDT-SWAP",
+      "frente": "PROVEUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.098,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "METIS",
+      "puesto_ranking": 170,
+      "margen": 39.49,
+      "contrato": "METIS-USDT-SWAP",
+      "frente": "METISUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.1,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.001,
+      "lote_min_usd": 0.1648,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "SHELL",
+      "puesto_ranking": 171,
+      "margen": 57.29,
+      "contrato": "SHELL-USDT-SWAP",
+      "frente": "SHELLUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.2751,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "APE",
+      "puesto_ranking": 174,
+      "margen": 60.93,
+      "contrato": "APE-USDT-SWAP",
+      "frente": "APEUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.1,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.004897,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "SYRUP",
+      "puesto_ranking": 175,
+      "margen": 22.93,
+      "contrato": "SYRUP-USDT-SWAP",
+      "frente": "SYRUPUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.6479,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "PYTH",
+      "puesto_ranking": 176,
+      "margen": 27.24,
+      "contrato": "PYTH-USDT-SWAP",
+      "frente": "PYTHUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.4038,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "0G",
+      "puesto_ranking": 181,
+      "margen": 56.87,
+      "contrato": "0G-USDT-SWAP",
+      "frente": "0GUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.06716,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "SIGN",
+      "puesto_ranking": 182,
+      "margen": 45.67,
+      "contrato": "SIGN-USDT-SWAP",
+      "frente": "SIGNUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.822,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "BRETT",
+      "puesto_ranking": 183,
+      "margen": 42.68,
+      "contrato": "BRETT-USDT-SWAP",
+      "frente": "BRETTUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.2544,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "SUSHI",
+      "puesto_ranking": 185,
+      "margen": 33.73,
+      "contrato": "SUSHI-USDT-SWAP",
+      "frente": "SUSHIUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.1256,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "API3",
+      "puesto_ranking": 186,
+      "margen": 38.7,
+      "contrato": "API3-USDT-SWAP",
+      "frente": "API3USDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.1393,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "MEW",
+      "puesto_ranking": 188,
+      "margen": 25.9,
+      "contrato": "MEW-USDT-SWAP",
+      "frente": "MEWUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1000.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-07,
+      "lote_min_usd": 0.26,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "F",
+      "puesto_ranking": 189,
+      "margen": 71.38,
+      "contrato": "F-USDT-SWAP",
+      "frente": "FUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.1875,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "POPCAT",
+      "puesto_ranking": 191,
+      "margen": 45.62,
+      "contrato": "POPCAT-USDT-SWAP",
+      "frente": "POPCATUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.2286,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "SSV",
+      "puesto_ranking": 196,
+      "margen": 37.32,
+      "contrato": "SSV-USDT-SWAP",
+      "frente": "SSVUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.1,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.001,
+      "lote_min_usd": 0.173,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "BONK",
+      "puesto_ranking": 200,
+      "margen": 41.74,
+      "contrato": "BONK-USDT-SWAP",
+      "frente": "BONKUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100000.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-09,
+      "lote_min_usd": 0.192,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "BIGTIME",
+      "puesto_ranking": 202,
+      "margen": 39.85,
+      "contrato": "BIGTIME-USDT-SWAP",
+      "frente": "BIGTIMEUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.03809,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "TRB",
+      "puesto_ranking": 205,
+      "margen": 66.21,
+      "contrato": "TRB-USDT-SWAP",
+      "frente": "TRBUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.1,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.01,
+      "lote_min_usd": 1.153,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "BAT",
+      "puesto_ranking": 206,
+      "margen": 27.38,
+      "contrato": "BAT-USDT-SWAP",
+      "frente": "BATUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.615,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "1000NEIROCTO",
+      "puesto_ranking": 209,
+      "margen": 69.17,
+      "contrato": "NEIRO-USDT-SWAP",
+      "frente": "1000NEIROCTOUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1000.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-08,
+      "lote_min_usd": 0.03836,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "WIF",
+      "puesto_ranking": 210,
+      "margen": 40.72,
+      "contrato": "WIF-USDT-SWAP",
+      "frente": "WIFUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.1073,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "SAND",
+      "puesto_ranking": 211,
+      "margen": 41.04,
+      "contrato": "SAND-USDT-SWAP",
+      "frente": "SANDUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.2749,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "WLFI",
+      "puesto_ranking": 212,
+      "margen": 54.38,
+      "contrato": "WLFI-USDT-SWAP",
+      "frente": "WLFIUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-06,
+      "lote_min_usd": 0.06239,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "UMA",
+      "puesto_ranking": 214,
+      "margen": 76.17,
+      "contrato": "UMA-USDT-SWAP",
+      "frente": "UMAUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.1,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.02085,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "WLD",
+      "puesto_ranking": 218,
+      "margen": 40.77,
+      "contrato": "WLD-USDT-SWAP",
+      "frente": "WLDUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.2397,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "VIRTUAL",
+      "puesto_ranking": 219,
+      "margen": 65.23,
+      "contrato": "VIRTUAL-USDT-SWAP",
+      "frente": "VIRTUALUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.2889,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "XRP",
+      "puesto_ranking": 223,
+      "margen": 53.35,
+      "contrato": "XRP-USDT-SWAP",
+      "frente": "XRPUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.0001,
+      "lote_min_usd": 0.7608,
+      "maxLeverage": 100.0
+    },
+    {
+      "santo": "ZIL",
+      "puesto_ranking": 224,
+      "margen": 69.1,
+      "contrato": "ZIL-USDT-SWAP",
+      "frente": "ZILUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 100.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-07,
+      "lote_min_usd": 0.08996,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "POL",
+      "puesto_ranking": 225,
+      "margen": 54.31,
+      "contrato": "POL-USDT-SWAP",
+      "frente": "POLUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.5523,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "ZKP",
+      "puesto_ranking": 352,
+      "margen": 16.51,
+      "contrato": "ZKP-USDT-SWAP",
+      "frente": "ZKPUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 10.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 0.2223,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "BMNR",
+      "puesto_ranking": 359,
+      "margen": 6.47,
+      "contrato": "BMNR-USDT-SWAP",
+      "frente": "BMNRUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.1,
+      "volUnit": 0.1,
+      "priceUnit": 0.01,
+      "lote_min_usd": 1.251,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "ASML",
+      "puesto_ranking": 360,
+      "margen": 3.2,
+      "contrato": "ASML-USDT-SWAP",
+      "frente": "ASMLUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.001,
+      "volUnit": 0.001,
+      "priceUnit": 0.1,
+      "lote_min_usd": 1.347,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "GLW",
+      "puesto_ranking": 362,
+      "margen": 7.88,
+      "contrato": "GLW-USDT-SWAP",
+      "frente": "GLWUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 1.0695,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "QCOM",
+      "puesto_ranking": 365,
+      "margen": 8.2,
+      "contrato": "QCOM-USDT-SWAP",
+      "frente": "QCOMUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 1.6162,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "COIN",
+      "puesto_ranking": 370,
+      "margen": 13.16,
+      "contrato": "COIN-USDT-SWAP",
+      "frente": "COINUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 0.9506,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "ASTS",
+      "puesto_ranking": 372,
+      "margen": 21.38,
+      "contrato": "ASTS-USDT-SWAP",
+      "frente": "ASTSUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 0.3018,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "GEV",
+      "puesto_ranking": 373,
+      "margen": 11.41,
+      "contrato": "GEV-USDT-SWAP",
+      "frente": "GEVUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.001,
+      "volUnit": 0.001,
+      "priceUnit": 0.01,
+      "lote_min_usd": 0.79805,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "LUNR",
+      "puesto_ranking": 374,
+      "margen": 18.08,
+      "contrato": "LUNR-USDT-SWAP",
+      "frente": "LUNRUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.1,
+      "volUnit": 0.1,
+      "priceUnit": 0.001,
+      "lote_min_usd": 1.0171,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "RKLB",
+      "puesto_ranking": 375,
+      "margen": 22.53,
+      "contrato": "RKLB-USDT-SWAP",
+      "frente": "RKLBUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 0.566,
+      "maxLeverage": 20.0
+    },
+    {
+      "santo": "XPT",
+      "puesto_ranking": 376,
+      "margen": 7.03,
+      "contrato": "XPT-USDT-SWAP",
+      "frente": "XPTUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.001,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.1,
+      "lote_min_usd": 1.3195,
+      "maxLeverage": 100.0
+    },
+    {
+      "santo": "MRVL",
+      "puesto_ranking": 380,
+      "margen": 26.14,
+      "contrato": "MRVL-USDT-SWAP",
+      "frente": "MRVLUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 1.0,
+      "minVol": 0.01,
+      "volUnit": 0.01,
+      "priceUnit": 0.01,
+      "lote_min_usd": 1.6003,
+      "maxLeverage": 50.0
+    },
+    {
+      "santo": "XPD",
+      "puesto_ranking": 383,
+      "margen": 13.75,
+      "contrato": "XPD-USDT-SWAP",
+      "frente": "XPDUSDT_LINEAL",
+      "escala": 1.0,
+      "contractSize": 0.001,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 0.1,
+      "lote_min_usd": 0.9087,
+      "maxLeverage": 100.0
+    },
+    {
+      "santo": "10000SATS",
+      "puesto_ranking": 43,
+      "margen": 26.04,
+      "contrato": "",
+      "frente": "10000SATSUSDT_LINEAL",
+      "escala": 10000.0,
+      "contractSize": 10000000.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-08,
+      "lote_min_usd": 0.05836,
+      "maxLeverage": 10.0
+    },
+    {
+      "santo": "1000FLOKI",
+      "puesto_ranking": 108,
+      "margen": 26.06,
+      "contrato": "FLOKI-USDT-SWAP",
+      "frente": "1000FLOKIUSDT_LINEAL",
+      "escala": 1000.0,
+      "contractSize": 100000.0,
+      "minVol": 1.0,
+      "volUnit": 1.0,
+      "priceUnit": 1e-05,
+      "lote_min_usd": 1.551,
+      "maxLeverage": 20.0
     },
     {
       "santo": "1000TURBO",
@@ -1001,496 +1743,6 @@
       "maxLeverage": 20.0
     },
     {
-      "santo": "FARTCOIN",
-      "puesto_ranking": 153,
-      "margen": 31.53,
-      "contrato": "FARTCOIN-USDT-SWAP",
-      "frente": "FARTCOINUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.06417,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "XLM",
-      "puesto_ranking": 155,
-      "margen": 11.64,
-      "contrato": "XLM-USDT-SWAP",
-      "frente": "XLMUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 0.1,
-      "volUnit": 0.1,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 1.1484,
-      "maxLeverage": 50.0
-    },
-    {
-      "santo": "CORE",
-      "puesto_ranking": 156,
-      "margen": 69.43,
-      "contrato": "CORE-USDT-SWAP",
-      "frente": "COREUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.005437,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "ACT",
-      "puesto_ranking": 159,
-      "margen": 54.97,
-      "contrato": "ACT-USDT-SWAP",
-      "frente": "ACTUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.007109,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "CELO",
-      "puesto_ranking": 161,
-      "margen": 17.11,
-      "contrato": "CELO-USDT-SWAP",
-      "frente": "CELOUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.04679,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "RSR",
-      "puesto_ranking": 162,
-      "margen": 22.5,
-      "contrato": "RSR-USDT-SWAP",
-      "frente": "RSRUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-07,
-      "lote_min_usd": 0.0975,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "EIGEN",
-      "puesto_ranking": 163,
-      "margen": 21.93,
-      "contrato": "EIGEN-USDT-SWAP",
-      "frente": "EIGENUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.07382,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "WOO",
-      "puesto_ranking": 165,
-      "margen": 34.32,
-      "contrato": "WOO-USDT-SWAP",
-      "frente": "WOOUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.08817,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "2Z",
-      "puesto_ranking": 166,
-      "margen": 25.68,
-      "contrato": "2Z-USDT-SWAP",
-      "frente": "2ZUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.1323,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "DYDX",
-      "puesto_ranking": 167,
-      "margen": 35.25,
-      "contrato": "DYDX-USDT-SWAP",
-      "frente": "DYDXUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.05394,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "CVX",
-      "puesto_ranking": 168,
-      "margen": 19.62,
-      "contrato": "CVX-USDT-SWAP",
-      "frente": "CVXUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.8963,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "PROVE",
-      "puesto_ranking": 169,
-      "margen": 28.56,
-      "contrato": "PROVE-USDT-SWAP",
-      "frente": "PROVEUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.0991,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "METIS",
-      "puesto_ranking": 170,
-      "margen": 39.49,
-      "contrato": "METIS-USDT-SWAP",
-      "frente": "METISUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.1,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.001,
-      "lote_min_usd": 0.1688,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "SHELL",
-      "puesto_ranking": 171,
-      "margen": 57.29,
-      "contrato": "SHELL-USDT-SWAP",
-      "frente": "SHELLUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.275,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "APE",
-      "puesto_ranking": 174,
-      "margen": 60.93,
-      "contrato": "APE-USDT-SWAP",
-      "frente": "APEUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.1,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.005024,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "SYRUP",
-      "puesto_ranking": 175,
-      "margen": 22.93,
-      "contrato": "SYRUP-USDT-SWAP",
-      "frente": "SYRUPUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.6614,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "PYTH",
-      "puesto_ranking": 176,
-      "margen": 27.24,
-      "contrato": "PYTH-USDT-SWAP",
-      "frente": "PYTHUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.4159,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "0G",
-      "puesto_ranking": 181,
-      "margen": 56.87,
-      "contrato": "0G-USDT-SWAP",
-      "frente": "0GUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.06809,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "SIGN",
-      "puesto_ranking": 182,
-      "margen": 45.67,
-      "contrato": "SIGN-USDT-SWAP",
-      "frente": "SIGNUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.8331,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "BRETT",
-      "puesto_ranking": 183,
-      "margen": 42.68,
-      "contrato": "BRETT-USDT-SWAP",
-      "frente": "BRETTUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.2598,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "SUSHI",
-      "puesto_ranking": 185,
-      "margen": 33.73,
-      "contrato": "SUSHI-USDT-SWAP",
-      "frente": "SUSHIUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.1287,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "API3",
-      "puesto_ranking": 186,
-      "margen": 38.7,
-      "contrato": "API3-USDT-SWAP",
-      "frente": "API3USDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.1412,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "MEW",
-      "puesto_ranking": 188,
-      "margen": 25.9,
-      "contrato": "MEW-USDT-SWAP",
-      "frente": "MEWUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1000.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-07,
-      "lote_min_usd": 0.2655,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "F",
-      "puesto_ranking": 189,
-      "margen": 71.38,
-      "contrato": "F-USDT-SWAP",
-      "frente": "FUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.1883,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "POPCAT",
-      "puesto_ranking": 191,
-      "margen": 45.62,
-      "contrato": "POPCAT-USDT-SWAP",
-      "frente": "POPCATUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.2331,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "SSV",
-      "puesto_ranking": 196,
-      "margen": 37.32,
-      "contrato": "SSV-USDT-SWAP",
-      "frente": "SSVUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.1,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.001,
-      "lote_min_usd": 0.176,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "BONK",
-      "puesto_ranking": 200,
-      "margen": 41.74,
-      "contrato": "BONK-USDT-SWAP",
-      "frente": "BONKUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100000.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-09,
-      "lote_min_usd": 0.1965,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "BIGTIME",
-      "puesto_ranking": 202,
-      "margen": 39.85,
-      "contrato": "BIGTIME-USDT-SWAP",
-      "frente": "BIGTIMEUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.03882,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "TRB",
-      "puesto_ranking": 205,
-      "margen": 66.21,
-      "contrato": "TRB-USDT-SWAP",
-      "frente": "TRBUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.1,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.01,
-      "lote_min_usd": 1.175,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "BAT",
-      "puesto_ranking": 206,
-      "margen": 27.38,
-      "contrato": "BAT-USDT-SWAP",
-      "frente": "BATUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.6265,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "1000NEIROCTO",
-      "puesto_ranking": 209,
-      "margen": 69.17,
-      "contrato": "NEIRO-USDT-SWAP",
-      "frente": "1000NEIROCTOUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1000.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-08,
-      "lote_min_usd": 0.03907,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "WIF",
-      "puesto_ranking": 210,
-      "margen": 40.72,
-      "contrato": "WIF-USDT-SWAP",
-      "frente": "WIFUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.1099,
-      "maxLeverage": 50.0
-    },
-    {
-      "santo": "SAND",
-      "puesto_ranking": 211,
-      "margen": 41.04,
-      "contrato": "SAND-USDT-SWAP",
-      "frente": "SANDUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.281,
-      "maxLeverage": 50.0
-    },
-    {
-      "santo": "WLFI",
-      "puesto_ranking": 212,
-      "margen": 54.38,
-      "contrato": "WLFI-USDT-SWAP",
-      "frente": "WLFIUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-06,
-      "lote_min_usd": 0.06384,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "UMA",
-      "puesto_ranking": 214,
-      "margen": 76.17,
-      "contrato": "UMA-USDT-SWAP",
-      "frente": "UMAUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.1,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.02112,
-      "maxLeverage": 10.0
-    },
-    {
       "santo": "1000BONK",
       "puesto_ranking": 216,
       "margen": 52.18,
@@ -1503,76 +1755,6 @@
       "priceUnit": 1.0000000000000002e-06,
       "lote_min_usd": 0.1965,
       "maxLeverage": 20.0
-    },
-    {
-      "santo": "WLD",
-      "puesto_ranking": 218,
-      "margen": 40.77,
-      "contrato": "WLD-USDT-SWAP",
-      "frente": "WLDUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.2446,
-      "maxLeverage": 50.0
-    },
-    {
-      "santo": "VIRTUAL",
-      "puesto_ranking": 219,
-      "margen": 65.23,
-      "contrato": "VIRTUAL-USDT-SWAP",
-      "frente": "VIRTUALUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.2939,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "XRP",
-      "puesto_ranking": 223,
-      "margen": 53.35,
-      "contrato": "XRP-USDT-SWAP",
-      "frente": "XRPUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 0.01,
-      "volUnit": 0.01,
-      "priceUnit": 0.0001,
-      "lote_min_usd": 0.7755,
-      "maxLeverage": 100.0
-    },
-    {
-      "santo": "ZIL",
-      "puesto_ranking": 224,
-      "margen": 69.1,
-      "contrato": "ZIL-USDT-SWAP",
-      "frente": "ZILUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 100.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-07,
-      "lote_min_usd": 0.09046,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "POL",
-      "puesto_ranking": 225,
-      "margen": 54.31,
-      "contrato": "POL-USDT-SWAP",
-      "frente": "POLUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.5704,
-      "maxLeverage": 50.0
     },
     {
       "santo": "BICO",
@@ -2273,146 +2455,6 @@
       "priceUnit": 1e-05,
       "lote_min_usd": 0.05346,
       "maxLeverage": 50.0
-    },
-    {
-      "santo": "ZKP",
-      "puesto_ranking": 352,
-      "margen": 16.51,
-      "contrato": "ZKP-USDT-SWAP",
-      "frente": "ZKPUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 10.0,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 1e-05,
-      "lote_min_usd": 0.2239,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "BMNR",
-      "puesto_ranking": 359,
-      "margen": 6.47,
-      "contrato": "BMNR-USDT-SWAP",
-      "frente": "BMNRUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.1,
-      "volUnit": 0.1,
-      "priceUnit": 0.01,
-      "lote_min_usd": 1.305,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "ASML",
-      "puesto_ranking": 360,
-      "margen": 3.2,
-      "contrato": "ASML-USDT-SWAP",
-      "frente": "ASMLUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.001,
-      "volUnit": 0.001,
-      "priceUnit": 0.1,
-      "lote_min_usd": 1.3559,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "GLW",
-      "puesto_ranking": 362,
-      "margen": 7.88,
-      "contrato": "GLW-USDT-SWAP",
-      "frente": "GLWUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.01,
-      "volUnit": 0.01,
-      "priceUnit": 0.01,
-      "lote_min_usd": 1.0739,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "ASTS",
-      "puesto_ranking": 372,
-      "margen": 21.38,
-      "contrato": "ASTS-USDT-SWAP",
-      "frente": "ASTSUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.01,
-      "volUnit": 0.01,
-      "priceUnit": 0.01,
-      "lote_min_usd": 0.3028,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "GEV",
-      "puesto_ranking": 373,
-      "margen": 11.41,
-      "contrato": "GEV-USDT-SWAP",
-      "frente": "GEVUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.001,
-      "volUnit": 0.001,
-      "priceUnit": 0.01,
-      "lote_min_usd": 0.80071,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "LUNR",
-      "puesto_ranking": 374,
-      "margen": 18.08,
-      "contrato": "LUNR-USDT-SWAP",
-      "frente": "LUNRUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.1,
-      "volUnit": 0.1,
-      "priceUnit": 0.001,
-      "lote_min_usd": 1.0187,
-      "maxLeverage": 10.0
-    },
-    {
-      "santo": "RKLB",
-      "puesto_ranking": 375,
-      "margen": 22.53,
-      "contrato": "RKLB-USDT-SWAP",
-      "frente": "RKLBUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 1.0,
-      "minVol": 0.01,
-      "volUnit": 0.01,
-      "priceUnit": 0.01,
-      "lote_min_usd": 0.5667,
-      "maxLeverage": 20.0
-    },
-    {
-      "santo": "XPT",
-      "puesto_ranking": 376,
-      "margen": 7.03,
-      "contrato": "XPT-USDT-SWAP",
-      "frente": "XPTUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.001,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.1,
-      "lote_min_usd": 1.3211,
-      "maxLeverage": 100.0
-    },
-    {
-      "santo": "XPD",
-      "puesto_ranking": 383,
-      "margen": 13.75,
-      "contrato": "XPD-USDT-SWAP",
-      "frente": "XPDUSDT_LINEAL",
-      "escala": 1.0,
-      "contractSize": 0.001,
-      "minVol": 1.0,
-      "volUnit": 1.0,
-      "priceUnit": 0.1,
-      "lote_min_usd": 0.9086,
-      "maxLeverage": 100.0
     },
     {
       "santo": "PROS",
@@ -4346,5 +4388,6 @@
       "lote_min_usd": 0.3613,
       "maxLeverage": 20.0
     }
-  ]
+  ],
+  "oficiales": 121
 }

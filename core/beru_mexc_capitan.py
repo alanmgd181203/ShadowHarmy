@@ -1,8 +1,8 @@
-"""Al encender, Beru lee el dinero de MEXC y despierta los 197 santos del ranking final oficial que caben.
+"""Al encender, Beru lee el dinero de OKX y despierta los santos del ranking final oficial que caben.
 
 Cada santo lleva el frente de papel: Cazador, viaje, Reloj e Iron.
 Camina el minuto cerrado. No usa el Beru de rango.
-Las manos siguen cerradas: el paso hacia MEXC queda preparado y no dispara.
+Las manos siguen cerradas: el paso hacia OKX queda preparado y no dispara.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ RANKING_FINAL = (
 
 
 def _niveles_finales() -> list[str]:
-    """Los 197 santos del ranking final oficial, en el orden de sus niveles."""
+    """Los santos del ranking final oficial, en el orden de sus niveles."""
     try:
         data = json.loads(RANKING_FINAL.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -47,7 +47,7 @@ def _niveles_finales() -> list[str]:
 
 
 def ranking() -> list[dict[str, Any]]:
-    """Solo los 197 del ranking final. El contrato y el margen salen del subranking de MEXC."""
+    """Solo los del ranking final. El contrato y el margen salen del subranking de OKX."""
     por_santo = {
         str(row.get("santo") or "").upper(): row
         for row in (okx_subranking.cargar().get("santos") or [])
@@ -57,7 +57,7 @@ def ranking() -> list[dict[str, Any]]:
 
 
 def santos_del_cupo(dinero: float) -> list[dict[str, Any]]:
-    """Recorre los 197 niveles finales. Si uno no cabe, sigue con el siguiente que sí quepa."""
+    """Recorre los niveles finales. Si uno no cabe, sigue con el siguiente que sí quepa."""
     restante = max(0.0, float(dinero or 0))
     elegidos: list[dict[str, Any]] = []
     for row in ranking():
@@ -89,7 +89,7 @@ class CapitanBeruMexc:
         self.vivos: dict[str, Any] = {}
         self.bolsa = {"aire": 0.0}
         self._minuto: dict[str, int] = {}
-        # Fracción de cada cierre que no alcanzó un contrato entero de MEXC.
+        # Fracción de cada cierre que no alcanzó el lote de OKX.
         self._ollita_cierre: dict[tuple[str, str], float] = {}
         self.ordenes_preparadas: list[dict[str, Any]] = []
         self._pendiente_plano: set[str] = set()
@@ -271,7 +271,7 @@ class CapitanBeruMexc:
         salida["monedas_papel"] = papel
         salida["santo"] = nombre
         if queda is not None and float(queda) <= 1e-8:
-            # El Mega dejó ese lado del papel en cero: se cierra todo lo que siga abierto de ese lado en MEXC.
+            # El Mega dejó ese lado del papel en cero: se cierra todo lo que siga abierto de ese lado en OKX.
             salida["cierre_completo"] = True
             salida["espera"] = False
             salida["ollita"] = float(self._ollita_cierre.get(clave) or 0)
@@ -311,12 +311,12 @@ class CapitanBeruMexc:
         return salida
 
     async def _cerrar_lado_completo(self, santo: str, orden: dict[str, Any]) -> bool:
-        """Cierra en MEXC toda la posición abierta del lado del Mega. Devuelve si quedó resuelto."""
+        """Cierra en OKX toda la posición abierta del lado del Mega. Devuelve si quedó resuelto."""
         nombre = str(santo or "").upper()
         lado = str(orden.get("lado") or "LONG").upper()
         if not bool(getattr(config, "OKX_MANOS", False)):
             orden["espera"] = True
-            orden["motivo"] = "Mega Iron: cierre completo del lado. Con las manos cerradas no se consulta ni se cierra la posición en MEXC."
+            orden["motivo"] = "Mega Iron: cierre completo del lado. Con las manos cerradas no se consulta ni se cierra la posición en OKX."
             return True
         posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
         if posiciones is None:
@@ -352,7 +352,7 @@ class CapitanBeruMexc:
         if enviado <= 0:
             orden["enviada"] = False
             orden["monedas"] = 0.0
-            orden["motivo"] = "MEXC no mostraba posición abierta de ese lado."
+            orden["motivo"] = "OKX no mostraba posición abierta de ese lado."
         self._ollita_cierre.pop((nombre, lado), None)
         return True
 
@@ -410,7 +410,7 @@ class CapitanBeruMexc:
                     "reduce_only": True,
                     "ollita": guardado,
                     "espera": True,
-                    "motivo": "El papel quedó en cero. Con las manos cerradas no se consulta ni se cierra el resto en MEXC.",
+                    "motivo": "El papel quedó en cero. Con las manos cerradas no se consulta ni se cierra el resto en OKX.",
                 })
             return
         posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
@@ -469,7 +469,7 @@ class CapitanBeruMexc:
             return None
         cierre = que in ("suelta", "toque", "mega", "tramo")
         if que in ("toma", "red", "sangre"):
-            # El lado del hecho ya es el lado nuevo. En MEXC la pata es una: descuenta y, si sobra, voltea.
+            # El lado del hecho ya es el lado nuevo. En OKX la pata es una: descuenta y, si sobra, voltea.
             side = "Buy" if lado == "LONG" else "Sell"
             reduce = False
         elif cierre:
@@ -549,7 +549,7 @@ class CapitanBeruMexc:
 
         Dentro de cada campamento hay un tope chico de lecturas a la vez.
         El campamento siguiente empieza cuando termina el anterior.
-        Si MEXC no da las velas, ese santo queda en None.
+        Si OKX no da las velas, ese santo queda en None.
         Todos los campamentos se juntan antes de caminar el minuto, así que
         cada santo camina el mismo minuto cerrado.
         """
