@@ -17,6 +17,9 @@ data/*.tmp
 data/lienzo_beru.json
 data/lienzo_iron.json
 data/lienzo_igris.json
+data/sello_papel_mexc.pkl
+data/sello_papel_mexc.descartar
+data/tusk_mexc.json
 .DS_Store
 **/.DS_Store
 

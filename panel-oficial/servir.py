@@ -223,7 +223,12 @@ def estado_panel() -> dict:
         s["cabe"] = s["id"] in caben
     usado = sum(float(s["margen"] or 0) for s in lista if s["prendida"])
     fuera = sorted(v for v in vivos if v not in {s["id"] for s in lista} and v != "TEST")
-    igris = (publicado.get("igris") or {}).get("foto") or {}
+    igris_pack = publicado.get("igris") or {}
+    igris = igris_pack.get("foto") or {}
+    if not despierto:
+        igris = {"vivo": False, "texto": "El ejército está dormido. Igris está dormido."}
+    elif not _publicacion_fresca(igris_pack.get("ts")):
+        igris = {"vivo": False, "texto": "Igris todavía no ha publicado un estado reciente en MEXC."}
     return {
         "ts": time.time(),
         "casa": "MEXC",
@@ -332,7 +337,11 @@ def lienzo(santo: str) -> dict:
             foto["beru"] = beru
             foto["caza"] = guardada.get("caza")
             foto["iron"] = guardada.get("iron") or {}
-            foto["margen"] = {"monedas": beru.get("monedas") or 0, "aire": None, "flotante": None}
+            margen = beru.get("margen") if isinstance(beru.get("margen"), dict) else None
+            if margen is not None:
+                foto["margen"] = dict(margen)
+            else:
+                foto["margen"] = {"monedas": beru.get("monedas") or 0, "aire": None, "flotante": None}
             dia["foto"] = foto
             dia["foto_guardada"] = True
         else:
@@ -359,15 +368,58 @@ def encender() -> dict:
     return {"ok": True, "despierto": True, "mensaje": "El ejército se está despertando en MEXC."}
 
 
+def _cancelar_ordenes_abiertas(llave: str, secreto: str) -> tuple[int, list[str]]:
+    """Cancela las órdenes que siguen esperando, para que no vuelvan a abrir una posición."""
+    canceladas = 0
+    fallos: list[str] = []
+    try:
+        data = mexc_api.get_privado(
+            "/api/v1/private/order/list/open_orders", llave, secreto,
+            {"page_num": 1, "page_size": 100},
+        )
+    except Exception as exc:
+        return 0, [_motivo(exc)]
+    filas = data if isinstance(data, list) else []
+    if isinstance(data, dict):
+        for clave in ("data", "list", "orders"):
+            if isinstance(data.get(clave), list):
+                filas = data[clave]
+                break
+    ids = []
+    for orden in filas:
+        if isinstance(orden, dict) and orden.get("orderId") is not None:
+            ids.append(orden.get("orderId"))
+    if not ids:
+        return 0, []
+    try:
+        mexc_api.post_privado("/api/v1/private/order/cancel", llave, secreto, ids)
+        canceladas = len(ids)
+    except Exception:
+        fallos.append("órdenes pendientes")
+    return canceladas, fallos
+
+
 def cerrar_posiciones() -> dict:
-    if not bool(getattr(config, "MEXC_MANOS", False)):
-        return {"cerradas": 0, "mensaje": "Las manos de MEXC siguen cerradas, así que el panel no mandó cierres."}
+    """El botón de apagado cierra todas las posiciones abiertas en MEXC."""
     llave = config.MEXC_API_KEY or ""
     secreto = config.MEXC_API_SECRET or ""
+    if not llave or not secreto:
+        return {
+            "cerradas": 0,
+            "fallos": ["llaves"],
+            "confirmado_plano": False,
+            "mensaje": "Faltan las llaves de MEXC, así que no se pudieron cerrar las posiciones.",
+        }
+    canceladas, fallos_ordenes = _cancelar_ordenes_abiertas(llave, secreto)
     try:
         posiciones = mexc_api.posiciones_abiertas(llave, secreto)
     except Exception as exc:
-        return {"cerradas": 0, "mensaje": _motivo(exc) + " No se pudieron cerrar las posiciones."}
+        return {
+            "cerradas": 0,
+            "fallos": ["lectura"] + fallos_ordenes,
+            "confirmado_plano": False,
+            "mensaje": _motivo(exc) + " No se pudieron cerrar las posiciones.",
+        }
     cerradas = 0
     fallos = []
     for pos in posiciones:
@@ -391,19 +443,30 @@ def cerrar_posiciones() -> dict:
             cerradas += 1
         except Exception:
             fallos.append(str(pos.get("symbol")))
+    fallos.extend(fallos_ordenes)
     mensaje = f"Cierres enviados a MEXC: {cerradas}."
+    if canceladas:
+        mensaje += f" Órdenes pendientes canceladas: {canceladas}."
     if fallos:
         mensaje += " No se pudieron enviar: " + ", ".join(fallos) + "."
-    time.sleep(2)
+    if cerradas:
+        time.sleep(2)
+    confirmado_plano = False
     try:
         quedan = [p for p in mexc_api.posiciones_abiertas(llave, secreto) if float(p.get("holdVol") or 0) > 0]
         if quedan:
             mensaje += " Siguen abiertas: " + ", ".join(str(p.get("symbol")) for p in quedan) + "."
         else:
             mensaje += " MEXC ya no muestra posiciones abiertas."
+            confirmado_plano = not fallos
     except Exception:
         mensaje += " No se pudo comprobar si quedaron posiciones abiertas."
-    return {"cerradas": cerradas, "fallos": fallos, "mensaje": mensaje}
+    return {
+        "cerradas": cerradas,
+        "fallos": fallos,
+        "confirmado_plano": confirmado_plano,
+        "mensaje": mensaje,
+    }
 
 
 def apagar() -> dict:
@@ -419,6 +482,9 @@ def apagar() -> dict:
         except psutil.Error:
             continue
     cierre = cerrar_posiciones()
+    if cierre.get("confirmado_plano"):
+        from core import sello_papel
+        sello_papel.descartar_al_reiniciar()
     sigue = ejercito_despierto()
     return {
         "ok": not sigue,

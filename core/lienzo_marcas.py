@@ -129,15 +129,30 @@ def leer_santo(santo: str) -> dict[str, Any]:
     foto_iron = iron.get("foto") if isinstance(iron.get("foto"), dict) else {}
     foto_igris = igris_pack.get("foto") if isinstance(igris_pack.get("foto"), dict) else {}
     hechos: list[dict[str, Any]] = []
-    for bloque in (beru, iron):
-        for hecho in bloque.get("hechos") or []:
-            if isinstance(hecho, dict):
-                hechos.append(hecho)
+    # Beru ya publica los hechos de Iron. Iron vuelve a publicar esos mismos hechos.
+    # Se conserva cada hecho tantas veces como aparece dentro de una sola publicación.
+    def _clave(h: dict[str, Any]) -> str:
+        return json.dumps(h, sort_keys=True, ensure_ascii=False, default=str)
+
+    cuentas_beru: dict[str, int] = {}
+    for hecho in beru.get("hechos") or []:
+        if isinstance(hecho, dict):
+            hechos.append(hecho)
+            k = _clave(hecho)
+            cuentas_beru[k] = cuentas_beru.get(k, 0) + 1
+    cuentas_iron: dict[str, int] = {}
+    for hecho in iron.get("hechos") or []:
+        if not isinstance(hecho, dict):
+            continue
+        k = _clave(hecho)
+        cuentas_iron[k] = cuentas_iron.get(k, 0) + 1
+        if cuentas_iron[k] > cuentas_beru.get(k, 0):
+            hechos.append(hecho)
     hechos.sort(key=lambda h: int(h.get("t") or 0))
     return {
         "beru": foto_beru or {"vivo": False, "texto": "Beru aún no ha despertado en este santo"},
         "iron": foto_iron or {"vivo": False, "texto": "Iron dormido"},
-        "igris": foto_igris or {"vivo": False, "texto": "Igris de baja en MEXC"},
+        "igris": foto_igris or {"vivo": False, "texto": "Igris todavía no ha publicado su estado en MEXC."},
         "caza": foto_beru.get("caza") if isinstance(foto_beru.get("caza"), dict) else None,
         "hechos": hechos,
         "ts_beru": _leer("beru").get("ts"),

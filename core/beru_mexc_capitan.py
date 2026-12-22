@@ -1,4 +1,4 @@
-"""Al encender, Beru lee el dinero de MEXC y despierta los santos del subranking que caben.
+"""Al encender, Beru lee el dinero de MEXC y despierta los 197 santos del ranking final oficial que caben.
 
 Cada santo lleva el frente de papel: Cazador, viaje, Reloj e Iron.
 Camina el minuto cerrado. No usa el Beru de rango.
@@ -7,7 +7,10 @@ Las manos siguen cerradas: el paso hacia MEXC queda preparado y no dispara.
 from __future__ import annotations
 
 import asyncio
+import json
+import math
 import time
+from pathlib import Path
 from typing import Any
 
 import core.config as config
@@ -18,17 +21,43 @@ from core import lote_mexc
 from core import mexc_api
 from core import mexc_subranking
 from core import papel_vivo
+from core import sello_papel
+
+
+RANKING_FINAL = (
+    Path(__file__).resolve().parents[1]
+    / "calculadora de papel"
+    / "coliseo_resultados"
+    / "subranking_escudos.json"
+)
+
+
+def _niveles_finales() -> list[str]:
+    """Los 197 santos del ranking final oficial, en el orden de sus niveles."""
+    try:
+        data = json.loads(RANKING_FINAL.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    filas = [
+        f for f in (data.get("filas") or [])
+        if isinstance(f, dict) and f.get("candidata") == "si" and f.get("santo")
+    ]
+    filas.sort(key=lambda f: int(f.get("puesto_candidata") or 0))
+    return [str(f["santo"]).upper() for f in filas]
 
 
 def ranking() -> list[dict[str, Any]]:
-    return [
-        row for row in (mexc_subranking.cargar().get("santos") or [])
+    """Solo los 197 del ranking final. El contrato y el margen salen del subranking de MEXC."""
+    por_santo = {
+        str(row.get("santo") or "").upper(): row
+        for row in (mexc_subranking.cargar().get("santos") or [])
         if isinstance(row, dict) and row.get("santo") and row.get("margen") is not None
-    ]
+    }
+    return [por_santo[santo] for santo in _niveles_finales() if santo in por_santo]
 
 
 def santos_del_cupo(dinero: float) -> list[dict[str, Any]]:
-    """Recorre el subranking. Si uno no cabe, sigue con el siguiente que sí quepa."""
+    """Recorre los 197 niveles finales. Si uno no cabe, sigue con el siguiente que sí quepa."""
     restante = max(0.0, float(dinero or 0))
     elegidos: list[dict[str, Any]] = []
     for row in ranking():
@@ -60,6 +89,12 @@ class CapitanBeruMexc:
         self.vivos: dict[str, Any] = {}
         self.bolsa = {"aire": 0.0}
         self._minuto: dict[str, int] = {}
+        # Fracción de cada cierre que no alcanzó un contrato entero de MEXC.
+        self._ollita_cierre: dict[tuple[str, str], float] = {}
+        self.ordenes_preparadas: list[dict[str, Any]] = []
+        self._pendiente_plano: set[str] = set()
+        self._por_enviar: dict[str, list[dict[str, Any]]] = {}
+        self.santos_retomados = sello_papel.cargar_beru(self)
 
     def _frente_de(self, santo: str) -> str:
         fila = mexc_subranking.fila_de(santo)
@@ -75,6 +110,19 @@ class CapitanBeruMexc:
 
     def _publicar(self, santo: str, frente: Any, hechos: list[dict[str, Any]] | None = None) -> None:
         foto = papel_vivo.foto_frente(frente)
+        precio = float(getattr(frente, "ultimo_cierre", 0) or 0)
+        flotante = float(frente.flotante_en(precio)) if precio > 0 else 0.0
+        cuenta = float(self.bolsa.get("aire") or 0)
+        foto["margen"] = {
+            "monedas": frente.monedas_largo() - frente.monedas_corto(),
+            "aire": cuenta if cuenta > 0 else None,
+            "flotante": flotante,
+            "realizado": float(getattr(frente, "realizado_caza", 0) or 0)
+            + float(getattr(frente, "realizado_beru", 0) or 0)
+            + float(getattr(frente, "realizado_iron", 0) or 0),
+            "comisiones": float(getattr(frente, "comisiones", 0) or 0),
+            "precio": precio,
+        }
         lienzo_marcas.publicar_santo("beru", santo, foto, hechos or [])
         legion = None
         if frente.legion_largo is not None and frente.legion_largo.nacio:
@@ -163,18 +211,243 @@ class CapitanBeruMexc:
         lo, hi, cl = float(vela.get("l") or 0), float(vela.get("h") or 0), float(vela.get("c") or 0)
         if min(lo, hi, cl) <= 0:
             return []
+        apertura = float(vela.get("o") or 0)
         manos = bool(getattr(config, "MEXC_MANOS", False))
         hechos = papel_vivo.caminar_pulso(
             frente, lo, hi, cl, t, self.bolsa, manos=manos,
             solo_cuidado=bool(getattr(frente, "solo_cuidado", False)),
+            apertura=apertura if apertura > 0 else None,
         )
         if not manos:
             for hecho in hechos:
                 if hecho.get("que") not in ("espera", "wake"):
                     hecho["manos"] = "cerradas"
+        plano = frente.monedas_largo() <= 1e-8 and frente.monedas_corto() <= 1e-8
+        for hecho in hechos:
+            hecho["papel_plano"] = plano
+            hecho["minuto"] = t
+        if plano:
+            self._pendiente_plano.add(nombre)
         self._minuto[nombre] = t
         self._publicar(nombre, frente, hechos)
         return hechos
+
+    def _guardar_preparada(self, orden: dict[str, Any]) -> None:
+        self.ordenes_preparadas.append(orden)
+        self.ordenes_preparadas = self.ordenes_preparadas[-200:]
+
+    def cierre_con_ollita(self, santo: str, orden: dict[str, Any]) -> dict[str, Any]:
+        """Junta el cierre con la fracción guardada y deja salir solo contratos enteros."""
+        nombre = str(santo or "").upper()
+        lado = str(orden.get("lado") or "LONG").upper()
+        clave = (nombre, lado)
+        pedido = float(orden.get("monedas") or 0) + float(self._ollita_cierre.get(clave) or 0)
+        lote = lote_mexc.contratos_desde_qty(pedido, nombre)
+        salida = dict(orden)
+        salida["monedas_papel"] = float(orden.get("monedas") or 0)
+        if lote.get("ok"):
+            entero = float(lote.get("qty_moneda") or 0)
+            self._ollita_cierre[clave] = max(0.0, pedido - entero)
+            salida["monedas"] = entero
+            salida["contratos"] = lote.get("vol")
+            salida["espera"] = False
+        else:
+            self._ollita_cierre[clave] = max(0.0, pedido)
+            salida["monedas"] = 0.0
+            salida["contratos"] = 0.0
+            salida["espera"] = True
+        salida["ollita"] = self._ollita_cierre[clave]
+        salida["santo"] = nombre
+        return salida
+
+    def cierre_mega(self, santo: str, orden: dict[str, Any], hecho: dict[str, Any]) -> dict[str, Any]:
+        """Mega Iron: cierre completo, lo más preciso que permitan los contratos enteros."""
+        nombre = str(santo or "").upper()
+        lado = str(orden.get("lado") or "LONG").upper()
+        clave = (nombre, lado)
+        papel = float(orden.get("monedas") or 0)
+        queda = hecho.get("queda_lado")
+        salida = dict(orden)
+        salida["monedas_papel"] = papel
+        salida["santo"] = nombre
+        if queda is not None and float(queda) <= 1e-8:
+            # El Mega dejó ese lado del papel en cero: se cierra todo lo que siga abierto de ese lado en MEXC.
+            salida["cierre_completo"] = True
+            salida["espera"] = False
+            salida["ollita"] = float(self._ollita_cierre.get(clave) or 0)
+            return salida
+        pedido = papel + float(self._ollita_cierre.get(clave) or 0)
+        filt = lote_mexc.filtros_lote(nombre)
+        paso = float(filt.get("qtyStep") or 0)
+        minimo = float(filt.get("minOrderQty") or 0)
+        if not filt.get("ok") or paso <= 0:
+            return self.cierre_con_ollita(nombre, orden)
+        contratos = math.floor(pedido / paso + 0.5)
+        entero = contratos * paso
+        if entero + 1e-12 < minimo or contratos <= 0:
+            self._ollita_cierre[clave] = max(0.0, pedido)
+            salida["monedas"] = 0.0
+            salida["contratos"] = 0.0
+            salida["espera"] = True
+        else:
+            if queda is not None:
+                # No cerrar más de lo que el papel conserva más lo que el Mega cerró.
+                tope = papel + float(queda)
+                while entero > tope + 1e-9 and contratos > 0:
+                    contratos -= 1
+                    entero = contratos * paso
+            if contratos <= 0 or entero + 1e-12 < minimo:
+                self._ollita_cierre[clave] = max(0.0, pedido)
+                salida["monedas"] = 0.0
+                salida["contratos"] = 0.0
+                salida["espera"] = True
+            else:
+                self._ollita_cierre[clave] = pedido - entero
+                salida["monedas"] = entero
+                salida["contratos"] = contratos
+                salida["espera"] = False
+        salida["cierre_completo"] = False
+        salida["ollita"] = self._ollita_cierre.get(clave, 0.0)
+        return salida
+
+    async def _cerrar_lado_completo(self, santo: str, orden: dict[str, Any]) -> bool:
+        """Cierra en MEXC toda la posición abierta del lado del Mega. Devuelve si quedó resuelto."""
+        nombre = str(santo or "").upper()
+        lado = str(orden.get("lado") or "LONG").upper()
+        if not bool(getattr(config, "MEXC_MANOS", False)):
+            orden["espera"] = True
+            orden["motivo"] = "Mega Iron: cierre completo del lado. Con las manos cerradas no se consulta ni se cierra la posición en MEXC."
+            return True
+        posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
+        if posiciones is None:
+            return False
+        fila = mexc_subranking.fila_de(nombre) or {}
+        tam = float(fila.get("contractSize") or 0)
+        escala = float(fila.get("escala") or 1) or 1.0
+        quiere_largo = lado == "LONG"
+        enviado = 0.0
+        for pos in posiciones:
+            largo = int(pos.get("positionType") or 0) == 1
+            if largo != quiere_largo:
+                continue
+            vol = float(pos.get("holdVol") or 0)
+            monedas = vol * tam / escala if tam > 0 else 0.0
+            if monedas <= 0 or self.bridge is None:
+                continue
+            resultado = await self.bridge.place_order(
+                nombre,
+                "Sell" if largo else "Buy",
+                monedas,
+                order_type="Market",
+                price=orden.get("precio") or 0,
+                reduce_only=True,
+                position_mode=2,
+            )
+            orden["enviada"] = bool(getattr(resultado, "exito", False))
+            orden["monedas"] = monedas
+            orden["contratos"] = vol
+            if not orden["enviada"]:
+                return False
+            enviado += monedas
+        if enviado <= 0:
+            orden["enviada"] = False
+            orden["monedas"] = 0.0
+            orden["motivo"] = "MEXC no mostraba posición abierta de ese lado."
+        self._ollita_cierre.pop((nombre, lado), None)
+        return True
+
+    def preparar_hechos(self, santo: str, hechos: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Prepara las órdenes de los hechos. Los cierres pasan por la ollita. No manda nada."""
+        nombre = str(santo or "").upper()
+        preparadas: list[dict[str, Any]] = []
+        for hecho in hechos or []:
+            orden = self.orden_de_hecho(nombre, hecho)
+            if not orden:
+                continue
+            if orden.get("reduce_only") and not orden.get("espera"):
+                if orden.get("que") == "mega":
+                    orden = self.cierre_mega(nombre, orden, hecho)
+                else:
+                    orden = self.cierre_con_ollita(nombre, orden)
+            orden["santo"] = nombre
+            orden["minuto"] = hecho.get("minuto")
+            preparadas.append(orden)
+            self._guardar_preparada(orden)
+        return preparadas
+
+    def _posicion_mexc(self, santo: str) -> list[dict[str, Any]] | None:
+        contrato = mexc_subranking.contrato_de(santo)
+        if not contrato:
+            return None
+        try:
+            filas = mexc_api.posiciones_abiertas(config.MEXC_API_KEY or "", config.MEXC_API_SECRET or "", contrato)
+        except Exception:
+            return None
+        return [
+            p for p in filas
+            if str(p.get("symbol") or "").upper() == contrato.upper() and float(p.get("holdVol") or 0) > 0
+        ]
+
+    async def _cerrar_resto_si_plano(self, santo: str) -> None:
+        """Si el papel quedó en cero y había fracción guardada, cierra lo que siga abierto de ese santo."""
+        nombre = str(santo or "").upper()
+        if nombre not in self._pendiente_plano:
+            return
+        frente = self.vivos.get(nombre)
+        if frente is not None and (frente.monedas_largo() > 1e-8 or frente.monedas_corto() > 1e-8):
+            self._pendiente_plano.discard(nombre)
+            return
+        guardado = sum(v for (s, _), v in self._ollita_cierre.items() if s == nombre)
+        if guardado <= 1e-12:
+            self._pendiente_plano.discard(nombre)
+            return
+        manos = bool(getattr(config, "MEXC_MANOS", False))
+        if not manos:
+            if not any(o.get("santo") == nombre and o.get("que") == "resto_plano" for o in self.ordenes_preparadas):
+                self._guardar_preparada({
+                    "santo": nombre,
+                    "que": "resto_plano",
+                    "reduce_only": True,
+                    "ollita": guardado,
+                    "espera": True,
+                    "motivo": "El papel quedó en cero. Con las manos cerradas no se consulta ni se cierra el resto en MEXC.",
+                })
+            return
+        posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
+        if posiciones is None:
+            return
+        fila = mexc_subranking.fila_de(nombre) or {}
+        tam = float(fila.get("contractSize") or 0)
+        escala = float(fila.get("escala") or 1) or 1.0
+        for pos in posiciones:
+            vol = float(pos.get("holdVol") or 0)
+            largo = int(pos.get("positionType") or 0) == 1
+            monedas = vol * tam / escala if tam > 0 else 0.0
+            if monedas <= 0 or self.bridge is None:
+                continue
+            resultado = await self.bridge.place_order(
+                nombre,
+                "Sell" if largo else "Buy",
+                monedas,
+                order_type="Market",
+                price=0,
+                reduce_only=True,
+                position_mode=2,
+            )
+            self._guardar_preparada({
+                "santo": nombre,
+                "que": "resto_plano",
+                "reduce_only": True,
+                "monedas": monedas,
+                "contratos": vol,
+                "lado": "LONG" if largo else "SHORT",
+                "enviada": bool(getattr(resultado, "exito", False)),
+            })
+            if not getattr(resultado, "exito", False):
+                return
+        for clave in [c for c in self._ollita_cierre if c[0] == nombre]:
+            self._ollita_cierre.pop(clave, None)
+        self._pendiente_plano.discard(nombre)
 
     def orden_de_hecho(self, santo: str, hecho: dict[str, Any]) -> dict[str, Any] | None:
         """Prepara la mano de un hecho. No dispara. La sangre sale por el lado nuevo y no es solo cierre."""
@@ -186,7 +459,11 @@ class CapitanBeruMexc:
         precio = float(hecho.get("precio") or 0)
         lado = str(hecho.get("lado") or "LONG").upper()
         monedas = float(hecho.get("monedas") or 0)
-        if monedas <= 1e-12 and hecho.get("dolares") and precio > 0:
+        # La orden de la caza es completa: lo que descuenta del lado contrario y lo que abre del lado nuevo.
+        # En toma y red, "monedas" solo guarda lo que quedó abierto, así que la orden sale de los dólares.
+        if que in ("toma", "red") and hecho.get("dolares") and precio > 0:
+            monedas = float(hecho["dolares"]) / precio
+        elif monedas <= 1e-12 and hecho.get("dolares") and precio > 0:
             monedas = float(hecho["dolares"]) / precio
         if monedas <= 1e-12 or precio <= 0:
             return None
@@ -227,15 +504,27 @@ class CapitanBeruMexc:
 
     async def _mandar_manos(self, santo: str, hechos: list[dict[str, Any]]) -> None:
         """Cuando las manos se abran, cada hecho sale por el puente con contratos enteros."""
-        if not bool(getattr(config, "MEXC_MANOS", False)):
-            return
         if self.bridge is None or not mexc_subranking.contrato_de(santo):
             return
-        for hecho in hechos or []:
-            orden = self.orden_de_hecho(santo, hecho)
-            if not orden or orden.get("espera"):
+        if not bool(getattr(config, "MEXC_MANOS", False)):
+            self.preparar_hechos(santo, hechos)
+            await self._cerrar_resto_si_plano(santo)
+            return
+        pendientes = list(self._por_enviar.pop(santo, []))
+        pendientes.extend(self.preparar_hechos(santo, hechos))
+        for i, orden in enumerate(pendientes):
+            if orden.get("cierre_completo"):
+                resuelto = await self._cerrar_lado_completo(santo, orden)
+                if not resuelto:
+                    self._por_enviar.setdefault(santo, []).extend(
+                        o for o in pendientes[i:]
+                        if o.get("cierre_completo") or (o.get("reduce_only") and not o.get("espera"))
+                    )
+                    return
                 continue
-            await self.bridge.place_order(
+            if orden.get("espera"):
+                continue
+            resultado = await self.bridge.place_order(
                 santo,
                 orden["side"],
                 orden["monedas"],
@@ -245,6 +534,14 @@ class CapitanBeruMexc:
                 leverage=orden.get("leverage"),
                 position_mode=orden.get("positionMode"),
             )
+            orden["enviada"] = bool(getattr(resultado, "exito", False))
+            if orden.get("reduce_only") and not orden["enviada"]:
+                # El cierre no salió: se guarda junto con los que faltan para volver a intentarlo.
+                self._por_enviar.setdefault(santo, []).extend(
+                    o for o in pendientes[i:] if o.get("reduce_only") and not o.get("espera")
+                )
+                return
+        await self._cerrar_resto_si_plano(santo)
 
     async def _pedir_minutos(self, santos: list[str], tope: int = 4) -> dict[str, list[dict[str, Any]] | None]:
         """Pide velas de varios santos a la vez, con un tope chico. Si MEXC no da, ese santo queda en None."""
@@ -325,12 +622,13 @@ class CapitanBeruMexc:
                     hechos = self.caminar_minutos(santo, velas, solo_ultimo=False)
                     if santo not in caben and not self._tiene_monedas(santo):
                         self.dormir_santo(santo)
-                if hechos and manos:
+                if hechos or santo in self._pendiente_plano or santo in self._por_enviar:
                     await self._mandar_manos(santo, hechos)
-                elif hechos and self.bel and not manos:
+                if hechos and self.bel and not manos:
                     await self.bel.anotar("BERU", "PAPEL", f"{santo} hechos {len(hechos)} manos=no")
             if despertaron and self.bel:
                 await self.bel.anotar("BERU", "CUPO", f"despertaron {despertaron} · vivos {len(self.vivos)} · caben {len(cupo)}")
+            sello_papel.guardar_beru(self)
             if not fallo:
                 visto_cierre = cierre_actual
                 await asyncio.sleep(self._espera_al_minuto())

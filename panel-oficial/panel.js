@@ -206,7 +206,7 @@
   function pintarIgris() {
     const g = (estado && estado.igris) || {};
     const vivo = !!g.vivo;
-    $("igris-estado").textContent = vivo ? "Igris despierto en MEXC." : (g.texto || "Igris todavía no ha publicado su estado en MEXC.");
+    $("igris-estado").textContent = g.texto || (vivo ? "Igris nuevo está en marcha en MEXC." : "Igris todavía no ha publicado su estado en MEXC.");
     const lado = vivo && g.lado ? String(g.lado).toUpperCase() : "";
     const ladoEl = $("igris-lado");
     ladoEl.textContent = !vivo ? "SIN POSICIÓN" : (lado === "SHORT" || lado === "CORTO" ? "CORTO" : lado === "LONG" || lado === "LARGO" ? "LARGO" : "PLANO");
@@ -305,8 +305,7 @@
     if (ejercitoDespierto) {
       accionPendiente = "apagar";
       $("confirmar-titulo").textContent = "Apagar el ejército";
-      $("confirmar-texto").textContent = "Al apagar el ejército se cierran todas las posiciones abiertas en MEXC."
-        + (estado && !estado.manos ? " Las manos de MEXC siguen cerradas, así que el panel no podrá mandar esos cierres." : "");
+      $("confirmar-texto").textContent = "Al apagar el ejército se cierran todas las posiciones abiertas en MEXC.";
       aceptar.textContent = "Apagar y cerrar todas";
       aceptar.className = "confirmar-apagar";
     } else {

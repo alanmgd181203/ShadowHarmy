@@ -528,7 +528,7 @@ ESCALERA_FILL_TIMEOUT_S = float(os.getenv("ESCALERA_FILL_TIMEOUT_S", "12"))
 IGRIS_COLCHON_OXIGENO_PCT = float(os.getenv("IGRIS_COLCHON_OXIGENO_PCT", "5"))
 
 FASE_ACTUAL = "HIERRO"
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 SISTEMA_NOMBRE = f"LILIT DE {FASE_ACTUAL} V{VERSION}"
 
 # Igris — gobernador absoluto del manto (doctrina Monarca 2026-07-12)

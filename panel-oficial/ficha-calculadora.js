@@ -74,9 +74,8 @@ function coma(n, dec = 3) {
 
     function armarFilasFicha(dia, prevDia, lista, indice) {
       const hechos = (dia && Array.isArray(dia.hechos)) ? dia.hechos : [];
-      if (!hechos.length) return [];
-
       const caza = (dia.foto && dia.foto.caza) || {};
+      if (!hechos.length && !Object.keys(caza).length) return [];
       const prevCaza = (prevDia && prevDia.foto && prevDia.foto.caza) || null;
       const ladoFoto = letraLado(caza.lado);
       const shortFoto = ladoFoto === "S";

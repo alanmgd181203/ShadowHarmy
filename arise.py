@@ -64,17 +64,21 @@ async def arise():
 
     try:
         bellion = BellionAuditor()
-        tusk = TuskBoveda(bellion)
+        mexc = casa_activa() == "MEXC"
+        if mexc:
+            from generales.tusk_mexc import TuskMexc
+            tusk = TuskMexc(bellion)
+        else:
+            tusk = TuskBoveda(bellion)
         tank = TankCluster(tusk, bellion, ticker_base=config.TICKER_BASE)
         bridge = abrir_puente(tank, tusk, bellion)
-        mexc = casa_activa() == "MEXC"
         binance_ref = None
         if not mexc and getattr(config, "BINANCE_REF_ENABLED", True):
             from core.binance_ref import BinanceRefBridge
             binance_ref = BinanceRefBridge(tank, bellion)
 
         estado_prev = bellion.cargar_estado()
-        if estado_prev:
+        if estado_prev and not mexc:
             tusk.restaurar_desde_bellion(estado_prev.get("boveda", {}))
             print(f"[BELLION] Recovery: bóveda restaurada.")
 
@@ -88,11 +92,11 @@ async def arise():
 
             beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
             iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
-            igris = IgrisMexc()
+            igris = IgrisMexc(capitan=beru, bridge=bridge)
             panel = PanelDeControl(tusk, None, tank)
-            print("\n[⚔️] Igris DE BAJA | MEXC lineal USDT")
+            print("\n[⚔️] Igris nuevo de la calculadora | MEXC lineal USDT · BTC")
             print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")
-            print("[👁️] Tank ojos · Tusk bóveda de futuros. Manos en espera.")
+            print("[👁️] Tank ojos · Tusk de MEXC, dinero de la cuenta de futuros. Manos en espera.")
             await asyncio.gather(
                 tusk.latido_persistencia([]),
                 tusk.hilo_reconciliacion(bridge),

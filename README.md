@@ -1,3 +1,9 @@
+# Shadow Army 3.0 — casa de papel en MEXC
+
+Ejército nuevo de la casa de papel en MEXC: Beru lee los 197 santos del ranking final oficial, con Iron en cada santo, Igris en BTC_USDT y Tusk de MEXC. El panel oficial está en `panel-oficial`.
+
+## Versión anterior
+
 # Shadow Army — Lilit de Hierro v2.0
 
 Bot de trading algorítmico multi-General para Bybit. Arquitectura async con 7 Generales que operan en paralelo.
