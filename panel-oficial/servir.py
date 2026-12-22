@@ -427,12 +427,29 @@ def cerrar_posiciones() -> dict:
             "confirmado_plano": False,
             "mensaje": _motivo(exc) + " No se pudieron cerrar las posiciones.",
         }
+    abiertas = [pos for pos in posiciones if float(pos.get("holdVol") or 0) > 0]
+    modo = 2
+    if abiertas:
+        try:
+            modo = mexc_api.modo_posicion(llave, secreto)
+        except Exception as exc:
+            return {
+                "cerradas": 0,
+                "fallos": ["modo"] + fallos_ordenes,
+                "confirmado_plano": False,
+                "mensaje": _motivo(exc) + " No se pudo saber el modo de posición de la cuenta, así que no se enviaron los cierres.",
+            }
+        if modo not in (1, 2):
+            return {
+                "cerradas": 0,
+                "fallos": ["modo"] + fallos_ordenes,
+                "confirmado_plano": False,
+                "mensaje": "MEXC no mostró el modo de posición de la cuenta, así que no se enviaron los cierres.",
+            }
     cerradas = 0
     fallos = []
-    for pos in posiciones:
+    for pos in abiertas:
         vol = float(pos.get("holdVol") or 0)
-        if vol <= 0:
-            continue
         largo = int(pos.get("positionType") or 0) == 1
         cuerpo = {
             "symbol": pos.get("symbol"),
@@ -442,11 +459,13 @@ def cerrar_posiciones() -> dict:
             "type": 5,
             "openType": int(pos.get("openType") or 2),
             "positionId": pos.get("positionId"),
-            "positionMode": 2,
-            "reduceOnly": True,
+            "positionMode": modo,
         }
+        # Solo reducir aplica en una sola vía. En dos vías, el lado de cierre indica qué posición se cierra.
+        if modo == 2:
+            cuerpo["reduceOnly"] = True
         try:
-            mexc_api.post_privado("/api/v1/private/order/submit", llave, secreto, cuerpo)
+            mexc_api.enviar_orden(llave, secreto, cuerpo)
             cerradas += 1
         except Exception:
             fallos.append(str(pos.get("symbol")))

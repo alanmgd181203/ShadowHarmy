@@ -323,11 +323,10 @@ class MexcBridge:
             return OrdenResultado(False, link_id=link_id or "", mensaje=str(modo.get("motivo") or "modo"), datos={"disparo": False})
         cuerpo = preparada["cuerpo"]
         try:
-            data = await asyncio.to_thread(mexc_api.post_privado, "/api/v1/private/order/submit",
-                                           self.api_key, self.api_secret, cuerpo)
+            data = await asyncio.to_thread(mexc_api.enviar_orden, self.api_key, self.api_secret, cuerpo)
         except mexc_api.MexcRechazo as exc:
             return OrdenResultado(False, link_id=link_id or "", mensaje=str(exc))
-        oid = str(data if not isinstance(data, dict) else data.get("orderId") or data)
+        oid = mexc_api.id_de_orden(data)
         return OrdenResultado(True, order_id=oid, link_id=link_id or "", datos={"vol": preparada.get("vol")})
 
     async def cancel_order(self, symbol, order_id=None, link_id=None, category="linear", order_filter=None):

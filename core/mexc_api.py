@@ -13,7 +13,10 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-BASE = "https://contract.mexc.com"
+# Dirección que MEXC documenta hoy para la API de futuros.
+BASE = "https://api.mexc.com"
+# Camino que MEXC documenta hoy para enviar una orden de futuros.
+RUTA_ORDEN = "/api/v1/private/order/create"
 _UA = {"User-Agent": "ShadowHarmy-MEXC/1.0"}
 
 
@@ -176,6 +179,42 @@ def peaje_de_llave(llave: str, secreto: str, symbol: str = "BTC_USDT") -> dict[s
     if not isinstance(data, dict):
         raise MexcRechazo("MEXC no entregó el peaje de la llave")
     return {"maker": float(data.get("makerFee") or 0), "taker": float(data.get("takerFee") or 0)}
+
+
+_CAMPOS_ORDEN = (
+    "symbol", "price", "vol", "leverage", "side", "type", "openType", "positionId",
+    "externalOid", "stopLossPrice", "takeProfitPrice", "positionMode", "reduceOnly",
+)
+
+
+def cuerpo_orden(cuerpo: dict[str, Any]) -> dict[str, Any]:
+    """Deja en la orden solo los campos que MEXC recibe. Las marcas internas del ejército no salen."""
+    return {clave: cuerpo[clave] for clave in _CAMPOS_ORDEN if clave in cuerpo and cuerpo[clave] is not None}
+
+
+def id_de_orden(data: Any) -> str:
+    """MEXC devuelve el número de la orden dentro de un objeto, o como texto en el camino anterior."""
+    if isinstance(data, dict):
+        valor = data.get("orderId")
+        if valor is None:
+            valor = data.get("id")
+        return "" if valor is None else str(valor)
+    if data is None:
+        return ""
+    return str(data)
+
+
+def enviar_orden(llave: str, secreto: str, cuerpo: dict[str, Any]) -> Any:
+    """Envía una orden de futuros por el camino actual de MEXC."""
+    return post_privado(RUTA_ORDEN, llave, secreto, cuerpo_orden(cuerpo))
+
+
+def modo_posicion(llave: str, secreto: str) -> int:
+    """1 si la cuenta está en dos vías, 2 si está en una sola vía."""
+    data = get_privado("/api/v1/private/position/position_mode", llave, secreto)
+    if isinstance(data, dict):
+        return int(data.get("positionMode") or 0)
+    return int(data or 0)
 
 
 def posiciones_abiertas(llave: str, secreto: str, symbol: str | None = None) -> list[dict[str, Any]]:

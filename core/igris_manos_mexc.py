@@ -163,13 +163,12 @@ def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultad
     if not salida.get("reduceOnly") and leverage and leverage > 0 and "leverage" not in salida:
         salida["leverage"] = int(leverage)
     try:
-        data = mexc_api.post_privado(
-            "/api/v1/private/order/submit",
+        data = mexc_api.enviar_orden(
             config.MEXC_API_KEY or "",
             config.MEXC_API_SECRET or "",
             salida,
         )
     except Exception as exc:
         return OrdenResultado(False, mensaje=str(exc), datos={"orden": salida})
-    oid = str(data if not isinstance(data, dict) else data.get("orderId") or data)
+    oid = mexc_api.id_de_orden(data)
     return OrdenResultado(True, order_id=oid, datos={"vol": salida.get("vol"), "orden": salida})
