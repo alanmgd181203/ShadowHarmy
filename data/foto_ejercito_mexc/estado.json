@@ -1,0 +1,2195 @@
+{
+  "foto_tomada": "2026-12-22 10:49:45",
+  "sello_guardado": "2026-12-22 06:39:56",
+  "ejercito_en_esta_laptop": "apagado sin cerrar posiciones",
+  "manos_mexc": true,
+  "lectura_real_de_mexc": "MEXC rechazó la lectura porque la dirección 187.241.9.160 no está en la lista autorizada de la llave. Las posiciones y órdenes reales de la cuenta no se pudieron consultar al tomar la foto.",
+  "direccion_publica": "187.241.9.160",
+  "santos": [
+    {
+      "santo": "USTC",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 2000.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 00:12:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 0.0029788199999999996,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 00:13:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.00295758837,
+          "monedas": 1400.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:25:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.00299307943044,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:26:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.00299299661796564,
+          "monedas": 1700.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:46:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.003010906709727546,
+          "monedas": 400.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:26:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0030319288603748635,
+          "monedas": 600.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:11:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.00305793342821736,
+          "monedas": 700.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "DIA",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 25.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:37:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.100694,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.10069121400000001,
+          "monedas": 25.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "MAVIA",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 302.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:17:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.01657656,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:20:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01654340688,
+          "monedas": 129.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:30:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01664240262676992,
+          "monedas": 70.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:41:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01677226824,
+          "monedas": 106.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:18:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.016537456484639997,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:28:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01653698781178416,
+          "monedas": 158.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:38:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.01673543166552557,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:41:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.016734968629866842,
+          "monedas": 155.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "WCT",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 290.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 00:40:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 0.021083920000000003,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 00:46:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.021083322480000003,
+          "monedas": 120.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:16:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.021336322349760004,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:19:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.021314690860895522,
+          "monedas": 219.99999999999997,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0216723905100912,
+          "monedas": 190.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "EDU",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 143.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 00:39:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 0.03272256,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 00:49:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.03272163264,
+          "monedas": 79.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:28:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.03311429223168,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:39:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.03317868840471552,
+          "monedas": 185.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:08:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.03337722967612934,
+          "monedas": 37.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "MAV",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 360.0,
+      "lado_caza": "LONG",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:15:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.005354492,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:19:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.005370185105999999,
+          "monedas": 610.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:27:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0054071480319999995,
+          "monedas": 280.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:03:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.005336855107584,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:09:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.005331291382117591,
+          "monedas": 530.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "SONIC",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 259.0,
+      "lado_caza": "LONG",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:16:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.01775048,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:26:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017837513479999997,
+          "monedas": 213.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017977552839999997,
+          "monedas": 101.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:10:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017743844653079998,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:31:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01776133706673597,
+          "monedas": 133.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:19:00",
+          "que": "red",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017563389034583897,
+          "monedas": 0.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:35:00",
+          "que": "red",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01729345989983107,
+          "monedas": 222.99999999999997,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:43:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.017587448718128198,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 05:44:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017777747693882646,
+          "monedas": 603.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:59:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017564414721556055,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 05:59:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01759954355099917,
+          "monedas": 121.00000000000001,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "MOCA",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 520.0,
+      "lado_caza": "LONG",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:23:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.004575252,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:34:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.004615733033999999,
+          "monedas": 1040.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:12:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.004560344237591999,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 03:17:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.004564839961567115,
+          "monedas": 520.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "AVNT",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 95.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 00:11:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 0.04961736,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 00:13:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.04971659472,
+          "monedas": 42.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:28:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.05031319385664,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.050361418953518394,
+          "monedas": 113.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:11:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.050662781684536244,
+          "monedas": 24.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "ZKC",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 618.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 01:22:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "SHORT",
+          "precio": 0.0173052,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 01:27:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0173900502,
+          "monedas": 218.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 01:54:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017560708199999997,
+          "monedas": 135.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:03:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0177143004,
+          "monedas": 131.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:06:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017902024199999998,
+          "monedas": 167.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:08:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0181238796,
+          "monedas": 199.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:09:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017761402008,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:09:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017742885566635384,
+          "monedas": 159.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:14:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.01795580019343501,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:15:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017919888593048137,
+          "monedas": 119.99999999999999,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:18:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018132377390594163,
+          "monedas": 148.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:19:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017878524107125843,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:20:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017769226247199687,
+          "monedas": 229.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:22:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.017982456962166084,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:23:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017946492048241752,
+          "monedas": 119.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:26:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018088361550599393,
+          "monedas": 92.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:32:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.0178532128504416,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:33:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01781649450174514,
+          "monedas": 173.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:35:00",
+          "que": "red",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01743626443615912,
+          "monedas": 0.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:37:00",
+          "que": "tramo",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017685697603999448,
+          "monedas": 440.99999999999994,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.017715244667137666,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:38:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01769728434991584,
+          "monedas": 134.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:44:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017803184899465734,
+          "monedas": 67.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:59:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018029217620052468,
+          "monedas": 176.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:07:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.01775877935575168,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 03:10:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01775827607050678,
+          "monedas": 146.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:11:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.01797137538335286,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 03:11:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01795315539210452,
+          "monedas": 132.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:46:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017737717527399267,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 03:47:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017773192962454065,
+          "monedas": 120.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:02:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.017986471278003513,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:04:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.017985973628600563,
+          "monedas": 145.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:19:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017770141945057355,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:21:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017787660283371615,
+          "monedas": 132.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:28:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.018001112206772075,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 04:29:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01800061415228414,
+          "monedas": 145.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 04:54:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018124878747023773,
+          "monedas": 80.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:02:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.017889255323312463,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 05:19:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01754403615125348,
+          "monedas": 433.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 05:32:00",
+          "que": "red",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.01739889417688944,
+          "monedas": 90.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:06:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.017625079801189,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:08:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018250317315875446,
+          "monedas": 1389.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:10:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.01803131350808494,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:12:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017866221137645532,
+          "monedas": 271.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:15:00",
+          "que": "tramo",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01806781414271669,
+          "monedas": 1028.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:15:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.01808061579129728,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:16:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01840106433362209,
+          "monedas": 397.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:21:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018757674107529494,
+          "monedas": 302.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:21:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "LONG",
+          "precio": 0.01847630899591655,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:22:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.018363356661569047,
+          "monedas": 222.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:28:00",
+          "que": "red",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.017932379923593443,
+          "monedas": 0.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:30:00",
+          "que": "tramo",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01836958472061897,
+          "monedas": 114.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:30:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.01821929800237094,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 06:32:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01843440093965585,
+          "monedas": 306.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:33:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.018632040715812002,
+          "monedas": 153.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 06:38:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.01882968049196816,
+          "monedas": 159.0,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "XVG",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 4000.0,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 00:37:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 0.001359488,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 00:43:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 0.001359449472,
+          "monedas": 1000.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:06:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 0.0013757628656640001,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 03:07:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.001375724801078784,
+          "monedas": 4000.0,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:45:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 0.0013852219150901758,
+          "monedas": 1000.0000000000001,
+          "manos": "abiertas"
+        }
+      ]
+    },
+    {
+      "santo": "BMNR",
+      "beru_vivo": true,
+      "monedas_largo_papel": 0,
+      "monedas_corto_papel": 0.37000000000000005,
+      "lado_caza": "SHORT",
+      "espera_campanas": false,
+      "caza_llena": true,
+      "ultimo_minuto_caminado": "2026-12-22 06:38:00",
+      "iron_vivo": true,
+      "iron_lado": "short",
+      "iron_tramos_vivos": 1,
+      "hechos_desde_el_encendido": [
+        {
+          "hora": "2026-12-22 02:02:00",
+          "que": "vacio",
+          "fase": "campana",
+          "lado": "LONG",
+          "precio": 12.45868,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:15:00",
+          "que": "toma",
+          "fase": null,
+          "lado": "LONG",
+          "precio": 12.47096214,
+          "monedas": 0.18,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 02:37:00",
+          "que": "sangre",
+          "fase": "arma",
+          "lado": "SHORT",
+          "precio": 12.620613685679999,
+          "monedas": null,
+          "manos": null
+        },
+        {
+          "hora": "2026-12-22 02:48:00",
+          "que": "sangre",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 12.632710518955797,
+          "monedas": 0.45,
+          "manos": "abiertas"
+        },
+        {
+          "hora": "2026-12-22 03:04:00",
+          "que": "red",
+          "fase": null,
+          "lado": "SHORT",
+          "precio": 12.708304658701229,
+          "monedas": 0.10000000000000002,
+          "manos": "abiertas"
+        }
+      ]
+    }
+  ],
+  "ordenes_de_beru": [
+    {
+      "hora_minuto": "2026-12-22 00:13:00",
+      "santo": "USTC",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 1400.0,
+      "precio": 0.00295758837,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 00:13:00",
+      "santo": "AVNT",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 42.0,
+      "precio": 0.04971659472,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 00:43:00",
+      "santo": "XVG",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 1000.0,
+      "precio": 0.001359449472,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 00:46:00",
+      "santo": "WCT",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 120.0,
+      "precio": 0.021083322480000003,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 00:49:00",
+      "santo": "EDU",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 79.0,
+      "precio": 0.03272163264,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 01:27:00",
+      "santo": "ZKC",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 218.0,
+      "precio": 0.0173900502,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 01:54:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 135.0,
+      "precio": 0.017560708199999997,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:03:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 131.0,
+      "precio": 0.0177143004,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:06:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 167.0,
+      "precio": 0.017902024199999998,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:08:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 199.0,
+      "precio": 0.0181238796,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:09:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 159.0,
+      "precio": 0.017742885566635384,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:15:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 120.0,
+      "precio": 0.017919888593048137,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:15:00",
+      "santo": "BMNR",
+      "que": "toma",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 0.18,
+      "precio": 12.47096214,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:18:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 148.0,
+      "precio": 0.018132377390594163,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:19:00",
+      "santo": "WCT",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 220.0,
+      "precio": 0.021314690860895522,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:19:00",
+      "santo": "MAV",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 610.0,
+      "precio": 0.005370185105999999,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:20:00",
+      "santo": "MAVIA",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 129.0,
+      "precio": 0.01654340688,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:20:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 229.0,
+      "precio": 0.017769226247199687,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:23:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 119.0,
+      "precio": 0.017946492048241752,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:26:00",
+      "santo": "USTC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 1700.0,
+      "precio": 0.00299299661796564,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:26:00",
+      "santo": "SONIC",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 213.0,
+      "precio": 0.017837513479999997,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:26:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 92.0,
+      "precio": 0.018088361550599393,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:27:00",
+      "santo": "MAV",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 280.0,
+      "precio": 0.0054071480319999995,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:30:00",
+      "santo": "MAVIA",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 70.0,
+      "precio": 0.01664240262676992,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:33:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 173.0,
+      "precio": 0.01781649450174514,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:34:00",
+      "santo": "MOCA",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 1040.0,
+      "precio": 0.004615733033999999,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:35:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 327.0,
+      "precio": 0.01743626443615912,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:37:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 441.0,
+      "precio": 0.017685697603999448,
+      "solo_cierre": true,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:38:00",
+      "santo": "DIA",
+      "que": "toma",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 25.0,
+      "precio": 0.10069121400000001,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:38:00",
+      "santo": "WCT",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 190.0,
+      "precio": 0.0216723905100912,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:38:00",
+      "santo": "SONIC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 101.0,
+      "precio": 0.017977552839999997,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:38:00",
+      "santo": "AVNT",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 113.0,
+      "precio": 0.050361418953518394,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:38:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 134.0,
+      "precio": 0.01769728434991584,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:39:00",
+      "santo": "EDU",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 185.0,
+      "precio": 0.03317868840471552,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:41:00",
+      "santo": "MAVIA",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 106.0,
+      "precio": 0.01677226824,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:44:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 67.0,
+      "precio": 0.017803184899465734,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:46:00",
+      "santo": "USTC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 400.0,
+      "precio": 0.003010906709727546,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:48:00",
+      "santo": "BMNR",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 0.45,
+      "precio": 12.632710518955797,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 02:59:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 176.0,
+      "precio": 0.018029217620052468,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:04:00",
+      "santo": "BMNR",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 0.1,
+      "precio": 12.708304658701229,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:07:00",
+      "santo": "XVG",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 4000.0,
+      "precio": 0.001375724801078784,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:10:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 146.0,
+      "precio": 0.01775827607050678,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:11:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 132.0,
+      "precio": 0.01795315539210452,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:17:00",
+      "santo": "MOCA",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 520.0,
+      "precio": 0.004564839961567115,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:26:00",
+      "santo": "USTC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 600.0,
+      "precio": 0.0030319288603748635,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:45:00",
+      "santo": "XVG",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 1000.0,
+      "precio": 0.0013852219150901758,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 03:47:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 120.0,
+      "precio": 0.017773192962454065,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:04:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 145.0,
+      "precio": 0.017985973628600563,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:21:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 132.0,
+      "precio": 0.017787660283371615,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:28:00",
+      "santo": "MAVIA",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 158.0,
+      "precio": 0.01653698781178416,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:29:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 145.0,
+      "precio": 0.01800061415228414,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:31:00",
+      "santo": "SONIC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 133.0,
+      "precio": 0.01776133706673597,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:41:00",
+      "santo": "MAVIA",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 155.0,
+      "precio": 0.016734968629866842,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 04:54:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 80.0,
+      "precio": 0.018124878747023773,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:11:00",
+      "santo": "USTC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 700.0,
+      "precio": 0.00305793342821736,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:11:00",
+      "santo": "AVNT",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 24.0,
+      "precio": 0.050662781684536244,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:19:00",
+      "santo": "SONIC",
+      "que": "red",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 156.0,
+      "precio": 0.017563389034583897,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:19:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 433.0,
+      "precio": 0.01754403615125348,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:32:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 138.0,
+      "precio": 0.01739889417688944,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:35:00",
+      "santo": "SONIC",
+      "que": "red",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 248.0,
+      "precio": 0.01729345989983107,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:44:00",
+      "santo": "SONIC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 603.0,
+      "precio": 0.017777747693882646,
+      "solo_cierre": false,
+      "enviada_a_mexc": true,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 05:59:00",
+      "santo": "SONIC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 121.0,
+      "precio": 0.01759954355099917,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:08:00",
+      "santo": "EDU",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 37.0,
+      "precio": 0.03337722967612934,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:08:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 1389.0,
+      "precio": 0.018250317315875446,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:09:00",
+      "santo": "MAV",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 530.0,
+      "precio": 0.005331291382117591,
+      "solo_cierre": false,
+      "enviada_a_mexc": false,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:12:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 271.0,
+      "precio": 0.017866221137645532,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:15:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 1028.0,
+      "precio": 0.01806781414271669,
+      "solo_cierre": true,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:16:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 397.0,
+      "precio": 0.01840106433362209,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:21:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 302.0,
+      "precio": 0.018757674107529494,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:22:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 222.0,
+      "precio": 0.018363356661569047,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:28:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "LONG",
+      "side": "Buy",
+      "monedas": 363.0,
+      "precio": 0.017932379923593443,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:30:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 114.0,
+      "precio": 0.01836958472061897,
+      "solo_cierre": true,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:32:00",
+      "santo": "ZKC",
+      "que": "sangre",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 306.0,
+      "precio": 0.01843440093965585,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:33:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 153.0,
+      "precio": 0.018632040715812002,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:38:00",
+      "santo": "ZKC",
+      "que": "red",
+      "lado": "SHORT",
+      "side": "Sell",
+      "monedas": 159.0,
+      "precio": 0.01882968049196816,
+      "solo_cierre": false,
+      "enviada_a_mexc": null,
+      "espera": false
+    }
+  ],
+  "ordenes_pendientes_de_envio": [
+    {
+      "hora_minuto": "2026-12-22 02:37:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 441.0,
+      "solo_cierre": true,
+      "enviada_a_mexc": false
+    },
+    {
+      "hora_minuto": "2026-12-22 06:15:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 1028.0,
+      "solo_cierre": true,
+      "enviada_a_mexc": null
+    },
+    {
+      "hora_minuto": "2026-12-22 06:30:00",
+      "santo": "ZKC",
+      "que": "tramo",
+      "lado": "SHORT",
+      "side": "Buy",
+      "monedas": 114.0,
+      "solo_cierre": true,
+      "enviada_a_mexc": null
+    }
+  ],
+  "igris": {
+    "vivo": true,
+    "lado": "plano",
+    "escalon": 0,
+    "texto": "Igris nuevo está en marcha en MEXC y espera en el escalón 0, por debajo de su umbral de despertar. MEXC no dejó leer el dinero de la cuenta, así que Igris espera para medir su umbral.",
+    "ultimo_minuto": "2026-12-22 06:38:00",
+    "ordenes_preparadas": 0
+  },
+  "como_continuar_en_la_lap_de_fres": "Copiar data/foto_ejercito_mexc/sello_papel_mexc.pkl a data/sello_papel_mexc.pkl antes de encender el ejército. No debe existir data/sello_papel_mexc.descartar. El ejército carga ese sello al despertar y continúa con los santos, las órdenes preparadas y los cierres pendientes."
+}
