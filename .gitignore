@@ -20,6 +20,9 @@ data/lienzo_igris.json
 data/sello_papel_mexc.pkl
 data/sello_papel_mexc.descartar
 data/tusk_mexc.json
+data/mexc_fila/
+data/mexc_velas/
+data/_prueba_rio_mexc.py
 .DS_Store
 **/.DS_Store
 

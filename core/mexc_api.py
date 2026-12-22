@@ -106,7 +106,12 @@ def get_publico(ruta: str, params: dict[str, Any] | None = None) -> Any:
     query = _param_get(params)
     url = BASE + ruta + (("?" + query) if query else "")
     req = urllib.request.Request(url, headers=dict(_UA))
-    return _ok(_leer_json(req), True)
+
+    def llamada() -> Any:
+        return _ok(_leer_json(req), True)
+
+    from core import mexc_fila
+    return mexc_fila.ejecutar(ruta, "GET", llamada)
 
 
 def _privado(metodo: str, ruta: str, llave: str, secreto: str, *, params=None, cuerpo=None) -> Any:
@@ -129,7 +134,12 @@ def _privado(metodo: str, ruta: str, llave: str, secreto: str, *, params=None, c
         "Content-Type": "application/json",
     }
     req = urllib.request.Request(url, data=body, headers=headers, method=metodo)
-    return _ok(_leer_json(req), False)
+
+    def llamada() -> Any:
+        return _ok(_leer_json(req), False)
+
+    from core import mexc_fila
+    return mexc_fila.ejecutar(ruta, metodo, llamada)
 
 
 def get_privado(ruta: str, llave: str, secreto: str, params: dict[str, Any] | None = None) -> Any:

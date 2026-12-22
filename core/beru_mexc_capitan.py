@@ -544,7 +544,14 @@ class CapitanBeruMexc:
         await self._cerrar_resto_si_plano(santo)
 
     async def _pedir_minutos(self, santos: list[str], tope: int = 4) -> dict[str, list[dict[str, Any]] | None]:
-        """Pide velas de varios santos a la vez, con un tope chico. Si MEXC no da, ese santo queda en None."""
+        """Lee las velas por campamentos de 8 santos, en el orden del ranking.
+
+        Dentro de cada campamento hay un tope chico de lecturas a la vez.
+        El campamento siguiente empieza cuando termina el anterior.
+        Si MEXC no da las velas, ese santo queda en None.
+        Todos los campamentos se juntan antes de caminar el minuto, así que
+        cada santo camina el mismo minuto cerrado.
+        """
         sem = asyncio.Semaphore(max(1, int(tope)))
         salida: dict[str, list[dict[str, Any]] | None] = {}
 
@@ -555,7 +562,10 @@ class CapitanBeruMexc:
                 except Exception:
                     salida[santo] = None
 
-        await asyncio.gather(*(_uno(s) for s in santos))
+        campamento = 8
+        for inicio in range(0, len(santos), campamento):
+            grupo = santos[inicio:inicio + campamento]
+            await asyncio.gather(*(_uno(s) for s in grupo))
         return salida
 
     def _espera_al_minuto(self) -> float:

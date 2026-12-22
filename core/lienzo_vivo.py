@@ -9,6 +9,8 @@ from typing import Any
 
 from core import lienzo_marcas
 from core import mexc_api
+from core import mexc_fila
+from core import mexc_rio
 from core import mexc_subranking
 
 _MINUTO_MS = 60_000
@@ -29,11 +31,35 @@ def _contrato(santo: str) -> str:
     return mexc_api.contrato_de_santo(santo)
 
 
+def _escalar(velas: list[dict[str, Any]], escala: float, cuantas: int, desde_ms: int | None) -> list[dict[str, Any]]:
+    elegidas = list(velas)
+    if desde_ms is not None:
+        inicio = int(desde_ms)
+        if 0 < inicio < 10_000_000_000:
+            inicio *= 1000
+        elegidas = [v for v in elegidas if int(v.get("t") or 0) >= inicio]
+    elegidas = elegidas[-max(1, int(cuantas)):]
+    return [{
+        "t": int(v["t"]),
+        "o": _num(v.get("o")) * escala,
+        "h": _num(v.get("h")) * escala,
+        "l": _num(v.get("l")) * escala,
+        "c": _num(v.get("c")) * escala,
+        "v": _num(v.get("v")),
+    } for v in elegidas]
+
+
 def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -> list[dict[str, Any]]:
     contrato = _contrato(santo)
     if not contrato:
         raise ValueError("Ese santo no tiene contrato en MEXC.")
     escala = mexc_subranking.escala_de(santo)
+    mexc_rio.asegurar_rio()
+    guardadas = mexc_rio.historial_util(contrato, cuantas, desde_ms)
+    if guardadas:
+        salida = _escalar(guardadas, escala, cuantas, desde_ms)
+        if salida:
+            return salida
     params: dict[str, Any] = {"interval": "Min1"}
     if desde_ms is not None:
         # MEXC pide la ventana del minuto en segundos, no en milisegundos.
@@ -42,24 +68,46 @@ def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -
             inicio //= 1000
         params["start"] = str(inicio)
         params["end"] = str(int(time.time()))
+    pedido_en = time.time()
     data = mexc_api.get_publico(f"/api/v1/contract/kline/{contrato}", params)
     if not isinstance(data, dict) or not data.get("time"):
         raise ValueError(f"MEXC no dio las velas de {santo}.")
     tiempos = data.get("time") or []
     n = len(tiempos)
-    desde = max(0, n - max(1, int(cuantas)))
-    salida = []
-    for i in range(desde, n):
+    crudas = []
+    for i in range(n):
         t = int(tiempos[i])
         if t < 10_000_000_000:
             t *= 1000
-        salida.append({
+        crudas.append({
             "t": t,
-            "o": _num((data.get("open") or [0])[i]) * escala,
-            "h": _num((data.get("high") or [0])[i]) * escala,
-            "l": _num((data.get("low") or [0])[i]) * escala,
-            "c": _num((data.get("close") or [0])[i]) * escala,
+            "o": _num((data.get("open") or [0])[i]),
+            "h": _num((data.get("high") or [0])[i]),
+            "l": _num((data.get("low") or [0])[i]),
+            "c": _num((data.get("close") or [0])[i]),
             "v": _num((data.get("vol") or [0])[i]) if i < len(data.get("vol") or []) else 0.0,
+        })
+    if crudas:
+        try:
+            completo = desde_ms is None and n >= max(1, int(cuantas))
+            mexc_rio.guardar_historial(
+                contrato, crudas,
+                desde_ms=desde_ms if desde_ms is not None else (crudas[0]["t"] if not completo else None),
+                pedido_en=pedido_en,
+                historia_corta=desde_ms is None and n < max(1, int(cuantas)),
+            )
+        except Exception:
+            pass
+    desde = max(0, n - max(1, int(cuantas)))
+    salida = []
+    for vela in crudas[desde:]:
+        salida.append({
+            "t": vela["t"],
+            "o": vela["o"] * escala,
+            "h": vela["h"] * escala,
+            "l": vela["l"] * escala,
+            "c": vela["c"] * escala,
+            "v": vela["v"],
         })
     if not salida:
         raise ValueError(f"MEXC no trajo velas de {santo}.")
@@ -73,7 +121,9 @@ def minutos_cerrados(santo: str, ahora_ms: int | None = None, cuantas: int = 100
     desde = ahora - n * _MINUTO_MS
     try:
         velas = velas_mexc(santo, n + 2, desde_ms=desde)
-    except Exception:
+    except Exception as exc:
+        if mexc_fila.es_frecuencia(exc):
+            raise
         # Si la ventana no entra, se piden las recientes sin recortar a cuatro.
         velas = velas_mexc(santo, n + 2)
     cerradas = []

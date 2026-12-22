@@ -93,6 +93,8 @@ async def arise():
             beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
             iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
             igris = IgrisMexc(capitan=beru, bridge=bridge)
+            from core import mexc_rio
+            mexc_rio.asegurar_rio()
             panel = PanelDeControl(tusk, None, tank)
             print("\n[⚔️] Igris nuevo de la calculadora | MEXC lineal USDT · BTC")
             print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")

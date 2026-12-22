@@ -26,7 +26,7 @@ sys.path.insert(0, str(RAIZ))
 load_dotenv(RAIZ / ".env")
 
 import core.config as config  # noqa: E402
-from core import lienzo_marcas, lienzo_vivo, mexc_api, mexc_subranking  # noqa: E402
+from core import lienzo_marcas, lienzo_vivo, mexc_api, mexc_fila, mexc_rio, mexc_subranking  # noqa: E402
 from core.beru_mexc_capitan import santos_del_cupo  # noqa: E402
 
 PANTALLA = RAIZ / "calculadora de papel" / "pantalla"
@@ -107,6 +107,12 @@ def _motivo(exc: Exception) -> str:
 
 
 def leer_cuenta() -> dict:
+    """Lectura de pantalla: pasa por la fila después de las órdenes y de los generales."""
+    with mexc_fila.prioridad(5):
+        return _leer_cuenta()
+
+
+def _leer_cuenta() -> dict:
     ahora = time.time()
     if _cuenta_cache["dato"] is not None and ahora - _cuenta_cache["ts"] < 10:
         return _cuenta_cache["dato"]
@@ -317,7 +323,8 @@ def vigilar_historial() -> None:
 
 
 def lienzo(santo: str) -> dict:
-    dibujo = lienzo_vivo.armar(santo)
+    with mexc_fila.prioridad(5):
+        dibujo = lienzo_vivo.armar(santo)
     with _candado:
         hist = _json(HISTORIAL, {}).get(str(santo).upper(), {})
     dias = dibujo.get("dias") or []
@@ -587,6 +594,7 @@ def main() -> None:
     ap.add_argument("--host", default="0.0.0.0")
     args = ap.parse_args()
     threading.Thread(target=vigilar_historial, daemon=True).start()
+    mexc_rio.asegurar_rio()
     servidor = ThreadingHTTPServer((args.host, args.puerto), Puerta)
     print(f"Panel oficial en http://127.0.0.1:{args.puerto}", flush=True)
     servidor.serve_forever()
