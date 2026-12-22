@@ -280,32 +280,6 @@
     .mando-ejercito.despierto .punto { background: var(--verde); box-shadow: 0 0 8px rgba(14,203,129,.6); }
     .mando-ejercito.despierto .estado-ejercito strong { color: var(--verde); }
     .mando-ejercito.dormido .estado-ejercito strong { color: var(--suave); }
-    .boton-ejercito {
-      border: 1px solid rgba(14,203,129,.55);
-      background: rgba(14,203,129,.12);
-      color: var(--verde);
-      border-radius: 999px;
-      padding: 8px 16px;
-      font: 600 13px system-ui, sans-serif;
-      cursor: pointer;
-    }
-    .boton-ejercito.apagar {
-      border-color: rgba(246,70,93,.6);
-      background: rgba(246,70,93,.12);
-      color: var(--rojo);
-    }
-    .acciones-confirmar { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
-    .acciones-confirmar button {
-      border: 1px solid var(--linea);
-      background: transparent;
-      color: var(--texto);
-      border-radius: 999px;
-      padding: 9px 16px;
-      font: 600 13px system-ui, sans-serif;
-      cursor: pointer;
-    }
-    .acciones-confirmar .confirmar-apagar { border-color: rgba(246,70,93,.6); background: rgba(246,70,93,.16); color: #ffb3bd; }
-    .acciones-confirmar .confirmar-encender { border-color: rgba(14,203,129,.6); background: rgba(14,203,129,.16); color: var(--verde); }
   </style>
 </head>
 <body>
@@ -313,7 +287,6 @@
   <div class="marco">
     <div class="mando-ejercito despierto" id="mando-ejercito">
       <div class="estado-ejercito"><span class="punto"></span><span>Ejército: <strong id="estado-ejercito">dormido</strong></span></div>
-      <button class="boton-ejercito apagar" type="button" id="boton-ejercito">Apagar</button>
     </div>
     <section class="cascada" id="cascada" aria-label="Cascada">
       <button class="sello" style="top:-1%;left:-14%;width:70%;z-index:8" type="button" data-tusk aria-label="Abrir Tusk">
@@ -445,17 +418,6 @@
         <h2 id="velo-titulo">Igris</h2>
         <p class="nota" id="velo-texto"></p>
         <button class="volver" type="button" id="velo-cerrar" style="width:auto;padding:0 14px">Cerrar</button>
-      </article>
-    </div>
-
-    <div class="velo" id="confirmar-ejercito" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo">
-      <article>
-        <h2 id="confirmar-titulo">Apagar el ejército</h2>
-        <p class="nota" id="confirmar-texto"></p>
-        <div class="acciones-confirmar">
-          <button type="button" id="confirmar-cancelar">Cancelar</button>
-          <button type="button" id="confirmar-aceptar">Apagar</button>
-        </div>
       </article>
     </div>
   </div>

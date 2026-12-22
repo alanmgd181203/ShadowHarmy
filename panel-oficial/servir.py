@@ -2,7 +2,7 @@
 
 Sirve la pantalla y lee lo que MEXC y los generales ya publicaron.
 No cambia la lógica de Beru, Igris, Iron ni Tusk.
-El ejército solo se enciende o se apaga cuando el panel recibe esa orden confirmada.
+El panel solo sirve para ver. Encender y apagar el ejército queda fuera del panel.
 """
 from __future__ import annotations
 
@@ -578,30 +578,14 @@ class Puerta(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self) -> None:  # noqa: N802
-        ruta = urlparse(self.path).path
-        if ruta != "/api/ejercito":
-            self.send_error(404)
-            return
+        """El panel solo sirve para ver: no enciende ni apaga el ejército."""
         largo = int(self.headers.get("Content-Length") or 0)
-        try:
-            pedido = json.loads(self.rfile.read(largo).decode() or "{}") if largo else {}
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            self._json(400, {"ok": False, "mensaje": "Pedido inválido."})
-            return
-        origen = self.headers.get("Origin")
-        if origen and urlparse(origen).netloc != self.headers.get("Host"):
-            self._json(403, {"ok": False, "mensaje": "La orden no vino del panel."})
-            return
-        if pedido.get("confirmado") is not True:
-            self._json(400, {"ok": False, "mensaje": "Falta la confirmación."})
-            return
-        accion = pedido.get("accion")
-        if accion == "encender":
-            self._json(200, encender())
-        elif accion == "apagar":
-            self._json(200, apagar())
-        else:
-            self._json(400, {"ok": False, "mensaje": "Acción desconocida."})
+        if largo > 0:
+            self.rfile.read(largo)
+        self._json(403, {
+            "ok": False,
+            "mensaje": "El panel solo sirve para ver. Desde aquí no se enciende ni se apaga el ejército.",
+        })
 
     def log_message(self, fmt: str, *args) -> None:
         return

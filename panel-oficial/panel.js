@@ -286,59 +286,13 @@
     pintarFlota();
   });
 
-  /* ---------- Encender y apagar ---------- */
-  const dialogo = $("confirmar-ejercito");
-  let accionPendiente = null;
-  let ocupado = false;
+  /* ---------- Estado del ejército, solo para ver ---------- */
   function pintarMando() {
     const mando = $("mando-ejercito");
-    const boton = $("boton-ejercito");
     mando.classList.toggle("despierto", ejercitoDespierto);
     mando.classList.toggle("dormido", !ejercitoDespierto);
     $("estado-ejercito").textContent = ejercitoDespierto ? "despierto" : "dormido";
-    boton.textContent = ejercitoDespierto ? "Apagar" : "Encender";
-    boton.classList.toggle("apagar", ejercitoDespierto);
-    boton.disabled = ocupado;
   }
-  $("boton-ejercito").addEventListener("click", () => {
-    const aceptar = $("confirmar-aceptar");
-    if (ejercitoDespierto) {
-      accionPendiente = "apagar";
-      $("confirmar-titulo").textContent = "Apagar el ejército";
-      $("confirmar-texto").textContent = "Al apagar el ejército se cierran todas las posiciones abiertas en MEXC.";
-      aceptar.textContent = "Apagar y cerrar todas";
-      aceptar.className = "confirmar-apagar";
-    } else {
-      accionPendiente = "encender";
-      $("confirmar-titulo").textContent = "Encender el ejército";
-      $("confirmar-texto").textContent = "El ejército despierta en MEXC y Beru prende los santos que caben en el dinero de la cuenta."
-        + (estado && !estado.manos ? " Las manos de MEXC siguen cerradas: los generales caminan en papel y no mandan órdenes." : "");
-      aceptar.textContent = "Encender";
-      aceptar.className = "confirmar-encender";
-    }
-    dialogo.classList.add("abierto");
-  });
-  $("confirmar-cancelar").addEventListener("click", () => dialogo.classList.remove("abierto"));
-  $("confirmar-aceptar").addEventListener("click", async () => {
-    dialogo.classList.remove("abierto");
-    if (!accionPendiente || ocupado) return;
-    ocupado = true;
-    pintarMando();
-    try {
-      const r = await fetch("/api/ejercito", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ accion: accionPendiente, confirmado: true }),
-      });
-      const dato = await r.json();
-      $("aviso").textContent = dato.mensaje || "Listo.";
-    } catch (e) {
-      $("aviso").textContent = "No se pudo enviar la orden al ejército.";
-    }
-    ocupado = false;
-    accionPendiente = null;
-    await cargarEstado();
-  });
 
   /* ---------- Santo y gráfica ---------- */
   function abrirCampo(id) {
