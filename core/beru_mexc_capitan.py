@@ -14,12 +14,12 @@ from pathlib import Path
 from typing import Any
 
 import core.config as config
-from core import apalancamiento_mexc
+from core import apalancamiento_okx
 from core import lienzo_marcas
 from core import lienzo_vivo
-from core import lote_mexc
-from core import mexc_api
-from core import mexc_subranking
+from core import lote_okx
+from core import okx_api
+from core import okx_subranking
 from core import papel_vivo
 from core import sello_papel
 
@@ -50,7 +50,7 @@ def ranking() -> list[dict[str, Any]]:
     """Solo los 197 del ranking final. El contrato y el margen salen del subranking de MEXC."""
     por_santo = {
         str(row.get("santo") or "").upper(): row
-        for row in (mexc_subranking.cargar().get("santos") or [])
+        for row in (okx_subranking.cargar().get("santos") or [])
         if isinstance(row, dict) and row.get("santo") and row.get("margen") is not None
     }
     return [por_santo[santo] for santo in _niveles_finales() if santo in por_santo]
@@ -76,7 +76,7 @@ def cuantos_caben(dinero: float) -> int:
 
 
 def dinero_cuenta() -> float:
-    usdt = mexc_api.activo_usdt(config.MEXC_API_KEY or "", config.MEXC_API_SECRET or "")
+    usdt = okx_api.activo_usdt(config.OKX_API_KEY or "", config.OKX_API_SECRET or "")
     return float(usdt.get("equity") or 0)
 
 
@@ -97,10 +97,10 @@ class CapitanBeruMexc:
         self.santos_retomados = sello_papel.cargar_beru(self)
 
     def _frente_de(self, santo: str) -> str:
-        fila = mexc_subranking.fila_de(santo)
+        fila = okx_subranking.fila_de(santo)
         if fila and fila.get("frente"):
             return str(fila["frente"])
-        return mexc_api.frente_lineal(santo)
+        return okx_api.frente_lineal(santo)
 
     def _precio(self, santo: str) -> float:
         frente = self._frente_de(santo)
@@ -212,7 +212,7 @@ class CapitanBeruMexc:
         if min(lo, hi, cl) <= 0:
             return []
         apertura = float(vela.get("o") or 0)
-        manos = bool(getattr(config, "MEXC_MANOS", False))
+        manos = bool(getattr(config, "OKX_MANOS", False))
         hechos = papel_vivo.caminar_pulso(
             frente, lo, hi, cl, t, self.bolsa, manos=manos,
             solo_cuidado=bool(getattr(frente, "solo_cuidado", False)),
@@ -242,7 +242,7 @@ class CapitanBeruMexc:
         lado = str(orden.get("lado") or "LONG").upper()
         clave = (nombre, lado)
         pedido = float(orden.get("monedas") or 0) + float(self._ollita_cierre.get(clave) or 0)
-        lote = lote_mexc.contratos_desde_qty(pedido, nombre)
+        lote = lote_okx.contratos_desde_qty(pedido, nombre)
         salida = dict(orden)
         salida["monedas_papel"] = float(orden.get("monedas") or 0)
         if lote.get("ok"):
@@ -277,7 +277,7 @@ class CapitanBeruMexc:
             salida["ollita"] = float(self._ollita_cierre.get(clave) or 0)
             return salida
         pedido = papel + float(self._ollita_cierre.get(clave) or 0)
-        filt = lote_mexc.filtros_lote(nombre)
+        filt = lote_okx.filtros_lote(nombre)
         paso = float(filt.get("qtyStep") or 0)
         minimo = float(filt.get("minOrderQty") or 0)
         if not filt.get("ok") or paso <= 0:
@@ -314,14 +314,14 @@ class CapitanBeruMexc:
         """Cierra en MEXC toda la posición abierta del lado del Mega. Devuelve si quedó resuelto."""
         nombre = str(santo or "").upper()
         lado = str(orden.get("lado") or "LONG").upper()
-        if not bool(getattr(config, "MEXC_MANOS", False)):
+        if not bool(getattr(config, "OKX_MANOS", False)):
             orden["espera"] = True
             orden["motivo"] = "Mega Iron: cierre completo del lado. Con las manos cerradas no se consulta ni se cierra la posición en MEXC."
             return True
         posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
         if posiciones is None:
             return False
-        fila = mexc_subranking.fila_de(nombre) or {}
+        fila = okx_subranking.fila_de(nombre) or {}
         tam = float(fila.get("contractSize") or 0)
         escala = float(fila.get("escala") or 1) or 1.0
         quiere_largo = lado == "LONG"
@@ -376,11 +376,11 @@ class CapitanBeruMexc:
         return preparadas
 
     def _posicion_mexc(self, santo: str) -> list[dict[str, Any]] | None:
-        contrato = mexc_subranking.contrato_de(santo)
+        contrato = okx_subranking.contrato_de(santo)
         if not contrato:
             return None
         try:
-            filas = mexc_api.posiciones_abiertas(config.MEXC_API_KEY or "", config.MEXC_API_SECRET or "", contrato)
+            filas = okx_api.posiciones_abiertas(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", contrato)
         except Exception:
             return None
         return [
@@ -401,7 +401,7 @@ class CapitanBeruMexc:
         if guardado <= 1e-12:
             self._pendiente_plano.discard(nombre)
             return
-        manos = bool(getattr(config, "MEXC_MANOS", False))
+        manos = bool(getattr(config, "OKX_MANOS", False))
         if not manos:
             if not any(o.get("santo") == nombre and o.get("que") == "resto_plano" for o in self.ordenes_preparadas):
                 self._guardar_preparada({
@@ -416,7 +416,7 @@ class CapitanBeruMexc:
         posiciones = await asyncio.to_thread(self._posicion_mexc, nombre)
         if posiciones is None:
             return
-        fila = mexc_subranking.fila_de(nombre) or {}
+        fila = okx_subranking.fila_de(nombre) or {}
         tam = float(fila.get("contractSize") or 0)
         escala = float(fila.get("escala") or 1) or 1.0
         for pos in posiciones:
@@ -482,11 +482,11 @@ class CapitanBeruMexc:
             # El cierre lleva solo las monedas que de verdad se cerraron. La espera del lote es de la caza.
             qty = monedas
         else:
-            lote = lote_mexc.contratos_desde_qty(monedas, santo)
+            lote = lote_okx.contratos_desde_qty(monedas, santo)
             if not lote.get("ok"):
                 return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
             qty = float(lote.get("qty_moneda") or 0)
-        leva = 0.0 if reduce else apalancamiento_mexc.maximo(santo)
+        leva = 0.0 if reduce else apalancamiento_okx.maximo(santo)
         if not reduce and leva <= 0:
             return {"que": que, "lado": lado, "espera": True, "monedas": 0.0, "side": "", "reduce_only": False}
         return {
@@ -504,9 +504,9 @@ class CapitanBeruMexc:
 
     async def _mandar_manos(self, santo: str, hechos: list[dict[str, Any]]) -> None:
         """Cuando las manos se abran, cada hecho sale por el puente con contratos enteros."""
-        if self.bridge is None or not mexc_subranking.contrato_de(santo):
+        if self.bridge is None or not okx_subranking.contrato_de(santo):
             return
-        if not bool(getattr(config, "MEXC_MANOS", False)):
+        if not bool(getattr(config, "OKX_MANOS", False)):
             self.preparar_hechos(santo, hechos)
             await self._cerrar_resto_si_plano(santo)
             return
@@ -516,9 +516,9 @@ class CapitanBeruMexc:
             if orden.get("cierre_completo"):
                 resuelto = await self._cerrar_lado_completo(santo, orden)
                 if not resuelto:
+                    # Conservar también las aperturas que venían detrás del cierre.
                     self._por_enviar.setdefault(santo, []).extend(
-                        o for o in pendientes[i:]
-                        if o.get("cierre_completo") or (o.get("reduce_only") and not o.get("espera"))
+                        o for o in pendientes[i:] if not o.get("espera")
                     )
                     return
                 continue
@@ -536,9 +536,10 @@ class CapitanBeruMexc:
             )
             orden["enviada"] = bool(getattr(resultado, "exito", False))
             if orden.get("reduce_only") and not orden["enviada"]:
-                # El cierre no salió: se guarda junto con los que faltan para volver a intentarlo.
+                # El cierre no salió: se guarda junto con todo lo que venía detrás,
+                # incluidas las aperturas, para conservar el orden y volver a intentarlo.
                 self._por_enviar.setdefault(santo, []).extend(
-                    o for o in pendientes[i:] if o.get("reduce_only") and not o.get("espera")
+                    o for o in pendientes[i:] if not o.get("espera")
                 )
                 return
         await self._cerrar_resto_si_plano(santo)
@@ -593,7 +594,7 @@ class CapitanBeruMexc:
             vistos = set()
             for row in cupo:
                 santo = str(row.get("santo") or "").upper()
-                fila = mexc_subranking.fila_de(santo) or {}
+                fila = okx_subranking.fila_de(santo) or {}
                 if santo and fila.get("contrato") and santo not in vistos:
                     nombres.append(santo)
                     vistos.add(santo)
@@ -606,7 +607,7 @@ class CapitanBeruMexc:
                 await asyncio.sleep(self._espera_al_minuto())
                 continue
             pedidos = await self._pedir_minutos(nombres, tope=4)
-            manos = bool(getattr(config, "MEXC_MANOS", False))
+            manos = bool(getattr(config, "OKX_MANOS", False))
             despertaron = 0
             fallo = False
             for santo in nombres:
@@ -625,7 +626,7 @@ class CapitanBeruMexc:
                     self.despertar_santo(santo, apertura)
                     despertaron += 1
                     if self.bel:
-                        fila = mexc_subranking.fila_de(santo) or {}
+                        fila = okx_subranking.fila_de(santo) or {}
                         await self.bel.anotar("BERU", "WAKE_MEXC", f"{santo} margen {float(fila.get('margen') or 0):.2f}")
                     hechos = self.caminar_minutos(santo, velas, solo_ultimo=True)
                 else:
@@ -634,6 +635,9 @@ class CapitanBeruMexc:
                         self.dormir_santo(santo)
                 if hechos or santo in self._pendiente_plano or santo in self._por_enviar:
                     await self._mandar_manos(santo, hechos)
+                # Guardar después de cada santo: si el despertar se interrumpe,
+                # el siguiente arranque no vuelve a recorrer minutos ya enviados.
+                sello_papel.guardar_beru(self)
                 if hechos and self.bel and not manos:
                     await self.bel.anotar("BERU", "PAPEL", f"{santo} hechos {len(hechos)} manos=no")
             if despertaron and self.bel:

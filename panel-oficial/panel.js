@@ -1,4 +1,4 @@
-/* Panel oficial: pantalla del prototipo conectada a MEXC y a lo que publican los generales. */
+/* Panel oficial: pantalla del prototipo conectada a OKX y a lo que publican los generales. */
 (function () {
   "use strict";
 
@@ -93,8 +93,8 @@
 
   function pintarTodo() {
     const cuenta = estado.cuenta || {};
-    let aviso = "Panel oficial · MEXC en tiempo real";
-    if (!estado.manos) aviso += " · las manos de MEXC siguen cerradas";
+    let aviso = "Panel oficial · OKX en tiempo real";
+    if (!estado.manos) aviso += " · las manos de OKX siguen cerradas";
     if (!cuenta.ok && cuenta.motivo) aviso += " · " + cuenta.motivo;
     $("aviso").textContent = aviso;
     pintarMando();
@@ -126,7 +126,7 @@
     if (cuenta.ok) {
       $("dinero-flota").innerHTML = "Dinero de la cuenta: <strong>" + dinero(cuenta.equity) + "</strong> · disponible " + dinero(cuenta.disponible);
       $("tusk-cuenta").textContent = dinero(cuenta.equity);
-      $("tusk-estado").textContent = "MEXC · futuros USDT";
+      $("tusk-estado").textContent = "OKX · futuros USDT";
       $("tusk-disponible").textContent = dinero(cuenta.disponible);
       $("tusk-flotante").textContent = dineroSigno(cuenta.flotante);
       $("tusk-flotante").className = Number(cuenta.flotante) < 0 ? "perdida" : Number(cuenta.flotante) > 0 ? "ganancia" : "";
@@ -137,7 +137,7 @@
     } else {
       $("dinero-flota").textContent = cuenta.motivo || "No se pudo leer el dinero de la cuenta.";
       $("tusk-cuenta").textContent = "—";
-      $("tusk-estado").textContent = cuenta.motivo || "No se pudo leer la cuenta de MEXC.";
+      $("tusk-estado").textContent = cuenta.motivo || "No se pudo leer la cuenta de OKX.";
       ["tusk-disponible", "tusk-flotante", "tusk-realizado", "tusk-comisiones"].forEach((id) => {
         $(id).textContent = "—";
         $(id).className = "";
@@ -191,7 +191,7 @@
       btn.className = "santo" + (s.prendida ? "" : " apagada");
       btn.dataset.santo = s.id;
       btn.innerHTML = "<div class='cabeza'><strong><span class='num'>" + s.nivel + "</span>" + s.id + "</strong><span class='escudo'>" + (NOMBRE_ESCUDO[s.escudo] || s.escudo) + "</span></div>"
-        + (s.contrato ? "" : "<div class='aviso-contrato'>Sin contrato anotado en MEXC.</div>");
+        + (s.contrato ? "" : "<div class='aviso-contrato'>Sin contrato anotado en OKX.</div>");
       btn.addEventListener("click", () => abrirCampo(s.id));
       lista.appendChild(btn);
     });
@@ -206,7 +206,7 @@
   function pintarIgris() {
     const g = (estado && estado.igris) || {};
     const vivo = !!g.vivo;
-    $("igris-estado").textContent = g.texto || (vivo ? "Igris nuevo está en marcha en MEXC." : "Igris todavía no ha publicado su estado en MEXC.");
+    $("igris-estado").textContent = g.texto || (vivo ? "Igris nuevo está en marcha en OKX." : "Igris todavía no ha publicado su estado en OKX.");
     const lado = vivo && g.lado ? String(g.lado).toUpperCase() : "";
     const ladoEl = $("igris-lado");
     ladoEl.textContent = !vivo ? "SIN POSICIÓN" : (lado === "SHORT" || lado === "CORTO" ? "CORTO" : lado === "LONG" || lado === "LARGO" ? "LARGO" : "PLANO");
@@ -349,7 +349,7 @@
       const r = await fetch("/api/lienzo?santo=" + encodeURIComponent(pedido), { cache: "no-store" });
       const dibujo = await r.json();
       if (pedido !== santoAbierto) return;
-      if (!r.ok) throw new Error(dibujo.error || "MEXC no contestó.");
+      if (!r.ok) throw new Error(dibujo.error || "OKX no contestó.");
       const diasAntes = dias;
       const tiempoFicha = fichaIndice >= 0 && diasAntes[fichaIndice] ? Number(diasAntes[fichaIndice].t) : null;
       dias = dibujo.dias || [];
@@ -359,7 +359,7 @@
         if (nuevo < 0) cerrarFicha();
       }
       if (!dias.length) {
-        $("lectura-grafica").textContent = "MEXC aún no trajo velas.";
+        $("lectura-grafica").textContent = "OKX aún no trajo velas.";
         return;
       }
       const chart = apiGrafica && apiGrafica.grafica ? apiGrafica.grafica() : null;
@@ -395,7 +395,7 @@
       pintarAbajo();
       if (fichaIndice >= 0 && fichaIndice < dias.length && !$("ficha-vela").classList.contains("oculto")) pintarFicha(fichaIndice);
     } catch (e) {
-      $("lectura-grafica").textContent = e.message || "MEXC no contestó.";
+      $("lectura-grafica").textContent = e.message || "OKX no contestó.";
     }
   }
 
@@ -413,7 +413,7 @@
     if (nivelSanto && !nivelSanto.contrato) {
       const aviso = document.createElement("p");
       aviso.className = "aviso-contrato";
-      aviso.textContent = "MEXC no tiene contrato anotado para este santo. El capitán lo salta al recorrer la lista.";
+      aviso.textContent = "OKX no tiene contrato anotado para este santo. El capitán lo salta al recorrer la lista.";
       fotos.appendChild(aviso);
     }
     fotos.appendChild(bloqueCaza(f, dia).art);

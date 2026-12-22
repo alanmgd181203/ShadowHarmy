@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from core import lote_mexc
+from core import lote_okx
 
 _CASA = None
 
@@ -104,7 +104,7 @@ def nacer_frente(santo: str, wake: float):
     frente.diales = diales
     frente.peaje = peaje
     frente.sala = str(diales["sala"])
-    frente.paso_moneda = lote_mexc.paso_moneda(str(santo).upper())
+    frente.paso_moneda = lote_okx.paso_moneda(str(santo).upper())
     caza.paso_moneda = float(frente.paso_moneda or 0)
     caza.remanente_monedas = 0.0
     caza._bocado_en_olla = False

@@ -64,8 +64,8 @@ async def arise():
 
     try:
         bellion = BellionAuditor()
-        mexc = casa_activa() == "MEXC"
-        if mexc:
+        okx = casa_activa() == "OKX"
+        if okx:
             from generales.tusk_mexc import TuskMexc
             tusk = TuskMexc(bellion)
         else:
@@ -73,19 +73,19 @@ async def arise():
         tank = TankCluster(tusk, bellion, ticker_base=config.TICKER_BASE)
         bridge = abrir_puente(tank, tusk, bellion)
         binance_ref = None
-        if not mexc and getattr(config, "BINANCE_REF_ENABLED", True):
+        if not okx and getattr(config, "BINANCE_REF_ENABLED", True):
             from core.binance_ref import BinanceRefBridge
             binance_ref = BinanceRefBridge(tank, bellion)
 
         estado_prev = bellion.cargar_estado()
-        if estado_prev and not mexc:
+        if estado_prev and not okx:
             tusk.restaurar_desde_bellion(estado_prev.get("boveda", {}))
             print(f"[BELLION] Recovery: bóveda restaurada.")
 
         from core.validacion import advertir_gates
         advertir_gates()
 
-        if mexc:
+        if okx:
             from core.beru_mexc_capitan import CapitanBeruMexc
             from generales.igris_mexc import IgrisMexc
             from generales.iron_mexc import IronMexc
@@ -93,12 +93,12 @@ async def arise():
             beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
             iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
             igris = IgrisMexc(capitan=beru, bridge=bridge)
-            from core import mexc_rio
-            mexc_rio.asegurar_rio()
+            from core import okx_rio
+            okx_rio.asegurar_rio()
             panel = PanelDeControl(tusk, None, tank)
-            print("\n[⚔️] Igris nuevo de la calculadora | MEXC lineal USDT · BTC")
+            print("\n[⚔️] Igris nuevo de la calculadora | OKX lineal USDT · BTC")
             print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")
-            print("[👁️] Tank ojos · Tusk de MEXC, dinero de la cuenta de futuros. Manos en espera.")
+            print("[👁️] Tank ojos · Tusk de OKX, dinero de la cuenta de futuros. Manos en espera.")
             await asyncio.gather(
                 tusk.latido_persistencia([]),
                 tusk.hilo_reconciliacion(bridge),

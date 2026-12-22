@@ -1,4 +1,4 @@
-"""Sello del ejército de papel en MEXC, para continuar después de un reinicio.
+"""Sello del ejército de papel en OKX, para continuar después de un reinicio.
 
 Guarda el frente de cada santo de Beru, su Iron, la ollita de los cierres,
 los cierres que faltan por mandar y el estado de Igris.
@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import Any
 
 CARPETA = Path(__file__).resolve().parents[1] / "data"
-SELLO = CARPETA / "sello_papel_mexc.pkl"
-DESCARTE = CARPETA / "sello_papel_mexc.descartar"
+SELLO = CARPETA / "sello_papel_okx.pkl"
+DESCARTE = CARPETA / "sello_papel_okx.descartar"
 
 
 def _leer() -> dict[str, Any]:

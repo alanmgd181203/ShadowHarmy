@@ -1,4 +1,4 @@
-"""Iron vivo sobre MEXC. La legión nace cuando la caza abre monedas.
+"""Iron vivo sobre OKX. La legión nace cuando la caza abre monedas.
 
 Usa la Iron de la casa de papel. El capitán le pasa el frente.
 Las manos no disparan mientras sigan cerradas.
@@ -36,7 +36,7 @@ class IronMexc:
     async def vigilar(self) -> None:
         """Publica la legión que el capitán ya hizo nacer. No manda órdenes."""
         while True:
-            manos = bool(getattr(config, "MEXC_MANOS", False))
+            manos = bool(getattr(config, "OKX_MANOS", False))
             vivos = getattr(self.capitan, "vivos", None) or {}
             for santo, frente in list(vivos.items()):
                 legion = None
@@ -48,5 +48,5 @@ class IronMexc:
                     continue
                 lienzo_marcas.publicar_santo("iron", santo, lienzo_marcas.foto_iron(legion), [])
                 if self.bel and not manos and getattr(legion, "toques", 0):
-                    await self.bel.anotar("IRON", "TOQUE_MEXC", f"{santo} manos=no")
+                    await self.bel.anotar("IRON", "TOQUE_OKX", f"{santo} manos=no")
             await asyncio.sleep(1.0)

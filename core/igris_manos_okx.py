@@ -1,0 +1,128 @@
+"""Manos de Igris hacia BTC en OKX.
+
+Igris sigue contando el paso más chico de BTC, 0,0001 BTC.
+En OKX ese paso es 0,01 contrato, porque un contrato vale 0,01 BTC.
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import core.config as config
+from core import okx_api
+from core.bridge import OrdenResultado
+
+CONTRATO = "BTC-USDT-SWAP"
+TAM_CONTRATO = 0.0001
+_PASO_OKX = 0.01
+
+
+def _manos_abiertas() -> bool:
+    return bool(getattr(config, "OKX_MANOS", False))
+
+
+def detalle_contrato() -> dict[str, Any]:
+    data = okx_api.get_publico("/api/v5/public/instruments", {"instType": "SWAP", "instId": CONTRATO})
+    fila = data[0] if isinstance(data, list) and data else {}
+    return {
+        "symbol": CONTRATO,
+        "contractSize": TAM_CONTRATO,
+        "maxLeverage": float((fila or {}).get("lever") or 0),
+    }
+
+
+def posiciones_btc() -> list[dict[str, Any]] | None:
+    try:
+        filas = okx_api.posiciones_abiertas(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", CONTRATO)
+    except Exception:
+        return None
+    salida = []
+    for pos in filas:
+        contratos_okx = float(pos.get("holdVol") or 0)
+        unidades = contratos_okx / _PASO_OKX
+        if unidades <= 0:
+            continue
+        salida.append({
+            "symbol": CONTRATO,
+            "holdVol": unidades,
+            "positionType": int(pos.get("positionType") or 0),
+            "openType": 2,
+            "positionId": pos.get("positionId"),
+        })
+    return salida
+
+
+def firmado_mexc(posiciones: list[dict[str, Any]], tam: float) -> float:
+    total = 0.0
+    for pos in posiciones:
+        btc = float(pos.get("holdVol") or 0) * tam
+        if int(pos.get("positionType") or 0) == 1:
+            total += btc
+        else:
+            total -= btc
+    return total
+
+
+def contratos_objetivo(firmado_usd: float, precio: float, tam: float) -> int:
+    if precio <= 0 or tam <= 0:
+        return 0
+    btc = float(firmado_usd) / precio
+    return int(math.floor(abs(btc) / tam + 0.5)) * (1 if btc >= 0 else -1)
+
+
+def plan_ajuste(objetivo_contratos: int, posiciones: list[dict[str, Any]], tam: float) -> list[dict[str, Any]]:
+    del tam
+    actual = 0
+    for pos in posiciones:
+        vol = int(round(float(pos.get("holdVol") or 0)))
+        actual += vol if int(pos.get("positionType") or 0) == 1 else -vol
+    if objetivo_contratos == 0:
+        ordenes = []
+        for pos in posiciones:
+            vol = int(round(float(pos.get("holdVol") or 0)))
+            if vol <= 0:
+                continue
+            largo = int(pos.get("positionType") or 0) == 1
+            ordenes.append({"symbol": CONTRATO, "vol": vol, "side": 3 if largo else 1, "reduceOnly": True})
+        return ordenes
+    if actual == objetivo_contratos:
+        return []
+    ordenes: list[dict[str, Any]] = []
+    if actual != 0 and (actual > 0) != (objetivo_contratos > 0):
+        for pos in posiciones:
+            vol = int(round(float(pos.get("holdVol") or 0)))
+            if vol <= 0:
+                continue
+            largo = int(pos.get("positionType") or 0) == 1
+            ordenes.append({"symbol": CONTRATO, "vol": vol, "side": 3 if largo else 1, "reduceOnly": True})
+        actual = 0
+    diferencia = objetivo_contratos - actual
+    if diferencia == 0:
+        return ordenes
+    reduce = actual != 0 and abs(objetivo_contratos) < abs(actual) and (actual > 0) == (objetivo_contratos > 0)
+    ordenes.append({
+        "symbol": CONTRATO,
+        "vol": abs(diferencia),
+        "side": 1 if diferencia > 0 else 3,
+        "reduceOnly": reduce,
+    })
+    return ordenes
+
+
+def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultado:
+    if not _manos_abiertas():
+        return OrdenResultado(False, mensaje="manos de OKX preparadas y en espera", datos={"preparada": True, "disparo": False, "orden": cuerpo})
+    unidades = float(cuerpo.get("vol") or 0)
+    salida = {
+        "symbol": CONTRATO,
+        "vol": unidades * _PASO_OKX,
+        "side": int(cuerpo.get("side") or 0),
+        "reduceOnly": bool(cuerpo.get("reduceOnly")),
+    }
+    if not salida["reduceOnly"] and leverage:
+        salida["leverage"] = int(leverage)
+    try:
+        data = okx_api.enviar_orden(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", salida)
+    except Exception as exc:
+        return OrdenResultado(False, mensaje=str(exc), datos={"orden": salida})
+    return OrdenResultado(True, order_id=okx_api.id_de_orden(data), datos={"vol": salida.get("vol"), "orden": salida})

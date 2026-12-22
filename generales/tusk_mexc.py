@@ -1,6 +1,6 @@
-"""Tusk de MEXC para el ejército de la casa de papel.
+"""Tusk de OKX para el ejército de la casa de papel.
 
-Guarda el dinero de la cuenta de futuros de MEXC: el total, lo disponible,
+Guarda el dinero de la cuenta de futuros de OKX: el total, lo disponible,
 el margen de las posiciones y lo flotante. No manda órdenes, no reconcilia
 posiciones con Bybit y no lleva el manto anterior de Igris.
 """
@@ -14,13 +14,13 @@ from pathlib import Path
 from typing import Any
 
 
-RUTA = Path(__file__).resolve().parents[1] / "data" / "tusk_mexc.json"
+RUTA = Path(__file__).resolve().parents[1] / "data" / "tusk_okx.json"
 
 
 class TuskMexc:
     def __init__(self, bellion=None):
         self.bel = bellion
-        self.casa = "MEXC"
+        self.casa = "OKX"
         self.pesos: dict[str, dict[str, float]] = {}
         self.masa_bruta = 0.0
         self.masa_bruta_real = 0.0
@@ -49,7 +49,7 @@ class TuskMexc:
         wallet_account: dict | None = None,
         posiciones: list | None = None,
     ):
-        """Recibe el dinero que el puente leyó en la cuenta de MEXC."""
+        """Recibe el dinero que el puente leyó en la cuenta de OKX."""
         self.masa_bruta = float(balance_total or 0)
         self.masa_bruta_real = self.masa_bruta
         self.margen_ocupado = float(margen_real or 0)
@@ -77,7 +77,7 @@ class TuskMexc:
 
     def foto(self) -> dict[str, Any]:
         return {
-            "casa": "MEXC",
+            "casa": "OKX",
             "leido": self.leido,
             "actualizado": self.actualizado,
             "equity": self.masa_bruta_real,
@@ -104,7 +104,7 @@ class TuskMexc:
             await asyncio.sleep(30)
 
     async def hilo_reconciliacion(self, bridge=None):
-        """Tusk de MEXC no corrige posiciones. El dinero llega por el puente de MEXC."""
+        """Tusk de OKX no corrige posiciones. El dinero llega por el puente de OKX."""
         while True:
             await asyncio.sleep(3600)
 

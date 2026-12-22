@@ -1,4 +1,4 @@
-"""Lienzo vivo de un santo: velas de MEXC y marcas de lo que ya hicieron los generales.
+"""Lienzo vivo de un santo: velas de OKX y marcas de lo que ya hicieron los generales.
 
 Solo lee. No despierta al ejército y no manda órdenes.
 """
@@ -8,10 +8,10 @@ import time
 from typing import Any
 
 from core import lienzo_marcas
-from core import mexc_api
-from core import mexc_fila
-from core import mexc_rio
-from core import mexc_subranking
+from core import okx_api
+from core import okx_fila
+from core import okx_rio
+from core import okx_subranking
 
 _MINUTO_MS = 60_000
 _VELAS = 360
@@ -25,10 +25,10 @@ def _num(valor: Any) -> float:
 
 
 def _contrato(santo: str) -> str:
-    fila = mexc_subranking.fila_de(santo)
+    fila = okx_subranking.fila_de(santo)
     if fila and fila.get("contrato"):
         return str(fila["contrato"])
-    return mexc_api.contrato_de_santo(santo)
+    return okx_api.contrato_de_santo(santo)
 
 
 def _escalar(velas: list[dict[str, Any]], escala: float, cuantas: int, desde_ms: int | None) -> list[dict[str, Any]]:
@@ -52,77 +52,29 @@ def _escalar(velas: list[dict[str, Any]], escala: float, cuantas: int, desde_ms:
 def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -> list[dict[str, Any]]:
     contrato = _contrato(santo)
     if not contrato:
-        raise ValueError("Ese santo no tiene contrato en MEXC.")
-    escala = mexc_subranking.escala_de(santo)
-    mexc_rio.asegurar_rio()
-    guardadas = mexc_rio.historial_util(contrato, cuantas, desde_ms)
-    if guardadas:
-        salida = _escalar(guardadas, escala, cuantas, desde_ms)
-        if salida:
-            return salida
-    params: dict[str, Any] = {"interval": "Min1"}
+        raise ValueError("Ese santo no tiene contrato en OKX.")
+    escala = okx_subranking.escala_de(santo)
+    crudas = okx_api.velas_1m(contrato, max(1, int(cuantas)) + 2)
     if desde_ms is not None:
-        # MEXC pide la ventana del minuto en segundos, no en milisegundos.
         inicio = int(desde_ms)
-        if inicio > 10_000_000_000:
-            inicio //= 1000
-        params["start"] = str(inicio)
-        params["end"] = str(int(time.time()))
-    pedido_en = time.time()
-    data = mexc_api.get_publico(f"/api/v1/contract/kline/{contrato}", params)
-    if not isinstance(data, dict) or not data.get("time"):
-        raise ValueError(f"MEXC no dio las velas de {santo}.")
-    tiempos = data.get("time") or []
-    n = len(tiempos)
-    crudas = []
-    for i in range(n):
-        t = int(tiempos[i])
-        if t < 10_000_000_000:
-            t *= 1000
-        crudas.append({
-            "t": t,
-            "o": _num((data.get("open") or [0])[i]),
-            "h": _num((data.get("high") or [0])[i]),
-            "l": _num((data.get("low") or [0])[i]),
-            "c": _num((data.get("close") or [0])[i]),
-            "v": _num((data.get("vol") or [0])[i]) if i < len(data.get("vol") or []) else 0.0,
-        })
-    if crudas:
-        try:
-            completo = desde_ms is None and n >= max(1, int(cuantas))
-            mexc_rio.guardar_historial(
-                contrato, crudas,
-                desde_ms=desde_ms if desde_ms is not None else (crudas[0]["t"] if not completo else None),
-                pedido_en=pedido_en,
-                historia_corta=desde_ms is None and n < max(1, int(cuantas)),
-            )
-        except Exception:
-            pass
-    desde = max(0, n - max(1, int(cuantas)))
-    salida = []
-    for vela in crudas[desde:]:
-        salida.append({
-            "t": vela["t"],
-            "o": vela["o"] * escala,
-            "h": vela["h"] * escala,
-            "l": vela["l"] * escala,
-            "c": vela["c"] * escala,
-            "v": vela["v"],
-        })
+        if 0 < inicio < 10_000_000_000:
+            inicio *= 1000
+        crudas = [v for v in crudas if int(v.get("t") or 0) >= inicio]
+    salida = _escalar(crudas, escala, cuantas, desde_ms)
     if not salida:
-        raise ValueError(f"MEXC no trajo velas de {santo}.")
+        raise ValueError(f"OKX no trajo velas de {santo}.")
     return salida
 
 
 def minutos_cerrados(santo: str, ahora_ms: int | None = None, cuantas: int = 1000) -> list[dict[str, Any]]:
-    """Minutos ya cerrados de MEXC, del más viejo al más nuevo. El minuto abierto no entra."""
+    """Minutos ya cerrados de OKX, del más viejo al más nuevo. El minuto abierto no entra."""
     ahora = int(ahora_ms if ahora_ms is not None else time.time() * 1000)
     n = max(8, int(cuantas))
     desde = ahora - n * _MINUTO_MS
     try:
         velas = velas_mexc(santo, n + 2, desde_ms=desde)
     except Exception as exc:
-        if mexc_fila.es_frecuencia(exc):
+        if okx_fila.es_frecuencia(exc):
             raise
         # Si la ventana no entra, se piden las recientes sin recortar a cuatro.
         velas = velas_mexc(santo, n + 2)
@@ -139,7 +91,7 @@ def minutos_cerrados(santo: str, ahora_ms: int | None = None, cuantas: int = 100
 
 
 def minuto_cerrado(santo: str, ahora_ms: int | None = None) -> dict[str, Any] | None:
-    """Último minuto ya cerrado de MEXC. El minuto que todavía corre no entra."""
+    """Último minuto ya cerrado de OKX. El minuto que todavía corre no entra."""
     try:
         cerradas = minutos_cerrados(santo, ahora_ms, cuantas=8)
     except ValueError:
@@ -222,11 +174,11 @@ def armar(santo: str, cuantas: int = _VELAS) -> dict[str, Any]:
     return {
         "tipo": "racha",
         "vivo": True,
-        "casa": "MEXC",
+        "casa": "OKX",
         "santo": nombre,
         "contrato": contrato,
-        "titulo": nombre + " en MEXC",
-        "nota": "Velas de un minuto de MEXC, en vivo. Las etiquetas salen de lo que ya hicieron Beru, Iron e Igris.",
+        "titulo": nombre + " en OKX",
+        "nota": "Velas de un minuto de OKX, en vivo. Las etiquetas salen de lo que ya hicieron Beru, Iron e Igris.",
         "paso_nombre": "Vela",
         "modo": "anio",
         "ts": time.time(),

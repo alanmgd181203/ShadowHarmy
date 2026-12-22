@@ -36,10 +36,14 @@ MODO_SIMULACION = os.getenv("MODO_SIMULACION", "True").lower() == "true"
 SAFE_MODE = os.getenv("SAFE_MODE", "False").lower() == "true"
 
 # Casa de esta caza. Las llaves de MEXC salen solo del sobre.
-CASA_OPERACION = os.getenv("CASA_OPERACION", "MEXC").upper()
+CASA_OPERACION = os.getenv("CASA_OPERACION", "OKX").upper()
 MEXC_API_KEY = os.getenv("MEXC_API_KEY")
 MEXC_API_SECRET = os.getenv("MEXC_API_SECRET")
 MEXC_MANOS = os.getenv("MEXC_MANOS", "false").lower() == "true"
+OKX_API_KEY = os.getenv("OKX_API_KEY", "")
+OKX_API_SECRET = os.getenv("OKX_API_SECRET", "")
+OKX_API_PASSPHRASE = os.getenv("OKX_API_PASSPHRASE", "")
+OKX_MANOS = os.getenv("OKX_MANOS", "false").lower() == "true"
 
 # Testeo Igris — Beru y Greed hibernados; solo Igris + Tank + Tusk en arise.py
 MODO_ENFOQUE_IGRIS = os.getenv("MODO_ENFOQUE_IGRIS", "True").lower() in ("1", "true", "yes")

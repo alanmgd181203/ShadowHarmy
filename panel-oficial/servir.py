@@ -1,6 +1,6 @@
-"""Panel oficial del ejército en MEXC.
+"""Panel oficial del ejército en OKX.
 
-Sirve la pantalla y lee lo que MEXC y los generales ya publicaron.
+Sirve la pantalla y lee lo que OKX y los generales ya publicaron.
 No cambia la lógica de Beru, Igris, Iron ni Tusk.
 El panel solo sirve para ver. Encender y apagar el ejército queda fuera del panel.
 """
@@ -26,7 +26,7 @@ sys.path.insert(0, str(RAIZ))
 load_dotenv(RAIZ / ".env")
 
 import core.config as config  # noqa: E402
-from core import lienzo_marcas, lienzo_vivo, mexc_api, mexc_fila, mexc_rio, mexc_subranking  # noqa: E402
+from core import lienzo_marcas, lienzo_vivo, okx_api, okx_fila, okx_rio, okx_subranking  # noqa: E402
 from core.beru_mexc_capitan import santos_del_cupo  # noqa: E402
 
 PANTALLA = RAIZ / "calculadora de papel" / "pantalla"
@@ -62,7 +62,7 @@ def candidatos() -> list[dict]:
     salida = []
     for i, f in enumerate(elegidas, start=1):
         santo = str(f["santo"]).upper()
-        fila = mexc_subranking.fila_de(santo) or {}
+        fila = okx_subranking.fila_de(santo) or {}
         salida.append({
             "id": santo,
             "nivel": int(f.get("puesto_candidata") or i),
@@ -101,14 +101,16 @@ def ejercito_despierto() -> bool:
 
 def _motivo(exc: Exception) -> str:
     texto = str(exc)
-    if "whitelist" in texto.lower():
-        return "MEXC no deja leer la cuenta desde esta computadora: su dirección no está autorizada en la llave."
-    return "MEXC no dejó leer la cuenta."
+    if "PASSPHRASE" in texto or "frase" in texto.lower():
+        return "OKX no aceptó la frase de la llave."
+    if "whitelist" in texto.lower() or "IP" in texto:
+        return "OKX no deja leer la cuenta desde esta computadora: su dirección no está autorizada en la llave."
+    return "OKX no dejó leer la cuenta."
 
 
 def leer_cuenta() -> dict:
     """Lectura de pantalla: pasa por la fila después de las órdenes y de los generales."""
-    with mexc_fila.prioridad(5):
+    with okx_fila.prioridad(5):
         return _leer_cuenta()
 
 
@@ -116,15 +118,15 @@ def _leer_cuenta() -> dict:
     ahora = time.time()
     if _cuenta_cache["dato"] is not None and ahora - _cuenta_cache["ts"] < 10:
         return _cuenta_cache["dato"]
-    llave = config.MEXC_API_KEY or ""
-    secreto = config.MEXC_API_SECRET or ""
+    llave = config.OKX_API_KEY or ""
+    secreto = config.OKX_API_SECRET or ""
     dato: dict = {"ok": False}
-    if not llave or not secreto:
-        dato["motivo"] = "No hay llave de MEXC guardada en esta computadora."
+    if not llave or not secreto or not (config.OKX_API_PASSPHRASE or ""):
+        dato["motivo"] = "No hay llave, secreto o frase de OKX guardados en esta computadora."
     else:
         try:
-            usdt = mexc_api.activo_usdt(llave, secreto)
-            posiciones = mexc_api.posiciones_abiertas(llave, secreto)
+            usdt = okx_api.activo_usdt(llave, secreto)
+            posiciones = okx_api.posiciones_abiertas(llave, secreto)
             flotante = 0.0
             for pos in posiciones:
                 flotante += float(pos.get("unrealised") or pos.get("unrealized") or 0)
@@ -155,36 +157,21 @@ def _leer_cuenta() -> dict:
 
 
 def leer_resultado(llave: str, secreto: str) -> dict:
-    """Realizado y comisiones de las posiciones ya cerradas en MEXC."""
+    """Realizado y comisiones de lo ya cerrado en OKX."""
     salida: dict = {}
-
-    def paginas(ruta: str) -> list[dict] | None:
-        todas: list[dict] = []
-        for pagina in range(1, 21):
-            data = mexc_api.get_privado(ruta, llave, secreto, {"page_num": pagina, "page_size": 100})
-            filas = data if isinstance(data, list) else (data.get("resultList") if isinstance(data, dict) else None)
-            if not isinstance(filas, list):
-                return None
-            todas.extend(f for f in filas if isinstance(f, dict))
-            if len(filas) < 100:
-                return todas
-        return None
-
     try:
-        filas = paginas("/api/v1/private/position/list/history_positions")
-        if filas is not None:
-            salida["realizado"] = sum(float(f.get("realised") or 0) for f in filas)
+        filas = okx_api.get_privado("/api/v5/account/positions-history", llave, secreto, {"instType": "SWAP", "limit": "100"})
+        if isinstance(filas, list):
+            salida["realizado"] = sum(float(f.get("realizedPnl") or f.get("pnl") or 0) for f in filas if isinstance(f, dict))
             salida["realizado_posiciones"] = len(filas)
         else:
             salida["realizado"] = None
     except Exception:
         salida["realizado"] = None
     try:
-        filas = paginas("/api/v1/private/order/list/history_orders")
-        if filas is not None:
-            salida["comisiones"] = sum(
-                float(f.get("takerFee") or 0) + float(f.get("makerFee") or 0) for f in filas
-            )
+        filas = okx_api.get_privado("/api/v5/trade/orders-history", llave, secreto, {"instType": "SWAP", "limit": "100"})
+        if isinstance(filas, list):
+            salida["comisiones"] = sum(abs(float(f.get("fee") or 0)) for f in filas if isinstance(f, dict))
         else:
             salida["comisiones"] = None
     except Exception:
@@ -234,17 +221,17 @@ def estado_panel() -> dict:
     if not despierto:
         igris = {"vivo": False, "texto": "El ejército está dormido. Igris está dormido."}
     elif not _publicacion_fresca(igris_pack.get("ts")):
-        igris = {"vivo": False, "texto": "Igris todavía no ha publicado un estado reciente en MEXC."}
+        igris = {"vivo": False, "texto": "Igris todavía no ha publicado un estado reciente en OKX."}
     return {
         "ts": time.time(),
-        "casa": "MEXC",
+        "casa": "OKX",
         "ejercito": {"despierto": despierto},
-        "manos": bool(getattr(config, "MEXC_MANOS", False)),
+        "manos": bool(getattr(config, "OKX_MANOS", False)),
         "cuenta": cuenta,
         "flota": lista,
         "usado": usado,
         "vivos_fuera_de_lista": fuera,
-        "igris": igris or {"vivo": False, "texto": "Igris todavía no ha publicado su estado en MEXC."},
+        "igris": igris or {"vivo": False, "texto": "Igris todavía no ha publicado su estado en OKX."},
     }
 
 
@@ -323,7 +310,7 @@ def vigilar_historial() -> None:
 
 
 def lienzo(santo: str) -> dict:
-    with mexc_fila.prioridad(5):
+    with okx_fila.prioridad(5):
         dibujo = lienzo_vivo.armar(santo)
     with _candado:
         hist = _json(HISTORIAL, {}).get(str(santo).upper(), {})
@@ -361,8 +348,8 @@ def encender() -> dict:
     global _proceso_panel
     if ejercito_despierto():
         return {"ok": True, "despierto": True, "mensaje": "El ejército ya estaba despierto."}
-    if str(getattr(config, "CASA_OPERACION", "MEXC")).upper() != "MEXC":
-        return {"ok": False, "despierto": False, "mensaje": "La casa configurada no es MEXC. No se encendió el ejército."}
+    if str(getattr(config, "CASA_OPERACION", "OKX")).upper() != "OKX":
+        return {"ok": False, "despierto": False, "mensaje": "La casa configurada no es OKX. No se encendió el ejército."}
     salida = open(AQUI / "ejercito.log", "a", encoding="utf-8")
     flags = 0
     if os.name == "nt":
@@ -372,7 +359,7 @@ def encender() -> dict:
         cwd=str(RAIZ), stdout=salida, stderr=subprocess.STDOUT, creationflags=flags,
     )
     PID_EJERCITO.write_text(str(_proceso_panel.pid), encoding="utf-8")
-    return {"ok": True, "despierto": True, "mensaje": "El ejército se está despertando en MEXC."}
+    return {"ok": True, "despierto": True, "mensaje": "El ejército se está despertando en OKX."}
 
 
 def _cancelar_ordenes_abiertas(llave: str, secreto: str) -> tuple[int, list[str]]:
@@ -380,46 +367,43 @@ def _cancelar_ordenes_abiertas(llave: str, secreto: str) -> tuple[int, list[str]
     canceladas = 0
     fallos: list[str] = []
     try:
-        data = mexc_api.get_privado(
-            "/api/v1/private/order/list/open_orders", llave, secreto,
-            {"page_num": 1, "page_size": 100},
+        data = okx_api.get_privado(
+            "/api/v5/trade/orders-pending", llave, secreto,
+            {"instType": "SWAP"},
         )
     except Exception as exc:
         return 0, [_motivo(exc)]
     filas = data if isinstance(data, list) else []
-    if isinstance(data, dict):
-        for clave in ("data", "list", "orders"):
-            if isinstance(data.get(clave), list):
-                filas = data[clave]
-                break
-    ids = []
-    for orden in filas:
-        if isinstance(orden, dict) and orden.get("orderId") is not None:
-            ids.append(orden.get("orderId"))
-    if not ids:
+    if not filas:
         return 0, []
-    try:
-        mexc_api.post_privado("/api/v1/private/order/cancel", llave, secreto, ids)
-        canceladas = len(ids)
-    except Exception:
-        fallos.append("órdenes pendientes")
+    for orden in filas:
+        if not isinstance(orden, dict) or not orden.get("ordId"):
+            continue
+        try:
+            okx_api.post_privado(
+                "/api/v5/trade/cancel-order", llave, secreto,
+                {"instId": orden.get("instId"), "ordId": orden.get("ordId")},
+            )
+            canceladas += 1
+        except Exception:
+            fallos.append("órdenes pendientes")
     return canceladas, fallos
 
 
 def cerrar_posiciones() -> dict:
-    """El botón de apagado cierra todas las posiciones abiertas en MEXC."""
-    llave = config.MEXC_API_KEY or ""
-    secreto = config.MEXC_API_SECRET or ""
+    """El botón de apagado cierra todas las posiciones abiertas en OKX."""
+    llave = config.OKX_API_KEY or ""
+    secreto = config.OKX_API_SECRET or ""
     if not llave or not secreto:
         return {
             "cerradas": 0,
             "fallos": ["llaves"],
             "confirmado_plano": False,
-            "mensaje": "Faltan las llaves de MEXC, así que no se pudieron cerrar las posiciones.",
+            "mensaje": "Faltan las llaves de OKX, así que no se pudieron cerrar las posiciones.",
         }
     canceladas, fallos_ordenes = _cancelar_ordenes_abiertas(llave, secreto)
     try:
-        posiciones = mexc_api.posiciones_abiertas(llave, secreto)
+        posiciones = okx_api.posiciones_abiertas(llave, secreto)
     except Exception as exc:
         return {
             "cerradas": 0,
@@ -431,7 +415,7 @@ def cerrar_posiciones() -> dict:
     modo = 2
     if abiertas:
         try:
-            modo = mexc_api.modo_posicion(llave, secreto)
+            modo = okx_api.modo_posicion(llave, secreto)
         except Exception as exc:
             return {
                 "cerradas": 0,
@@ -444,7 +428,7 @@ def cerrar_posiciones() -> dict:
                 "cerradas": 0,
                 "fallos": ["modo"] + fallos_ordenes,
                 "confirmado_plano": False,
-                "mensaje": "MEXC no mostró el modo de posición de la cuenta, así que no se enviaron los cierres.",
+                "mensaje": "OKX no mostró el modo de posición de la cuenta, así que no se enviaron los cierres.",
             }
     cerradas = 0
     fallos = []
@@ -453,24 +437,17 @@ def cerrar_posiciones() -> dict:
         largo = int(pos.get("positionType") or 0) == 1
         cuerpo = {
             "symbol": pos.get("symbol"),
-            "price": 0,
             "vol": vol,
-            "side": 4 if largo else 2,
-            "type": 5,
-            "openType": int(pos.get("openType") or 2),
-            "positionId": pos.get("positionId"),
-            "positionMode": modo,
+            "side": "sell" if largo else "buy",
+            "reduceOnly": True,
         }
-        # Solo reducir aplica en una sola vía. En dos vías, el lado de cierre indica qué posición se cierra.
-        if modo == 2:
-            cuerpo["reduceOnly"] = True
         try:
-            mexc_api.enviar_orden(llave, secreto, cuerpo)
+            okx_api.enviar_orden(llave, secreto, cuerpo)
             cerradas += 1
         except Exception:
             fallos.append(str(pos.get("symbol")))
     fallos.extend(fallos_ordenes)
-    mensaje = f"Cierres enviados a MEXC: {cerradas}."
+    mensaje = f"Cierres enviados a OKX: {cerradas}."
     if canceladas:
         mensaje += f" Órdenes pendientes canceladas: {canceladas}."
     if fallos:
@@ -479,11 +456,11 @@ def cerrar_posiciones() -> dict:
         time.sleep(2)
     confirmado_plano = False
     try:
-        quedan = [p for p in mexc_api.posiciones_abiertas(llave, secreto) if float(p.get("holdVol") or 0) > 0]
+        quedan = [p for p in okx_api.posiciones_abiertas(llave, secreto) if float(p.get("holdVol") or 0) > 0]
         if quedan:
             mensaje += " Siguen abiertas: " + ", ".join(str(p.get("symbol")) for p in quedan) + "."
         else:
-            mensaje += " MEXC ya no muestra posiciones abiertas."
+            mensaje += " OKX ya no muestra posiciones abiertas."
             confirmado_plano = not fallos
     except Exception:
         mensaje += " No se pudo comprobar si quedaron posiciones abiertas."
@@ -573,7 +550,7 @@ class Puerta(BaseHTTPRequestHandler):
             try:
                 self._json(200, lienzo(santo))
             except Exception as exc:
-                self._json(400, {"error": str(exc) or "MEXC no dio las velas."})
+                self._json(400, {"error": str(exc) or "OKX no dio las velas."})
             return
         self.send_error(404)
 
@@ -597,7 +574,7 @@ def main() -> None:
     ap.add_argument("--host", default="0.0.0.0")
     args = ap.parse_args()
     threading.Thread(target=vigilar_historial, daemon=True).start()
-    mexc_rio.asegurar_rio()
+    okx_rio.asegurar_rio()
     servidor = ThreadingHTTPServer((args.host, args.puerto), Puerta)
     print(f"Panel oficial en http://127.0.0.1:{args.puerto}", flush=True)
     servidor.serve_forever()

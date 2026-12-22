@@ -1,0 +1,337 @@
+"""Lectura y manos hacia perpetuos de OKX. No imprime llaves."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from typing import Any
+
+import core.config as config
+
+BASE = "https://www.okx.com"
+_UA = {"User-Agent": "ShadowHarmy-OKX/1.0", "Content-Type": "application/json"}
+
+
+class OkxRechazo(Exception):
+    def __init__(self, mensaje: str, *, codigo: Any = None):
+        super().__init__(mensaje)
+        self.codigo = codigo
+
+
+# El ejército ya habla de rechazos con este nombre.
+MexcRechazo = OkxRechazo
+
+
+def contrato_de_santo(santo: str) -> str:
+    s = str(santo or "").upper().strip()
+    if not s:
+        return ""
+    if s.endswith("-USDT-SWAP"):
+        return s
+    if s.endswith("_USDT"):
+        s = s[: -len("_USDT")]
+    elif s.endswith("USDT") and "-" not in s and "_" not in s:
+        s = s[: -len("USDT")]
+    if s.endswith("_LINEAL"):
+        s = s[: -len("_LINEAL")]
+        if s.endswith("USDT"):
+            s = s[: -len("USDT")]
+    return f"{s}-USDT-SWAP" if s else ""
+
+
+def santo_de_contrato(symbol: str) -> str:
+    s = str(symbol or "").upper().strip()
+    if s.endswith("-USDT-SWAP"):
+        return s[: -len("-USDT-SWAP")]
+    if s.endswith("_USDT"):
+        return s[: -len("_USDT")]
+    return s
+
+
+def frente_lineal(santo: str) -> str:
+    base = santo_de_contrato(contrato_de_santo(santo))
+    return f"{base}USDT_LINEAL" if base else ""
+
+
+def _query(params: dict[str, Any] | None) -> str:
+    if not params:
+        return ""
+    partes = []
+    for clave, valor in params.items():
+        if valor is None:
+            continue
+        partes.append(f"{clave}={urllib.parse.quote(str(valor), safe='')}")
+    return "&".join(partes)
+
+
+def _momento() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _firmar(secreto: str, momento: str, metodo: str, camino: str, cuerpo: str) -> str:
+    mensaje = f"{momento}{metodo}{camino}{cuerpo}".encode("utf-8")
+    firma = hmac.new(secreto.encode("utf-8"), mensaje, hashlib.sha256).digest()
+    return base64.b64encode(firma).decode("ascii")
+
+
+def _leer(req: urllib.request.Request) -> dict[str, Any]:
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            crudo = resp.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        crudo = exc.read().decode("utf-8", "replace")
+        try:
+            data = json.loads(crudo)
+        except json.JSONDecodeError:
+            raise OkxRechazo(f"OKX rechazó la lectura (http {exc.code})", codigo=exc.code) from None
+        raise OkxRechazo(
+            f"OKX rechazó la llave o la cuenta: {data.get('msg') or data.get('code') or exc.code}",
+            codigo=data.get("code") or exc.code,
+        ) from None
+    except urllib.error.URLError as exc:
+        raise OkxRechazo(f"OKX no respondió: {exc.reason}") from None
+    try:
+        data = json.loads(crudo)
+    except json.JSONDecodeError:
+        raise OkxRechazo("OKX devolvió una respuesta que no se puede leer") from None
+    if not isinstance(data, dict):
+        raise OkxRechazo("OKX devolvió una respuesta sin forma de cuenta")
+    if str(data.get("code") or "0") != "0":
+        raise OkxRechazo(
+            f"OKX rechazó la llave o la cuenta: {data.get('msg') or data.get('code')}",
+            codigo=data.get("code"),
+        )
+    return data
+
+
+def get_publico(ruta: str, params: dict[str, Any] | None = None) -> Any:
+    query = _query(params)
+    url = BASE + ruta + (("?" + query) if query else "")
+    req = urllib.request.Request(url, headers=dict(_UA))
+
+    def llamada():
+        return _leer(req).get("data")
+
+    from core import okx_fila
+    return okx_fila.ejecutar(ruta, "GET", llamada)
+
+
+def _privado(metodo: str, ruta: str, llave: str, secreto: str, *, params=None, cuerpo=None) -> Any:
+    frase = getattr(config, "OKX_API_PASSPHRASE", "") or ""
+    if not llave or not secreto or not frase:
+        raise OkxRechazo("Faltan la llave, el secreto o la frase de OKX en el sobre")
+    query = _query(params) if metodo == "GET" else ""
+    camino = ruta + (("?" + query) if query else "")
+    cuerpo_txt = "" if cuerpo is None else json.dumps(cuerpo, separators=(",", ":"), ensure_ascii=False)
+    momento = _momento()
+    headers = {
+        **_UA,
+        "OK-ACCESS-KEY": llave,
+        "OK-ACCESS-SIGN": _firmar(secreto, momento, metodo, camino, cuerpo_txt),
+        "OK-ACCESS-TIMESTAMP": momento,
+        "OK-ACCESS-PASSPHRASE": frase,
+    }
+    data = None if metodo == "GET" else cuerpo_txt.encode("utf-8")
+    req = urllib.request.Request(BASE + camino, data=data, headers=headers, method=metodo)
+
+    def llamada():
+        return _leer(req).get("data")
+
+    from core import okx_fila
+    return okx_fila.ejecutar(ruta, metodo, llamada)
+
+
+def get_privado(ruta: str, llave: str, secreto: str, params: dict[str, Any] | None = None) -> Any:
+    return _privado("GET", ruta, llave, secreto, params=params)
+
+
+def post_privado(ruta: str, llave: str, secreto: str, cuerpo: Any) -> Any:
+    return _privado("POST", ruta, llave, secreto, cuerpo=cuerpo)
+
+
+def _detalle_usdt(llave: str, secreto: str) -> dict[str, Any]:
+    data = get_privado("/api/v5/account/balance", llave, secreto, {"ccy": "USDT"})
+    filas = data if isinstance(data, list) else []
+    cuenta = filas[0] if filas and isinstance(filas[0], dict) else {}
+    detalles = cuenta.get("details") if isinstance(cuenta.get("details"), list) else []
+    for row in detalles:
+        if isinstance(row, dict) and str(row.get("ccy") or "").upper() == "USDT":
+            return {"cuenta": cuenta, "usdt": row}
+    return {"cuenta": cuenta, "usdt": {}}
+
+
+def activo_usdt(llave: str, secreto: str) -> dict[str, Any]:
+    pack = _detalle_usdt(llave, secreto)
+    usdt = pack["usdt"]
+    cuenta = pack["cuenta"]
+    equity = float(usdt.get("eq") or cuenta.get("totalEq") or 0)
+    disponible = float(usdt.get("availBal") or usdt.get("availEq") or 0)
+    return {
+        "equity": equity,
+        "availableBalance": disponible,
+        "cashBalance": float(usdt.get("cashBal") or equity),
+        "positionMargin": float(usdt.get("imr") or 0),
+        "unrealized": float(usdt.get("upl") or 0),
+    }
+
+
+def modo_posicion(llave: str, secreto: str) -> int:
+    """2 si la cuenta está en una sola vía."""
+    data = get_privado("/api/v5/account/config", llave, secreto)
+    fila = data[0] if isinstance(data, list) and data else {}
+    modo = str((fila or {}).get("posMode") or "")
+    if modo == "net_mode":
+        return 2
+    if modo == "long_short_mode":
+        return 1
+    return 0
+
+
+def posiciones_abiertas(llave: str, secreto: str, symbol: str | None = None) -> list[dict[str, Any]]:
+    params: dict[str, Any] = {"instType": "SWAP"}
+    if symbol:
+        params["instId"] = symbol
+    data = get_privado("/api/v5/account/positions", llave, secreto, params)
+    filas = data if isinstance(data, list) else []
+    salida = []
+    for row in filas:
+        if not isinstance(row, dict):
+            continue
+        pos = float(row.get("pos") or 0)
+        if pos == 0:
+            continue
+        salida.append({
+            "symbol": str(row.get("instId") or ""),
+            "positionType": 1 if pos > 0 else 2,
+            "holdVol": abs(pos),
+            "holdAvgPrice": float(row.get("avgPx") or 0),
+            "openAvgPrice": float(row.get("avgPx") or 0),
+            "unrealised": float(row.get("upl") or 0),
+            "unrealized": float(row.get("upl") or 0),
+            "realised": float(row.get("realizedPnl") or row.get("pnl") or 0),
+            "openType": 2,
+            "positionId": row.get("posId"),
+            "leverage": row.get("lever"),
+        })
+    return salida
+
+
+def peaje_de_llave(llave: str, secreto: str, symbol: str = "BTC-USDT-SWAP") -> dict[str, float]:
+    data = get_privado(
+        "/api/v5/account/trade-fee",
+        llave,
+        secreto,
+        {"instType": "SWAP", "instId": contrato_de_santo(symbol) or symbol},
+    )
+    fila = data[0] if isinstance(data, list) and data else {}
+    return {"maker": abs(float((fila or {}).get("maker") or 0)), "taker": abs(float((fila or {}).get("taker") or 0))}
+
+
+def id_de_orden(data: Any) -> str:
+    fila = data[0] if isinstance(data, list) and data else data
+    if isinstance(fila, dict):
+        return str(fila.get("ordId") or fila.get("orderId") or "")
+    return "" if data is None else str(data)
+
+
+def _lado_okx(cuerpo: dict[str, Any]) -> str:
+    if cuerpo.get("side") in ("buy", "sell"):
+        return str(cuerpo["side"])
+    lado = int(cuerpo.get("side") or 0)
+    return "buy" if lado in (1, 2) else "sell"
+
+
+def enviar_orden(llave: str, secreto: str, cuerpo: dict[str, Any]) -> Any:
+    """Manda una orden de mercado en una sola vía. Acepta el cuerpo que ya arma el ejército."""
+    inst = str(cuerpo.get("instId") or cuerpo.get("symbol") or "")
+    sz = cuerpo.get("sz", cuerpo.get("vol"))
+    orden = {
+        "instId": inst,
+        "tdMode": "cross",
+        "side": _lado_okx(cuerpo),
+        "ordType": "market",
+        "sz": str(sz),
+    }
+    if cuerpo.get("reduceOnly"):
+        orden["reduceOnly"] = True
+    if cuerpo.get("externalOid") or cuerpo.get("clOrdId"):
+        orden["clOrdId"] = str(cuerpo.get("clOrdId") or cuerpo.get("externalOid"))[:32]
+    leva = cuerpo.get("leverage") or cuerpo.get("lever")
+    if leva and not orden.get("reduceOnly"):
+        try:
+            post_privado(
+                "/api/v5/account/set-leverage",
+                llave,
+                secreto,
+                {"instId": inst, "lever": str(int(float(leva))), "mgnMode": "cross"},
+            )
+        except OkxRechazo:
+            # Si el apalancamiento ya estaba puesto, la orden sigue.
+            pass
+    data = post_privado("/api/v5/trade/order", llave, secreto, orden)
+    fila = data[0] if isinstance(data, list) and data else {}
+    if str((fila or {}).get("sCode") or "0") != "0":
+        raise OkxRechazo(
+            f"OKX rechazó la llave o la cuenta: {(fila or {}).get('sMsg') or (fila or {}).get('sCode')}",
+            codigo=(fila or {}).get("sCode"),
+        )
+    return fila
+
+
+def orden_por_id(llave: str, secreto: str, inst_id: str, order_id: str) -> dict[str, Any]:
+    data = get_privado(
+        "/api/v5/trade/order",
+        llave,
+        secreto,
+        {"instId": inst_id, "ordId": order_id},
+    )
+    fila = data[0] if isinstance(data, list) and data else {}
+    estado = str((fila or {}).get("state") or "")
+    # El ejército reconoce 3 como ejecutada y 4 como cancelada.
+    codigo = {"filled": 3, "canceled": 4, "cancelled": 4}.get(estado, 2)
+    return {
+        "state": codigo,
+        "orderId": (fila or {}).get("ordId") or order_id,
+        "dealAvgPrice": (fila or {}).get("avgPx") or 0,
+        "dealVol": (fila or {}).get("accFillSz") or 0,
+        "takerFee": abs(float((fila or {}).get("fee") or 0)),
+        "makerFee": 0,
+    }
+
+
+def velas_1m(contrato: str, cuantas: int = 300) -> list[dict[str, Any]]:
+    """Velas de un minuto, de la más vieja a la más nueva. El minuto abierto puede venir al final."""
+    faltan = max(1, int(cuantas))
+    salida: list[dict[str, Any]] = []
+    after = None
+    while faltan > 0 and len(salida) < cuantas:
+        limite = min(100, faltan)
+        params: dict[str, Any] = {"instId": contrato, "bar": "1m", "limit": str(limite)}
+        if after is not None:
+            params["after"] = str(after)
+        data = get_publico("/api/v5/market/history-candles", params)
+        filas = data if isinstance(data, list) else []
+        if not filas:
+            break
+        for fila in filas:
+            if not isinstance(fila, list) or len(fila) < 5:
+                continue
+            salida.append({
+                "t": int(fila[0]),
+                "o": float(fila[1]),
+                "h": float(fila[2]),
+                "l": float(fila[3]),
+                "c": float(fila[4]),
+                "v": float(fila[5]) if len(fila) > 5 else 0.0,
+            })
+        after = filas[-1][0]
+        faltan = cuantas - len(salida)
+        if len(filas) < limite:
+            break
+    unicas = {int(v["t"]): v for v in salida}
+    return [unicas[t] for t in sorted(unicas)]

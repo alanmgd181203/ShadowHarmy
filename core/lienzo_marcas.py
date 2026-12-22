@@ -29,13 +29,30 @@ def _leer(quien: str) -> dict[str, Any]:
 
 
 def _escribir(quien: str, data: dict[str, Any]) -> None:
+    """Guarda el lienzo. Si Windows niega el reemplazo porque el panel lo está leyendo,
+    reintenta. Si aun así no puede, deja el lienzo anterior y el ejército sigue despierto.
+    """
     ruta = _ruta(quien)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
-    tmp = ruta + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False)
-        fh.write("\n")
-    os.replace(tmp, ruta)
+    tmp = f"{ruta}.{os.getpid()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False)
+            fh.write("\n")
+    except OSError:
+        return
+    for intento in range(20):
+        try:
+            os.replace(tmp, ruta)
+            return
+        except PermissionError:
+            time.sleep(0.05 * (intento + 1))
+        except OSError:
+            break
+    try:
+        os.unlink(tmp)
+    except OSError:
+        pass
 
 
 def publicar_santo(quien: str, santo: str, foto: dict[str, Any], hechos: list[dict[str, Any]] | None = None) -> None:

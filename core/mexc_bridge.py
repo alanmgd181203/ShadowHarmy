@@ -169,8 +169,8 @@ class MexcBridge:
 
     def _lado(self, side: str, reduce_only: bool | None) -> int:
         compra = str(side or "").lower() in ("buy", "long")
-        if reduce_only:
-            return 2 if compra else 4
+        # En una sola vía, MEXC rechaza los lados de cierre 2 y 4 con "Order direction error".
+        # La compra (1) reduce un corto y la venta (3) reduce un largo; reduceOnly impide voltear.
         return 1 if compra else 3
 
     def preparar_orden(self, symbol, side, qty, order_type="Market", price=None, link_id=None,

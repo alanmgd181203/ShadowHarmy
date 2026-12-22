@@ -22,6 +22,10 @@ data/sello_papel_mexc.descartar
 data/tusk_mexc.json
 data/mexc_fila/
 data/mexc_velas/
+data/sello_papel_okx.pkl
+data/sello_papel_okx.descartar
+data/tusk_okx.json
+data/okx_fila/
 data/_prueba_rio_mexc.py
 .DS_Store
 **/.DS_Store

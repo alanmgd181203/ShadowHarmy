@@ -1,11 +1,11 @@
-"""Igris nuevo de la calculadora, conectado a MEXC.
+"""Igris nuevo de la calculadora, conectado a OKX.
 
 Un solo Igris para toda la flota de Beru. Usa los escalones, la histéresis,
 la ola, la masa mental y el factor de relación de la calculadora.
-Tiene una sola posición en BTC_USDT, el contrato lineal de BTC en MEXC, larga o corta.
+Tiene una sola posición en BTC_USDT, el contrato lineal de BTC en OKX, larga o corta.
 BTC_USDT tiene el tramo más pequeño de los contratos de BTC: 0,0001 BTC por contrato.
 Puede quedarse en el escalón cero, sin posición, hasta alcanzar su umbral.
-Las manos de MEXC siguen la misma regla que el resto: si están cerradas,
+Las manos de OKX siguen la misma regla que el resto: si están cerradas,
 Igris camina en papel y no manda órdenes.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import core.config as config
-from core import igris_manos_mexc, lienzo_marcas, lienzo_vivo, mexc_api, sello_papel
+from core import igris_manos_okx, lienzo_marcas, lienzo_vivo, okx_api, sello_papel
 
 _CASA = Path(__file__).resolve().parents[1] / "calculadora de papel"
 if str(_CASA) not in sys.path:
@@ -30,7 +30,7 @@ MINUTO = 60_000
 
 
 def _billetera() -> float:
-    usdt = mexc_api.activo_usdt(config.MEXC_API_KEY or "", config.MEXC_API_SECRET or "")
+    usdt = okx_api.activo_usdt(config.OKX_API_KEY or "", config.OKX_API_SECRET or "")
     if usdt.get("cashBalance") is not None:
         return float(usdt.get("cashBalance") or 0)
     return float(usdt.get("equity") or 0)
@@ -39,7 +39,7 @@ def _billetera() -> float:
 class IgrisMexc:
     def __init__(self, capitan=None, bridge=None):
         self.de_baja = False
-        self.casa = "MEXC"
+        self.casa = "OKX"
         self.capitan = capitan
         self.bridge = bridge
         self.oficio: Igris | None = None
@@ -52,7 +52,7 @@ class IgrisMexc:
         self.ordenes_preparadas: list[dict[str, Any]] = []
         self.aviso = ""
         self.objetivo_contratos: int | None = None
-        self.tam_contrato = igris_manos_mexc.TAM_CONTRATO
+        self.tam_contrato = igris_manos_okx.TAM_CONTRATO
         self.apalancamiento = 0
         self.envio_pendiente: dict[str, Any] | None = None
         self.ultimo_envio = ""
@@ -153,19 +153,19 @@ class IgrisMexc:
         return info
 
     def preparar_orden(self, info: dict[str, Any], antes: float, despues: float, precio: float) -> dict[str, Any]:
-        """Prepara el ajuste de BTC_USDT y fija la posición que Igris quiere en MEXC."""
+        """Prepara el ajuste de BTC_USDT y fija la posición que Igris quiere en OKX."""
         cambio = despues - antes
         dolares = abs(cambio)
-        manos = bool(getattr(config, "MEXC_MANOS", False))
+        manos = bool(getattr(config, "OKX_MANOS", False))
         precio_ajuste = float(info.get("precio") or precio or 0)
         if abs(despues) <= 1e-9:
             self.objetivo_contratos = 0
         elif precio_ajuste > 0 and self.tam_contrato > 0:
-            self.objetivo_contratos = igris_manos_mexc.contratos_objetivo(
+            self.objetivo_contratos = igris_manos_okx.contratos_objetivo(
                 despues, precio_ajuste, self.tam_contrato,
             )
         return {
-            "contrato": igris_manos_mexc.CONTRATO,
+            "contrato": igris_manos_okx.CONTRATO,
             "lado": "Buy" if cambio > 0 else "Sell",
             "dolares": round(dolares, 4),
             "monedas_btc": round(dolares / precio, 8) if precio > 0 else 0.0,
@@ -182,32 +182,32 @@ class IgrisMexc:
         if self.oficio is None:
             return {
                 "vivo": False,
-                "texto": self.aviso or "Igris nuevo está esperando la primera vela cerrada de BTC en MEXC.",
+                "texto": self.aviso or "Igris nuevo está esperando la primera vela cerrada de BTC en OKX.",
                 "clase": "papel",
             }
         foto = dict(_foto_igris(self.oficio, self.precio_btc) or {})
         foto["vivo"] = True
         foto["clase"] = "papel"
-        foto["contrato"] = igris_manos_mexc.CONTRATO
+        foto["contrato"] = igris_manos_okx.CONTRATO
         foto["objetivo_contratos"] = self.objetivo_contratos
         if self.ultimo_envio:
             foto["envio"] = self.ultimo_envio
         foto["minuto"] = self.ultimo_minuto
         if self.oficio.lado is None or self.oficio.cara <= 1e-8:
             if int(self.oficio.escalon) == 0:
-                foto["texto"] = "Igris nuevo está en marcha en MEXC y espera en el escalón 0, por debajo de su umbral de despertar."
+                foto["texto"] = "Igris nuevo está en marcha en OKX y espera en el escalón 0, por debajo de su umbral de despertar."
             elif self.oficio.ola_cortada:
-                foto["texto"] = "Igris nuevo está en marcha en MEXC, sin posición porque la ola está cortada."
+                foto["texto"] = "Igris nuevo está en marcha en OKX, sin posición porque la ola está cortada."
             else:
-                foto["texto"] = "Igris nuevo está en marcha en MEXC, sin posición."
+                foto["texto"] = "Igris nuevo está en marcha en OKX, sin posición."
         else:
             lado = "corta" if self.oficio.lado == "short" else "larga"
-            foto["texto"] = f"Igris nuevo está en marcha en MEXC, con una posición {lado} en BTC."
+            foto["texto"] = f"Igris nuevo está en marcha en OKX, con una posición {lado} en BTC."
         if self.aviso:
             foto["texto"] += " " + self.aviso
         if self.ordenes_preparadas:
             foto["ultima_orden_preparada"] = self.ordenes_preparadas[-1]
-        foto["manos"] = bool(getattr(config, "MEXC_MANOS", False))
+        foto["manos"] = bool(getattr(config, "OKX_MANOS", False))
         return foto
 
     def publicar(self) -> None:
@@ -221,7 +221,7 @@ class IgrisMexc:
 
     def _leer_contrato(self) -> None:
         try:
-            detalle = igris_manos_mexc.detalle_contrato()
+            detalle = igris_manos_okx.detalle_contrato()
         except Exception:
             return
         tam = float(detalle.get("contractSize") or 0)
@@ -241,7 +241,7 @@ class IgrisMexc:
             self.objetivo_contratos = 0
         else:
             precio = float(getattr(self.oficio, "entrada", 0) or 0) or self.precio_btc
-            self.objetivo_contratos = igris_manos_mexc.contratos_objetivo(firmado, precio, self.tam_contrato)
+            self.objetivo_contratos = igris_manos_okx.contratos_objetivo(firmado, precio, self.tam_contrato)
         return int(self.objetivo_contratos)
 
     async def _orden_anterior_terminada(self) -> bool:
@@ -254,10 +254,11 @@ class IgrisMexc:
             return True
         try:
             data = await asyncio.to_thread(
-                mexc_api.get_privado,
-                f"/api/v1/private/order/get/{oid}",
-                config.MEXC_API_KEY or "",
-                config.MEXC_API_SECRET or "",
+                okx_api.orden_por_id,
+                config.OKX_API_KEY or "",
+                config.OKX_API_SECRET or "",
+                "BTC-USDT-SWAP",
+                oid,
             )
         except Exception:
             if time.time() - float(pendiente.get("ts") or 0) > 30:
@@ -274,27 +275,27 @@ class IgrisMexc:
         return False
 
     async def ajustar_mexc(self) -> None:
-        """Acerca BTC_USDT en MEXC a la posición de Igris. Con las manos cerradas solo la prepara."""
+        """Acerca BTC_USDT en OKX a la posición de Igris. Con las manos cerradas solo la prepara."""
         if self.oficio is None:
             return
         objetivo = self._objetivo_actual()
-        manos = bool(getattr(config, "MEXC_MANOS", False))
+        manos = bool(getattr(config, "OKX_MANOS", False))
         if not manos:
             posiciones: list[dict[str, Any]] = []
             actual_conocido = False
         else:
             if not await self._orden_anterior_terminada():
                 return
-            leidas = await asyncio.to_thread(igris_manos_mexc.posiciones_btc)
+            leidas = await asyncio.to_thread(igris_manos_okx.posiciones_btc)
             if leidas is None:
-                self.ultimo_envio = "MEXC no dejó leer la posición de BTC_USDT de Igris."
+                self.ultimo_envio = "OKX no dejó leer la posición de BTC_USDT de Igris."
                 return
             posiciones = leidas
             actual_conocido = True
             if self.bridge is not None:
                 modo = await self.bridge.asegurar_una_via()
                 if not modo.get("disparar"):
-                    self.ultimo_envio = str(modo.get("motivo") or "MEXC no está en una sola vía.")
+                    self.ultimo_envio = str(modo.get("motivo") or "OKX no está en una sola vía.")
                     return
         if not actual_conocido:
             self.ultimo_envio = (
@@ -302,16 +303,16 @@ class IgrisMexc:
                 "Con las manos cerradas no lo manda."
             )
             return
-        ordenes = igris_manos_mexc.plan_ajuste(objetivo, posiciones, self.tam_contrato)
+        ordenes = igris_manos_okx.plan_ajuste(objetivo, posiciones, self.tam_contrato)
         if not ordenes:
-            self.ultimo_envio = f"BTC_USDT en MEXC coincide con Igris: {objetivo} contratos."
+            self.ultimo_envio = f"BTC_USDT en OKX coincide con Igris: {objetivo} contratos."
             return
         for cuerpo in ordenes:
             resultado = await asyncio.to_thread(
-                igris_manos_mexc.enviar, cuerpo, self.apalancamiento or None,
+                igris_manos_okx.enviar, cuerpo, self.apalancamiento or None,
             )
             if not getattr(resultado, "exito", False):
-                self.ultimo_envio = "MEXC no aceptó el ajuste de BTC_USDT de Igris: " + str(
+                self.ultimo_envio = "OKX no aceptó el ajuste de BTC_USDT de Igris: " + str(
                     getattr(resultado, "mensaje", "") or ""
                 )[:160]
                 return
@@ -320,7 +321,7 @@ class IgrisMexc:
                 "ts": time.time(),
             }
             self.ultimo_envio = f"Igris mandó el ajuste de BTC_USDT: {int(cuerpo.get('vol') or 0)} contratos."
-            # Una orden a la vez: la siguiente sale cuando MEXC confirme esta.
+            # Una orden a la vez: la siguiente sale cuando OKX confirme esta.
             return
 
     async def vigilar(self) -> None:
@@ -331,7 +332,7 @@ class IgrisMexc:
             try:
                 velas = await asyncio.to_thread(lienzo_vivo.minutos_cerrados, "BTC", None, 30)
             except Exception:
-                self.aviso = "MEXC no dio las velas de BTC."
+                self.aviso = "OKX no dio las velas de BTC."
                 self.publicar()
                 await asyncio.sleep(5)
                 continue
@@ -342,7 +343,7 @@ class IgrisMexc:
                 billetera = await asyncio.to_thread(_billetera)
                 self.aviso = ""
             except Exception:
-                self.aviso = "MEXC no dejó leer el dinero de la cuenta, así que Igris espera para medir su umbral."
+                self.aviso = "OKX no dejó leer el dinero de la cuenta, así que Igris espera para medir su umbral."
                 self.publicar()
                 await asyncio.sleep(5)
                 continue

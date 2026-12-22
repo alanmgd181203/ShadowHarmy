@@ -90,7 +90,7 @@ def plan_ajuste(
                 "symbol": CONTRATO,
                 "price": 0,
                 "vol": vol,
-                "side": 4 if largo else 2,
+                "side": 3 if largo else 1,
                 "type": 5,
                 "openType": int(pos.get("openType") or 2),
                 "positionId": pos.get("positionId"),
@@ -114,7 +114,7 @@ def plan_ajuste(
                 "symbol": CONTRATO,
                 "price": 0,
                 "vol": vol,
-                "side": 4 if largo else 2,
+                "side": 3 if largo else 1,
                 "type": 5,
                 "openType": int(pos.get("openType") or 2),
                 "positionId": pos.get("positionId"),
@@ -127,10 +127,8 @@ def plan_ajuste(
     if diferencia == 0:
         return ordenes
     reduce = actual != 0 and abs(objetivo_contratos) < abs(actual) and (actual > 0) == (objetivo_contratos > 0)
-    if reduce:
-        lado = 4 if actual > 0 else 2
-    else:
-        lado = 1 if diferencia > 0 else 3
+    # En una sola vía, la venta (3) reduce un largo y la compra (1) reduce un corto.
+    lado = 1 if diferencia > 0 else 3
     orden = {
         "symbol": CONTRATO,
         "price": 0,
