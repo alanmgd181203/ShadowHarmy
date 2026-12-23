@@ -163,9 +163,12 @@ class OkxBridge:
             if leva <= 0:
                 return {"ok": False, "espera": True, "motivo": "sin_apalancamiento_okx"}
             cuerpo["leverage"] = int(leva)
-        if link_id:
-            cuerpo["externalOid"] = str(link_id)[:32]
-        return {"ok": True, "espera": False, "cuerpo": cuerpo, "vol": lote["vol"]}
+        sello = "".join(ch for ch in str(link_id or "") if ch.isalnum())[:32]
+        if not sello:
+            import uuid
+            sello = ("B" + uuid.uuid4().hex)[:32]
+        cuerpo["externalOid"] = sello
+        return {"ok": True, "espera": False, "cuerpo": cuerpo, "vol": lote["vol"], "sello": sello}
 
     async def asegurar_una_via(self) -> dict[str, Any]:
         if not self._manos_abiertas():
@@ -195,11 +198,39 @@ class OkxBridge:
         modo = await self.asegurar_una_via()
         if not modo.get("disparar"):
             return OrdenResultado(False, link_id=link_id or "", mensaje=str(modo.get("motivo") or "modo"), datos={"disparo": False})
+        sello = str(preparada.get("sello") or link_id or "")
         try:
             data = await asyncio.to_thread(okx_api.enviar_orden, self.api_key, self.api_secret, preparada["cuerpo"])
         except okx_api.OkxRechazo as exc:
-            return OrdenResultado(False, link_id=link_id or "", mensaje=str(exc))
-        return OrdenResultado(True, order_id=okx_api.id_de_orden(data), link_id=link_id or "", datos={"vol": preparada.get("vol")})
+            # Si el nombre ya existía, la orden pudo haber salido en el intento anterior.
+            previa = await self._orden_por_sello(symbol, sello)
+            if previa is not None and int(previa.get("state") or 0) == 3:
+                return OrdenResultado(True, order_id=str(previa.get("orderId") or ""), link_id=sello, datos={"vol": preparada.get("vol"), "confirmada": True})
+            return OrdenResultado(False, link_id=sello, mensaje=str(exc), datos={"order_id": (previa or {}).get("orderId")})
+        oid = okx_api.id_de_orden(data)
+        fill = await self.esperar_fill(symbol, order_id=oid, link_id=sello, timeout_s=8, intervalo_s=0.4)
+        if not fill.exito:
+            return OrdenResultado(False, order_id=oid, link_id=sello, mensaje=str(fill.mensaje or "OKX no confirmó el llenado"), datos={"vol": preparada.get("vol"), "confirmada": False})
+        return OrdenResultado(True, order_id=oid, link_id=sello, datos={"vol": preparada.get("vol"), "confirmada": True, "avgPrice": (fill.datos or {}).get("avgPrice")})
+
+    async def _orden_por_sello(self, symbol, sello: str) -> dict[str, Any] | None:
+        if not sello:
+            return None
+        try:
+            fila = await asyncio.to_thread(
+                okx_api.orden_por_cliente,
+                self.api_key,
+                self.api_secret,
+                okx_subranking.contrato_de(symbol),
+                sello,
+            )
+        except Exception:
+            return None
+        if not fila:
+            return None
+        estado = str(fila.get("state") or "")
+        codigo = {"filled": 3, "canceled": 4, "cancelled": 4}.get(estado, 2)
+        return {"state": codigo, "orderId": fila.get("ordId") or ""}
 
     async def cancel_order(self, symbol, order_id=None, link_id=None, category="linear", order_filter=None):
         del category, order_filter, link_id

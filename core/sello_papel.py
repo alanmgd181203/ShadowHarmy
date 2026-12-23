@@ -52,6 +52,8 @@ def guardar_beru(capitan: Any) -> None:
         "pendiente_plano": set(capitan._pendiente_plano),
         "por_enviar": {k: list(v) for k, v in capitan._por_enviar.items()},
         "ordenes_preparadas": list(capitan.ordenes_preparadas),
+        "espera_hasta": dict(getattr(capitan, "_espera_hasta", {}) or {}),
+        "manos_trabadas": sorted(getattr(capitan, "_manos_trabadas", set()) or []),
     }
     _escribir(dato)
 
@@ -75,6 +77,10 @@ def cargar_beru(capitan: Any) -> int:
         capitan._por_enviar = {k: list(v) for k, v in beru["por_enviar"].items()}
     if isinstance(beru.get("ordenes_preparadas"), list):
         capitan.ordenes_preparadas = list(beru["ordenes_preparadas"])
+    if isinstance(beru.get("espera_hasta"), dict):
+        capitan._espera_hasta = {str(k): float(v or 0) for k, v in beru["espera_hasta"].items()}
+    if isinstance(beru.get("manos_trabadas"), (list, set)):
+        capitan._manos_trabadas = {str(s).upper() for s in beru["manos_trabadas"]}
     return len(capitan.vivos)
 
 

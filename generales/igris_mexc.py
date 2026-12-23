@@ -55,6 +55,7 @@ class IgrisMexc:
         self.tam_contrato = igris_manos_okx.TAM_CONTRATO
         self.apalancamiento = 0
         self.envio_pendiente: dict[str, Any] | None = None
+        self._espera_hasta = 0.0
         self.ultimo_envio = ""
         self.retomado = sello_papel.cargar_igris(self)
 
@@ -284,6 +285,8 @@ class IgrisMexc:
             posiciones: list[dict[str, Any]] = []
             actual_conocido = False
         else:
+            if time.time() < float(self._espera_hasta or 0):
+                return
             if not await self._orden_anterior_terminada():
                 return
             leidas = await asyncio.to_thread(igris_manos_okx.posiciones_btc)
@@ -312,9 +315,13 @@ class IgrisMexc:
                 igris_manos_okx.enviar, cuerpo, self.apalancamiento or None,
             )
             if not getattr(resultado, "exito", False):
-                self.ultimo_envio = "OKX no aceptó el ajuste de BTC_USDT de Igris: " + str(
+                self.ultimo_envio = "OKX no confirmó el ajuste de BTC_USDT de Igris: " + str(
                     getattr(resultado, "mensaje", "") or ""
                 )[:160]
+                self._espera_hasta = time.time() + 5.0
+                oid = str(getattr(resultado, "order_id", "") or "")
+                if oid:
+                    self.envio_pendiente = {"order_id": oid, "ts": time.time()}
                 return
             self.envio_pendiente = {
                 "order_id": str(getattr(resultado, "order_id", "") or ""),

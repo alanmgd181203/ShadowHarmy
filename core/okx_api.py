@@ -69,8 +69,27 @@ def _query(params: dict[str, Any] | None) -> str:
     return "&".join(partes)
 
 
+_desfase_s = 0.0
+
+
 def _momento() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    ahora = datetime.now(timezone.utc).timestamp() + _desfase_s
+    return datetime.fromtimestamp(ahora, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _sincronizar_reloj() -> None:
+    """Ajusta el reloj de la firma con la hora pública de OKX. No pasa por la fila."""
+    global _desfase_s
+    req = urllib.request.Request(BASE + "/api/v5/public/time", headers=dict(_UA))
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        fila = (data.get("data") or [{}])[0]
+        servidor = float(fila.get("ts") or 0) / 1000.0
+    except Exception:
+        return
+    if servidor > 0:
+        _desfase_s = servidor - datetime.now(timezone.utc).timestamp()
 
 
 def _firmar(secreto: str, momento: str, metodo: str, camino: str, cuerpo: str) -> str:
@@ -128,19 +147,28 @@ def _privado(metodo: str, ruta: str, llave: str, secreto: str, *, params=None, c
     query = _query(params) if metodo == "GET" else ""
     camino = ruta + (("?" + query) if query else "")
     cuerpo_txt = "" if cuerpo is None else json.dumps(cuerpo, separators=(",", ":"), ensure_ascii=False)
-    momento = _momento()
-    headers = {
-        **_UA,
-        "OK-ACCESS-KEY": llave,
-        "OK-ACCESS-SIGN": _firmar(secreto, momento, metodo, camino, cuerpo_txt),
-        "OK-ACCESS-TIMESTAMP": momento,
-        "OK-ACCESS-PASSPHRASE": frase,
-    }
-    data = None if metodo == "GET" else cuerpo_txt.encode("utf-8")
-    req = urllib.request.Request(BASE + camino, data=data, headers=headers, method=metodo)
+
+    def _armar() -> urllib.request.Request:
+        momento = _momento()
+        headers = {
+            **_UA,
+            "OK-ACCESS-KEY": llave,
+            "OK-ACCESS-SIGN": _firmar(secreto, momento, metodo, camino, cuerpo_txt),
+            "OK-ACCESS-TIMESTAMP": momento,
+            "OK-ACCESS-PASSPHRASE": frase,
+        }
+        data = None if metodo == "GET" else cuerpo_txt.encode("utf-8")
+        return urllib.request.Request(BASE + camino, data=data, headers=headers, method=metodo)
 
     def llamada():
-        return _leer(req).get("data")
+        try:
+            return _leer(_armar()).get("data")
+        except OkxRechazo as exc:
+            # 50102: el reloj de la firma se desfasó. Se corrige y se pide una sola vez.
+            if str(getattr(exc, "codigo", "") or "") != "50102":
+                raise
+            _sincronizar_reloj()
+            return _leer(_armar()).get("data")
 
     from core import okx_fila
     return okx_fila.ejecutar(ruta, metodo, llamada)
@@ -259,8 +287,12 @@ def enviar_orden(llave: str, secreto: str, cuerpo: dict[str, Any]) -> Any:
     }
     if cuerpo.get("reduceOnly"):
         orden["reduceOnly"] = True
-    if cuerpo.get("externalOid") or cuerpo.get("clOrdId"):
-        orden["clOrdId"] = str(cuerpo.get("clOrdId") or cuerpo.get("externalOid"))[:32]
+    orden["posSide"] = "net"
+    sello = str(cuerpo.get("clOrdId") or cuerpo.get("externalOid") or "")
+    if sello:
+        limpio = "".join(ch for ch in sello if ch.isalnum())[:32]
+        if limpio:
+            orden["clOrdId"] = limpio
     leva = cuerpo.get("leverage") or cuerpo.get("lever")
     if leva and not orden.get("reduceOnly"):
         try:
@@ -280,6 +312,26 @@ def enviar_orden(llave: str, secreto: str, cuerpo: dict[str, Any]) -> Any:
             f"OKX rechazó la llave o la cuenta: {(fila or {}).get('sMsg') or (fila or {}).get('sCode')}",
             codigo=(fila or {}).get("sCode"),
         )
+    return fila
+
+
+def orden_por_cliente(llave: str, secreto: str, inst_id: str, cl_ord_id: str) -> dict[str, Any] | None:
+    """Busca una orden por su nombre propio. None si OKX no la tiene."""
+    try:
+        data = get_privado(
+            "/api/v5/trade/order",
+            llave,
+            secreto,
+            {"instId": inst_id, "clOrdId": cl_ord_id},
+        )
+    except OkxRechazo as exc:
+        texto = str(exc).lower()
+        if "51603" in str(getattr(exc, "codigo", "") or "") or "does not exist" in texto or "not exist" in texto:
+            return None
+        raise
+    fila = data[0] if isinstance(data, list) and data else None
+    if not isinstance(fila, dict) or not fila:
+        return None
     return fila
 
 

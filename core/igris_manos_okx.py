@@ -6,6 +6,7 @@ En OKX ese paso es 0,01 contrato, porque un contrato vale 0,01 BTC.
 from __future__ import annotations
 
 import math
+import time
 from typing import Any
 
 import core.config as config
@@ -121,8 +122,30 @@ def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultad
     }
     if not salida["reduceOnly"] and leverage:
         salida["leverage"] = int(leverage)
+    import uuid
+    sello = ("I" + uuid.uuid4().hex)[:32]
+    salida["clOrdId"] = sello
     try:
         data = okx_api.enviar_orden(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", salida)
     except Exception as exc:
-        return OrdenResultado(False, mensaje=str(exc), datos={"orden": salida})
-    return OrdenResultado(True, order_id=okx_api.id_de_orden(data), datos={"vol": salida.get("vol"), "orden": salida})
+        previa = None
+        try:
+            previa = okx_api.orden_por_cliente(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", CONTRATO, sello)
+        except Exception:
+            previa = None
+        if isinstance(previa, dict) and str(previa.get("state") or "") == "filled":
+            return OrdenResultado(True, order_id=str(previa.get("ordId") or ""), link_id=sello, datos={"vol": salida.get("vol"), "orden": salida, "confirmada": True})
+        return OrdenResultado(False, link_id=sello, mensaje=str(exc), datos={"orden": salida})
+    oid = okx_api.id_de_orden(data)
+    limite = time.time() + 8
+    while time.time() < limite:
+        try:
+            vista = okx_api.orden_por_id(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", CONTRATO, oid)
+        except Exception:
+            vista = {}
+        if int((vista or {}).get("state") or 0) == 3:
+            return OrdenResultado(True, order_id=oid, link_id=sello, datos={"vol": salida.get("vol"), "orden": salida, "confirmada": True})
+        if int((vista or {}).get("state") or 0) == 4:
+            return OrdenResultado(False, order_id=oid, link_id=sello, mensaje="OKX canceló el ajuste de BTC", datos={"orden": salida})
+        time.sleep(0.4)
+    return OrdenResultado(False, order_id=oid, link_id=sello, mensaje="OKX no confirmó el llenado del ajuste de BTC", datos={"orden": salida, "confirmada": False})
