@@ -56,6 +56,7 @@ class IgrisMexc:
         self.apalancamiento = 0
         self.envio_pendiente: dict[str, Any] | None = None
         self._espera_hasta = 0.0
+        self._sello_ajuste = ""
         self.ultimo_envio = ""
         self.retomado = sello_papel.cargar_igris(self)
 
@@ -108,7 +109,10 @@ class IgrisMexc:
 
     def _beru_al_dia(self, minuto: int) -> bool:
         minutos = getattr(self.capitan, "_minuto", None) or {}
+        mudos = getattr(self.capitan, "_sin_velas", None) or set()
         for santo in self._frentes():
+            if santo in mudos:
+                continue
             if int(minutos.get(santo) or 0) < minuto:
                 return False
         return True
@@ -250,9 +254,29 @@ class IgrisMexc:
         if not pendiente:
             return True
         oid = str(pendiente.get("order_id") or "")
+        sello = str(pendiente.get("sello") or "")
+        if not oid and sello:
+            try:
+                fila = await asyncio.to_thread(
+                    okx_api.orden_por_cliente,
+                    config.OKX_API_KEY or "",
+                    config.OKX_API_SECRET or "",
+                    "BTC-USDT-SWAP",
+                    sello,
+                )
+            except Exception:
+                return False
+            if not fila:
+                self.envio_pendiente = None
+                return True
+            oid = str(fila.get("ordId") or "")
+            pendiente["order_id"] = oid
+            if str(fila.get("state") or "") == "filled":
+                self.envio_pendiente = None
+                return True
+            return False
         if not oid:
-            self.envio_pendiente = None
-            return True
+            return False
         try:
             data = await asyncio.to_thread(
                 okx_api.orden_por_id,
@@ -262,22 +286,38 @@ class IgrisMexc:
                 oid,
             )
         except Exception:
-            if time.time() - float(pendiente.get("ts") or 0) > 30:
-                self.envio_pendiente = None
-                return True
+            # Lectura incierta: no se da la orden por terminada.
             return False
         estado = int(data.get("state") or 0) if isinstance(data, dict) else 0
+        if isinstance(data, dict) and data.get("parcial"):
+            # La parte llenada ya está en la casa. El siguiente ajuste mide lo que falta.
+            self.ultimo_envio = "OKX llenó solo una parte del ajuste de BTC_USDT de Igris."
+            self.envio_pendiente = None
+            self._sello_ajuste = ""
+            return True
         if estado in (3, 4, 5):
             self.envio_pendiente = None
             return True
-        if time.time() - float(pendiente.get("ts") or 0) > 30:
-            self.envio_pendiente = None
-            return True
+        if time.time() - float(pendiente.get("ts") or 0) > 30 and oid:
+            try:
+                await asyncio.to_thread(
+                    okx_api.post_privado,
+                    "/api/v5/trade/cancel-order",
+                    config.OKX_API_KEY or "",
+                    config.OKX_API_SECRET or "",
+                    {"instId": "BTC-USDT-SWAP", "ordId": oid},
+                )
+            except Exception:
+                return False
+            pendiente["ts"] = time.time()
         return False
 
     async def ajustar_mexc(self) -> None:
         """Acerca BTC_USDT en OKX a la posición de Igris. Con las manos cerradas solo la prepara."""
         if self.oficio is None:
+            return
+        from core import alto
+        if alto.pedido():
             return
         objetivo = self._objetivo_actual()
         manos = bool(getattr(config, "OKX_MANOS", False))
@@ -311,20 +351,28 @@ class IgrisMexc:
             self.ultimo_envio = f"BTC_USDT en OKX coincide con Igris: {objetivo} contratos."
             return
         for cuerpo in ordenes:
+            import uuid
+            sello = str(getattr(self, "_sello_ajuste", "") or "") or ("I" + uuid.uuid4().hex)[:32]
+            self._sello_ajuste = sello
             resultado = await asyncio.to_thread(
-                igris_manos_okx.enviar, cuerpo, self.apalancamiento or None,
+                igris_manos_okx.enviar, cuerpo, self.apalancamiento or None, sello,
             )
+            sello = str(getattr(resultado, "link_id", "") or sello)
+            self._sello_ajuste = sello
             if not getattr(resultado, "exito", False):
                 self.ultimo_envio = "OKX no confirmó el ajuste de BTC_USDT de Igris: " + str(
                     getattr(resultado, "mensaje", "") or ""
                 )[:160]
                 self._espera_hasta = time.time() + 5.0
                 oid = str(getattr(resultado, "order_id", "") or "")
-                if oid:
-                    self.envio_pendiente = {"order_id": oid, "ts": time.time()}
+                self.envio_pendiente = {"order_id": oid, "sello": sello, "ts": time.time()}
+                if (getattr(resultado, "datos", None) or {}).get("parcial"):
+                    self.ultimo_envio = "OKX llenó solo una parte del ajuste de BTC_USDT."
                 return
+            self._sello_ajuste = ""
             self.envio_pendiente = {
                 "order_id": str(getattr(resultado, "order_id", "") or ""),
+                "sello": sello,
                 "ts": time.time(),
             }
             self.ultimo_envio = f"Igris mandó el ajuste de BTC_USDT: {int(cuerpo.get('vol') or 0)} contratos."
@@ -334,15 +382,27 @@ class IgrisMexc:
     async def vigilar(self) -> None:
         await asyncio.to_thread(self._cargar_fr)
         await asyncio.to_thread(self._leer_contrato)
-        self.publicar()
+        await asyncio.to_thread(self.publicar)
+        from core import alto
+        velas_guardadas: list[dict[str, Any]] = []
         while True:
-            try:
-                velas = await asyncio.to_thread(lienzo_vivo.minutos_cerrados, "BTC", None, 30)
-            except Exception:
-                self.aviso = "OKX no dio las velas de BTC."
-                self.publicar()
-                await asyncio.sleep(5)
+            if alto.pedido():
+                return
+            ahora = okx_api.ahora_ms()
+            cierre = ahora - (ahora % MINUTO) - MINUTO
+            if self.ultimo_minuto >= cierre and not self.envio_pendiente:
+                espera = ((ahora // MINUTO) + 1) * MINUTO / 1000 + 2 - (okx_api.ahora_ms() / 1000.0)
+                await asyncio.sleep(max(1.0, espera))
                 continue
+            if not velas_guardadas or int(velas_guardadas[-1].get("t") or 0) < cierre:
+                try:
+                    velas_guardadas = await asyncio.to_thread(lienzo_vivo.minutos_cerrados, "BTC", None, 30)
+                except Exception:
+                    self.aviso = "OKX no dio las velas de BTC."
+                    await asyncio.to_thread(self.publicar)
+                    await asyncio.sleep(5)
+                    continue
+            velas = velas_guardadas
             if not velas:
                 await asyncio.sleep(5)
                 continue
@@ -351,7 +411,7 @@ class IgrisMexc:
                 self.aviso = ""
             except Exception:
                 self.aviso = "OKX no dejó leer el dinero de la cuenta, así que Igris espera para medir su umbral."
-                self.publicar()
+                await asyncio.to_thread(self.publicar)
                 await asyncio.sleep(5)
                 continue
 
@@ -365,7 +425,7 @@ class IgrisMexc:
             pendientes = [v for v in velas if int(v.get("t") or 0) > self.ultimo_minuto]
             for vela in pendientes:
                 t = int(vela.get("t") or 0)
-                if t + MINUTO > int(time.time() * 1000):
+                if t + MINUTO > okx_api.ahora_ms():
                     break
                 if not self._beru_al_dia(t):
                     break
@@ -374,6 +434,6 @@ class IgrisMexc:
                 await self.ajustar_mexc()
             except Exception as exc:
                 self.ultimo_envio = "No se pudo ajustar BTC_USDT de Igris: " + str(exc)[:160]
-            sello_papel.guardar_igris(self)
-            self.publicar()
+            await asyncio.to_thread(sello_papel.guardar_igris, self)
+            await asyncio.to_thread(self.publicar)
             await asyncio.sleep(3)

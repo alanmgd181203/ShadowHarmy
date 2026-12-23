@@ -32,8 +32,19 @@ RANKING_FINAL = (
 )
 
 
+_NIVELES: list[str] | None = None
+_NIVELES_MTIME = 0.0
+
+
 def _niveles_finales() -> list[str]:
     """Los santos del ranking final oficial, en el orden de sus niveles."""
+    global _NIVELES, _NIVELES_MTIME
+    try:
+        mtime = RANKING_FINAL.stat().st_mtime
+    except OSError:
+        return []
+    if _NIVELES is not None and mtime == _NIVELES_MTIME:
+        return list(_NIVELES)
     try:
         data = json.loads(RANKING_FINAL.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -43,7 +54,9 @@ def _niveles_finales() -> list[str]:
         if isinstance(f, dict) and f.get("candidata") == "si" and f.get("santo")
     ]
     filas.sort(key=lambda f: int(f.get("puesto_candidata") or 0))
-    return [str(f["santo"]).upper() for f in filas]
+    _NIVELES = [str(f["santo"]).upper() for f in filas]
+    _NIVELES_MTIME = mtime
+    return list(_NIVELES)
 
 
 def ranking() -> list[dict[str, Any]]:
@@ -98,6 +111,11 @@ class CapitanBeruMexc:
         self._espera_hasta: dict[str, float] = {}
         # Si el papel y OKX no cuadran, ese santo no vuelve a mandar manos.
         self._manos_trabadas: set[str] = set()
+        # Nombre propio del alinear y del cierre del resto, para no mandar una gemela.
+        self._sello_alinear: dict[str, str] = {}
+        self._sello_resto: dict[str, str] = {}
+        # Santos vivos a los que OKX no dio velas en este pulso. Igris no los espera.
+        self._sin_velas: set[str] = set()
         self.santos_retomados = sello_papel.cargar_beru(self)
         self._papel_alineado = False
 
@@ -146,7 +164,8 @@ class CapitanBeruMexc:
         frente.solo_cuidado = False
         self.vivos[nombre] = frente
         self._minuto.pop(nombre, None)
-        self._publicar(nombre, frente, [{"t": int(time.time() * 1000), "quien": "beru", "que": "wake", "precio": apertura}])
+        # Un despertar nuevo no hereda órdenes de la vida anterior.
+        self._soltar_rastros(nombre)
         return frente
 
     def _tiene_monedas(self, santo: str) -> bool:
@@ -155,29 +174,58 @@ class CapitanBeruMexc:
             return False
         return frente.monedas_largo() > 1e-8 or frente.monedas_corto() > 1e-8
 
+    def _soltar_rastros(self, santo: str) -> None:
+        """Quita cierres, órdenes y sellos de un santo que ya no sigue en esta vida."""
+        nombre = str(santo or "").upper()
+        self._por_enviar.pop(nombre, None)
+        self._pendiente_plano.discard(nombre)
+        self._espera_hasta.pop(nombre, None)
+        self._manos_trabadas.discard(nombre)
+        self._sello_alinear.pop(nombre, None)
+        for clave in [c for c in self._ollita_cierre if c[0] == nombre]:
+            self._ollita_cierre.pop(clave, None)
+        for clave in [c for c in self._sello_resto if str(c).startswith(nombre + ":")]:
+            self._sello_resto.pop(clave, None)
+
     def dormir_santo(self, santo: str) -> None:
         nombre = str(santo or "").upper()
         self.vivos.pop(nombre, None)
         self._minuto.pop(nombre, None)
+        self._soltar_rastros(nombre)
 
     def cuidar_cupo(self, caben: set[str]) -> None:
-        """Tras leer el dinero: el que ya no cabe y está plano se duerme. El que tiene monedas solo cuida."""
+        """El que ya no cabe solo cuida. No se duerme aquí: primero tiene que cerrar y la casa quedar plana."""
         for santo in list(self.vivos):
             frente = self.vivos[santo]
-            if santo in caben:
-                frente.solo_cuidado = False
-                continue
-            if self._tiene_monedas(santo):
-                frente.solo_cuidado = True
-                continue
-            self.dormir_santo(santo)
+            frente.solo_cuidado = santo not in caben
+
+    async def _dormir_si_casa_plana(self, santo: str) -> None:
+        """Saca del cupo solo cuando el papel está en cero, no queda orden y la casa ya no muestra posición."""
+        nombre = str(santo or "").upper()
+        if nombre not in self.vivos or self._tiene_monedas(nombre):
+            return
+        if self._por_enviar.get(nombre) or nombre in self._pendiente_plano:
+            return
+        if bool(getattr(config, "OKX_MANOS", False)):
+            casa = await asyncio.to_thread(self._posicion_mexc, nombre)
+            if casa is None or casa:
+                return
+        self.dormir_santo(nombre)
+        await asyncio.to_thread(
+            lienzo_marcas.publicar_santo, "beru", nombre,
+            {"vivo": False, "texto": "Beru ya no camina este santo."}, [],
+        )
+        await asyncio.to_thread(
+            lienzo_marcas.publicar_santo, "iron", nombre,
+            {"vivo": False, "texto": "Iron dormido"}, [],
+        )
 
     def caminar_minutos(self, santo: str, velas: list[dict[str, Any]], *, solo_ultimo: bool = False) -> list[dict[str, Any]]:
         """Camina los minutos cerrados que falten, del más viejo al más nuevo. El abierto no entra."""
         nombre = str(santo or "").upper()
         if nombre not in self.vivos or not velas:
             return []
-        ahora = int(time.time() * 1000)
+        ahora = okx_api.ahora_ms()
         orden = sorted(
             (
                 v for v in velas
@@ -193,7 +241,7 @@ class CapitanBeruMexc:
             t = int(vela.get("t") or 0)
             if t <= ultimo:
                 continue
-            if t + 60_000 > int(time.time() * 1000):
+            if t + 60_000 > okx_api.ahora_ms():
                 break
             antes = int(self._minuto.get(nombre) or 0)
             hechos.extend(self.caminar_minuto(nombre, vela))
@@ -209,7 +257,7 @@ class CapitanBeruMexc:
         if frente is None or not isinstance(vela, dict):
             return []
         t = int(vela.get("t") or 0)
-        ahora = int(time.time() * 1000)
+        ahora = okx_api.ahora_ms()
         ultimo = int(self._minuto.get(nombre) or 0)
         if t <= 0 or t <= ultimo or t + 60_000 > ahora:
             return []
@@ -234,7 +282,6 @@ class CapitanBeruMexc:
         if plano:
             self._pendiente_plano.add(nombre)
         self._minuto[nombre] = t
-        self._publicar(nombre, frente, hechos)
         return hechos
 
     def _guardar_preparada(self, orden: dict[str, Any]) -> None:
@@ -342,8 +389,12 @@ class CapitanBeruMexc:
             if not orden.get("sello"):
                 import uuid
                 orden["sello"] = ("B" + uuid.uuid4().hex)[:32]
+                orden["recien"] = True
                 sello_papel.guardar_beru(self)
-            if await self._orden_ya_llena(nombre, orden):
+            vista = await self._orden_ya_llena(nombre, orden)
+            if vista is None:
+                return False
+            if vista:
                 orden["enviada"] = True
                 enviado += monedas
                 continue
@@ -361,10 +412,23 @@ class CapitanBeruMexc:
             orden["sello"] = str(getattr(resultado, "link_id", "") or orden.get("sello") or "")
             orden["monedas"] = monedas
             orden["contratos"] = vol
+            if not orden["enviada"] and await self._casa_ya_sigue_al_papel(nombre):
+                orden["enviada"] = True
             if not orden["enviada"]:
                 self._trabar(nombre, "OKX no confirmó el cierre completo del Mega.")
                 return False
             enviado += monedas
+        quedan = await asyncio.to_thread(self._posicion_mexc, nombre)
+        if quedan is None:
+            return False
+        for pos in quedan:
+            largo = int(pos.get("positionType") or 0) == 1
+            if largo == quiere_largo and float(pos.get("holdVol") or 0) > 0:
+                # El nombre viejo ya llenó y todavía queda abierto: el siguiente intento lleva nombre nuevo.
+                if orden.get("enviada"):
+                    orden["sello"] = ""
+                    orden["enviada"] = False
+                return False
         if enviado <= 0:
             orden["enviada"] = False
             orden["monedas"] = 0.0
@@ -442,7 +506,22 @@ class CapitanBeruMexc:
             if monedas <= 0 or self.bridge is None:
                 continue
             import uuid
-            sello = ("B" + uuid.uuid4().hex)[:32]
+            clave = f"{nombre}:{'LONG' if largo else 'SHORT'}"
+            sello = self._sello_resto.get(clave) or ""
+            recien = not sello
+            if recien:
+                sello = ("B" + uuid.uuid4().hex)[:32]
+            self._sello_resto[clave] = sello
+            sello_papel.guardar_beru(self)
+            ficha = {"sello": sello, "recien": recien}
+            vista = await self._orden_ya_llena(nombre, ficha)
+            sello = str(ficha.get("sello") or sello)
+            self._sello_resto[clave] = sello
+            if vista is None:
+                return
+            if vista:
+                self._sello_resto.pop(clave, None)
+                continue
             resultado = await self.bridge.place_order(
                 nombre,
                 "Sell" if largo else "Buy",
@@ -463,9 +542,17 @@ class CapitanBeruMexc:
                 "sello": str(getattr(resultado, "link_id", "") or sello),
                 "enviada": bool(getattr(resultado, "exito", False)),
             })
-            if not getattr(resultado, "exito", False):
-                self._trabar(nombre, "OKX no confirmó el cierre del resto.")
+            cerrado = bool(getattr(resultado, "exito", False)) or await self._casa_ya_sigue_al_papel(nombre)
+            if not cerrado:
+                if (getattr(resultado, "datos", None) or {}).get("parcial"):
+                    self._trabar(nombre, "OKX llenó solo una parte del cierre del resto.")
+                else:
+                    self._trabar(nombre, "OKX no confirmó el cierre del resto.")
                 return
+            self._sello_resto.pop(clave, None)
+        quedan = await asyncio.to_thread(self._posicion_mexc, nombre)
+        if quedan is None or quedan:
+            return
         for clave in [c for c in self._ollita_cierre if c[0] == nombre]:
             self._ollita_cierre.pop(clave, None)
         self._pendiente_plano.discard(nombre)
@@ -535,12 +622,80 @@ class CapitanBeruMexc:
     def _en_espera(self, santo: str) -> bool:
         return time.time() < float(self._espera_hasta.get(str(santo or "").upper()) or 0)
 
-    async def _orden_ya_llena(self, santo: str, orden: dict[str, Any]) -> bool:
+    async def _estado_orden(self, santo: str, orden: dict[str, Any]) -> str:
+        """llena, cancelada, viva, ausente, incierta o parcial."""
         sello = str(orden.get("sello") or "")
         if not sello or self.bridge is None:
-            return False
+            return "ausente"
         vista = await self.bridge.get_order_status(santo, link_id=sello)
-        return bool(getattr(vista, "exito", False))
+        datos = getattr(vista, "datos", None) or {}
+        if datos.get("incierta"):
+            return "incierta"
+        if datos.get("parcial"):
+            return "parcial"
+        if getattr(vista, "exito", False):
+            return "llena"
+        nombre = str(datos.get("orderStatus") or getattr(vista, "mensaje", "") or "")
+        if "cancel" in nombre.lower():
+            return "cancelada"
+        if datos.get("not_found") or nombre == "orden_no_encontrada":
+            return "ausente"
+        if nombre in ("New", "live", "partially_filled"):
+            return "viva"
+        return "viva"
+
+    async def _soltar_si_sigue_viva(self, santo: str, orden: dict[str, Any]) -> None:
+        """Si una orden de mercado sigue viva más de 30 segundos, Beru la cancela."""
+        ahora = time.time()
+        desde = float(orden.get("viva_desde") or 0)
+        if desde <= 0:
+            orden["viva_desde"] = ahora
+            return
+        if ahora - desde < 30 or self.bridge is None:
+            return
+        vista = await self.bridge.get_order_status(santo, link_id=str(orden.get("sello") or ""))
+        oid = str(getattr(vista, "order_id", "") or "")
+        if not oid:
+            return
+        await self.bridge.cancel_order(santo, order_id=oid)
+        orden["viva_desde"] = ahora
+
+    def _nombre_nuevo(self, orden: dict[str, Any]) -> None:
+        import uuid
+        orden["sello"] = ("B" + uuid.uuid4().hex)[:32]
+        sello_papel.guardar_beru(self)
+
+    async def _orden_ya_llena(self, santo: str, orden: dict[str, Any]) -> bool | None:
+        """True si llenó, False si puede mandarse, None si hay que esperar o trabar."""
+        if orden.pop("recien", False):
+            # El nombre acaba de nacer y todavía no salió. Preguntar ahora solo gasta turno.
+            return False
+        estado = await self._estado_orden(santo, orden)
+        if estado == "llena":
+            return True
+        if estado == "viva":
+            await self._soltar_si_sigue_viva(santo, orden)
+            return None
+        if estado == "incierta":
+            return None
+        if estado == "parcial":
+            self._trabar(santo, "OKX llenó solo una parte de la orden.")
+            return None
+        if estado == "cancelada":
+            self._nombre_nuevo(orden)
+        return False
+
+    async def _casa_ya_sigue_al_papel(self, santo: str) -> bool:
+        frente = self.vivos.get(str(santo or "").upper())
+        if frente is None:
+            return False
+        casa = await asyncio.to_thread(self._monedas_casa, santo)
+        if casa is None:
+            return False
+        paso = float(lote_okx.paso_moneda(santo) or 0) or 1e-8
+        papel = float(frente.monedas_largo() or 0) - float(frente.monedas_corto() or 0)
+        real = float(casa[0] or 0) - float(casa[1] or 0)
+        return abs(real - papel) <= paso + 1e-8
 
     def _monedas_casa(self, santo: str) -> tuple[float, float] | None:
         """Long y short que OKX muestra de ese santo. None si la casa no dejó leer."""
@@ -559,7 +714,7 @@ class CapitanBeruMexc:
                 corto += monedas
         return largo, corto
 
-    async def cuadrar_santo(self, santo: str) -> bool:
+    async def cuadrar_santo(self, santo: str, casa: tuple[float, float] | None = None) -> bool:
         """Compara el papel con OKX. Si no cuadran, traba las manos de ese santo."""
         nombre = str(santo or "").upper()
         if not bool(getattr(config, "OKX_MANOS", False)):
@@ -567,7 +722,8 @@ class CapitanBeruMexc:
         frente = self.vivos.get(nombre)
         if frente is None:
             return True
-        casa = await asyncio.to_thread(self._monedas_casa, nombre)
+        if casa is None:
+            casa = await asyncio.to_thread(self._monedas_casa, nombre)
         if casa is None:
             # No se inventa un cero. Si ya estaba trabado, sigue trabado.
             return nombre not in self._manos_trabadas
@@ -586,6 +742,9 @@ class CapitanBeruMexc:
 
     async def _mandar_manos(self, santo: str, hechos: list[dict[str, Any]]) -> None:
         """Cuando las manos se abran, cada hecho sale por el puente y se confirma en OKX."""
+        from core import alto
+        if alto.pedido():
+            return
         if self.bridge is None or not okx_subranking.contrato_de(santo):
             return
         if not bool(getattr(config, "OKX_MANOS", False)):
@@ -593,7 +752,9 @@ class CapitanBeruMexc:
             await self._cerrar_resto_si_plano(santo)
             return
         if santo in self._manos_trabadas and not await self.cuadrar_santo(santo):
-            self.preparar_hechos(santo, hechos)
+            pendientes = list(self._por_enviar.get(santo) or [])
+            pendientes.extend(self.preparar_hechos(santo, hechos))
+            self._por_enviar[santo] = [o for o in pendientes if not o.get("espera")]
             return
         if await asyncio.to_thread(self._monedas_casa, santo) is None:
             pendientes = list(self._por_enviar.get(santo) or [])
@@ -621,8 +782,15 @@ class CapitanBeruMexc:
             if not orden.get("sello"):
                 import uuid
                 orden["sello"] = ("B" + uuid.uuid4().hex)[:32]
+                orden["recien"] = True
                 sello_papel.guardar_beru(self)
-            if await self._orden_ya_llena(santo, orden):
+            vista = await self._orden_ya_llena(santo, orden)
+            if vista is None:
+                self._por_enviar.setdefault(santo, []).extend(
+                    o for o in pendientes[i:] if not o.get("espera")
+                )
+                return
+            if vista:
                 orden["enviada"] = True
                 continue
             resultado = await self.bridge.place_order(
@@ -638,9 +806,17 @@ class CapitanBeruMexc:
             )
             orden["sello"] = str(getattr(resultado, "link_id", "") or orden.get("sello") or "")
             orden["enviada"] = bool(getattr(resultado, "exito", False))
+            if not orden["enviada"] and await self._casa_ya_sigue_al_papel(santo):
+                orden["enviada"] = True
             if not orden["enviada"]:
                 # Apertura o cierre: se guarda esta y las que venían detrás.
                 # Antes de reenviar se pregunta por el nombre propio de la orden.
+                if (getattr(resultado, "datos", None) or {}).get("parcial"):
+                    self._trabar(santo, "OKX llenó solo una parte de la orden.")
+                    self._por_enviar.setdefault(santo, []).extend(
+                        o for o in pendientes[i + 1:] if not o.get("espera")
+                    )
+                    return
                 self._espera_hasta[santo] = time.time() + 5.0
                 self._por_enviar.setdefault(santo, []).extend(
                     o for o in pendientes[i:] if not o.get("espera")
@@ -664,7 +840,9 @@ class CapitanBeruMexc:
         async def _uno(santo: str) -> None:
             async with sem:
                 try:
-                    salida[santo] = await asyncio.to_thread(lienzo_vivo.minutos_cerrados, santo)
+                    salida[santo] = await asyncio.to_thread(
+                        lienzo_vivo.minutos_cerrados, santo, None, self._velas_necesarias(santo),
+                    )
                 except Exception:
                     salida[santo] = None
 
@@ -674,8 +852,41 @@ class CapitanBeruMexc:
             await asyncio.gather(*(_uno(s) for s in grupo))
         return salida
 
+    def _velas_necesarias(self, santo: str) -> int:
+        """En marcha basta el hueco desde el último minuto. El historial largo solo si hubo atraso."""
+        ultimo = int(self._minuto.get(str(santo or "").upper()) or 0)
+        if ultimo <= 0:
+            return 8
+        faltan = max(1, int((okx_api.ahora_ms() - ultimo) // 60_000) + 4)
+        if faltan > 120:
+            return min(1000, faltan)
+        return max(8, faltan)
+
+    def _foto_posiciones(self) -> dict[str, tuple[float, float]] | None:
+        """Una sola lectura de la cuenta. None si OKX no dejó ver las posiciones."""
+        try:
+            filas = okx_api.posiciones_abiertas(config.OKX_API_KEY or "", config.OKX_API_SECRET or "")
+        except Exception:
+            return None
+        foto: dict[str, tuple[float, float]] = {}
+        for pos in filas:
+            contrato = str(pos.get("symbol") or "")
+            # El ranking puede llamar al santo distinto que el contrato. La foto usa el nombre del ranking.
+            fila = okx_subranking.fila_de(contrato) or {}
+            santo = str(fila.get("santo") or okx_api.santo_de_contrato(contrato)).upper()
+            tam = float(fila.get("contractSize") or 0)
+            escala = float(fila.get("escala") or 1) or 1.0
+            monedas = float(pos.get("holdVol") or 0) * tam / escala if tam > 0 else 0.0
+            largo, corto = foto.get(santo, (0.0, 0.0))
+            if int(pos.get("positionType") or 0) == 1:
+                largo += monedas
+            else:
+                corto += monedas
+            foto[santo] = (largo, corto)
+        return foto
+
     def _espera_al_minuto(self) -> float:
-        ahora = time.time()
+        ahora = okx_api.ahora_ms() / 1000.0
         cierre = (int(ahora) // 60 + 1) * 60 + 2
         return max(1.0, cierre - ahora)
 
@@ -687,32 +898,54 @@ class CapitanBeruMexc:
         if not modo.get("disparar"):
             return False
         nombres = list(self.vivos)
+        foto = await asyncio.to_thread(self._foto_posiciones)
+        if foto is None:
+            return False
         for inicio in range(0, len(nombres), 8):
             for santo in nombres[inicio:inicio + 8]:
                 frente = self.vivos.get(santo)
                 if frente is None:
                     continue
                 papel = float(frente.monedas_largo() or 0) - float(frente.monedas_corto() or 0)
-                posiciones = await asyncio.to_thread(self._posicion_mexc, santo)
-                if posiciones is None:
-                    return False
-                fila = okx_subranking.fila_de(santo) or {}
-                tam = float(fila.get("contractSize") or 0)
-                escala = float(fila.get("escala") or 1) or 1.0
-                real = 0.0
-                for pos in posiciones:
-                    vol = float(pos.get("holdVol") or 0)
-                    monedas = vol * tam / escala if tam > 0 else 0.0
-                    real += monedas if int(pos.get("positionType") or 0) == 1 else -monedas
+                largo, corto = foto.get(santo, (0.0, 0.0))
+                real = float(largo or 0) - float(corto or 0)
                 diff = papel - real
                 paso = float(lote_okx.paso_moneda(santo) or 0)
-                if paso <= 0 or abs(diff) + 1e-9 < paso:
+                if abs(diff) + 1e-9 < max(paso, 1e-8) and paso > 0:
+                    continue
+                if paso <= 0:
+                    self._trabar(santo, "OKX no dio el lote de este santo para alinearlo.")
                     continue
                 lote = lote_okx.contratos_desde_qty(abs(diff), santo)
                 if not lote.get("ok"):
+                    self._trabar(santo, "La diferencia con la casa no alcanza un lote, o el lote no está.")
                     continue
                 qty = float(lote.get("qty_moneda") or 0)
                 reduce = (real > 0 and diff < 0 and papel >= -1e-9) or (real < 0 and diff > 0 and papel <= 1e-9)
+                import uuid
+                sello = self._sello_alinear.get(santo) or ""
+                recien = not sello
+                if recien:
+                    sello = ("B" + uuid.uuid4().hex)[:32]
+                self._sello_alinear[santo] = sello
+                sello_papel.guardar_beru(self)
+                ficha = {"sello": sello, "recien": recien}
+                vista = await self._orden_ya_llena(santo, ficha)
+                sello = str(ficha.get("sello") or sello)
+                self._sello_alinear[santo] = sello
+                if vista is None:
+                    # Ese santo espera. Los demás siguen el alinear y el minuto no se detiene.
+                    self._trabar(santo, "OKX todavía no confirmó el alinear de este santo.")
+                    continue
+                if vista:
+                    self._sello_alinear.pop(santo, None)
+                    if not await self._casa_ya_sigue_al_papel(santo):
+                        self._trabar(santo, "Tras el alinear, la casa todavía no sigue al papel.")
+                        continue
+                    foto = await asyncio.to_thread(self._foto_posiciones)
+                    if foto is None:
+                        return False
+                    continue
                 resultado = await self.bridge.place_order(
                     santo,
                     "Buy" if diff > 0 else "Sell",
@@ -721,25 +954,43 @@ class CapitanBeruMexc:
                     price=0,
                     reduce_only=reduce,
                     position_mode=2,
+                    link_id=sello,
                 )
+                if not getattr(resultado, "exito", False) and await self._casa_ya_sigue_al_papel(santo):
+                    self._sello_alinear.pop(santo, None)
+                    foto = await asyncio.to_thread(self._foto_posiciones)
+                    if foto is None:
+                        return False
+                    continue
                 if not getattr(resultado, "exito", False):
                     if self.bel:
                         await self.bel.anotar("BERU", "MANOS", f"{santo} no alineó: {getattr(resultado, 'mensaje', '')}"[:160])
-                    return False
+                    self._trabar(santo, "OKX no confirmó el alinear de este santo.")
+                    continue
+                self._sello_alinear.pop(santo, None)
                 if self.bel:
                     await self.bel.anotar("BERU", "MANOS", f"{santo} alineó {qty:.4f} monedas hacia el papel")
+                foto = await asyncio.to_thread(self._foto_posiciones)
+                if foto is None:
+                    return False
+        # El minuto puede caminar aunque un santo haya quedado trabado.
         self._papel_alineado = True
         return True
 
     async def vigilar(self) -> None:
+        from core import alto
         visto_cierre = 0
         while True:
+            if alto.pedido():
+                return
             if bool(getattr(config, "OKX_MANOS", False)) and not self._papel_alineado:
                 try:
                     await self.alinear_papel_con_okx()
                 except Exception as exc:
                     if self.bel:
                         await self.bel.anotar("BERU", "MANOS", str(exc)[:160])
+                # Solo se espera si la casa no dejó ver el modo o las posiciones.
+                # Un santo que no alineó queda trabado y los demás caminan.
                 if not self._papel_alineado:
                     await asyncio.sleep(5)
                     continue
@@ -754,7 +1005,7 @@ class CapitanBeruMexc:
             cupo = santos_del_cupo(dinero)
             caben = {str(row.get("santo") or "").upper() for row in cupo if row.get("santo")}
             self.cuidar_cupo(caben)
-            ahora = int(time.time() * 1000)
+            ahora = okx_api.ahora_ms()
             cierre_actual = ahora - (ahora % 60_000) - 60_000
             nombres = []
             vistos = set()
@@ -769,59 +1020,90 @@ class CapitanBeruMexc:
                     nombres.append(santo)
                     vistos.add(santo)
             hay_atraso = any(int(self._minuto.get(s) or 0) < cierre_actual for s in self.vivos)
-            if cierre_actual <= visto_cierre and not hay_atraso and visto_cierre > 0:
+            faltan_velas = [
+                santo for santo in nombres
+                if (santo in self.vivos and int(self._minuto.get(santo) or 0) < cierre_actual)
+                or (santo not in self.vivos and santo in caben)
+            ]
+            if cierre_actual <= visto_cierre and not hay_atraso and not faltan_velas and visto_cierre > 0:
                 await asyncio.sleep(self._espera_al_minuto())
                 continue
-            pedidos = await self._pedir_minutos(nombres, tope=4)
+            # Solo pide velas de quien todavía no caminó este cierre, y de quien puede despertar.
+            pedidos = await self._pedir_minutos(faltan_velas, tope=4) if faltan_velas else {}
+            self._sin_velas = {
+                santo for santo in faltan_velas
+                if santo in self.vivos and not pedidos.get(santo)
+            }
             manos = bool(getattr(config, "OKX_MANOS", False))
             despertaron = 0
             fallo = False
             for santo in nombres:
-                velas = pedidos.get(santo)
-                if not velas:
-                    fallo = True
-                    continue
-                recien = santo not in self.vivos
-                if recien:
-                    if santo not in caben:
+                ya_camino = santo in self.vivos and int(self._minuto.get(santo) or 0) >= cierre_actual
+                hechos: list[dict[str, Any]] = []
+                if not ya_camino:
+                    if santo not in faltan_velas and santo not in self.vivos:
                         continue
-                    ultima = velas[-1]
-                    apertura = float(ultima.get("o") or 0)
-                    if apertura <= 0:
+                    velas = pedidos.get(santo)
+                    if not velas:
+                        # Ese santo espera. Los demás siguen, y no se vuelve a pedir el ranking entero.
+                        fallo = True
+                        if santo in self.vivos:
+                            self._sin_velas.add(santo)
                         continue
-                    self.despertar_santo(santo, apertura)
-                    despertaron += 1
-                    if self.bel:
-                        fila = okx_subranking.fila_de(santo) or {}
-                        await self.bel.anotar("BERU", "WAKE_MEXC", f"{santo} margen {float(fila.get('margen') or 0):.2f}")
-                    hechos = self.caminar_minutos(santo, velas, solo_ultimo=True)
-                else:
-                    hechos = self.caminar_minutos(santo, velas, solo_ultimo=False)
-                    if santo not in caben and not self._tiene_monedas(santo):
-                        self.dormir_santo(santo)
-                if hechos or santo in self._pendiente_plano or santo in self._por_enviar:
+                    self._sin_velas.discard(santo)
+                    recien = santo not in self.vivos
+                    if recien:
+                        if santo not in caben:
+                            continue
+                        ultima = velas[-1]
+                        apertura = float(ultima.get("o") or 0)
+                        if apertura <= 0:
+                            continue
+                        self.despertar_santo(santo, apertura)
+                        despertaron += 1
+                        frente_nuevo = self.vivos.get(santo)
+                        if frente_nuevo is not None:
+                            await asyncio.to_thread(
+                                self._publicar,
+                                santo,
+                                frente_nuevo,
+                                [{"t": okx_api.ahora_ms(), "quien": "beru", "que": "wake", "precio": apertura}],
+                            )
+                        if self.bel:
+                            fila = okx_subranking.fila_de(santo) or {}
+                            await self.bel.anotar("BERU", "WAKE_MEXC", f"{santo} margen {float(fila.get('margen') or 0):.2f}")
+                        hechos = self.caminar_minutos(santo, velas, solo_ultimo=True)
+                    else:
+                        hechos = self.caminar_minutos(santo, velas, solo_ultimo=False)
+                    frente_vivo = self.vivos.get(santo)
+                    if frente_vivo is not None and (hechos or int(self._minuto.get(santo) or 0) > 0):
+                        await asyncio.to_thread(self._publicar, santo, frente_vivo, hechos)
+                if santo in self.vivos and (hechos or santo in self._pendiente_plano or santo in self._por_enviar):
                     await self._mandar_manos(santo, hechos)
+                if santo not in caben:
+                    await self._dormir_si_casa_plana(santo)
                 # Guardar después de cada santo: si el despertar se interrumpe,
                 # el siguiente arranque no vuelve a recorrer minutos ya enviados.
-                sello_papel.guardar_beru(self)
+                if santo in self.vivos or hechos:
+                    await asyncio.to_thread(sello_papel.guardar_beru, self)
                 if hechos and self.bel and not manos:
                     await self.bel.anotar("BERU", "PAPEL", f"{santo} hechos {len(hechos)} manos=no")
             if despertaron and self.bel:
                 await self.bel.anotar("BERU", "CUPO", f"despertaron {despertaron} · vivos {len(self.vivos)} · caben {len(cupo)}")
             if manos:
                 vivos = list(self.vivos)
-                sem = asyncio.Semaphore(4)
-
-                async def _cuadrar(santo: str) -> None:
-                    async with sem:
-                        await self.cuadrar_santo(santo)
-
+                foto = await asyncio.to_thread(self._foto_posiciones)
                 for inicio in range(0, len(vivos), 8):
                     campamento = vivos[inicio:inicio + 8]
-                    await asyncio.gather(*(_cuadrar(s) for s in campamento))
-            sello_papel.guardar_beru(self)
-            if not fallo:
-                visto_cierre = cierre_actual
-                await asyncio.sleep(self._espera_al_minuto())
-            else:
+                    if foto is None:
+                        for santo in campamento:
+                            await self.cuadrar_santo(santo)
+                    else:
+                        for santo in campamento:
+                            await self.cuadrar_santo(santo, casa=foto.get(santo, (0.0, 0.0)))
+            await asyncio.to_thread(sello_papel.guardar_beru, self)
+            visto_cierre = cierre_actual
+            if fallo and any(int(self._minuto.get(s) or 0) < cierre_actual for s in self.vivos):
                 await asyncio.sleep(5)
+            else:
+                await asyncio.sleep(self._espera_al_minuto())

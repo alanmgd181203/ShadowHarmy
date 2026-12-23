@@ -54,7 +54,16 @@ def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -
     if not contrato:
         raise ValueError("Ese santo no tiene contrato en OKX.")
     escala = okx_subranking.escala_de(santo)
-    crudas = okx_api.velas_1m(contrato, max(1, int(cuantas)) + 2)
+    pide = max(1, int(cuantas)) + 2
+    okx_rio.asegurar_rio()
+    guardadas = okx_rio.historial_util(contrato, pide, desde_ms)
+    if guardadas:
+        salida = _escalar(guardadas, escala, cuantas, desde_ms)
+        if salida:
+            return salida
+    pedido_en = time.time()
+    crudas = okx_api.velas_1m(contrato, pide)
+    okx_rio.guardar_historial(contrato, crudas, desde_ms=desde_ms, pedido_en=pedido_en)
     if desde_ms is not None:
         inicio = int(desde_ms)
         if 0 < inicio < 10_000_000_000:
@@ -68,7 +77,7 @@ def velas_mexc(santo: str, cuantas: int = _VELAS, desde_ms: int | None = None) -
 
 def minutos_cerrados(santo: str, ahora_ms: int | None = None, cuantas: int = 1000) -> list[dict[str, Any]]:
     """Minutos ya cerrados de OKX, del más viejo al más nuevo. El minuto abierto no entra."""
-    ahora = int(ahora_ms if ahora_ms is not None else time.time() * 1000)
+    ahora = int(ahora_ms if ahora_ms is not None else okx_api.ahora_ms())
     n = max(8, int(cuantas))
     desde = ahora - n * _MINUTO_MS
     try:

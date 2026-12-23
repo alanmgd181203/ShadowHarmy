@@ -188,13 +188,23 @@ def guardar(pack: dict[str, Any] | None = None) -> dict[str, Any]:
     return data
 
 
+_SUBRANKING: dict[str, Any] | None = None
+_SUBRANKING_MTIME = 0.0
+
+
 def cargar() -> dict[str, Any]:
+    global _SUBRANKING, _SUBRANKING_MTIME
     ruta = ruta_subranking()
     if not os.path.exists(ruta):
         return {"casa": "OKX", "n": 0, "santos": []}
+    mtime = os.path.getmtime(ruta)
+    if _SUBRANKING is not None and mtime == _SUBRANKING_MTIME:
+        return _SUBRANKING
     with open(ruta, encoding="utf-8") as fh:
         data = json.load(fh)
-    return data if isinstance(data, dict) else {"casa": "OKX", "n": 0, "santos": []}
+    _SUBRANKING = data if isinstance(data, dict) else {"casa": "OKX", "n": 0, "santos": []}
+    _SUBRANKING_MTIME = mtime
+    return _SUBRANKING
 
 
 def _nombre_pedido(santo: str) -> str:
@@ -218,14 +228,14 @@ def fila_de(santo: str) -> dict[str, Any] | None:
         nombre = str(row.get("santo") or "").upper()
         frente = str(row.get("frente") or "").upper()
         if nombre == pedido or frente == crudo:
-            return row
+            return dict(row)
     hallados = []
     for row in filas:
         contrato = str(row.get("contrato") or "").upper()
         if contrato and (contrato == crudo or okx_api.santo_de_contrato(contrato) == pedido):
             hallados.append(row)
     if len(hallados) == 1:
-        return hallados[0]
+        return dict(hallados[0])
     return None
 
 

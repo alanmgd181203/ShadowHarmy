@@ -110,7 +110,7 @@ def plan_ajuste(objetivo_contratos: int, posiciones: list[dict[str, Any]], tam: 
     return ordenes
 
 
-def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultado:
+def enviar(cuerpo: dict[str, Any], leverage: int | None = None, sello: str | None = None) -> OrdenResultado:
     if not _manos_abiertas():
         return OrdenResultado(False, mensaje="manos de OKX preparadas y en espera", datos={"preparada": True, "disparo": False, "orden": cuerpo})
     unidades = float(cuerpo.get("vol") or 0)
@@ -123,8 +123,22 @@ def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultad
     if not salida["reduceOnly"] and leverage:
         salida["leverage"] = int(leverage)
     import uuid
-    sello = ("I" + uuid.uuid4().hex)[:32]
+    sello = "".join(ch for ch in str(sello or "") if ch.isalnum())[:32] or ("I" + uuid.uuid4().hex)[:32]
     salida["clOrdId"] = sello
+    try:
+        previa = okx_api.orden_por_cliente(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", CONTRATO, sello)
+    except Exception:
+        return OrdenResultado(False, link_id=sello, mensaje="OKX no dejó ver si el ajuste de BTC ya había salido", datos={"orden": salida, "incierta": True})
+    if isinstance(previa, dict) and str(previa.get("state") or "") == "filled":
+        okx_api.olvidar_cuenta()
+        return OrdenResultado(True, order_id=str(previa.get("ordId") or ""), link_id=sello, datos={"vol": salida.get("vol"), "orden": salida, "confirmada": True})
+    if isinstance(previa, dict) and str(previa.get("state") or "") in ("live", "partially_filled"):
+        return OrdenResultado(False, order_id=str(previa.get("ordId") or ""), link_id=sello, mensaje="El ajuste de BTC sigue en la casa", datos={"orden": salida})
+    if isinstance(previa, dict) and str(previa.get("state") or "") in ("canceled", "cancelled"):
+        if float(previa.get("accFillSz") or 0) > 0:
+            return OrdenResultado(False, order_id=str(previa.get("ordId") or ""), link_id=sello, mensaje="OKX llenó solo una parte del ajuste de BTC", datos={"orden": salida, "parcial": True})
+        sello = ("I" + uuid.uuid4().hex)[:32]
+        salida["clOrdId"] = sello
     try:
         data = okx_api.enviar_orden(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", salida)
     except Exception as exc:
@@ -132,10 +146,12 @@ def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultad
         try:
             previa = okx_api.orden_por_cliente(config.OKX_API_KEY or "", config.OKX_API_SECRET or "", CONTRATO, sello)
         except Exception:
-            previa = None
+            return OrdenResultado(False, link_id=sello, mensaje=str(exc), datos={"orden": salida, "incierta": True})
         if isinstance(previa, dict) and str(previa.get("state") or "") == "filled":
+            okx_api.olvidar_cuenta()
             return OrdenResultado(True, order_id=str(previa.get("ordId") or ""), link_id=sello, datos={"vol": salida.get("vol"), "orden": salida, "confirmada": True})
-        return OrdenResultado(False, link_id=sello, mensaje=str(exc), datos={"orden": salida})
+        oid_prev = str((previa or {}).get("ordId") or "") if isinstance(previa, dict) else ""
+        return OrdenResultado(False, order_id=oid_prev, link_id=sello, mensaje=str(exc), datos={"orden": salida})
     oid = okx_api.id_de_orden(data)
     limite = time.time() + 8
     while time.time() < limite:
@@ -144,8 +160,14 @@ def enviar(cuerpo: dict[str, Any], leverage: int | None = None) -> OrdenResultad
         except Exception:
             vista = {}
         if int((vista or {}).get("state") or 0) == 3:
+            okx_api.olvidar_cuenta()
             return OrdenResultado(True, order_id=oid, link_id=sello, datos={"vol": salida.get("vol"), "orden": salida, "confirmada": True})
+        if (vista or {}).get("parcial"):
+            okx_api.olvidar_cuenta()
+            return OrdenResultado(False, order_id=oid, link_id=sello, mensaje="OKX llenó solo una parte del ajuste de BTC", datos={"orden": salida, "parcial": True})
         if int((vista or {}).get("state") or 0) == 4:
+            okx_api.olvidar_cuenta()
             return OrdenResultado(False, order_id=oid, link_id=sello, mensaje="OKX canceló el ajuste de BTC", datos={"orden": salida})
         time.sleep(0.4)
+    okx_api.olvidar_cuenta()
     return OrdenResultado(False, order_id=oid, link_id=sello, mensaje="OKX no confirmó el llenado del ajuste de BTC", datos={"orden": salida, "confirmada": False})

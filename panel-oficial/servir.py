@@ -391,85 +391,9 @@ def _cancelar_ordenes_abiertas(llave: str, secreto: str) -> tuple[int, list[str]
 
 
 def cerrar_posiciones() -> dict:
-    """El botón de apagado cierra todas las posiciones abiertas en OKX."""
-    llave = config.OKX_API_KEY or ""
-    secreto = config.OKX_API_SECRET or ""
-    if not llave or not secreto:
-        return {
-            "cerradas": 0,
-            "fallos": ["llaves"],
-            "confirmado_plano": False,
-            "mensaje": "Faltan las llaves de OKX, así que no se pudieron cerrar las posiciones.",
-        }
-    canceladas, fallos_ordenes = _cancelar_ordenes_abiertas(llave, secreto)
-    try:
-        posiciones = okx_api.posiciones_abiertas(llave, secreto)
-    except Exception as exc:
-        return {
-            "cerradas": 0,
-            "fallos": ["lectura"] + fallos_ordenes,
-            "confirmado_plano": False,
-            "mensaje": _motivo(exc) + " No se pudieron cerrar las posiciones.",
-        }
-    abiertas = [pos for pos in posiciones if float(pos.get("holdVol") or 0) > 0]
-    modo = 2
-    if abiertas:
-        try:
-            modo = okx_api.modo_posicion(llave, secreto)
-        except Exception as exc:
-            return {
-                "cerradas": 0,
-                "fallos": ["modo"] + fallos_ordenes,
-                "confirmado_plano": False,
-                "mensaje": _motivo(exc) + " No se pudo saber el modo de posición de la cuenta, así que no se enviaron los cierres.",
-            }
-        if modo not in (1, 2):
-            return {
-                "cerradas": 0,
-                "fallos": ["modo"] + fallos_ordenes,
-                "confirmado_plano": False,
-                "mensaje": "OKX no mostró el modo de posición de la cuenta, así que no se enviaron los cierres.",
-            }
-    cerradas = 0
-    fallos = []
-    for pos in abiertas:
-        vol = float(pos.get("holdVol") or 0)
-        largo = int(pos.get("positionType") or 0) == 1
-        cuerpo = {
-            "symbol": pos.get("symbol"),
-            "vol": vol,
-            "side": "sell" if largo else "buy",
-            "reduceOnly": True,
-        }
-        try:
-            okx_api.enviar_orden(llave, secreto, cuerpo)
-            cerradas += 1
-        except Exception:
-            fallos.append(str(pos.get("symbol")))
-    fallos.extend(fallos_ordenes)
-    mensaje = f"Cierres enviados a OKX: {cerradas}."
-    if canceladas:
-        mensaje += f" Órdenes pendientes canceladas: {canceladas}."
-    if fallos:
-        mensaje += " No se pudieron enviar: " + ", ".join(fallos) + "."
-    if cerradas:
-        time.sleep(2)
-    confirmado_plano = False
-    try:
-        quedan = [p for p in okx_api.posiciones_abiertas(llave, secreto) if float(p.get("holdVol") or 0) > 0]
-        if quedan:
-            mensaje += " Siguen abiertas: " + ", ".join(str(p.get("symbol")) for p in quedan) + "."
-        else:
-            mensaje += " OKX ya no muestra posiciones abiertas."
-            confirmado_plano = not fallos
-    except Exception:
-        mensaje += " No se pudo comprobar si quedaron posiciones abiertas."
-    return {
-        "cerradas": cerradas,
-        "fallos": fallos,
-        "confirmado_plano": confirmado_plano,
-        "mensaje": mensaje,
-    }
+    """El apagado cierra todas las posiciones abiertas en OKX."""
+    from core import cierre_casa
+    return cierre_casa.cerrar_posiciones()
 
 
 def apagar() -> dict:

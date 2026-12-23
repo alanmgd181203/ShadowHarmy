@@ -184,7 +184,10 @@ class TankCluster:
             f"beru {getattr(config, 'FRENTES_BERU_VIGILANCIA', [])} | "
             f"ref: {self.ticker_base} ({config.FASE_ACTUAL})."
         )
+        from core import alto
         while True:
+            if alto.pedido():
+                return
             self._auditar_semaforos()
             lider = self._obtener_lider_verde()
             if not lider:

@@ -39,11 +39,21 @@ async def publicar_estado_vivo(bellion, tusk, tank, greed=None, kaiser=None):
 async def vigilancia_apagado(shutdown_event, bellion, tusk):
     """3.3.1 — muerte digna: sella estado al recibir señal de apagado."""
     await shutdown_event.wait()
+    from core import alto
+    alto.pedir()
     if casa_activa() == "OKX":
-        from core import manos_casa
+        from core import cierre_casa, manos_casa
         manos_casa.cerrar()
+        # Una mano que ya iba en camino puede tardar en confirmar. Después se cierra la casa.
+        await asyncio.sleep(8)
+        cierre = await asyncio.to_thread(cierre_casa.cerrar_posiciones)
+        await bellion.anotar("BELLION", "CIERRE", str(cierre.get("mensaje") or "")[:180])
     await bellion.ley_de_sucesion(tusk.export_for_bellion(), [])
     await bellion.anotar("BELLION", "SUCESION", "Estado sellado — Lilit regresa a las sombras.")
+    actual = asyncio.current_task()
+    for tarea in asyncio.all_tasks():
+        if tarea is not actual:
+            tarea.cancel()
 
 
 def _instalar_senales_apagado(loop, shutdown_event):
@@ -149,6 +159,8 @@ async def arise():
             vigilancia_apagado(shutdown_event, bellion, tusk),
         )
 
+    except asyncio.CancelledError:
+        print("\n[🌑] El ejército se detuvo.")
     except Exception:
         print(f"\n[!] ERROR CRÍTICO EN EL DESPERTAR:")
         traceback.print_exc()

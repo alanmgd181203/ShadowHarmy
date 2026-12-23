@@ -6,17 +6,32 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from typing import Any
 
 _RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_CANDADO = threading.Lock()
+_MEMORIA: dict[str, dict[str, Any]] = {}
+_MTIME: dict[str, float] = {}
 
 
 def _ruta(quien: str) -> str:
     return os.path.join(_RAIZ, "data", f"lienzo_{quien}.json")
 
 
+def _mtime(quien: str) -> float:
+    try:
+        return os.path.getmtime(_ruta(quien))
+    except OSError:
+        return 0.0
+
+
 def _leer(quien: str) -> dict[str, Any]:
+    mtime = _mtime(quien)
+    visto = _MEMORIA.get(quien)
+    if isinstance(visto, dict) and _MTIME.get(quien) == mtime:
+        return visto
     ruta = _ruta(quien)
     if not os.path.exists(ruta):
         return {}
@@ -25,7 +40,11 @@ def _leer(quien: str) -> dict[str, Any]:
             data = json.load(fh)
     except (OSError, json.JSONDecodeError):
         return {}
-    return data if isinstance(data, dict) else {}
+    if not isinstance(data, dict):
+        return {}
+    _MEMORIA[quien] = data
+    _MTIME[quien] = mtime
+    return data
 
 
 def _escribir(quien: str, data: dict[str, Any]) -> None:
@@ -44,6 +63,8 @@ def _escribir(quien: str, data: dict[str, Any]) -> None:
     for intento in range(20):
         try:
             os.replace(tmp, ruta)
+            _MEMORIA[quien] = data
+            _MTIME[quien] = _mtime(quien)
             return
         except PermissionError:
             time.sleep(0.05 * (intento + 1))
@@ -53,6 +74,8 @@ def _escribir(quien: str, data: dict[str, Any]) -> None:
         os.unlink(tmp)
     except OSError:
         pass
+    # Si el disco no dejó escribir, el ejército sigue con la foto en memoria y reintenta después.
+    _MEMORIA[quien] = data
 
 
 def publicar_santo(quien: str, santo: str, foto: dict[str, Any], hechos: list[dict[str, Any]] | None = None) -> None:
@@ -60,6 +83,11 @@ def publicar_santo(quien: str, santo: str, foto: dict[str, Any], hechos: list[di
     nombre = str(santo or "").upper().strip()
     if not nombre:
         return
+    with _CANDADO:
+        _publicar_santo(quien, nombre, foto, hechos)
+
+
+def _publicar_santo(quien: str, nombre: str, foto: dict[str, Any], hechos: list[dict[str, Any]] | None) -> None:
     pack = _leer(quien)
     santos = pack.get("santos") if isinstance(pack.get("santos"), dict) else {}
     prev = santos.get(nombre) if isinstance(santos.get(nombre), dict) else {}
@@ -69,6 +97,7 @@ def publicar_santo(quien: str, santo: str, foto: dict[str, Any], hechos: list[di
         for h in lista
         if isinstance(h, dict)
     }
+    nuevos = False
     for hecho in hechos or []:
         if not isinstance(hecho, dict):
             continue
@@ -82,16 +111,22 @@ def publicar_santo(quien: str, santo: str, foto: dict[str, Any], hechos: list[di
             continue
         vistos.add(clave)
         lista.append(hecho)
+        nuevos = True
     if len(lista) > 4000:
         lista = lista[-4000:]
-    santos[nombre] = {"foto": foto or {}, "hechos": lista}
+    foto_nueva = foto or {}
+    # Si la foto no cambió y no hay hecho nuevo, basta con refrescar el latido de vez en cuando.
+    if not nuevos and prev.get("foto") == foto_nueva and time.time() - float(pack.get("ts") or 0) < 20:
+        return
+    santos[nombre] = {"foto": foto_nueva, "hechos": lista}
     pack["ts"] = time.time()
     pack["santos"] = santos
     _escribir(quien, pack)
 
 
 def publicar_igris(foto: dict[str, Any]) -> None:
-    _escribir("igris", {"ts": time.time(), "foto": foto or {}})
+    with _CANDADO:
+        _escribir("igris", {"ts": time.time(), "foto": foto or {}})
 
 
 def foto_beru(frente: Any) -> dict[str, Any]:

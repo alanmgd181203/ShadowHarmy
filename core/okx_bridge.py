@@ -5,6 +5,7 @@ Las manos no disparan mientras OKX_MANOS siga apagado.
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 import core.config as config
@@ -61,6 +62,8 @@ class OkxBridge:
         self.session = _SesionOkx(self) if self.api_key and self.api_secret else None
         self.peaje_llave: dict[str, float] = {}
         self._nav_errores = 0
+        self._modo_visto = 0.0
+        self._modo_ok = False
 
     def _manos_abiertas(self) -> bool:
         return bool(getattr(config, "OKX_MANOS", False))
@@ -90,37 +93,88 @@ class OkxBridge:
                 pos_err = str(resp.get("retMsg") or "")[:160]
         return {"account": account, "posiciones": posiciones, "pos_err": pos_err}
 
+    def _frentes_ojos(self) -> list[dict[str, Any]]:
+        from core.beru_mexc_capitan import ranking
+        filas = [row for row in ranking() if row.get("contrato")]
+        filas.append({"contrato": "BTC-USDT-SWAP", "frente": "BTCUSDT_LINEAL", "escala": 1})
+        return filas
+
+    def _pintar_ticker(self, row: dict[str, Any], tick: dict[str, Any], latencia: float) -> None:
+        nodos = list(getattr(self.tank, "nodos", None) or [])
+        px_mercado = float(tick.get("last") or tick.get("lastPx") or 0)
+        frente = str(row.get("frente") or "")
+        if px_mercado <= 0 or not frente or not nodos:
+            return
+        escala = float(row.get("escala") or 1) or 1.0
+        px = px_mercado * escala
+        bid = float(tick.get("bidSz") or 0)
+        ask = float(tick.get("askSz") or 0)
+        for nodo in nodos:
+            nodo.inyectar_verdad_real(frente, px, latencia)
+            if bid > 0 or ask > 0:
+                nodo.inyectar_muro(frente, bid, ask)
+
+    async def _ojos_rest(self) -> None:
+        tickers = await asyncio.to_thread(okx_api.get_publico, "/api/v5/market/tickers", {"instType": "SWAP"})
+        por_contrato = {str(t.get("instId") or ""): t for t in (tickers or []) if isinstance(t, dict)}
+        for row in self._frentes_ojos():
+            tick = por_contrato.get(str((row or {}).get("contrato") or ""))
+            if tick:
+                self._pintar_ticker(row, tick, 1.0)
+
+    async def _ojos_rio(self) -> None:
+        import json
+        import websockets
+        filas = self._frentes_ojos()
+        por_contrato = {str(row.get("contrato") or ""): row for row in filas if row.get("contrato")}
+        args = [{"channel": "tickers", "instId": contrato} for contrato in por_contrato]
+        url = "wss://ws.okx.com:8443/ws/v5/public"
+        async with websockets.connect(url, open_timeout=20, ping_interval=20, max_size=2**22) as ws:
+            for inicio in range(0, len(args), 20):
+                await ws.send(json.dumps({"op": "subscribe", "args": args[inicio:inicio + 20]}))
+            while True:
+                try:
+                    raw = await asyncio.wait_for(ws.recv(), timeout=25)
+                except asyncio.TimeoutError:
+                    await ws.send("ping")
+                    continue
+                if raw == "pong":
+                    continue
+                try:
+                    msg = json.loads(raw)
+                except json.JSONDecodeError:
+                    continue
+                if msg.get("event") == "error":
+                    raise RuntimeError(str(msg.get("msg") or "OKX rechazó la suscripción de ojos"))
+                if msg.get("event") == "subscribe":
+                    continue
+                data = msg.get("data") or []
+                row = data[0] if isinstance(data, list) and data else None
+                if not isinstance(row, dict):
+                    continue
+                frente = por_contrato.get(str(row.get("instId") or ""))
+                if frente:
+                    self._pintar_ticker(frente, row, 0.2)
+                    self._ojos_vivos = time.time()
+
     async def conectar(self):
+        """Ojos vivos de OKX. Si el río se cae, la consulta directa sigue pintando."""
+        self._ojos_vivos = 0.0
+        from core import alto
         while True:
+            if alto.pedido():
+                return
             try:
-                tickers = await asyncio.to_thread(okx_api.get_publico, "/api/v5/market/tickers", {"instType": "SWAP"})
+                await self._ojos_rio()
             except Exception as exc:
                 if self.bel:
                     await self.bel.anotar("TANK", "OKX_OJOS", str(exc)[:160])
-                await asyncio.sleep(3)
-                continue
-            por_contrato = {str(t.get("instId") or ""): t for t in (tickers or []) if isinstance(t, dict)}
-            nodos = list(getattr(self.tank, "nodos", None) or [])
-            filas = list(okx_subranking.cargar().get("santos") or [])
-            filas.append({"contrato": "BTC-USDT-SWAP", "frente": "BTCUSDT_LINEAL", "escala": 1})
-            for row in filas:
-                contrato = str((row or {}).get("contrato") or "")
-                tick = por_contrato.get(contrato)
-                if not tick or not nodos:
-                    continue
-                px_mercado = float(tick.get("last") or 0)
-                frente = str(row.get("frente") or "")
-                if px_mercado <= 0 or not frente:
-                    continue
-                escala = float(row.get("escala") or 1) or 1.0
-                px = px_mercado * escala
-                bid = float(tick.get("bidPx") or 0)
-                ask = float(tick.get("askPx") or 0)
-                for nodo in nodos:
-                    nodo.inyectar_verdad_real(frente, px, 1.0)
-                    if bid > 0 or ask > 0:
-                        nodo.inyectar_muro(frente, bid * escala, ask * escala)
-            await asyncio.sleep(1.0)
+            try:
+                await self._ojos_rest()
+            except Exception as exc:
+                if self.bel:
+                    await self.bel.anotar("TANK", "OKX_OJOS", str(exc)[:160])
+            await asyncio.sleep(2)
 
     async def hilo_sentidos_extra(self):
         while True:
@@ -140,8 +194,9 @@ class OkxBridge:
                 nav = float(data.get("totalEquity") or 0)
                 disponible = float(data.get("totalAvailableBalance") or 0)
                 margen = ((nav - disponible) / nav * 100) if nav > 0 else 0.0
+                posiciones = None if pack.get("pos_err") else pack.get("posiciones")
                 await self.tusk.actualizar_nav_real(
-                    nav, margen, disponible_uta=disponible, wallet_account=data, posiciones=pack.get("posiciones"),
+                    nav, margen, disponible_uta=disponible, wallet_account=data, posiciones=posiciones,
                 )
                 self._nav_errores = 0
             await asyncio.sleep(30 if self._nav_errores == 0 else min(30 * (2 ** self._nav_errores), 300))
@@ -173,12 +228,18 @@ class OkxBridge:
     async def asegurar_una_via(self) -> dict[str, Any]:
         if not self._manos_abiertas():
             return {"disparar": False, "ejecutar": False, "motivo": "manos cerradas"}
+        if self._modo_ok and time.time() - self._modo_visto < 8:
+            return {"ok": True, "disparar": True, "ejecutar": False, "positionMode": 2}
         try:
-            modo = await asyncio.to_thread(okx_api.modo_posicion, self.api_key, self.api_secret)
+            modo = await asyncio.to_thread(okx_api.asegurar_modo_neto, self.api_key, self.api_secret)
         except okx_api.OkxRechazo as exc:
+            self._modo_ok = False
             return {"ok": False, "disparar": False, "motivo": str(exc)[:160]}
         if modo != 2:
-            return {"ok": False, "disparar": False, "motivo": "OKX no está en una sola vía"}
+            self._modo_ok = False
+            return {"ok": False, "disparar": False, "motivo": "OKX no quedó en una sola vía"}
+        self._modo_ok = True
+        self._modo_visto = time.time()
         return {"ok": True, "disparar": True, "ejecutar": False, "positionMode": 2}
 
     async def place_order(self, symbol, side, qty, order_type="Market", price=None, link_id=None,
@@ -204,18 +265,25 @@ class OkxBridge:
         except okx_api.OkxRechazo as exc:
             # Si el nombre ya existía, la orden pudo haber salido en el intento anterior.
             previa = await self._orden_por_sello(symbol, sello)
+            if previa is None and getattr(self, "_sello_incierto", False):
+                return OrdenResultado(False, link_id=sello, mensaje="OKX no dejó ver si la orden ya había salido", datos={"incierta": True})
             if previa is not None and int(previa.get("state") or 0) == 3:
+                okx_api.olvidar_cuenta()
                 return OrdenResultado(True, order_id=str(previa.get("orderId") or ""), link_id=sello, datos={"vol": preparada.get("vol"), "confirmada": True})
-            return OrdenResultado(False, link_id=sello, mensaje=str(exc), datos={"order_id": (previa or {}).get("orderId")})
+            if previa is not None and previa.get("parcial"):
+                return OrdenResultado(False, order_id=str(previa.get("orderId") or ""), link_id=sello, mensaje="OKX llenó solo una parte de la orden", datos={"parcial": True})
+            return OrdenResultado(False, order_id=str((previa or {}).get("orderId") or ""), link_id=sello, mensaje=str(exc), datos={"order_id": (previa or {}).get("orderId")})
         oid = okx_api.id_de_orden(data)
         fill = await self.esperar_fill(symbol, order_id=oid, link_id=sello, timeout_s=8, intervalo_s=0.4)
+        okx_api.olvidar_cuenta()
         if not fill.exito:
-            return OrdenResultado(False, order_id=oid, link_id=sello, mensaje=str(fill.mensaje or "OKX no confirmó el llenado"), datos={"vol": preparada.get("vol"), "confirmada": False})
+            return OrdenResultado(False, order_id=oid, link_id=sello, mensaje=str(fill.mensaje or "OKX no confirmó el llenado"), datos={"vol": preparada.get("vol"), "confirmada": False, "parcial": bool((fill.datos or {}).get("parcial"))})
         return OrdenResultado(True, order_id=oid, link_id=sello, datos={"vol": preparada.get("vol"), "confirmada": True, "avgPrice": (fill.datos or {}).get("avgPrice")})
 
     async def _orden_por_sello(self, symbol, sello: str) -> dict[str, Any] | None:
         if not sello:
             return None
+        self._sello_incierto = False
         try:
             fila = await asyncio.to_thread(
                 okx_api.orden_por_cliente,
@@ -225,12 +293,14 @@ class OkxBridge:
                 sello,
             )
         except Exception:
+            self._sello_incierto = True
             return None
         if not fila:
             return None
         estado = str(fila.get("state") or "")
         codigo = {"filled": 3, "canceled": 4, "cancelled": 4}.get(estado, 2)
-        return {"state": codigo, "orderId": fila.get("ordId") or ""}
+        lleno = float(fila.get("accFillSz") or 0)
+        return {"state": codigo, "orderId": fila.get("ordId") or "", "parcial": codigo == 4 and lleno > 0, "dealVol": lleno}
 
     async def cancel_order(self, symbol, order_id=None, link_id=None, category="linear", order_filter=None):
         del category, order_filter, link_id
@@ -252,19 +322,23 @@ class OkxBridge:
         if not link_id:
             return OrdenResultado(False, mensaje="Se requiere linkId")
         try:
-            data = await asyncio.to_thread(
-                okx_api.get_privado, "/api/v5/trade/order", self.api_key, self.api_secret,
-                {"instId": okx_subranking.contrato_de(symbol), "clOrdId": link_id},
+            fila = await asyncio.to_thread(
+                okx_api.orden_por_cliente, self.api_key, self.api_secret,
+                okx_subranking.contrato_de(symbol), link_id,
             )
         except okx_api.OkxRechazo as exc:
-            return OrdenResultado(False, link_id=link_id, mensaje=str(exc), datos={"not_found": True})
-        fila = data[0] if isinstance(data, list) and data else {}
-        estado = str((fila or {}).get("state") or "")
-        nombre = {"filled": "Filled", "canceled": "Cancelled", "live": "New"}.get(estado, estado or "orden_no_encontrada")
-        return OrdenResultado(nombre == "Filled", order_id=str((fila or {}).get("ordId") or ""), link_id=link_id, mensaje=nombre, datos={
+            return OrdenResultado(False, link_id=link_id, mensaje=str(exc), datos={"incierta": True})
+        if not fila:
+            return OrdenResultado(False, link_id=link_id, mensaje="orden_no_encontrada", datos={"not_found": True})
+        estado = str(fila.get("state") or "")
+        nombre = {"filled": "Filled", "canceled": "Cancelled", "live": "New", "partially_filled": "partially_filled"}.get(estado, estado or "orden_no_encontrada")
+        lleno = float(fila.get("accFillSz") or 0)
+        parcial = lleno > 0 and estado in ("partially_filled", "canceled", "cancelled")
+        return OrdenResultado(nombre == "Filled", order_id=str(fila.get("ordId") or ""), link_id=link_id, mensaje=nombre, datos={
             "orderStatus": nombre,
-            "avgPrice": float((fila or {}).get("avgPx") or 0),
-            "cumExecQty": float((fila or {}).get("accFillSz") or 0),
+            "avgPrice": float(fila.get("avgPx") or 0),
+            "cumExecQty": lleno,
+            "parcial": parcial,
         })
 
     async def esperar_fill(self, symbol, order_id=None, link_id=None, timeout_s=60, intervalo_s=1.0, category="linear"):
@@ -277,10 +351,16 @@ class OkxBridge:
                 if order_id:
                     vista = await asyncio.to_thread(okx_api.orden_por_id, self.api_key, self.api_secret, okx_subranking.contrato_de(symbol), str(order_id))
                     if int(vista.get("state") or 0) == 3:
+                        okx_api.olvidar_cuenta()
                         return OrdenResultado(True, order_id=str(order_id), datos={"orderStatus": "Filled", "avgPrice": float(vista.get("dealAvgPrice") or 0)})
+                    if vista.get("parcial"):
+                        return OrdenResultado(False, order_id=str(order_id), mensaje="OKX llenó solo una parte de la orden", datos={"parcial": True, "dealVol": vista.get("dealVol")})
+                    if int(vista.get("state") or 0) == 4:
+                        return OrdenResultado(False, order_id=str(order_id), mensaje="OKX canceló la orden", datos={"cancelada": True})
                 elif link_id:
                     vista = await self.get_order_status(symbol, link_id=link_id)
                     if (vista.datos or {}).get("orderStatus") == "Filled":
+                        okx_api.olvidar_cuenta()
                         return vista
             except okx_api.OkxRechazo:
                 pass

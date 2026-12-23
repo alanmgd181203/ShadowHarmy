@@ -35,7 +35,10 @@ class IronMexc:
 
     async def vigilar(self) -> None:
         """Publica la legión que el capitán ya hizo nacer. No manda órdenes."""
+        from core import alto
         while True:
+            if alto.pedido():
+                return
             manos = bool(getattr(config, "OKX_MANOS", False))
             vivos = getattr(self.capitan, "vivos", None) or {}
             for santo, frente in list(vivos.items()):
@@ -46,7 +49,8 @@ class IronMexc:
                     legion = frente.legion_corto
                 if legion is None:
                     continue
-                lienzo_marcas.publicar_santo("iron", santo, lienzo_marcas.foto_iron(legion), [])
+                foto = lienzo_marcas.foto_iron(legion)
+                await asyncio.to_thread(lienzo_marcas.publicar_santo, "iron", santo, foto, [])
                 if self.bel and not manos and getattr(legion, "toques", 0):
                     await self.bel.anotar("IRON", "TOQUE_OKX", f"{santo} manos=no")
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(5.0)
