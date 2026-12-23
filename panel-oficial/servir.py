@@ -26,7 +26,7 @@ sys.path.insert(0, str(RAIZ))
 load_dotenv(RAIZ / ".env")
 
 import core.config as config  # noqa: E402
-from core import lienzo_marcas, lienzo_vivo, okx_api, okx_fila, okx_rio, okx_subranking  # noqa: E402
+from core import lienzo_marcas, lienzo_vivo, manos_casa, okx_api, okx_fila, okx_rio, okx_subranking  # noqa: E402
 from core.beru_mexc_capitan import santos_del_cupo  # noqa: E402
 
 PANTALLA = RAIZ / "calculadora de papel" / "pantalla"
@@ -226,7 +226,7 @@ def estado_panel() -> dict:
         "ts": time.time(),
         "casa": "OKX",
         "ejercito": {"despierto": despierto},
-        "manos": bool(getattr(config, "OKX_MANOS", False)),
+        "manos": manos_casa.abiertas(),
         "cuenta": cuenta,
         "flota": lista,
         "usado": usado,

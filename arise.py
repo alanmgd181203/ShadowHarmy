@@ -39,6 +39,9 @@ async def publicar_estado_vivo(bellion, tusk, tank, greed=None, kaiser=None):
 async def vigilancia_apagado(shutdown_event, bellion, tusk):
     """3.3.1 — muerte digna: sella estado al recibir señal de apagado."""
     await shutdown_event.wait()
+    if casa_activa() == "OKX":
+        from core import manos_casa
+        manos_casa.cerrar()
     await bellion.ley_de_sucesion(tusk.export_for_bellion(), [])
     await bellion.anotar("BELLION", "SUCESION", "Estado sellado — Lilit regresa a las sombras.")
 
@@ -86,10 +89,12 @@ async def arise():
         advertir_gates()
 
         if okx:
+            from core import manos_casa
             from core.beru_mexc_capitan import CapitanBeruMexc
             from generales.igris_mexc import IgrisMexc
             from generales.iron_mexc import IronMexc
 
+            manos_casa.abrir()
             beru = CapitanBeruMexc(tusk, bellion, tank, bridge)
             iron = IronMexc(tank, bellion, bridge=bridge, capitan=beru)
             igris = IgrisMexc(capitan=beru, bridge=bridge)
@@ -98,7 +103,7 @@ async def arise():
             panel = PanelDeControl(tusk, None, tank)
             print("\n[⚔️] Igris nuevo de la calculadora | OKX lineal USDT · BTC")
             print("[🌑] Beru de papel lee el dinero y despierta los primeros del subranking que caben.")
-            print("[👁️] Tank ojos · Tusk de OKX, dinero de la cuenta de futuros. Manos en espera.")
+            print("[👁️] Tank ojos · Tusk de OKX, dinero de la cuenta de futuros. Manos abiertas.")
             await asyncio.gather(
                 tusk.latido_persistencia([]),
                 tusk.hilo_reconciliacion(bridge),
