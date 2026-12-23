@@ -686,43 +686,48 @@ class CapitanBeruMexc:
         modo = await self.bridge.asegurar_una_via()
         if not modo.get("disparar"):
             return False
-        for santo, frente in list(self.vivos.items()):
-            papel = float(frente.monedas_largo() or 0) - float(frente.monedas_corto() or 0)
-            posiciones = await asyncio.to_thread(self._posicion_mexc, santo)
-            if posiciones is None:
-                return False
-            fila = okx_subranking.fila_de(santo) or {}
-            tam = float(fila.get("contractSize") or 0)
-            escala = float(fila.get("escala") or 1) or 1.0
-            real = 0.0
-            for pos in posiciones:
-                vol = float(pos.get("holdVol") or 0)
-                monedas = vol * tam / escala if tam > 0 else 0.0
-                real += monedas if int(pos.get("positionType") or 0) == 1 else -monedas
-            diff = papel - real
-            paso = float(lote_okx.paso_moneda(santo) or 0)
-            if paso <= 0 or abs(diff) + 1e-9 < paso:
-                continue
-            lote = lote_okx.contratos_desde_qty(abs(diff), santo)
-            if not lote.get("ok"):
-                continue
-            qty = float(lote.get("qty_moneda") or 0)
-            reduce = (real > 0 and diff < 0 and papel >= -1e-9) or (real < 0 and diff > 0 and papel <= 1e-9)
-            resultado = await self.bridge.place_order(
-                santo,
-                "Buy" if diff > 0 else "Sell",
-                qty,
-                order_type="Market",
-                price=0,
-                reduce_only=reduce,
-                position_mode=2,
-            )
-            if not getattr(resultado, "exito", False):
+        nombres = list(self.vivos)
+        for inicio in range(0, len(nombres), 8):
+            for santo in nombres[inicio:inicio + 8]:
+                frente = self.vivos.get(santo)
+                if frente is None:
+                    continue
+                papel = float(frente.monedas_largo() or 0) - float(frente.monedas_corto() or 0)
+                posiciones = await asyncio.to_thread(self._posicion_mexc, santo)
+                if posiciones is None:
+                    return False
+                fila = okx_subranking.fila_de(santo) or {}
+                tam = float(fila.get("contractSize") or 0)
+                escala = float(fila.get("escala") or 1) or 1.0
+                real = 0.0
+                for pos in posiciones:
+                    vol = float(pos.get("holdVol") or 0)
+                    monedas = vol * tam / escala if tam > 0 else 0.0
+                    real += monedas if int(pos.get("positionType") or 0) == 1 else -monedas
+                diff = papel - real
+                paso = float(lote_okx.paso_moneda(santo) or 0)
+                if paso <= 0 or abs(diff) + 1e-9 < paso:
+                    continue
+                lote = lote_okx.contratos_desde_qty(abs(diff), santo)
+                if not lote.get("ok"):
+                    continue
+                qty = float(lote.get("qty_moneda") or 0)
+                reduce = (real > 0 and diff < 0 and papel >= -1e-9) or (real < 0 and diff > 0 and papel <= 1e-9)
+                resultado = await self.bridge.place_order(
+                    santo,
+                    "Buy" if diff > 0 else "Sell",
+                    qty,
+                    order_type="Market",
+                    price=0,
+                    reduce_only=reduce,
+                    position_mode=2,
+                )
+                if not getattr(resultado, "exito", False):
+                    if self.bel:
+                        await self.bel.anotar("BERU", "MANOS", f"{santo} no alineó: {getattr(resultado, 'mensaje', '')}"[:160])
+                    return False
                 if self.bel:
-                    await self.bel.anotar("BERU", "MANOS", f"{santo} no alineó: {getattr(resultado, 'mensaje', '')}"[:160])
-                return False
-            if self.bel:
-                await self.bel.anotar("BERU", "MANOS", f"{santo} alineó {qty:.4f} monedas hacia el papel")
+                    await self.bel.anotar("BERU", "MANOS", f"{santo} alineó {qty:.4f} monedas hacia el papel")
         self._papel_alineado = True
         return True
 
